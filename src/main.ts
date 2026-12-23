@@ -1,0 +1,44 @@
+import * as Phaser from 'phaser';
+import { controls } from './input/controls';
+import { BattleScene } from './scenes/BattleScene';
+import { HeroSelectScene } from './scenes/HeroSelectScene';
+import { MapScene } from './scenes/MapScene';
+
+const WIDTH = 240;
+const HEIGHT = 160;
+
+controls.attach();
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: WIDTH,
+  height: HEIGHT,
+  pixelArt: true,
+  backgroundColor: '#1b1430',
+  scale: { mode: Phaser.Scale.NONE },
+  audio: { noAudio: true },
+  scene: [HeroSelectScene, MapScene, BattleScene],
+});
+
+/**
+ * Preferisce un numero intero di pixel fisici, così i pixel del gioco sono tutti uguali.
+ * Se però lascerebbe vuoto più del 20% dello spazio (schermi piccoli), riempie lo spazio.
+ */
+function fit(): void {
+  const stage = document.querySelector<HTMLElement>('#stage')!;
+  const ratio = window.devicePixelRatio || 1;
+  const exact = Math.min(stage.clientWidth / WIDTH, stage.clientHeight / HEIGHT) * ratio;
+  if (exact <= 0) return;
+  const whole = Math.floor(exact);
+  const zoom = (whole / exact >= 0.8 ? whole : exact) / ratio;
+  game.scale.setZoom(zoom);
+  // Il riquadro di battaglia ridimensiona i testi in base al gioco.
+  stage.style.setProperty('--game-width', `${WIDTH * zoom}px`);
+}
+game.events.once(Phaser.Core.Events.READY, () => {
+  fit();
+  new ResizeObserver(fit).observe(document.querySelector('#stage')!);
+});
+
+// Solo in sviluppo: permette di ispezionare lo stato dalla console.
+if (import.meta.env.DEV) Object.assign(window, { game });

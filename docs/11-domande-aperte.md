@@ -1,0 +1,21 @@
+# Domande aperte
+
+## Prima della tappa 1
+
+- [x] Vanno bene le proposte P02-P08 in [02-decisioni](02-decisioni.md)?
+- [ ] Il titolo "I Sigilli di Rovoscuro" piace?
+- [ ] Il repo si rinomina? Il nome attuale contiene marchi altrui. Consigliato, soprattutto se diventa pubblico.
+
+## Prima della tappa 3
+
+- [ ] Battute, tic e frasi tipiche di Esau, Sigrid, Ludo e Axel al tavolo
+- [ ] Le mosse in [04-eroi](04-eroi.md) somigliano ai personaggi?
+- [ ] I giocatori sono d'accordo a comparire nel gioco?
+- [x] Qual è l'oggetto personale di ogni eroe? Vedi [04-eroi](04-eroi.md)
+- [x] I dialoghi in [12-dialoghi](12-dialoghi.md) suonano come i personaggi?
+- [ ] Chi gioca Esau si ritrova nel modo in cui è scritto?
+
+## Prima della tappa 6
+
+- [ ] Dove si pubblica: GitHub Pages o altro?
+- [ ] Il link è libero o protetto?

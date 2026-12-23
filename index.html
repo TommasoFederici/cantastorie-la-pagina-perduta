@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>I Sigilli di Rovoscuro</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/ui/style.css" />
+</head>
+<body>
+  <main id="app">
+    <div id="stage">
+      <div id="frame"><div id="game"></div><div id="hud" hidden></div></div>
+      <div id="dialog" role="status" aria-live="polite" hidden><strong id="dialog-title"></strong><span id="dialog-text"></span></div>
+      <div id="menu" hidden></div>
+    </div>
+    <div id="pad" aria-label="Croce direzionale"><i data-dir="up"></i><i data-dir="left"></i><i data-dir="right"></i><i data-dir="down"></i></div>
+    <div id="buttons">
+      <button data-action="menu" type="button">Menu</button>
+      <button data-action="cancel" type="button">B</button>
+      <button data-action="confirm" type="button">A</button>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

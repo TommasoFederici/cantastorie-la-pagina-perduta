@@ -1,0 +1,69 @@
+export type Direction = 'down' | 'left' | 'right' | 'up';
+export interface Cell { readonly x: number; readonly y: number }
+
+export const DELTA: Record<Direction, Cell> = {
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+  up: { x: 0, y: -1 },
+};
+
+export type TileKind = 'ground' | 'path' | 'tallGrass' | 'tree' | 'wall' | 'canal' | 'bridge' | 'floor' | 'sign'
+  | 'palisade' | 'barrier' | 'lockedDoor' | 'tent' | 'fire' | 'crates' | 'planks' | 'cauldron' | 'shelf' | 'bed' | 'block';
+
+const SYMBOLS: Record<string, TileKind> = {
+  '.': 'ground', ',': 'path', '"': 'tallGrass', T: 'tree', '#': 'wall',
+  '~': 'canal', '=': 'bridge', _: 'floor', '!': 'sign', 
+  '|': 'palisade', '/': 'barrier', D: 'lockedDoor', t: 'tent', f: 'fire', b: 'crates', p: 'planks',
+  k: 'cauldron', h: 'shelf', e: 'bed', '%': 'block',
+};
+const WALKABLE: ReadonlySet<TileKind> = new Set(['ground', 'path', 'tallGrass', 'bridge', 'floor', 'planks']);
+
+export class Grid {
+  readonly width: number;
+  readonly height: number;
+  private readonly tiles: TileKind[][];
+
+  constructor(rows: readonly string[]) {
+    this.height = rows.length;
+    this.width = rows[0]?.length ?? 0;
+    this.tiles = rows.map((row, y) => {
+      if (row.length !== this.width) throw new Error(`Riga ${y}: larghezza ${row.length}, attesa ${this.width}`);
+      return [...row].map((symbol, x) => {
+        const kind = SYMBOLS[symbol];
+        if (!kind) throw new Error(`Simbolo sconosciuto "${symbol}" in ${x},${y}`);
+        return kind;
+      });
+    });
+  }
+
+  /** undefined fuori dalla mappa. */
+  at(cell: Cell): TileKind | undefined {
+    return this.tiles[cell.y]?.[cell.x];
+  }
+
+  /** Cambia una casella, per esempio quando si apre una porta. */
+  set(cell: Cell, kind: TileKind): void {
+    const row = this.tiles[cell.y];
+    if (row && cell.x in row) row[cell.x] = kind;
+  }
+
+  isWalkable(cell: Cell): boolean {
+    const kind = this.at(cell);
+    return kind !== undefined && WALKABLE.has(kind);
+  }
+}
+
+export function neighbour(cell: Cell, direction: Direction): Cell {
+  const d = DELTA[direction];
+  return { x: cell.x + d.x, y: cell.y + d.y };
+}
+
+/** Direzione tra due celle adiacenti; undefined se coincidono. */
+export function directionBetween(from: Cell, to: Cell): Direction | undefined {
+  if (to.x > from.x) return 'right';
+  if (to.x < from.x) return 'left';
+  if (to.y > from.y) return 'down';
+  if (to.y < from.y) return 'up';
+  return undefined;
+}

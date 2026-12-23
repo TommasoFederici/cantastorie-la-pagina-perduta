@@ -1,0 +1,70 @@
+# Registro delle decisioni
+
+Data dell'intervista: 2026-12-23.
+Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge una nuova.
+
+## Prese nell'intervista
+
+| # | Tema | Decisione |
+|---|---|---|
+| D01 | Combattimento | A turni, 4 mosse, tipi con efficacia, tiro d20 visibile per colpire |
+| D02 | Squadra | *Superata da D17 e D18.* Uno iniziale a scelta, gli altri tre si reclutano sulla mappa |
+| D03 | Cattura | Assente |
+| D04 | Pubblico | Solo il gruppo D&D |
+| D05 | Protagonista | *Superata da D17.* Personalizzabile (nome e aspetto) |
+| D06 | Mappa | Unica e tutta aperta |
+| D07 | Finale | La tana si apre con 3 sigilli, tenuti da 3 capi affrontabili in qualsiasi ordine |
+| D08 | Conclusione | Più finali: combattere, trattare, ingannare |
+| D09 | Tono | Cupo ma ironico |
+| D10 | Grafica | Pixel art dell'era portatile a 16/32 bit |
+| D11 | Durata | 1-2 ore |
+| D12 | Tecnologia | Phaser + TypeScript |
+| D13 | Dispositivi | PC e telefono |
+| D14 | Sconfitta | Si torna alla casa della guaritrice, che cura la squadra |
+| D15 | Asset | Generati da Claude, originali, dentro il repo |
+| D16 | Ludo | Gnomo ladro |
+
+## Seconda revisione
+
+| # | Tema | Decisione |
+|---|---|---|
+| D17 | Protagonista | È uno dei quattro eroi, scelto all'inizio. Gli eroi combattono in prima persona, senza evocatore |
+| D18 | Prologo | L'eroe scelto libera gli altri tre, uno alla volta, dai cultisti |
+| D19 | Gruppo | Gli eroi si muovono in fila, con quello scelto davanti |
+| D20 | Cultisti | Sono nemici diretti, con armi e abilità diverse |
+| D21 | Erba alta | Incontri casuali con arbusti, non morti e, più di rado, ragni giganti |
+| D22 | Porta | I 3 sigilli aprono una grande porta di pietra sul sentiero verso la tana del drago |
+| D23 | Drago | Il drago verde si chiama Bandecus |
+| D24 | Oggetti personali | Ludo: Arco di Perin. Axel: bastone magico. Esau: teschio delle maledizioni. Sigrid: spada Artiglio |
+| D25 | Caratteri | Axel nobile gentile, Esau autistico, Sigrid orgogliosa, Ludo di poche parole |
+| D26 | Magia di Axel | Tutta basata sul fuoco |
+| D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
+| D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
+| D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
+| D27 | Dialoghi | Voci degli eroi e 12 dialoghi di liberazione approvati |
+
+## Adattamenti rispetto alla richiesta iniziale
+
+| # | Richiesta | Scelta | Motivo |
+|---|---|---|---|
+| A01 | Ash | Rimosso: si gioca con i nostri eroi | Personaggio di altri |
+| A02 | Mappa di riferimento | Nuovo villaggio, Rovoscuro, con disposizione propria | Mappa di altri autori |
+| A03 | Trama di Tuonceppo | Storia nuova con culto, drago, non morti e arbusti | Avventura pubblicata |
+| A04 | Reidoth | Nonna Ortica, stesso ruolo nel gioco | Personaggio del modulo |
+| A06 | Tana nella torre della mappa di riferimento | Serra Grande, oltre la Porta di Pietra | Luogo del modulo |
+| A05 | Grafica come Verde Foglia | Stessi limiti tecnici d'epoca, disegni e interfaccia nostri | Stile e sprite di altri |
+
+## Proposte di Claude
+
+P02-P08 confermate il 2026-12-23, con l'avvio della tappa 1.
+
+| # | Proposta |
+|---|---|
+| P01 | *Superata da D21.* I nemici sono visibili sulla mappa, senza incontri casuali |
+| P02 | Le mosse forti consumano Fiato, una riserva unica per eroe |
+| P03 | I capi si rafforzano in base ai sigilli già ottenuti |
+| P04 | La sconfitta costa il 10% delle monete, mai oggetti o progressi |
+| P05 | Si salva dal menu ovunque, tranne in battaglia |
+| P06 | Nomi di luoghi, cultisti, creature e titolo |
+| P07 | Gli oggetti personali sono confiscati e si recuperano nel villaggio |
+| P08 | I cultisti sono visibili sulla mappa e, una volta sconfitti, non tornano |

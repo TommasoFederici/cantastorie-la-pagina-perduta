@@ -1,0 +1,59 @@
+# Grafica e audio
+
+## Limiti tecnici
+
+| | |
+|---|---|
+| Risoluzione interna | 240 × 160, ingrandita per multipli interi. Sugli schermi piccoli riempie lo spazio |
+| Tile | 16 × 16 |
+| Personaggi sulla mappa | 16 × 24, 4 direzioni, 3 fotogrammi |
+| Sprite in battaglia | 64 × 64 |
+| Colori | Massimo 16 per sprite |
+
+Sono limiti d'epoca, non uno stile da copiare. Sprite, tileset, riquadri, caratteri e disposizione della battaglia sono disegnati da zero.
+
+## Identità visiva
+
+Crepuscolo perenne, luce di candela contro nebbia verde. L'eroe in testa porta una lanterna che illumina il gruppo.
+
+| Uso | Colore |
+|---|---|
+| Notte, ombre | `#1b1430` |
+| Viola del cielo | `#4a2c6d` |
+| Pietra | `#6f6a80` |
+| Miasma | `#7fb03a` |
+| Vegetazione | `#2f4a34` |
+| Candela | `#f2a541` |
+| Brace, pericolo | `#c8402f` |
+| Testo | `#f1e8d6` |
+
+L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si consuma**. Il d20 rotola al centro dello schermo in ogni attacco.
+
+## Asset da produrre
+
+- 4 eroi: mappa (anche prigionieri e KO) e battaglia
+- 4 oggetti personali: icona e sprite in battaglia. Sulla mappa sono pronti: `walkerFrames(id, true)`
+- 5 cultisti e 3 capi: mappa e battaglia
+- 7 creature e Bandecus: battaglia
+- Nonna Ortica: mappa
+- Porta di Pietra: 4 stati, da 0 a 3 sigilli
+- Tileset: terreno, erba alta, canale, rovine, vegetazione, interni, serra
+- Interfaccia: riquadri, carattere con accenti italiani, d20, icone, controlli a schermo
+
+Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia. Mancano oggetti personali in battaglia, 3 capi, Bandecus, Porta di Pietra e icone.
+
+Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli. I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+
+## Audio
+
+Chiptune originale, sintetizzata da codice.
+
+| Musica | Carattere |
+|---|---|
+| Titolo | Lenta, carillon |
+| Villaggio | Malinconica, in ciclo |
+| Casa di Nonna Ortica | Calda |
+| Battaglia | Incalzante |
+| Capo / Bandecus | Più grave, due varianti |
+
+Effetti: passi, dado, colpo, critico, fallimento, cura, menu, sigillo. Volume regolabile e muto.
