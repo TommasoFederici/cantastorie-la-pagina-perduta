@@ -10,19 +10,22 @@ import { arm, MAX_LEVEL, xpToNext } from '../core/heroState';
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
 import { createSession, freeCaptive, type Session } from '../core/session';
+import { approachBonus, approachRefusal, approachTarget, tryApproach, type Approach } from '../core/finale';
 import type { SavedGame } from '../core/save';
 import { lineOfSight } from '../core/sight';
 import type { Barrier, CultistPost, Prison } from '../data/camp';
+import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, DRAGON_LEVEL, LEDGER_HINT, LEDGER_LINES, LEDGER_VAT, sealCount, type BossFate, type BossId } from '../data/bosses';
 import { creaturesIn, type FoeId } from '../data/creatures';
 import { RESCUES, type Line } from '../data/dialogues';
+import { DRAGON_LINES, type EndingId } from '../data/finale';
 import { RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
-import { BOSS_DOORS, EPITAPHS, GATE_LINES, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
+import { EPITAPHS, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
 import { writeSave } from '../storage';
-import { ChoiceMenu, type Option } from '../ui/battleUi';
+import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { MapProps, placeImage } from './MapProps';
 
@@ -31,11 +34,14 @@ const RUN_MS = 105;
 const FLEE_GRACE_STEPS = 6;
 const PRICES: Record<ItemId, number> = { infuso: 8, miele: 12 };
 const CELLAR = 'cantina';
+const STONE_GATE = 'porta-di-pietra';
+const doorId = (id: BossId): string => `porta-${id}`;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
 
 interface Member { sprite: Phaser.GameObjects.Image; from: Cell; to: Cell; facing: Direction }
 interface Guard { post: CultistPost; cell: Cell; sprite: Phaser.GameObjects.Image; sleep: Phaser.GameObjects.Image | undefined }
+interface Chief { id: BossId; sprite: Phaser.GameObjects.Image }
 interface Relic { id: HeroId; cell: Cell; sprite: Phaser.GameObjects.Image }
 interface Captive { id: HeroId; prison: Prison; parts: Phaser.GameObjects.Image[] }
 
@@ -51,6 +57,11 @@ export class MapScene extends Phaser.Scene {
   private guards: Guard[] = [];
   private captives: Captive[] = [];
   private relics: Relic[] = [];
+  /** Capi da affrontare o risparmiati. */
+  private chiefs: Chief[] = [];
+  /** Con chi si è già parlato da quando si è aperto il gioco: la seconda volta si taglia corto. */
+  private met = new Set<BossId | 'bandecus'>();
+  private die: Die | undefined;
   private props!: MapProps;
   private zone: string | undefined;
   private lantern!: Phaser.GameObjects.Image;
@@ -83,6 +94,8 @@ export class MapScene extends Phaser.Scene {
     this.advance = undefined;
     this.battleOver = undefined;
     this.members = [];
+    this.met = new Set();
+    this.die = undefined;
     controls.flush();
 
     // Terreno e arredi nascono dalla mappa intatta, poi si toglie ciò che il gruppo ha già aperto.
@@ -107,6 +120,8 @@ export class MapScene extends Phaser.Scene {
     });
     this.relics = HEROES.filter(({ id }) => !this.session.party.some((hero) => hero.id === id && hero.armed))
       .map(({ id }) => ({ id, cell: RELIC_SPOTS[id].cell, sprite: placeImage(this, `relic-${id}`, RELIC_SPOTS[id].cell) }));
+    this.chiefs = BOSS_IDS.filter((id) => this.session.bosses[id] !== 'banished').map((id) => ({ id, sprite: placeImage(this, `walk-${id}`, BOSSES[id].cell, walkerFrame('down', 0)) }));
+    this.props.setGate(this.session.bosses, this.session.opened.has(STONE_GATE));
     this.lantern = this.add.image(0, 0, 'lantern').setDepth(1000);
     this.cameras.main.setBounds(0, 0, this.grid.width * TILE, this.grid.height * TILE);
     this.draw(0);
@@ -121,6 +136,7 @@ export class MapScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.WAKE, onWake);
       this.menu.destroy();
+      this.die?.destroy();
       hideDialog();
       hidePlace();
     });
@@ -137,6 +153,7 @@ export class MapScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     this.menu.update();
+    this.die?.spin();
     if (this.busy) {
       if (this.advance && (controls.take('confirm') || controls.take('cancel'))) {
         const next = this.advance;
@@ -169,11 +186,13 @@ export class MapScene extends Phaser.Scene {
       ...BARRIERS.map(({ id, xs, y }) => ({ id, cells: xs.map((x) => ({ x, y })) })),
       ...SHORTCUTS,
       { id: CELLAR, cells: [CELLAR_DOOR] },
+      ...BOSS_IDS.map((id) => ({ id: doorId(id), cells: [BOSSES[id].door] })),
+      { id: STONE_GATE, cells: GATEWAY },
     ];
   }
   private openCells(cells: readonly Cell[]): void {
     for (const cell of cells) {
-      this.grid.set(cell, same(cell, CELLAR_DOOR) ? 'floor' : 'path');
+      this.grid.set(cell, this.grid.at(cell) === 'lockedDoor' ? 'floor' : 'path');
       this.props.at(cell)?.setAlpha(0);
     }
   }
@@ -187,7 +206,7 @@ export class MapScene extends Phaser.Scene {
   private isFree(cell: Cell): boolean {
     return this.grid.isWalkable(cell) && !same(cell, ORTICA)
       && !this.guards.some((guard) => same(guard.cell, cell)) && !this.captives.some((captive) => same(captive.prison.cell, cell))
-      && !this.relics.some((relic) => same(relic.cell, cell));
+      && !this.relics.some((relic) => same(relic.cell, cell)) && !this.chiefs.some(({ id }) => same(BOSSES[id].cell, cell));
   }
 
   private tryStep(): boolean {
@@ -384,16 +403,19 @@ export class MapScene extends Phaser.Scene {
   private async partyMenu(): Promise<void> {
     const { bag, party } = this.session;
     for (;;) {
-      const options: Option<number | 'save' | 'title'>[] = party.map((hero, index) => ({
+      const seals = BOSS_IDS.filter((id) => this.session.bosses[id]).map((id) => BOSSES[id].seal);
+      const options: Option<number | 'seals' | 'save' | 'title'>[] = party.map((hero, index) => ({
         label: hero.name, value: index, disabled: hero.hp <= 0 ? 'KO.' : undefined,
         detail: `Liv. ${hero.level} · PF ${hero.hp}/${hero.maxHp} · Fiato ${hero.breath}/${hero.maxBreath} · Esp. ${hero.level < MAX_LEVEL ? `${hero.xp}/${xpToNext(hero.level)}` : 'al massimo'}${hero.status ? ' · Avvelenato' : ''}${hero.armed ? ` · ${RELICS[hero.id].name}` : ''}`,
       }));
       options.push(
+        { label: `Sigilli ${seals.length}/${BOSS_IDS.length}`, value: 'seals', detail: `${seals.join(', ') || 'Nessuno, per ora'}.${this.session.ledger ? ' Nello zaino: il registro completo del Contabile.' : ''}` },
         { label: 'Salva', detail: `${zoneAt(this.members[0]!.to)?.name ?? 'Rovoscuro'} · Monete: ${bag.coins}. Sostituisce il salvataggio precedente.`, value: 'save' },
         { label: 'Esci', detail: 'Torna al titolo. Da lì si continua o si ricomincia.', value: 'title' },
       );
       const chosen = await this.menu.ask(options, true);
       if (chosen === undefined) return;
+      if (chosen === 'seals') continue;
       if (chosen === 'save') {
         await this.talk([['', this.save() ? 'Partita salvata.' : 'Il browser non permette di salvare. Succede in navigazione privata o se lo spazio è finito.']]);
         return;
@@ -443,6 +465,121 @@ export class MapScene extends Phaser.Scene {
     await this.talk([['', `${hero.name} ritrova: ${RELICS[hero.id].name}!`], ...found, ['', RELICS[hero.id].effect]]);
   }
 
+  // --- Capi, Porta di Pietra e finali ---
+
+  private async openBossDoor(id: BossId): Promise<void> {
+    const { door, doorLines } = BOSSES[id];
+    await this.talk(doorLines);
+    await this.tween(this.props.at(door)!, { alpha: 0 }, 300);
+    this.openCells([door]);
+    this.session.opened.add(doorId(id));
+  }
+
+  private async meetBoss(chief: Chief): Promise<void> {
+    const { id, sprite } = chief;
+    const boss = BOSSES[id];
+    const { bosses, ledger } = this.session;
+    const name = BOSS_FOES[id].name;
+    sprite.setFrame(walkerFrame(directionBetween(boss.cell, this.members[0]!.to) ?? 'down', 0));
+    if (bosses[id]) { await this.talk(boss.later); return; }
+    await this.talk(this.met.has(id) ? boss.again : boss.before);
+    this.met.add(id);
+    const level = bossLevel(bosses);
+    const ready = await this.menu.ask([
+      { label: 'Combatti', detail: `${name}, livello ${level}. Da questo scontro non si scappa.`, value: true },
+      { label: 'Non ancora', detail: 'Il gruppo ricorda di avere un impegno altrove.', value: false },
+    ], true);
+    if (!ready) return;
+    if (await this.fight(id, level) !== 'won') { await this.defeat(); return; }
+
+    await this.talk(boss.beaten);
+    if (id === 'contabile') await this.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
+    const seal = placeImage(this, `seal-${id}`, boss.cell, 0, 5);
+    await this.tween(seal, { y: seal.y - 22 }, 600);
+    await this.talk([['', `Ottieni: ${boss.seal}!`]]);
+    await this.tween(seal, { alpha: 0 }, 300);
+    seal.destroy();
+    const fate = (await this.menu.ask<BossFate>([
+      { label: 'Risparmia', detail: `${name} resta a Rovoscuro. Bandecus potrebbe tenerne conto.`, value: 'spared' },
+      { label: 'Caccia', detail: `${name} lascia Rovoscuro per sempre.`, value: 'banished' },
+    ], false))!;
+    bosses[id] = fate;
+    this.props.setGate(bosses, false);
+    await this.talk(boss[fate]);
+    if (fate === 'banished') {
+      this.chiefs = this.chiefs.filter((other) => other !== chief);
+      await this.tween(sprite, { alpha: 0 }, 400);
+      sprite.destroy();
+    }
+    const left = BOSS_IDS.length - sealCount(bosses);
+    await this.talk([
+      ['', left ? `Lontano, sulla Porta di Pietra, si accende un incavo. ${left === 1 ? 'Ne manca uno.' : 'Ne mancano due.'}` : 'Lontano, la Porta di Pietra emette un suono lungo e basso. I tre incavi sono accesi.'],
+      ['', this.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.'],
+    ]);
+  }
+
+  private async approachGate(): Promise<void> {
+    const { bosses, opened, party } = this.session;
+    const seals = sealCount(bosses);
+    const leader = party[0]!.id;
+    if (opened.has(STONE_GATE)) { await this.talk([['', 'La porta è aperta. Da vicino si sente che ha fatto uno sforzo.']]); return; }
+    if (seals < BOSS_IDS.length) { await this.talk(seals ? GATE_WAITING(seals) : GATE_LINES[leader]); return; }
+    await this.talk(GATE_OPENING[leader]);
+    this.cameras.main.shake(900, 0.008);
+    await this.pause(900);
+    this.props.setGate(bosses, true);
+    this.openCells(GATEWAY);
+    opened.add(STONE_GATE);
+    await this.talk([['', 'I battenti si ritirano nella roccia. Oltre, un sentiero e una luce verde: la Serra Grande.']]);
+  }
+
+  private async takeLedger(): Promise<void> {
+    this.session.ledger = true;
+    await this.talk(LEDGER_LINES);
+  }
+
+  private async meetDragon(): Promise<void> {
+    await this.talk(this.met.has('bandecus') ? DRAGON_LINES.again : DRAGON_LINES.before);
+    this.met.add('bandecus');
+    const attempt = (approach: Approach, what: string) => ({
+      detail: `${what} Prova: d20 + ${approachBonus(approach, this.session)} contro ${approachTarget(approach)}. Se fallisce, si combatte.`, value: approach,
+      disabled: approachRefusal(approach, this.session),
+    });
+    const chosen = await this.menu.ask<EndingId | 'leave'>([
+      { label: 'Combatti', detail: `Bandecus, livello ${DRAGON_LEVEL}. Da questo scontro non si scappa.`, value: 'combattere' },
+      { label: 'Tratta', ...attempt('trattare', 'Convincerlo ad andarsene.') },
+      { label: 'Inganna', ...attempt('ingannare', 'Mostrargli i conti della Congrega.') },
+      { label: 'Non ancora', detail: 'Uscire in punta di piedi.', value: 'leave' },
+    ], true);
+    if (!chosen || chosen === 'leave') { await this.talk(DRAGON_LINES.leave); return; }
+    if (chosen === 'combattere') await this.talk(DRAGON_LINES.fight);
+    else {
+      const [plea, won, lost] = chosen === 'trattare' ? [DRAGON_LINES.treat, DRAGON_LINES.treatWon, DRAGON_LINES.treatLost] : [DRAGON_LINES.trick, DRAGON_LINES.trickWon, DRAGON_LINES.trickLost];
+      await this.talk(plea);
+      const success = await this.roll(chosen);
+      await this.talk(success ? won : lost);
+      if (success) { this.end(chosen); return; }
+    }
+    if (await this.fight('bandecus', DRAGON_LEVEL) !== 'won') { await this.defeat(); return; }
+    await this.talk(DRAGON_LINES.won);
+    this.end('combattere');
+  }
+
+  /** Prova di d20 davanti a tutti. */
+  private async roll(approach: Approach): Promise<boolean> {
+    const check = tryApproach(approach, this.session, this.rng);
+    const die = new Die();
+    this.die = die;
+    await this.pause(900);
+    this.die = undefined;
+    die.land({ ...check, outcome: check.success ? check.die === 20 ? 'crit' : 'hit' : check.die === 1 ? 'fumble' : 'miss' });
+    await this.talk([['', check.success ? 'La prova riesce!' : 'La prova fallisce.']]);
+    die.destroy();
+    return check.success;
+  }
+
+  private end(ending: EndingId): void { this.scene.start('Ending', { ending, session: this.session }); }
+
   private async search(key: string, loot: Loot): Promise<void> {
     if (this.session.looted.has(key)) { await this.talk([['', 'Già frugata. Resta la polvere, che lasciate per educazione.']]); return; }
     this.session.looted.add(key);
@@ -460,6 +597,8 @@ export class MapScene extends Phaser.Scene {
     if (guard) { void this.script(() => this.challenge(guard)); return; }
     const captive = this.captives.find((other) => same(other.prison.cell, target));
     if (captive) { void this.script(() => this.rescue(captive)); return; }
+    const chief = this.chiefs.find(({ id }) => same(BOSSES[id].cell, target));
+    if (chief) { void this.script(() => this.meetBoss(chief)); return; }
     const relic = this.relics.find((other) => same(other.cell, target));
     if (relic) { void this.script(() => this.recover(relic)); return; }
     if (same(target, ORTICA)) { void this.script(() => this.visitOrtica()); return; }
@@ -469,6 +608,11 @@ export class MapScene extends Phaser.Scene {
     const shortcut = SHORTCUTS.find(({ cells }) => cells.some((cell) => same(cell, target)));
     if (shortcut && kind === 'bramble') { void this.script(() => this.clearBrambles(shortcut)); return; }
     if (same(target, CELLAR_DOOR) && kind === 'lockedDoor') { void this.script(() => this.openCellar()); return; }
+    const bossDoor = kind === 'lockedDoor' ? BOSS_IDS.find((id) => same(BOSSES[id].door, target)) : undefined;
+    if (bossDoor) { void this.script(() => this.openBossDoor(bossDoor)); return; }
+    if (kind === 'gate') { void this.script(() => this.approachGate()); return; }
+    if (kind === 'dragon') { void this.script(() => this.meetDragon()); return; }
+    if (same(target, LEDGER_VAT) && !this.session.ledger) { void this.script(() => this.takeLedger()); return; }
     if (kind === 'fire') {
       this.session.party.forEach(restore);
       void this.script(() => this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa e recupera PF e Fiato.']]));
@@ -486,11 +630,11 @@ export class MapScene extends Phaser.Scene {
     const sign = SIGNS[key];
     if (sign) return [['Cartello', sign]];
     switch (this.grid.at(target)) {
-      case 'gate': return GATE_LINES[this.session.party[0]!.id];
-      case 'lockedDoor': return BOSS_DOORS[key];
       case 'cauldron': return [['', 'Bolle. Meglio non chiedere.']];
       case 'well': return [['', 'Il pozzo è profondo. Dal fondo qualcuno chiede se è già venerdì.']];
-      case 'vat': return [['', 'Tinta verde. La settima prova di verde, dice il gesso sul bordo. Le altre sei sono cancellate con rabbia.']];
+      case 'vat': return [['', 'Tinta verde. La diciassettesima prova di verde, dice il gesso sul bordo. Le altre sedici sono cancellate con rabbia.']];
+      case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
+      case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
       case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
       case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!]];
       // Nel campo le casse sono solo arredo.

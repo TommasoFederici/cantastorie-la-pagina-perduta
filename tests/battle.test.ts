@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, type Bag, type BattleEvent } from '../src/core/battle';
 import { effectiveness } from '../src/core/fighter';
-import { createHero, gainXp } from '../src/core/heroState';
+import { createHero, gainXp, xpToNext } from '../src/core/heroState';
 import { createFoe } from '../src/data/creatures';
 
 const bag = (): Bag => ({ coins: 50, items: { infuso: 2, miele: 1 } });
@@ -93,7 +93,7 @@ describe('combattimento', () => {
   });
   it('salendo di livello impara nuove mosse', () => {
     const hero = createHero('axel');
-    const messages = gainXp(hero, 60 + 80);
+    const messages = gainXp(hero, xpToNext(3) + xpToNext(4));
     expect(hero.level).toBe(5);
     expect(hero.moves).toHaveLength(3);
     expect(hero.maxHp).toBe(32);

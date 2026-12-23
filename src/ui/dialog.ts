@@ -1,3 +1,6 @@
+import { installSkin } from './skin';
+
+installSkin();
 const box = document.querySelector<HTMLElement>('#dialog')!;
 const title = document.querySelector<HTMLElement>('#dialog-title')!;
 const text = document.querySelector<HTMLElement>('#dialog-text')!;
@@ -11,7 +14,12 @@ export function showDialog(heading: string, body: string): void {
 export function hideDialog(): void { box.hidden = true; }
 
 const heading = document.querySelector<HTMLElement>('#title')!;
-export function showTitle(name: string): void { heading.textContent = name; heading.hidden = false; }
+export function showTitle(name: string): void {
+  heading.textContent = name;
+  // Il titolo del gioco è l'incipit del libro: più grande, con il fregio. Gli altri sono titoli di capitolo.
+  heading.classList.toggle('incipit', name === document.title);
+  heading.hidden = false;
+}
 export function hideTitle(): void { heading.hidden = true; }
 
 const place = document.querySelector<HTMLElement>('#place')!;

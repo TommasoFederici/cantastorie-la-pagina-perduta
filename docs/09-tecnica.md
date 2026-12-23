@@ -17,19 +17,29 @@
 src/
   core/      regole pure, senza Phaser: battaglia, dadi, livelli
     save.ts    salvataggio: da partita a testo e ritorno, con controllo dei dati
+    finale.ts  condizioni e prove di d20 per trattare e ingannare
   data/      eroi, mosse, creature, dialoghi
     camp.ts    prologo, in coordinate proprie
     village.ts villaggio: mappa, guardie, oggetti, casse, cartelli, scorciatoie
     world.ts   unisce villaggio e prologo in una sola mappa
     zones.ts   zone con livelli e incontri
-  scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene
+    bosses.ts  capi e Bandecus: numeri, stanze, sigilli, dialoghi, registro
+    finale.ts  dialoghi con Bandecus e testi dei finali
+  scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, EndingScene
     MapProps.ts arredi della mappa: in scena solo quelli vicini
   storage.ts legge e scrive il salvataggio in localStorage
   ui/        riquadri, candela dei PF, d20, controlli a schermo
+    glyphs.ts    lettere dei due caratteri, disegnate a pixel
+    font.ts      le trasforma in un carattere vero all'avvio
+    skin.ts      porta i disegni dell'interfaccia nel CSS
   input/     tastiera e tocco tradotti nelle stesse azioni
   art/       sprite, terreno e oggetti disegnati da codice
+    bossArt.ts   capi e Bandecus
+    uiArt.ts     pergamene, assi, ceralacca, dado, candela, emblemi
+    backdrops.ts sfondo della Serra Grande e immagini dei finali
 tools/       anteprima dei disegni
 tests/       test di core e controlli sui dati
+  simulator.ts battaglie automatiche e crescita del gruppo, usato dai test
 ```
 
 **Regola principale:** `core/` non importa Phaser. Le battaglie si possono così testare e simulare senza grafica.
@@ -45,8 +55,26 @@ Quelli del prologo sono in cima a `camp.ts`. Il villaggio aggiunge:
 | `v` | Tino | `-` | Ponte in orizzontale |
 | `c` | Panni stesi | `W` | Ruota del mulino |
 | `g` | Lapide | `o` | Albero da frutto |
+| `V` | Vetrata | `:` | Piastrelle |
+| `P` | Aiuola | `m` | Offerte ammucchiate |
+| `B` | Bandecus | | |
 
 Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengono spostate da `world.ts`.
+
+## Anteprima dei disegni
+
+`node tools/preview-art.mjs <voce> <file.png> [scala]`. I file vanno salvati fuori dal repo.
+
+| Voce | Cosa esporta |
+|---|---|
+| `heroes`, `cultists`, `creatures` | Sprite di battaglia |
+| `bosses` | Capi e Bandecus in battaglia, con le varianti |
+| `dragon` | Bandecus sulla mappa |
+| `walkers` | Personaggi sulla mappa |
+| `props`, `relics`, `seals` | Arredi, oggetti personali, sigilli |
+| `ground`, `world` | Terreno del prologo, mappa intera con gli arredi |
+| `backdrop`, `serra` | Sfondi di battaglia |
+| `endings` | Immagini dei finali |
 
 ## Dadi
 
@@ -69,16 +97,18 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 ## Salvataggi
 
-`localStorage`, uno spazio, con numero di versione (ora 1). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica. Dalla tappa 5 anche a ogni sigillo.
+`localStorage`, uno spazio, con numero di versione (ora 2). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. I finali non salvano.
 
 | Si salva | Dettagli |
 |---|---|
 | Eroi | Livello, esperienza, PF, Fiato, veleno, oggetto ritrovato |
 | Borsa | Monete e oggetti |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, casse frugate, incontro con Nonna Ortica |
+| Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |
+| Registro (`ledger`) | Se è stato trovato |
 | Posizione | Casella, direzione, punto di risveglio, data |
 
-Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. Un salvataggio rovinato o di un'altra versione viene rifiutato e il titolo lo segnala.
+Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. Un salvataggio della versione 1 si legge ancora: nessun capo battuto, nessun registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
 
 Da fare: esportazione e importazione tramite codice testuale, per passare da PC a telefono (tappa 6).
 

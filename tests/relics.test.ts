@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, type BattleEvent, type Side } from '../src/core/battle';
-import { arm, createHero, gainXp, type HeroState } from '../src/core/heroState';
+import { arm, createHero, gainXp, xpToNext, type HeroState } from '../src/core/heroState';
 import { createFoe } from '../src/data/creatures';
 import { HEROES, type HeroId } from '../src/data/heroes';
 
@@ -53,9 +53,9 @@ describe('oggetti personali', () => {
   it('gli effetti restano salendo di livello e valgono per le mosse nuove', () => {
     for (const { id } of HEROES) {
       const hero = armed(id);
-      gainXp(hero, 60 + 80);
+      gainXp(hero, [3, 4].reduce((sum, level) => sum + xpToNext(level), 0));
       expect(hero.moves).toHaveLength(3);
-      gainXp(hero, 100 + 120 + 140 + 160);
+      gainXp(hero, [5, 6, 7, 8].reduce((sum, level) => sum + xpToNext(level), 0));
       expect(hero.level).toBe(9);
       const fresh = armed(id, 9);
       expect([hero.aim, hero.power, hero.maxHp, hero.moves.map((m) => m.name)]).toEqual([fresh.aim, fresh.power, fresh.maxHp, fresh.moves.map((m) => m.name)]);

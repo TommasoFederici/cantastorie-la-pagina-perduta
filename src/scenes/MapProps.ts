@@ -1,8 +1,10 @@
 import type * as Phaser from 'phaser';
 import { PROPS, TILE, visibleTiles } from '../art/world';
 import type { Cell, Grid } from '../core/grid';
-import { GATE } from '../data/village';
+import { BOSS_IDS, type BossFates } from '../data/bosses';
+import { DRAGON, GATE } from '../data/village';
 
+const OPEN_GATE = 8;
 /** Lato dei riquadri in cui si raggruppano gli arredi, in caselle. */
 const CHUNK = 8;
 const keyOf = ({ x, y }: Cell): string => `${x},${y}`;
@@ -16,6 +18,8 @@ export class MapProps {
   private readonly byCell = new Map<string, Phaser.GameObjects.Image>();
   private readonly chunks = new Map<string, Phaser.GameObjects.Image[]>();
   private readonly fires: Phaser.GameObjects.Image[] = [];
+  private readonly gate: Phaser.GameObjects.Image;
+  private readonly dragon: Phaser.GameObjects.Image;
   private shown = new Set<string>();
   private centre = '';
 
@@ -39,13 +43,24 @@ export class MapProps {
       if (kind === 'fire') this.fires.push(image);
       add(image, { x, y });
     }
-    // Nessun sigillo si può ancora ottenere: tutti e tre gli incavi sono spenti.
-    add(placeImage(scene, 'gate', GATE, 0, 0, 2.5 * TILE), GATE);
+    this.gate = placeImage(scene, 'gate', GATE, 0, 0, 2.5 * TILE);
+    this.dragon = placeImage(scene, 'dragon', DRAGON, 0, 0, 1.5 * TILE);
+    add(this.gate, GATE);
+    add(this.dragon, DRAGON);
   }
 
   at(cell: Cell): Phaser.GameObjects.Image | undefined { return this.byCell.get(keyOf(cell)); }
 
+  /** Accende gli incavi dei capi battuti; aperta, la porta ha un fotogramma suo. */
+  setGate(fates: BossFates, open: boolean): void {
+    this.gate.setFrame(open ? OPEN_GATE : BOSS_IDS.reduce((mask, id, i) => mask | (fates[id] ? 1 << i : 0), 0));
+  }
+
   update(time: number, around: Cell): void {
+    this.dragon.setFrame(Math.floor(time / 1100) % 2);
+    // Da nord l'arco coprirebbe il gruppo.
+    const behind = around.y < GATE.y - 1 && around.y > GATE.y - 7 && around.x >= GATE.x - 1 && around.x <= GATE.x + 6;
+    this.gate.setAlpha(behind ? 0.35 : 1);
     this.fires.forEach((fire) => fire.setFrame(Math.floor(time / 220) % 2));
     const cx = Math.floor(around.x / CHUNK); const cy = Math.floor(around.y / CHUNK);
     if (this.centre === `${cx},${cy}`) return;

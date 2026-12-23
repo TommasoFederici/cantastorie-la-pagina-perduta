@@ -69,7 +69,9 @@ P02-P08 confermate il 2026-12-23, con l'avvio della tappa 1.
 | P07 | Gli oggetti personali sono confiscati e si recuperano nel villaggio |
 | P08 | I cultisti sono visibili sulla mappa e, una volta sconfitti, non tornano |
 
-## Proposte della tappa 4, da confermare
+## Proposte della tappa 4
+
+P09-P14 confermate il 2026-12-23, alla fine della tappa 4.
 
 | # | Proposta |
 |---|---|
@@ -79,3 +81,21 @@ P02-P08 confermate il 2026-12-23, con l'avvio della tappa 1.
 | P12 | Lo sbarramento verso il villaggio si apre solo dopo aver parlato con Nonna Ortica |
 | P13 | I cartelli delle zone dicono quanto sono pericolose, in tono ironico: "sette pale su dieci" vuol dire livello 7 |
 | P14 | La mappa unica, prologo compreso, è di 96 × 100 caselle invece di circa 96 × 80 |
+
+## Proposte della tappa 5
+
+P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
+
+| # | Proposta |
+|---|---|
+| P15 | Il registro completo è in fondo al terzo tino delle Tintorie e si può prendere sempre. Il Contabile lo tradisce negando che esista |
+| P16 | Sulla Porta di Pietra si accende l'incavo del sigillo davvero ottenuto, non il primo da sinistra |
+| P17 | L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
+| P18 | Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
+| P19 | Il Soffio di Miasma colpisce sempre. Sigrid lo regge meglio, Nascosto lo dimezza |
+| P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più |
+| P21 | Un capo risparmiato resta al suo posto e parla ancora, uno cacciato sparisce |
+| P22 | Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
+| P23 | L'essenza del nemico è scritta nel suo riquadro di battaglia |
+| P24 | Un falò nel cortile della Serra Grande permette di riposare |
+| P25 | Il salvataggio passa alla versione 2 e legge ancora la 1 |

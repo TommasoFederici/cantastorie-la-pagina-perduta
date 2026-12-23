@@ -44,8 +44,18 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 | Finale | Condizione | Esito |
 |---|---|---|
 | Combattere | Sempre disponibile | Battaglia in due fasi. Rovoscuro torna libero |
-| Trattare | Aver risparmiato almeno 2 capi su 3 | Bandecus se ne va, ma pretende qualcosa in cambio |
+| Trattare | Aver risparmiato almeno 2 capi su 3 | Bandecus se ne va, ma ogni autunno vuole sentirsi raccontare l'anno, con i dettagli |
 | Ingannare | Aver trovato il registro completo del Contabile | Bandecus scopre quanto la Congrega gli ha sottratto e se la prende con loro |
 
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo.
-Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte.
+Il registro è in fondo al terzo tino delle Tintorie. Il Contabile, una volta sconfitto, giura che non esiste e dice dove non cercarlo.
+
+Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte. Come in battaglia, 20 riesce sempre e 1 fallisce sempre.
+
+| Prova | Bonus | Da raggiungere | Riesce |
+|---|---|---|---|
+| Trattare, 2 capi risparmiati | +4 | 14 | 55% |
+| Trattare, 3 capi risparmiati | +6 | 14 | 65% |
+| Ingannare | +4 | 13 | 60% |
+
+La schermata finale racconta cosa succede a Rovoscuro e a ciascun capo, risparmiato o cacciato. L'ultima frase è dell'eroe scelto all'inizio.

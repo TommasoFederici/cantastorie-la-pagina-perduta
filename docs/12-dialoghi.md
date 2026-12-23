@@ -1,6 +1,6 @@
 # Dialoghi
 
-Voci e liberazioni sono approvate. I dialoghi del villaggio, in fondo, sono **da approvare**. Quelli di capi e Bandecus sono da scrivere. Cartelli, lapidi e casse sono in `src/data/village.ts`.
+Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5). Cartelli, lapidi e casse sono in `src/data/village.ts`.
 
 ## Voci
 
@@ -171,19 +171,19 @@ Dopo:
 
 ## Porte dei capi
 
-**Da approvare.**
+**Da approvare.** Sostituiscono le versioni della tappa 4, con la porta sbarrata.
 
 **Mastro Indaco**
 > **Cartello:** MASTRO INDACO. Non disturbare: sto cercando il verde giusto.
-> *Da dentro, un mescolio nervoso. La porta è sbarrata.*
+> *Da dentro, un mescolio nervoso. La porta è socchiusa: la maniglia è ancora fresca di tinta.*
 
 **Il Contabile**
 > **Cartello:** CONTABILITÀ. Si riceve solo su appuntamento. Gli appuntamenti sono finiti.
-> *Una penna gratta la carta senza fermarsi. La porta è sbarrata.*
+> *Una penna gratta la carta senza fermarsi. La porta non è chiusa: la chiave è alla voce «spese inutili».*
 
 **Suor Gramigna**
 > *Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.*
-> *La porta è sbarrata.*
+> *La porta si apre da sola. I cardini sono oliati con cura.*
 
 ## Guardie del villaggio
 
@@ -234,3 +234,292 @@ Dopo:
 > **Avvelenatrice:** Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!
 >
 > **Avvelenatrice:** Prendetelo. Stanotte dormo.
+
+## Porta di Pietra con i sigilli
+
+**Da approvare.** In corsivo la voce narrante.
+
+**Con un sigillo**
+> *Un incavo è acceso. Gli altri due aspettano, con pazienza minerale.*
+
+**Con due sigilli**
+> *Due incavi sono accesi. Il terzo sembra quasi impaziente.*
+
+### Si apre
+
+Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
+
+**Axel**
+> **Axel:** Buonasera. Siamo di nuovo noi.
+> *Questa volta la porta risponde.*
+
+**Esau**
+> **Esau:** Goccia, ruota, radice. Tre su tre.
+> **Esau:** Adesso si apre. Farà rumore: vi avviso.
+
+**Sigrid**
+> **Sigrid:** Spostatevi. Ci penso io.
+> *La porta si apre un istante prima che la tocchi. Sigrid ne prende il merito.*
+
+**Ludo**
+> **Ludo:** Tre chiavi.
+> **Ludo:** Così sì.
+
+## Capi
+
+**Da approvare.** In corsivo la voce narrante.
+
+### Mastro Indaco
+
+**Prima**
+> **Mastro Indaco:** Fermi sulla soglia! Fate ombra al colore.
+> **Mastro Indaco:** Ammirate. Verde Bandecus. Il suo verde, identico.
+> **Esau:** I draghi verdi sono più scuri. Questo è verde pisello.
+> **Mastro Indaco:** ...Pisello. Diciassette tentativi, e lui dice pisello.
+
+**Di nuovo, dopo una sconfitta**
+> **Mastro Indaco:** Di nuovo voi. Facciamo in fretta, prima che mi asciughi.
+
+**Inizio battaglia**
+> *Cola verde da ogni parte. Lo considera un successo.*
+
+**Dopo**
+> **Mastro Indaco:** Basta! Mi state facendo colare.
+> *Dal grembiule gli scivola una goccia di pietra blu.*
+> **Mastro Indaco:** Diciassette verdi. Lui non ne ha guardato nemmeno uno.
+
+**Risparmiato**
+> **Ludo:** Blu.
+> **Mastro Indaco:** Come, scusi?
+> **Ludo:** Ti chiami Indaco. Fai il blu.
+> **Mastro Indaco:** ...Non ci avevo mai pensato.
+
+**Cacciato**
+> **Axel:** La ringrazio per il sigillo. La strada è quella, e non passa più di qui.
+> **Mastro Indaco:** Me ne vado. Ma il diciassettesimo era quasi giusto.
+> *Se ne va lasciando impronte verdi fino al canale.*
+
+**Più tardi, se risparmiato**
+> **Mastro Indaco:** Sto provando il blu. Per ora viene verde.
+
+**Nel finale, se risparmiato**
+> *Mastro Indaco ha riaperto le Tintorie. Fa solo il blu, e gli viene benissimo.*
+
+**Nel finale, se cacciato**
+> *Mastro Indaco vende tinte in un porto lontano. Le navi verdi sono opera sua. Affondano per la vergogna.*
+
+### Il Contabile
+
+**Prima**
+> **Il Contabile:** Avete un appuntamento? No. Allora compilate il modulo per non averlo.
+> **Il Contabile:** Quattro ingressi non autorizzati, una porta aperta, uno spiffero. Metto tutto in conto.
+> **Sigrid:** Metti in conto anche questo.
+
+**Di nuovo, dopo una sconfitta**
+> **Il Contabile:** Il vostro conto è ancora aperto. Nel frattempo sono maturati gli interessi.
+
+**Inizio battaglia**
+> *Apre una pagina nuova. In cima scrive i vostri nomi.*
+
+**Dopo**
+> **Il Contabile:** Fermi. Il totale... il totale non torna.
+> **Esau:** La terza colonna è sommata due volte. E mancano più di quattromila monete.
+> **Il Contabile:** La colonna è una svista. Le monete sono... un'altra svista.
+> *Si toglie dal collo una piccola ruota di pietra e la posa sul tavolo, ben allineata.*
+
+**Indizio, se il registro non è ancora stato trovato**
+> **Il Contabile:** E il registro completo non esiste. Inutile cercarlo in fondo al terzo tino delle Tintorie.
+> **Ludo:** Mh.
+
+**Indizio, se il registro c'è già**
+> **Il Contabile:** E il registro completo non esiste.
+> **Ludo:** È nel mio zaino.
+> **Il Contabile:** ...Allora esiste.
+
+**Risparmiato**
+> **Axel:** A Rovoscuro servirà qualcuno che tenga i conti. Quelli veri.
+> **Il Contabile:** Conti che tornano? È irregolare. ...Mi interessa.
+
+**Cacciato**
+> **Il Contabile:** Sfrattato. Lo registro alla voce «perdite».
+> *Esce contando i passi. Al nono perde il conto e ricomincia.*
+
+**Più tardi, se risparmiato**
+> **Il Contabile:** Ho sommato due e due. Quattro. Ho ricontrollato tre volte: sempre quattro. Che sollievo.
+
+**Nel finale, se risparmiato**
+> *Il Contabile tiene i libri del villaggio. Tornano sempre. Ogni tanto lo si sente ridere da solo.*
+
+**Nel finale, se cacciato**
+> *Il Contabile lavora per un altro culto. Hanno già finito i soldi.*
+
+### Suor Gramigna
+
+**Prima**
+> *Suor Gramigna finisce la strofa. Solo dopo si volta.*
+> **Suor Gramigna:** Avete camminato su duecento morti per venire a dirmi che ho torto.
+> **Esau:** Centottantasei. Ho contato le lapidi.
+> **Suor Gramigna:** Centottantasei. Grazie. È importante che qualcuno li conti.
+> **Suor Gramigna:** Rovoscuro deve marcire fino in fondo. Solo allora rifiorisce. Voi siete arrivati troppo presto.
+
+**Di nuovo, dopo una sconfitta**
+> **Suor Gramigna:** Vi siete rialzati. Anche voi, dunque, avete radici.
+
+**Inizio battaglia**
+> *I rovi le si stringono addosso e richiudono ogni ferita.*
+
+**Dopo**
+> **Suor Gramigna:** Le radici si seccano. Ho fatto tutto ciò che voleva.
+> **Axel:** Perdoni la domanda, signora. Bandecus glielo ha mai chiesto?
+> **Suor Gramigna:** ...No. Non mi ha mai rivolto la parola.
+> *Apre la mano. Dentro c'è una radice di pietra, ancora tiepida.*
+
+**Risparmiato**
+> **Sigrid:** Là fuori ci sono morti da rimettere a letto. Qualcuno deve farlo.
+> **Suor Gramigna:** Conosco i loro nomi. Tutti.
+> **Esau:** Allora sei la persona più adatta.
+
+**Cacciato**
+> **Suor Gramigna:** Andrò dove nessuno ha ancora pregato. Qualcosa fiorirà.
+> *Se ne va senza voltarsi. Il canto si sente ancora per un pezzo.*
+
+**Più tardi, se risparmiato**
+> **Suor Gramigna:** Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.
+
+**Nel finale, se risparmiato**
+> *Suor Gramigna cura il cimitero. I morti restano sdraiati: nessuno osa contraddirla.*
+
+**Nel finale, se cacciato**
+> *Di Suor Gramigna non si sa più nulla. In una valle a nord, però, d'inverno fioriscono i rovi.*
+
+## Registro completo del Contabile
+
+**Da approvare.** Nel terzo tino delle Tintorie.
+
+> *Il terzo tino è meno profondo degli altri. Sul fondo c'è un pacco di tela cerata, legato con molta cura.*
+> *Ottieni: Registro completo del Contabile.*
+> **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
+> **Ludo:** C'è molto verde.
+
+## Bandecus
+
+**Da approvare.**
+
+### Incontro
+
+**La prima volta**
+> *Su un letto di offerte, un drago verde tiene aperto un libro con un'unghia. Non alza gli occhi.*
+> **Bandecus:** Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.
+> **Bandecus:** Fatemi indovinare. Siete qui per il villaggio, per la gloria, o perché vi hanno detto di non venire.
+> **Esau:** Per il villaggio. Che ci avessero detto di non venire è vero, ma non è il motivo.
+> **Bandecus:** Una risposta precisa. Non ne ricevevo una da decenni. Dunque: che cosa volete fare?
+
+**Di nuovo**
+> **Bandecus:** Ancora voi. Ero a metà capitolo. Sono sempre a metà capitolo.
+
+**Se ci si ritira**
+> **Bandecus:** Chiudete la porta. Entra il villaggio.
+
+### Combattere
+
+**Prima**
+> **Sigrid:** Finalmente.
+> **Bandecus:** Che scelta tradizionale. Attenti ai vetri: sono antichi.
+
+**Inizio battaglia**
+> *Mette un segnalibro. Non sembra preoccupato.*
+
+**Dopo la vittoria**
+> **Bandecus:** Finale prevedibile. Lo avrei scritto meglio.
+> *Il drago chiude gli occhi. Il miasma sale dai vetri rotti come un sospiro e si disperde.*
+
+### Commenti in battaglia
+
+Uno per tipo di scelta, una volta sola, finché è annoiato.
+
+| Quando | Battuta |
+|---|---|
+| Attacco | Attaccate. Ma certo. Nessuno apre mai con una domanda. |
+| Oggetto | Uno spuntino. Fate pure, io aspetto. Aspetto sempre. |
+| Cambio | Un cambio di cast a metà scena. Audace. |
+| Ludo si nasconde | Vi vedo. No, un momento. Non vi vedo. |
+| Colpo critico | Questo l'ho sentito. Annoterò la data. |
+| 1 naturale | Lo rifareste più lentamente? Vorrei descriverlo bene. |
+
+**Passa alla seconda fase**
+> *Bandecus chiude il libro. «Adesso basta.»*
+
+**Annuncia il Soffio**
+> *Bandecus trattiene il fiato. I vetri tremano: sta per soffiare!*
+
+### Trattare
+
+**Proposta**
+> **Axel:** Abbiamo risparmiato chi la serviva, quando abbiamo potuto. Le chiediamo la stessa cortesia per Rovoscuro.
+> **Bandecus:** Li avete lasciati vivi. Quelli. Di proposito.
+
+**Riesce**
+> **Bandecus:** Siete noiosi in un modo che non conoscevo. Mi piace. Me ne vado.
+> **Bandecus:** In cambio, ogni primo giorno d'autunno verrete a raccontarmi com'è andato l'anno. Con i dettagli.
+> **Esau:** Quanti dettagli?
+> **Bandecus:** Tutti.
+> **Esau:** Allora per me va bene. Ne ho molti.
+
+**Fallisce**
+> **Bandecus:** Un discorso commovente. Ho sbadigliato solo due volte.
+> **Bandecus:** La risposta è no.
+
+### Ingannare
+
+**Proposta**
+> **Ludo:** Revisori.
+> **Axel:** Ehm. Precisamente. Siamo qui per il controllo annuale dei conti.
+> **Bandecus:** Non ricordo di avere dei revisori.
+> **Esau:** Pagina quaranta. Mancano quattromiladuecentododici monete. Sono alla voce «varie». Questo è vero.
+
+**Riesce**
+> **Bandecus:** Varie. VARIE.
+> **Bandecus:** Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.
+> **Sigrid:** Ci dispiace per la mucca.
+> **Bandecus:** Con permesso. Devo parlare con il mio personale.
+
+**Fallisce**
+> **Bandecus:** Revisori. Con quelle facce.
+> **Bandecus:** Il registro lo leggerò dopo. Con calma. Da solo.
+
+## Schermate finali
+
+**Da approvare.** Prima il racconto, poi la frase dell'eroe scelto all'inizio.
+
+### Combattere: La fine del drago
+
+> *Il mattino dopo c'è il sole. A Rovoscuro nessuno sa bene dove metterselo.*
+> *I morti tornano a letto. Gli arbusti smettono di mordere. Quasi tutti.*
+> *Nonna Ortica ha lavato il tappeto. Poi vi vede arrivare.*
+
+> **Axel:** «È stato un onore. Vi ringrazio, uno per uno. Anche il drago, per il tempo concesso.»
+> **Esau:** «Le assi del ponte sono ancora ventisei. Domani possiamo aggiustarlo. Ho già le misure.»
+> **Sigrid:** «Ce l'avrei fatta anche da sola. Ma così è stato meglio.»
+> **Ludo:** «Fatto.»
+
+### Trattare: Il primo giorno d'autunno
+
+> *Bandecus se ne va al tramonto, con il libro sotto un'ala e senza salutare nessuno.*
+> *Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.*
+> *Sul calendario di Nonna Ortica c'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».*
+
+> **Axel:** «Una promessa è una promessa. Porterò io i biscotti.»
+> **Esau:** «Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla serra.»
+> **Sigrid:** «Lo abbiamo convinto a parole. Non raccontatelo in giro.»
+> **Ludo:** «Parlate voi.»
+
+### Ingannare: Alla voce «varie»
+
+> *Quella notte la Congrega della Linfa Nera corre molto forte, in molte direzioni. Bandecus vola piano: ha la lista.*
+> *Il drago non torna. Ha scoperto che il recupero crediti lo diverte più della letteratura.*
+> *A Rovoscuro resta la quiete, un registro pieno di verde e una mucca, trovata viva e molto riposata.*
+
+> **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
+> **Esau:** «Io ho detto solo cose vere. Le ho dette nell'ordine più utile.»
+> **Sigrid:** «Lo abbiamo battuto con l'aritmetica. Non so come sentirmi.»
+> **Ludo:** «Tre candelabri. Io ne ho contati quattro.»

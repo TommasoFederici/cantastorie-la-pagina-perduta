@@ -7,18 +7,19 @@ import type { HeroId } from './heroes';
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  o albero da frutto
 // * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
+// Serra Grande: V vetrata  : piastrelle  P aiuola  m offerte ammucchiate  B Bandecus
 export const VILLAGE_MAP: readonly string[] = [
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT..T..,,.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT.g....g..g..#######T.g..g..g.TTTTTTTTTTT.....,,.T..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT............###D###..........TTTTTTTTTTTT....,,.....TTTTTTTTTTTTTTTTTT....TT....TTTTTT....TTTT',
-  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTTTTTTTTTT.....,,.....TTTTTTTTTTTTTTT...........#########.....TT',
-  'TT...,,.".""".........."""....TTTTTTTTTTTT...T.,,...T.TTTTTTTTTTTTTTT.#######...#_______#"""".TT',
-  'TT###,,########################TTTTTTTTTTT.....,,.....TTTTTTTTTTTTTT..#h___b#...#_______#"""..TT',
-  'TTT..,,..g."g""g."g""g".g......TTTTTTTTTTT.T...,,.....TTTTTTTTTTTTTT..#_____#...#_______#"""".TT',
-  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTTTTTTTTTT.....,,....TTTTTTTTTTTTTTTT.#v____#...#_______#."""TTT',
-  'TTT......"g".g.."g""g""...,,...TTTTTTTTTTTT....,,..T..TTTTTTTTTTTTTTT.#v___v#...####D####""""TTT',
-  'TT########################,,###TTTTTTTTTTT.....,,.....TTTTTTTTTTTTTT..###_###.......,....""""TTT',
+  'TTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTT#_____#TTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT.g....g..g..#_____#T.g..g..g.TTVb:"""":Vmm::BBBB::mmV:"""":bVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT............###D###..........TTV"":""":Vm:::BBBB:::mV:""":""VTTTTTTTTT....TT....TTTTTT....TTTT',
+  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTV""""":::::::::::::::V""":"""VTTTTTT...........#########.....TT',
+  'TT...,,.".""".........."""....TTTVPPPPP::VP::::::::::PV::PPPPPVTTTTTT.#######...#_______#"""".TT',
+  'TT###,,########################TTV"""":""VVVVVVVVVVVVVV"":""""VTTTTT..#h___b#...#_______#"""..TT',
+  'TTT..,,..g."g""g."g""g".g......TTV::PPPPPV.....,,.....VPPPPP::VTTTTT..#_____#...#_______#"""".TT',
+  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTV:"""":::,,,,,,,,,,,,:::"""":VTTTTTT.#v____#...#_______#."""TTT',
+  'TTT......"g".g.."g""g""...,,...TTV""":"""V...!.,,...f.V"""":""VTTTTTT.#v___v#...####D####""""TTT',
+  'TT########################,,###TTVVVVVVVVV.....,,.....VVVVVVVVVTTTTT..###_###.......,....""""TTT',
   'TT..."".g""......g."g""g..,,...##############GGGGGG################T....,,,,........,....."""TTT',
   'TT."g""""""g".,,,,,,,,,,,,,,...##############GGGGGG################T.""..,,,,,,,,,,,,.....""..TT',
   'TT.."".""."...,,..g""".""".""..TTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
@@ -62,6 +63,10 @@ export const VILLAGE_MAP: readonly string[] = [
 
 /** Angolo in basso a sinistra della Porta di Pietra, larga 6 caselle. */
 export const GATE: Cell = { x: 45, y: 12 };
+/** Le caselle tra i battenti: si liberano quando la porta si apre. */
+export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
+/** Angolo in basso a sinistra di Bandecus, largo 4 caselle. */
+export const DRAGON: Cell = { x: 46, y: 3 };
 
 /** Rovi che si aprono da un lato solo: `push` è la direzione in cui guarda chi li taglia. */
 export interface Shortcut { id: string; cells: readonly Cell[]; push: Direction }
@@ -70,13 +75,6 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'rovi-frutteto', cells: [{ x: 29, y: 44 }, { x: 29, y: 45 }, { x: 29, y: 46 }, { x: 29, y: 47 }], push: 'right' },
   { id: 'rovi-mulino', cells: [{ x: 66, y: 45 }, { x: 66, y: 46 }, { x: 66, y: 47 }, { x: 66, y: 48 }], push: 'left' },
 ];
-
-/** Porte dei tre capi: si aprono con la tappa 5. */
-export const BOSS_DOORS: Readonly<Record<string, readonly Line[]>> = {
-  '84,9': [['Cartello', 'MASTRO INDACO. Non disturbare: sto cercando il verde giusto.'], ['', 'Da dentro, un mescolio nervoso. La porta è sbarrata.']],
-  '88,42': [['Cartello', 'CONTABILITÀ. Si riceve solo su appuntamento. Gli appuntamenti sono finiti.'], ['', 'Una penna gratta la carta senza fermarsi. La porta è sbarrata.']],
-  '17,3': [['', "Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore."], ['', 'La porta è sbarrata.']],
-};
 
 export const VILLAGE_POSTS: readonly CultistPost[] = [
   { id: 'piazza-novizio', foe: 'novizio', cell: { x: 49, y: 38 }, facing: 'left', level: 3,
@@ -140,9 +138,12 @@ export const LOOT: Readonly<Record<string, Loot>> = {
   '92,15': { coins: 24, text: 'Le paghe dei tintori, mai ritirate. Una busta dice «scusate».' },
   '88,28': { items: { miele: 2 }, text: 'Qualcuno ha nascosto del miele nell\'erba alta e poi ha avuto troppa paura di tornare.' },
   '83,37': { coins: 30, items: { miele: 1 }, text: 'Offerte per Bandecus, voce «varie». Il Contabile se ne accorgerà. Bene.' },
+  '34,2': { items: { infuso: 2, miele: 1 }, text: 'Le provviste di un giardiniere. Il biglietto dice «torno appena la pianta mi lascia».' },
+  '61,2': { items: { infuso: 1, miele: 2 }, text: 'Offerte respinte. Un cartellino di pugno del drago: «Miele. Di nuovo.»' },
 };
 
 export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
+  '45,9': 'SERRA GRANDE. Pericolo: dieci su dieci, undici nei festivi. Si prega di non dare da mangiare alle piante. Nemmeno voi stessi.',
   '46,44': 'PIAZZA DEL POZZO. Pericolo: tre spaventi su dieci. Il mercato del giovedì è sospeso, come il giovedì.',
   '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Indaco, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
   '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
@@ -167,4 +168,14 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   esau: [['Esau', 'Tre incavi, larghi nove centimetri. Le forme sono una goccia, una ruota e una radice.'], ['Esau', 'Quindi servono i tre sigilli, tutti. Con due non si apre.']],
   sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
   ludo: [['Ludo', 'Niente serratura.'], ['Ludo', 'Peccato.']],
+};
+
+/** Alla Porta di Pietra con uno o due sigilli. */
+export const GATE_WAITING = (lit: number): readonly Line[] => [['', lit === 1 ? 'Un incavo è acceso. Gli altri due aspettano, con pazienza minerale.' : 'Due incavi sono accesi. Il terzo sembra quasi impaziente.']];
+/** Con tutti e tre, mentre si apre. */
+export const GATE_OPENING: Record<HeroId, readonly Line[]> = {
+  axel: [['Axel', 'Buonasera. Siamo di nuovo noi.'], ['', 'Questa volta la porta risponde.']],
+  esau: [['Esau', 'Goccia, ruota, radice. Tre su tre.'], ['Esau', 'Adesso si apre. Farà rumore: vi avviso.']],
+  sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta si apre un istante prima che la tocchi. Sigrid ne prende il merito.']],
+  ludo: [['Ludo', 'Tre chiavi.'], ['Ludo', 'Così sì.']],
 };

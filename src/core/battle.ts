@@ -1,5 +1,5 @@
-import type { Enemy } from '../data/creatures';
-import { clearFieldEffects, effectiveness, type Dice, type Fighter, type Move, type StatusKind } from './fighter';
+import type { Enemy, Remark } from '../data/creatures';
+import { clearFieldEffects, effectiveness, type Dice, type Essence, type Fighter, type Move, type StatusKind } from './fighter';
 import { gainXp, type HeroState } from './heroState';
 import type { Rng } from './rng';
 
@@ -32,7 +32,14 @@ export interface FighterView {
   id: string; name: string; level: number; hp: number; maxHp: number; breath: number; maxBreath: number;
   status: StatusKind | undefined; hidden: boolean;
 }
-export interface View { hero: FighterView; enemy: FighterView; active: number }
+export interface EnemyView extends FighterView {
+  essence: Essence | undefined;
+  /** Ciò che serve sapere della meccanica di un capo. */
+  note: string;
+  /** Variante del disegno. */
+  look: 'rovo' | 'ossa' | 'offeso' | undefined;
+}
+export interface View { hero: FighterView; enemy: EnemyView; active: number }
 type EventBody =
   | { type: 'text'; text: string }
   | { type: 'roll'; side: Side; die: number; bonus: number; target: number; outcome: Outcome; text: string }
@@ -43,8 +50,19 @@ export type BattleEvent = EventBody & { view: View };
 
 const STATUS_TURNS: Record<StatusKind, number> = { avvelenato: Infinity, inFiamme: 3, spaventato: 2, avvinghiato: Infinity };
 const STATUS_TEXT: Record<StatusKind, string> = {
-  avvelenato: 'è avvelenato', inFiamme: 'va a fuoco', spaventato: 'ha paura', avvinghiato: 'è avvinghiato',
+  avvelenato: 'ha il veleno in corpo', inFiamme: 'va a fuoco', spaventato: 'ha paura', avvinghiato: 'resta in trappola',
 };
+/** Meccaniche dei capi, tarate in tests/bosses.test.ts. */
+export const DYE_EVERY = 3;
+const DYES: readonly Essence[] = ['miasma', 'rovo', 'ossa'];
+const DYE_TEXT: Partial<Record<Essence, string>> = { miasma: 'verde acido, essenza Miasma', rovo: 'verde bosco, essenza Rovo', ossa: 'avorio, essenza Ossa' };
+/** Danni in più per ogni colpo subito dal Contabile. */
+export const billPerHit = (level: number): number => Math.floor(level / 2);
+/** PF che Suor Gramigna recupera a fine turno. */
+export const rootsHeal = (level: number): number => Math.floor(level * 0.7);
+const BREATH: Dice = [4, 8];
+/** Attacchi normali tra un Soffio di Miasma e l'annuncio del successivo. */
+const BREATH_PAUSE = 2;
 const FUMBLES = [
   'colpisce con decisione il punto sbagliato.',
   'inciampa su un sasso. Era lì da sempre.',
@@ -56,6 +74,15 @@ const viewOf = (f: Fighter): FighterView => ({
   id: f.id, name: f.name, level: f.level, hp: f.hp, maxHp: f.maxHp, breath: f.breath, maxBreath: f.maxBreath,
   status: f.status?.kind, hidden: f.hidden,
 });
+function enemyView(e: Enemy): EnemyView {
+  const left = DYE_EVERY - (e.rounds % DYE_EVERY);
+  const note = {
+    dye: left === 1 ? 'Si ritinge a fine turno' : `Si ritinge tra ${left} turni`, bill: e.bill ? `In conto: +${e.bill} danni` : '',
+    roots: e.rooted ? 'I rovi la curano' : 'Rovi spezzati', dragon: e.inhaling ? 'Trattiene il fiato' : '',
+  }[e.trait as string] ?? '';
+  const look = e.trait === 'dye' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : undefined;
+  return { ...viewOf(e), essence: e.essence, note, look };
+}
 
 export class Battle {
   phase: Phase = 'choose';
@@ -73,7 +100,7 @@ export class Battle {
   }
 
   get hero(): HeroState { return this.party[this.active]!; }
-  view(): View { return { hero: viewOf(this.hero), enemy: viewOf(this.enemy), active: this.active }; }
+  view(): View { return { hero: viewOf(this.hero), enemy: enemyView(this.enemy), active: this.active }; }
 
   /** Motivo per cui l'azione non si può fare, oppure undefined. */
   refusal(action: Action): string | undefined {
@@ -111,9 +138,11 @@ export class Battle {
 
     if (action.type === 'move') {
       const move = this.hero.moves[action.index]!;
+      this.remark(move.hides ? 'hide' : 'move');
       const heroFirst = !move.actsLast && (this.hero.speed === this.enemy.speed ? this.d(20) > 10 : this.hero.speed > this.enemy.speed);
       if (heroFirst) { this.useMove('hero', move); this.enemyTurn(); } else { this.enemyTurn(); this.useMove('hero', move); }
     } else {
+      if (action.type !== 'flee') this.remark(action.type);
       if (action.type === 'item') this.useItem(action.item);
       else if (action.type === 'switch') { clearFieldEffects(this.hero); this.enter(action.index); }
       else if (this.tryFlee()) return this.events;
@@ -168,10 +197,44 @@ export class Battle {
       enemy.powerUp = { amount: 2, turns: Infinity };
       this.say(`${enemy.name} è in preda al fervore: colpisce più forte!`);
     }
+    if (enemy.trait === 'dragon' && this.dragonTurn()) return;
     const special = enemy.special;
     const useSpecial = special && !this.hero.status && this.rng() < 0.4;
     const outcome = this.useMove('enemy', useSpecial ? special : attack);
     if (useSpecial && enemy.trait === 'sermon' && (outcome === 'miss' || outcome === 'fumble')) enemy.lostThread = true;
+  }
+
+  /** Vero se il turno è già speso: ha preso fiato oppure soffiato. */
+  private dragonTurn(): boolean {
+    const dragon = this.enemy;
+    if (!dragon.offended && dragon.hp * 2 < dragon.maxHp) {
+      dragon.offended = true;
+      dragon.moves = [{ ...dragon.moves[0]!, name: 'Artigliata Offesa' }];
+      this.say('Bandecus chiude il libro. «Adesso basta.»');
+    }
+    if (!dragon.offended) return false;
+    if (dragon.inhaling) { this.breathe(); return true; }
+    if (dragon.untilBreath > 0) { dragon.untilBreath -= 1; return false; }
+    dragon.inhaling = true;
+    this.say('Bandecus trattiene il fiato. I vetri tremano: sta per soffiare!');
+    return true;
+  }
+  /** Colpisce sempre: contano solo chi è in campo e se è nascosto. */
+  private breathe(): void {
+    const dragon = this.enemy;
+    dragon.inhaling = false;
+    dragon.untilBreath = BREATH_PAUSE;
+    this.say('Bandecus usa Soffio di Miasma!');
+    const factor = effectiveness('miasma', this.hero.essence);
+    const note = this.hero.hidden ? 'Nascosto: il grosso passa sopra.' : factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '';
+    this.hurt('hero', Math.max(1, Math.round((this.sum(BREATH) + dragon.power) * factor * (this.hero.hidden ? 0.5 : 1))), note);
+  }
+  /** Un commento per ogni tipo di scelta, una volta sola e solo da annoiato. */
+  private remark(kind: Remark): void {
+    const text = this.enemy.remarks[kind];
+    if (!text || this.enemy.offended) return;
+    delete this.enemy.remarks[kind];
+    this.say(`Bandecus: «${text}»`);
   }
 
   private wrongPrayer(): void {
@@ -211,7 +274,9 @@ export class Battle {
       : { crit: 'Colpo critico!', hit: 'Colpito!', miss: 'Mancato!' }[outcome];
     user.hidden = false;
     this.emit({ type: 'roll', side, die, bonus, target: defense, outcome, text });
-    const power = user.power + (user.powerUp?.amount ?? 0);
+    if (side === 'hero' && (outcome === 'crit' || outcome === 'fumble')) this.remark(outcome);
+    const bill = side === 'enemy' ? this.enemy.bill : 0;
+    const power = user.power + (user.powerUp?.amount ?? 0) + bill;
     if (scared && user.status && --user.status.turns <= 0) user.status = undefined;
     if (user.powerUp && --user.powerUp.turns <= 0) user.powerUp = undefined;
 
@@ -224,7 +289,14 @@ export class Battle {
         if (move.bonusVsGrappled && target.status?.kind === 'avvinghiato') rolled += this.sum(move.bonusVsGrappled);
       }
       const factor = effectiveness(move.essence, target.essence);
-      this.hurt(other, Math.max(1, Math.round((rolled + power) * factor * (move.damageFactor ?? 1))), factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '');
+      const entry = side === 'hero' && this.enemy.trait === 'bill' ? billPerHit(this.enemy.level) : 0;
+      this.enemy.bill = side === 'enemy' ? 0 : this.enemy.bill + entry;
+      const notes = [bill && `Il conto è saldato: +${bill}.`, factor > 1 ? 'È molto efficace!' : factor < 1 && 'Fa poco effetto.'].filter(Boolean).join(' ');
+      this.hurt(other, Math.max(1, Math.round((rolled + power) * factor * (move.damageFactor ?? 1))), notes, entry ? 'Lo mette in conto.' : '');
+      if (side === 'hero' && this.enemy.rooted && target.hp > 0 && (outcome === 'crit' || move.inflicts === 'inFiamme')) {
+        this.enemy.rooted = false;
+        this.say(`${outcome === 'crit' ? 'Il colpo spezza i rovi' : 'I rovi prendono fuoco'}: ${target.name} non si cura più.`);
+      }
       if (move.steals && !this.stolen) {
         this.stolen = true;
         const coins = 2 + this.d(6);
@@ -244,7 +316,7 @@ export class Battle {
     const before = target.defenseDown?.amount ?? 0;
     if (move.defenseDown < before) return;
     target.defenseDown = { amount: move.defenseDown, turns: move.defenseDownTurns ?? 3 };
-    if (move.defenseDown > before) this.say(`La Difesa di ${target.name} cala.`);
+    if (move.defenseDown > before) this.say(`${target.name}: la Difesa cala.`);
   }
 
   private inflict(target: Fighter, kind: StatusKind, longer = 0): void {
@@ -253,10 +325,10 @@ export class Battle {
     this.say(`${target.name} ${STATUS_TEXT[kind]}!`);
   }
 
-  private hurt(side: Side, amount: number, note: string): void {
+  private hurt(side: Side, amount: number, note: string, after = ''): void {
     const target = this.fighter(side);
     target.hp = Math.max(0, target.hp - amount);
-    this.emit({ type: 'damage', side, text: `${note ? `${note} ` : ''}${target.name} perde ${amount} PF.` });
+    this.emit({ type: 'damage', side, text: `${note ? `${note} ` : ''}${target.name} perde ${amount} PF.${after && ` ${after}`}` });
   }
 
   private endRound(): void {
@@ -271,6 +343,7 @@ export class Battle {
       if (f.defenseDown && --f.defenseDown.turns <= 0) f.defenseDown = undefined;
     }
     if (this.enemy.hp <= 0) this.win();
+    else this.bossRound();
     if (this.hero.hp <= 0) {
       this.say(`${this.hero.name} è KO!`);
       this.hero.status = undefined;
@@ -285,21 +358,39 @@ export class Battle {
     }
   }
 
+  /** Fine turno dei capi: cure di Suor Gramigna e tinta di Mastro Indaco. */
+  private bossRound(): void {
+    const enemy = this.enemy;
+    enemy.rounds += 1;
+    if (enemy.rooted && enemy.hp < enemy.maxHp) {
+      const healed = Math.min(enemy.maxHp - enemy.hp, rootsHeal(enemy.level));
+      enemy.hp += healed;
+      this.say(`I rovi si richiudono sulle ferite: ${enemy.name} recupera ${healed} PF.`);
+    }
+    if (enemy.trait === 'dye' && enemy.rounds % DYE_EVERY === 0) {
+      const essence = DYES[(DYES.indexOf(enemy.essence!) + 1) % DYES.length]!;
+      enemy.essence = essence;
+      enemy.moves = enemy.moves.map((move) => ({ ...move, essence }));
+      this.say(`${enemy.name} si rovescia addosso un secchio: ${DYE_TEXT[essence]}!`);
+    }
+  }
+
   private win(): void {
     this.phase = 'won';
-    this.say(`${this.enemy.name} è sconfitto!`);
+    this.say(`${this.enemy.name} è al tappeto!`);
     if (this.enemy.poisonOnDeath && this.hero.hp > 0) {
       this.say('Scoppia in una nuvola di spore.');
       this.inflict(this.hero, 'avvelenato');
     }
-    const xp = this.enemy.level * 10 * this.enemy.reward;
+    const { lesson } = this.enemy;
+    const xp = this.enemy.level * 10 * (lesson ?? this.enemy.reward);
     const coins = this.enemy.level * 3 * this.enemy.reward;
     this.bag.coins += coins;
     this.say(`Ottieni ${xp} punti esperienza e ${coins} monete.`);
     this.party.forEach((hero, index) => {
-      if (hero.hp <= 0) return;
-      hero.breath = Math.min(hero.maxBreath, hero.breath + 1);
-      for (const message of gainXp(hero, this.fought.has(index) ? xp : Math.floor(xp / 2))) this.say(message);
+      if (hero.hp > 0) hero.breath = Math.min(hero.maxBreath, hero.breath + 1);
+      else if (!lesson) return;
+      for (const message of gainXp(hero, lesson || this.fought.has(index) ? xp : Math.floor(xp / 2))) this.say(message);
     });
     this.leaveField();
   }

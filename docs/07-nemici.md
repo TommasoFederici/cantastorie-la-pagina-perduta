@@ -49,17 +49,33 @@ Ogni nemico si discosta dalla base secondo il suo profilo.
 
 ## Capi
 
-Combattono anche loro in prima persona. Hanno almeno il doppio dei PF della base: il valore si fissa col simulatore, contro il gruppo intero.
+Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,4 a 4,8 volte la base, fissati col simulatore contro il gruppo intero.
 
 | Capo | Arma | Essenza | Meccanica |
 |---|---|---|---|
-| Mastro Indaco | Pertica da tintore | Miasma | Ogni 3 turni si tinge di nuovo e cambia essenza, annunciandolo |
+| Mastro Indaco | Pertica da tintore | Miasma, poi cambia | Ogni 3 turni si tinge di nuovo e cambia essenza |
 | Il Contabile | Registro di ferro | Ossa | Mette in conto: ogni colpo subito aumenta il suo prossimo danno |
-| Suor Gramigna | Falce e rovi | Rovo | Si cura finché non viene incendiata o colpita da un critico |
+| Suor Gramigna | Falce e rovi | Rovo | Si cura a fine turno finché non viene incendiata o colpita da un critico |
+
+| Capo | Livello | PF | Mira | Potere | Difesa | Velocità | Dado |
+|---|---|---|---|---|---|---|---|
+| Mastro Indaco | 6 | 138 | +5 | 3 | 12 | 5 | 2d6 |
+| | 8 | 175 | +5 | 4 | 12 | 5 | 2d8 |
+| | 10 | 212 | +6 | 5 | 13 | 5 | 3d6 |
+| Il Contabile | 6 | 132 | +5 | 3 | 12 | 3 | 2d6 |
+| | 8 | 167 | +5 | 4 | 12 | 3 | 2d8 |
+| | 10 | 202 | +6 | 5 | 13 | 3 | 3d6 |
+| Suor Gramigna | 6 | 144 | +5 | 3 | 12 | 4 | 2d8 |
+| | 8 | 182 | +5 | 4 | 12 | 4 | 3d6 |
+| | 10 | 221 | +6 | 5 | 13 | 4 | 3d8 |
+
+- **Mastro Indaco** segue sempre lo stesso ciclo: Miasma, Rovo, Ossa, poi da capo. Cambiano sia la difesa sia i suoi attacchi. Il riquadro conta i turni che mancano.
+- **Il Contabile** aggiunge al conto metà del suo livello per ogni colpo subito: +3, +4 o +5. Il primo colpo che mette a segno riscuote tutto e azzera il conto. Se manca, il conto resta.
+- **Suor Gramigna** recupera 4, 5 o 7 PF a turno. Il fuoco di Axel o un critico spezzano i rovi per tutta la battaglia. A volte usa Abbraccio di Rovi, 1d6, che avvinghia.
 
 ## Bandecus
 
-Livello 12, essenza Miasma, due fasi.
+Livello 12, essenza Miasma, due fasi. PF 270, Mira +7, Potere 6, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
 
-1. **Annoiato:** attacchi semplici, commenta le scelte del giocatore.
-2. **Offeso** (sotto metà PF): Soffio di Miasma, annunciato un turno prima. Si può ridurre col cambio giusto o con Nascosto.
+1. **Annoiato:** attacchi semplici. Commenta le scelte del giocatore, una volta per tipo.
+2. **Offeso** (sotto metà PF): chiude il libro e trattiene subito il fiato. Il turno dopo usa il Soffio di Miasma, poi attacca due volte e ricomincia. Danni e difese in [05-combattimento](05-combattimento.md).

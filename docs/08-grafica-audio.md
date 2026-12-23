@@ -7,7 +7,7 @@
 | Risoluzione interna | 240 × 160, ingrandita per multipli interi. Sugli schermi piccoli riempie lo spazio |
 | Tile | 16 × 16 |
 | Personaggi sulla mappa | 16 × 24, 4 direzioni, 3 fotogrammi |
-| Sprite in battaglia | 64 × 64 |
+| Sprite in battaglia | 64 × 64, Bandecus 104 × 92 |
 | Colori | Massimo 16 per sprite |
 
 Sono limiti d'epoca, non uno stile da copiare. Sprite, tileset, riquadri, caratteri e disposizione della battaglia sono disegnati da zero.
@@ -36,17 +36,28 @@ L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si
 - 5 cultisti e 3 capi: mappa e battaglia
 - 7 creature e Bandecus: battaglia
 - Nonna Ortica: mappa
-- Porta di Pietra: 4 stati, da 0 a 3 sigilli
+- Porta di Pietra: 8 combinazioni di incavi accesi, più quella aperta
 - Tileset: terreno, erba alta, canale, rovine, vegetazione, interni, serra
 - Interfaccia: riquadri, carattere con accenti italiani, d20, icone, controlli a schermo
 
 Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia.
 
-Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, la Porta di Pietra nei 4 stati, e gli arredi del villaggio: pozzo, tini, panni stesi, lapidi, alberi da frutto, rovi, acqua, ponte in orizzontale, ruota del mulino.
+Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, la Porta di Pietra, e gli arredi del villaggio: pozzo, tini, panni stesi, lapidi, alberi da frutto, rovi, acqua, ponte in orizzontale, ruota del mulino.
 
-Mancano 3 capi, Bandecus, interni della Serra Grande e icone.
+Fatti nella tappa 5:
 
-Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+- 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Mastro Indaco
+- Bandecus in battaglia, annoiato e offeso, e sulla mappa con il respiro
+- Serra Grande: vetrate, piastrelle, aiuole, offerte, e il suo sfondo di battaglia
+- Porta di Pietra: 8 combinazioni di incavi e la versione aperta
+- 3 sigilli
+- 3 immagini dei finali
+- Interfaccia medievale: pergamena per i testi, quercia per i menu, ferro per la scheda del nemico, ceralacca per stati e pulsanti, d20 d'osso, emblemi delle essenze
+- Due caratteri originali con gli accenti: uno tondo per i testi, uno gotico per titoli e nomi
+
+Manca l'audio.
+
+Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

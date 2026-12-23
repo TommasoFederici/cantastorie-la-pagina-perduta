@@ -54,13 +54,31 @@ Un solo stato negativo alla volta. Nascosto è un vantaggio e non conta.
 | Avvinghiato | Niente cambio né fuga | d20 ≥ 12 a fine turno |
 | Nascosto | Il nemico ha -5 a colpire | Al primo attacco di chi è nascosto |
 
+## Capi
+
+Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro del nemico mostra la sua essenza e a che punto è la meccanica: turni alla prossima tinta, danni in conto, rovi vivi o spezzati, fiato trattenuto.
+
+**Soffio di Miasma.** Non tira per colpire: colpisce sempre chi è in campo, con **4d8 + Potere** di essenza Miasma.
+
+| Chi è in campo | Danno |
+|---|---|
+| Sigrid | ×0,75 |
+| Esau, Axel | ×1 |
+| Ludo | ×1,5 |
+| Chi è Nascosto | Dimezzato, oltre all'essenza |
+
+Il cambio si risolve prima del Soffio, quindi il turno di preavviso basta. Anche Dietro il Muretto arriva in tempo: Ludo è più veloce di Bandecus.
+
 ## Fiato
 
 Le mosse base costano 0, quindi si può sempre agire. Il Fiato si recupera dalla guaritrice, con oggetti, e 1 punto dopo ogni vittoria.
 
 ## Esperienza
 
-Chi ha combattuto riceve l'esperienza piena, gli altri eroi in squadra la metà. Un eroe liberato nel prologo entra al livello di quello scelto.
+Per salire servono **livello × 40** punti. Il livello massimo è 12.
+Ogni nemico vale livello × 10 punti e livello × 3 monete: il doppio per il ragno. I tre capi danno il sestuplo dei punti e il quadruplo delle monete.
+
+Chi ha combattuto riceve l'esperienza piena, gli altri eroi in squadra la metà. Chi è KO non riceve nulla. Fanno eccezione i tre capi: l'esperienza va piena a tutta la squadra, KO compresi, senza rialzare chi è a terra. Un eroe liberato nel prologo entra al livello di quello scelto.
 
 ## Sconfitta
 
@@ -82,11 +100,35 @@ Simulazione del 2026-12-23: un eroe da solo, solo mossa base, senza efficacia, F
 `tests/balance.test.ts` gioca migliaia di battaglie con le regole vere, mosse e stati compresi, contro tutte le creature.
 
 - Il malus di essenza era ×0,5: chi era in svantaggio vinceva fino al 4% delle volte. Portato a ×0,75.
-- Esperienza per salire: livello × 20. Ogni nemico vale livello × 10 punti e livello × 3 monete, il doppio per il ragno.
+- Esperienza per salire: livello × 20, raddoppiata nella tappa 5.
 - Il veleno resta dopo la battaglia, gli altri stati no.
 
 I tre scontri obbligati del prologo sono provati con ognuno dei quattro eroi e la sola mossa base: in `tests/camp.test.ts` devono essere vinti almeno nell'85% dei casi.
 
 Gli oggetti personali sono provati in `tests/relics.test.ts`. In `tests/village.test.ts` un gruppo di quattro, senza oggetti e allo stesso livello del nemico, vince tutti gli scontri fissi del villaggio: a pari livello sono facili.
 
-Restano da simulare i capi. Da controllare nella tappa 6 la crescita: chi combatte sempre in prima fila può arrivare al livello 10 prima dei capi.
+## Tappa 5
+
+`tests/simulator.ts` gioca le battaglie con il gruppo di quattro, con e senza oggetti personali, e segue la crescita lungo la partita. Prova due modi di giocare: sempre la mossa più forte, oppure essenze, cambi e infusi usati bene.
+
+Vittorie su 1000 scontri a pari livello, cioè gruppo allo stesso livello del nemico:
+
+| Scontro | Mossa più forte | Con oggetti | Gioco attento | Con oggetti |
+|---|---|---|---|---|
+| Indaco 6 / 8 / 10 | 93 / 81 / 86% | 98 / 92 / 96% | 100 / 98 / 98% | 100 / 99 / 100% |
+| Contabile 6 / 8 / 10 | 94 / 79 / 90% | 99 / 94 / 98% | 96 / 86 / 93% | 100 / 96 / 98% |
+| Gramigna 6 / 8 / 10 | 85 / 75 / 55% | 95 / 90 / 84% | 99 / 97 / 96% | 100 / 100 / 99% |
+| Bandecus 12, gruppo a 12 | 93% | 98% | 93% | 98% |
+| Bandecus 12, gruppo a 11 | 70% | 88% | 73% | 89% |
+| Bandecus 12, gruppo a 10 | 39% | 71% | 40% | 73% |
+
+Partita di fila con gli oggetti ritrovati, due incontri nell'erba per zona e nessun allenamento in più, giocando sempre la mossa più forte:
+
+| | Primo capo | Secondo | Terzo | Bandecus |
+|---|---|---|---|---|
+| Livello medio del gruppo | 7 | 8 | 9,4 | 11 |
+| Vinti al primo tentativo | 98-100% | 91-96% | 91-92% | 87-91% |
+
+
+- Esperienza per salire portata a livello × 40: con × 20 chi combatteva sempre in prima fila arrivava al livello 10 prima dei capi.
+- Esperienza dei capi piena per tutta la squadra e portata a livello × 60: prima il gruppo arrivava a Bandecus tra i livelli 8 e 9 e vinceva di rado.

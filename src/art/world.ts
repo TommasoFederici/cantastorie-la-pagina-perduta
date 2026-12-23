@@ -47,7 +47,12 @@ function stones(x: number, y: number, size: number, salt: number): { edge: numbe
 }
 
 const FLOORED: ReadonlySet<TileKind> = new Set(['floor', 'cauldron', 'shelf', 'bed', 'lockedDoor']);
-const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor']);
+const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor', 'tile']);
+/** Serra Grande: caselle con le piastrelle, e vicini davanti ai quali le piastrelle non si sgretolano. */
+const PAVED: ReadonlySet<TileKind> = new Set(['tile', 'planter', 'hoard', 'dragon']);
+const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'glass', 'crates', 'path', 'wall']);
+const IRON: Ramp = ['#262331', '#4a4350', '#857a80'];
+const PANE = { deep: '#2f5a62', mid: '#4f8a8c', light: '#7fb9b0', glare: '#c4e8da', hole: '#151a28' };
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
 const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'wheel']);
 const WET: ReadonlySet<TileKind> = new Set(['water', 'wheel']);
@@ -95,6 +100,12 @@ export function drawGround(grid: Grid): Pix {
       }
     }
   }
+
+  // Il giaciglio di Bandecus: attorno le piastrelle si scuriscono e il miasma filtra dalle crepe.
+  const lair = { x1: Infinity, x2: -Infinity, y1: Infinity, y2: -Infinity };
+  for (const t of tiles) if (t.kind === 'dragon') { lair.x1 = Math.min(lair.x1, t.x * 16); lair.x2 = Math.max(lair.x2, t.x * 16 + 16); lair.y1 = Math.min(lair.y1, t.y * 16); lair.y2 = Math.max(lair.y2, t.y * 16 + 16); }
+  const lairX = (lair.x1 + lair.x2) / 2; const lairY = (lair.y1 + lair.y2) / 2;
+  const inLair = (px: number, py: number): boolean => Math.abs(px - lairX) < 97 && Math.abs(py - lairY) < 72;
 
   for (const { x, y, kind } of tiles) {
     const at = (dx: number, dy: number) => grid.at({ x: x + dx, y: y + dy });
@@ -149,6 +160,73 @@ export function drawGround(grid: Grid): Pix {
           }
         }
       }
+      continue;
+    }
+
+    if (kind === 'glass') {
+      const smashed = (pane: number) => noise(x * 4 + pane, y, 101) > 0.82;
+      if (at(0, 1) === 'glass') { // sommità: colmo di ferro e due falde di vetro tra i cordoli
+        r(IRON[0], 0, 0, 16, 16);
+        for (let row = 0; row < 2; row += 1) for (const side of [0, 1]) {
+          const a = side ? 9 : 2; const b = row * 8 + 1;
+          if (smashed(row * 2 + side)) { r(PANE.hole, a, b, 5, 7); r(PANE.light, a, b, 2, 1); r(PANE.light, a, b + 1); r(PANE.mid, a + 3, b + 6, 2, 1); r(PANE.mid, a + 4, b + 5); continue; }
+          r(side ? PANE.deep : PANE.mid, a, b, 5, 7); r(side ? PANE.mid : PANE.light, a, b, 5, 1); r(side ? PANE.mid : PANE.light, a, b, 1, 7);
+          if (noise(x * 4 + side, y * 2 + row, 102) > 0.45) for (let i = 0; i < 3; i += 1) r(side ? PANE.light : PANE.glare, a + 1 + i, b + 5 - i);
+        }
+        r(IRON[1], 7, 0, 2, 16); r(IRON[2], 7, 0, 1, 16);
+        for (const b of [0, 8]) { r(IRON[1], 2, b, 12, 1); r(IRON[2], 6, b, 3, 1); }
+        if (at(-1, 0) !== 'glass') { r('#7d778f', 0, 0, 2, 16); r('#a8a2ba', 0, 0, 1, 16); r('#4a4458', 0, Math.floor(noise(x, y, 103) * 15), 2, 1); }
+        if (at(1, 0) !== 'glass') { r('#6f6a80', 14, 0, 2, 16); r('#423c52', 15, 0, 1, 16); r('#4a4458', 14, Math.floor(noise(x, y, 104) * 15), 2, 1); }
+        if (noise(x, y, 105) > 0.6) for (let i = 0; i < 14; i += 1) { // edera che scavalca il colmo
+          const a = 3 + Math.floor(i * 0.6) + Math.round(Math.sin(i * 1.3 + y) * 1.4); const b = noise(x, y, 106) > 0.5 ? i : 15 - i;
+          r('#2f5238', a - 1, b, 3); if (i % 3 !== 1) r('#4c7a48', a, b, 2); if (i % 4 === 0) r('#8fae4a', a + 1, b);
+        }
+      } else { // facciata: finestre a sesto acuto su un muretto
+        const glow = inLair(ox + 8, oy);
+        r(IRON[0], 0, 0, 16, 12);
+        for (const side of [0, 1]) {
+          const a = side * 8 + (side ? 1 : 2); const w = side ? 7 : 6;
+          if (smashed(side)) {
+            r(PANE.hole, a, 2, w, 10); r(PANE.light, a, 9, 1, 3); r(PANE.mid, a + 1, 10, 1, 2); r(PANE.mid, a + 2, 11); r(PANE.light, a + w - 1, 2, 1, 4); r(PANE.mid, a + w - 2, 2, 1, 2); r(PANE.light, a + w - 1, 10, 1, 2);
+          } else {
+            const c = (from: string) => (glow ? mix(from, '#a8c840', 0.32) : from);
+            r(c(PANE.mid), a, 2, w, 10); r(c(PANE.deep), a, 2, w, 2);
+            for (let i = 0; i < w; i += 1) r(c(PANE.light), a + i, 9 + Math.floor(noise(ox + a + i, y, 107) * 3), 1, 3); // condensa
+            for (let i = 0; i < 4; i += 1) r(c(PANE.glare), a + 1 + i, 7 - i, i < 3 ? 2 : 1, 1);
+            r(IRON[1], a, 8, w, 1);
+          }
+          r(IRON[0], a, 2); r(IRON[0], a + w - 1, 2);
+        }
+        r(IRON[2], 0, 0, 16, 1); r(IRON[1], 0, 1, 16, 1); r(IRON[1], 0, 1, 2, 11); r(IRON[2], 0, 1, 1, 11); r('#7a5048', 0, 5 + Math.floor(noise(x, y, 108) * 5), 1, 2);
+        r('#a8a2ba', 0, 12, 16, 1); r('#6f6a80', 0, 13, 16, 2); r('#423c52', 0, 15, 16, 1); r('#4a4458', x % 2 ? 4 : 10, 13, 1, 2);
+        if (noise(x, y, 109) > 0.52) for (let i = 0; i < 13; i += 1) { // edera
+          const a = 8 + Math.round(noise(x, y, 110) * 5 + Math.sin(i * 0.8 + x) * 1.7);
+          r('#2f5238', a - 1, 1 + i, 3); if (i % 3 !== 2) r('#4c7a48', a - (i % 2), 1 + i, 2); if (i % 3 === 0) r('#8fae4a', a + 1, 1 + i);
+        }
+      }
+      continue;
+    }
+
+    if (PAVED.has(kind) || (kind === 'crates' && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile'))) {
+      each((px, py, a, b) => { // scacchi consumati, che l'erba solleva ai bordi
+        const wear = inset(TILE_EDGE, a, b) + (blotch(px, py, 5, 3) - 0.5) * 5;
+        if (wear < 0.9) return blotch(px, py, 24, 7) > 0.5 ? EARTH.light : EARTH.mid;
+        const tx = px >> 3; const ty = py >> 3; const u = px & 7; const v = py & 7; const fate = noise(tx, ty, 111);
+        const dim = inLair(px, py);
+        if (wear < 2 || (fate > 0.95 && u && v)) return dim ? '#2a2f38' : '#33443f'; // piastrella mancante
+        const crack = stones(px, py, 13, 113).edge < 0.9 && blotch(px, py, 19, 114) > 0.5;
+        if (dim && crack) return blotch(px, py, 15, 115) > 0.42 ? '#7fb03a' : '#46602f';
+        if (u === 7 || v === 7) return blotch(px, py, 11, 112) > 0.64 ? '#4d7050' : dim ? '#272a38' : '#3a4a4a';
+        if (crack) return '#41504e';
+        const pale = (tx + ty) % 2 === 0;
+        const c = pale ? (fate > 0.5 ? '#9ba596' : '#8d988c') : fate > 0.5 ? '#50706c' : '#486462';
+        const lit = v === 0 || u === 0 ? mix(c, '#c8d8c0', 0.16) : c;
+        const moss = blotch(px, py, 11, 112) > 0.74 && noise(px, py >> 1, 116) > 0.4 ? '#4d7a48' : lit;
+        return dim ? mix(moss, '#231c3c', 0.42) : moss;
+      });
+      const find = noise(x, y, 117); const a = 3 + Math.floor(noise(x, y, 118) * 8); const b = 4 + Math.floor(noise(x, y, 119) * 8);
+      if (kind === 'tile' && find > 0.72) { r('#2f5238', a, b, 4, 2); r(find > 0.86 ? '#b08a48' : '#6f9a4c', a, b, 3, 1); r('#4c7a48', a + 3, b - 1); } // foglia
+      else if (kind === 'tile' && find < 0.2) { r(PANE.light, a, b, 2, 1); r(PANE.glare, a + 1, b - 1); r(PANE.mid, a + 4, b + 2, 1, 1); } // schegge
       continue;
     }
 
@@ -294,7 +372,21 @@ export function drawGround(grid: Grid): Pix {
 
   // Ombre a terra e aloni di luce.
   const night = '#171128';
-  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== undefined && !CANAL.has(k); };
+  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'glass' && k !== undefined && !CANAL.has(k); };
+  if (lair.x1 < Infinity) { // letto di monete e coperte, più largo di chi ci dorme
+    const paved = (px: number, py: number) => PAVED.has(grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) })!);
+    tint(p, night, 0.5, lairX, lairY + 5, 53, 25, paved);
+    for (let py = Math.floor(lairY - 24); py < lairY + 28; py += 1) for (let px = Math.floor(lairX - 50); px < lairX + 50; px += 1) {
+      const d = ((px - lairX) / 45) ** 2 + ((py - lairY - 3) / 20) ** 2 + (blotch(px, py, 7, 121) - 0.5) * 0.45;
+      if (!paved(px, py) || d > 1.12) continue;
+      const coin = noise((px + (py % 3)) >> 1, py, 122) + (blotch(px, py, 9, 124) - 0.5) * 0.7;
+      if (d > 0.95) { if (coin > 0.7) p.dot(coin > 0.85 ? '#e0ae48' : '#a8743a', px, py); continue; }
+      const fold = Math.floor((px + Math.round(Math.sin(py / 5) * 3)) / 22);
+      const quilt = blotch(px, py, 18, 123) > 0.5;
+      if (quilt) p.dot(d > 0.88 ? '#3a1c30' : (px + py * 2) % 14 < 2 ? '#c09048' : (px - py) % 7 === 0 ? '#5a2438' : fold % 2 ? '#7a3044' : '#5b3a70', px, py);
+      else p.dot(coin > 0.9 ? '#fbe9a0' : coin > 0.62 ? '#e0ae48' : coin > 0.3 ? '#b8813a' : '#7a5230', px, py);
+    }
+  }
   for (const { x, y, kind } of tiles) {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
     if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
@@ -302,6 +394,21 @@ export function drawGround(grid: Grid): Pix {
     else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
     else if (kind === 'palisade') for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     else if (kind === 'wall' && grid.at({ x, y: y + 1 }) !== 'wall' && !indoor.has(id(x, y + 1))) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
+    if (kind === 'glass') { // i vetri bucano l'ombra: riquadri di luce a terra
+      const below = grid.at({ x, y: y + 1 }); const ox = x * 16; const oy = y * 16 + 16;
+      const shade = (px: number, py: number, to: string, t: number) => { const c = p.get(px, py); if (c && outside(px, py)) p.dot(mix(c, to, t), px, py); };
+      if (below !== 'glass' && below !== 'wall') {
+        for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) shade(ox + a, oy + b, night, 0.4);
+        const beam = inLair(ox + 8, oy - 16) ? '#b4d860' : '#b8ecd8';
+        for (let b = 4; b < 14; b += 1) for (let a = 0; a < 14; a += 1) if (a % 8 < 5 && b !== 8) shade(ox + a + 2 + (b >> 1), oy + b, beam, b < 8 ? 0.24 : 0.15);
+      }
+      if (below === 'glass' && !['glass', 'tree'].includes(grid.at({ x: x + 1, y })!)) for (let b = 0; b < 16; b += 1) for (let a = 0; a < 3; a += 1) shade(ox + 16 + a, oy - 16 + b, night, 0.36);
+    }
+    if (kind === 'planter' || kind === 'hoard') {
+      for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c && outside(x * 16 + a, y * 16 + 16 + b)) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
+      // Le teste dell'aiuola: la figura non conosce i vicini, il terreno sì.
+      if (kind === 'planter') for (const [side, a] of [[-1, -1], [1, 16]] as const) { const k = grid.at({ x: x + side, y }); if (k !== 'planter' && k !== 'glass') p.rect(INK, x * 16 + a, y * 16 + 5, 1, 11); }
+    }
     if (kind === 'fire') { tint(p, CANDLE, 0.12, cx, cy - 2, 40, 27, (a, b) => (a + b) % 2 === 0); tint(p, CANDLE, 0.12, cx, cy - 2, 29, 19); tint(p, CANDLE, 0.16, cx, cy - 2, 17, 11); tint(p, '#1b1430', 0.6, cx, cy, 8, 4); }
     const room = indoor.get(id(x, y + 1));
     const roomOnly = (px: number, py: number) => indoor.get(id(Math.floor(px / 16), Math.floor(py / 16))) === room;
@@ -320,7 +427,7 @@ export function createGround(scene: Phaser.Scene, key: string, grid: Grid): void
 /** Oggetti in piedi: ancorati alla base della casella, in ordine di profondità. */
 export const PROPS: Partial<Record<TileKind, { key: string; dx?: number; frames?: number }>> = {
   vat: { key: 'vat', frames: 3 }, cloth: { key: 'cloth', frames: 3 }, grave: { key: 'grave', frames: 4 }, fruitTree: { key: 'fruit-tree', frames: 2 },
-  bramble: { key: 'bramble' }, wheel: { key: 'wheel' },
+  bramble: { key: 'bramble' }, wheel: { key: 'wheel' }, planter: { key: 'planter', frames: 3 }, hoard: { key: 'hoard', frames: 3 },
   tree: { key: 'tree', frames: 3 }, tallGrass: { key: 'grass', frames: 3 }, sign: { key: 'sign' }, palisade: { key: 'palisade' }, barrier: { key: 'barrier' },
   tent: { key: 'tent', dx: 8 }, fire: { key: 'fire', frames: 2 }, crates: { key: 'crates' }, cauldron: { key: 'cauldron' }, shelf: { key: 'shelf' }, bed: { key: 'bed' }, lockedDoor: { key: 'door' },
 };
@@ -374,6 +481,51 @@ const fire = (f: number): Pix => {
   p.outline();
   p.dot('#f2a541', f ? 4 : 12, f ? 4 : 2).dot('#f47a58', f ? 11 : 4, f ? 1 : 5);
   return p;
+};
+
+/** Aiuola di pietra larga quanto la casella: in fila diventa una sola. */
+const planter = (kind: number): Pix => {
+  const p = new Pix(16, 30);
+  const stem: Ramp = ['#25453a', '#3f7046', '#78a24c'];
+  if (kind === 0) { // ascidi: brocche a strisce col coperchio
+    for (const [x, y, h] of [[4, 6, 9], [11, 10, 7]] as const) {
+      p.limb(stem, [[x + 3, 20], [x + 2, y + h]], 2).poly('#6f8f3c', [[x - 2, y], [x + 3, y], [x + 2, y + h], [x - 1, y + h]]).rect('#a8c050', x - 1, y + 1, 1, h - 2).line('#8a3048', [[x + 1, y + 2], [x + 1, y + h - 2]]);
+      p.ellipse('#d06a78', x, y, 3, 1.4).ellipse('#3a1428', x, y, 1.8, 0.8).line('#8a3048', [[x + 3, y - 1], [x, y - 4], [x - 2, y - 4]], 2).dot('#e898a0', x - 1, y - 4);
+    }
+  } else if (kind === 1) { // pigliamosche: una bocca sola, molto aperta
+    p.limb(stem, [[8, 20], [10, 15], [8, 10]], 3);
+    p.poly('#4c8a48', [[1, 8], [3, 3], [9, 1], [14, 4], [14, 7], [8, 8], [14, 11], [9, 14], [3, 12]]).poly('#c8405a', [[4, 8], [6, 4], [13, 5], [7, 8], [12, 11], [6, 11]]).line('#90c060', [[2, 6], [4, 3], [9, 1]]);
+    for (const [x, y] of [[7, 5], [9, 5], [11, 6], [13, 6], [8, 10], [10, 10], [12, 11]] as const) p.dot('#f1e8d6', x, y);
+    p.dot('#7a2038', 5, 8).dot('#fbe9a0', 6, 3).line('#4c7a48', [[3, 20], [2, 16]], 2).dot('#90c060', 2, 15);
+  } else { // rampicante a ricciolo con campanule
+    p.limb(stem, [[5, 20], [4, 14], [7, 9], [12, 7], [13, 3], [9, 2], [8, 5]], 2.6).limb(stem, [[10, 20], [12, 16], [11, 13]], 2);
+    for (const [x, y] of [[2, 12], [6, 13], [10, 9], [13, 12]] as const) p.ellipse('#3f7046', x, y, 2.2, 1.4).dot('#8fb850', x - 1, y - 1);
+    for (const [x, y] of [[3, 7], [13, 16]] as const) p.ellipse('#7a4a94', x, y, 2, 2).dot('#c89ae0', x - 1, y - 1).dot('#f2d9a0', x, y + 1);
+  }
+  // Fogliame basso che passa da una casella all'altra
+  for (let x = 0; x < 16; x += 1) { const h = 2 + Math.floor(noise(x, kind, 131) * 4); p.rect('#25453a', x, 21 - h, 1, h).dot(x % 3 ? '#3f7046' : '#78a24c', x, 21 - h); }
+  p.outline().rect('#a8a2ba', 0, 20, 16, 1).rect('#8f89a2', 0, 21, 16, 1).rect('#3a3448', 0, 22, 16, 1).rect('#6f6a80', 0, 23, 16, 6).rect('#7d778f', 0, 23, 16, 1).rect('#423c52', 0, 28, 16, 1).rect(INK, 0, 29, 16, 1);
+  p.rect('#4a4458', kind * 5 + 2, 24, 1, 4).rect('#4d7a48', 12 - kind * 4, 20, 3, 3).rect('#35553f', 13 - kind * 4, 23, 1, 3).dot('#8fae4a', 12 - kind * 4, 20);
+  return p;
+};
+/** Offerte per il drago, ammucchiate senza catalogarle. */
+const hoard = (kind: number): Pix => {
+  const p = new Pix(20, 26); const gold: Ramp = ['#8a5a30', '#d0983f', '#fbe9a0'];
+  const candle = (x: number, y: number) => p.rect('#f1e8d6', x, y, 2, 4).rect('#c4b498', x + 1, y + 1, 1, 3).rect(CANDLE, x, y - 3, 2, 2).dot('#fbe9a0', x, y - 2);
+  const cheese = (x: number, y: number) => p.poly('#e0b850', [[x, y + 3], [x + 8, y], [x + 9, y + 3], [x + 9, y + 7], [x, y + 7]]).poly('#f6dc88', [[x, y + 3], [x + 8, y], [x + 9, y + 3]]).rect('#a87a34', x, y + 6, 9, 1).dot('#a87a34', x + 3, y + 5).rect('#a87a34', x + 6, y + 4, 2, 1);
+  if (kind === 0) { // candelabro a tre bracci
+    p.rect(gold[1], 9, 7, 2, 12).rect(gold[2], 9, 7, 1, 11).line(gold[1], [[4, 8], [5, 11], [10, 12], [15, 11], [16, 8]], 2).line(gold[2], [[4, 9], [6, 11]]);
+    candle(3, 4); candle(9, 3); candle(15, 4);
+  } else if (kind === 1) { // libri contabili e una forma di formaggio
+    for (const [x, y, w, c, l] of [[3, 14, 13, '#5b3a70', '#8a65a4'], [5, 11, 11, '#84303f', '#b85a60'], [3, 8, 12, '#2f5a62', '#5f9a98']] as const) p.rect(c, x, y, w, 3).rect(l, x, y, w, 1).rect('#e8dcc0', x + w - 2, y + 1, 2, 1).rect('#d0983f', x + 2, y, 1, 3);
+    cheese(5, 1);
+  } else { // secchio verde, pieno di monete
+    p.line('#98a3b8', [[4, 8], [6, 3], [13, 3], [15, 8]]).poly('#3f8a48', [[3, 8], [17, 8], [15, 20], [5, 20]]).poly('#78c060', [[4, 8], [7, 8], [8, 20], [6, 20]]).poly('#28583a', [[14, 8], [17, 8], [15, 20], [13, 20]]).rect('#98a3b8', 4, 12, 12, 1).ellipse('#28583a', 9.5, 8, 6.6, 2).ellipse(gold[1], 9.5, 7, 5, 2).rect(gold[2], 7, 6, 3, 1).rect(gold[0], 11, 7, 2, 1);
+  }
+  for (const [x, y, rx, ry] of [[10, 22, 9, 3], [5, 20, 4, 3], [15, 20, 4, 2.6]] as const) p.ellipse(gold[0], x, y, rx, ry);
+  for (let i = 0; i < 26; i += 1) { const x = 1 + Math.floor(noise(i, kind, 141) * 16); const y = 18 + Math.floor(noise(i, kind, 142) * 7); if (p.get(x, y) && p.get(x + 1, y)) p.rect(gold[1], x, y, 2, 1).dot(gold[2], x, y); }
+  if (kind === 2) p.ellipse('#e0b850', 4, 20, 3, 2.4).ellipse('#f6dc88', 4, 19, 2.6, 1.2);
+  return p.outline();
 };
 
 export function drawProps(): Record<string, Pix[]> {
@@ -465,14 +617,26 @@ export function drawProps(): Record<string, Pix[]> {
   well.rect(WOOD[1], 4, 8, 3, 15).rect(WOOD[2], 4, 8, 1, 15).rect(WOOD[1], 27, 8, 3, 15).rect(WOOD[0], 29, 8, 1, 15).rect(WOOD[0], 6, 11, 22, 2).line('#b8a070', [[17, 12], [17, 21]]);
   well.poly('#5a2c3c', [[1, 9], [8, 1], [26, 1], [33, 9]]).poly('#84404c', [[1, 9], [8, 1], [16, 1], [11, 9]]).line('#a8606a', [[8, 2], [25, 2]]).line('#3c1c2c', [[1, 9], [32, 9]]);
   out.well = [well.outline()];
-  out.gate = [0, 1, 2, 3].map(gate);
+  out.planter = [planter(0), planter(1), planter(2)];
+  out.hoard = [hoard(0), hoard(1), hoard(2)];
+  out.gate = [0, 1, 2, 3, 4, 5, 6, 7].map((mask) => gate(mask)).concat(gate(7, true));
   out.alert = [new Pix(10, 13).ellipse('#f1e8d6', 5, 5, 4, 5).rect('#c8402f', 4, 2, 2, 4).rect('#c8402f', 4, 7, 2, 2).rect('#f1e8d6', 4, 10, 2, 2).outline()];
   out.sleep = [new Pix(12, 12).rect('#a9c8e0', 1, 5, 4, 1).rect('#a9c8e0', 3, 6).rect('#a9c8e0', 2, 7).rect('#a9c8e0', 1, 8, 4, 1).rect('#f1e8d6', 6, 1, 5, 1).rect('#f1e8d6', 9, 2).rect('#f1e8d6', 8, 3).rect('#f1e8d6', 7, 4).rect('#f1e8d6', 6, 5, 5, 1)];
   return out;
 }
 
-/** Porta di Pietra, 6 caselle: due battenti e tre incavi, accesi da sinistra in base ai sigilli. */
-function gate(seals: number): Pix {
+/** Goccia, ruota, radice: luce e alone, uguali negli incavi e sui sigilli. */
+const SEALS = [['#7ee0c0', '#2f8a78'], ['#fbe9a0', '#d0983f'], ['#c8f070', '#5f8f34']] as const;
+/** Il segno di un sigillo; `k` lo rimpicciolisce. */
+function emblem(p: Pix, i: number, c: string, cx: number, cy: number, k = 1): void {
+  const at = (dx: number, dy: number): readonly [number, number] => [cx + dx * k, cy + dy * k];
+  if (i === 0) p.poly(c, [at(0, -5), at(4, 1), at(2, 4), at(-2, 4), at(-4, 1)]);
+  else if (i === 1) { for (let n = 0; n < 8; n += 1) p.line(c, [[cx, cy], at(Math.cos(n * Math.PI / 4) * 5, Math.sin(n * Math.PI / 4) * 5)]); p.ellipse(c, cx, cy, 3.4 * k, 3.4 * k).dot('#2a2438', cx, cy); }
+  else p.line(c, [at(0, -5), at(0, 0), at(-4, 4)]).line(c, [at(0, 0), at(4, 4)]).line(c, [at(0, -1), at(1, 5)]).line(c, [at(0, -3), at(3, -1)]);
+}
+
+/** Porta di Pietra, 6 caselle: due battenti e tre incavi (bit 0 goccia, 1 ruota, 2 radice). Aperta, il varco è trasparente. */
+function gate(mask: number, open = false): Pix {
   const w = 104; const h = 84; const p = new Pix(w, h);
   const rock = (x: number, y: number): string => { const s = stones(x, y, 9, 71); return s.edge < 1.2 ? '#3a3448' : s.dy < -2 ? '#8f89a2' : s.id > 0.5 ? '#6f6a80' : '#625c73'; };
   // Arco di roccia, più largo dei battenti
@@ -496,30 +660,43 @@ function gate(seals: number): Pix {
     p.line('#2f293e', [[X(4), 56], [X(20), 55], [X(33), 60]], 2).line('#7fb03a', [[X(6), 55], [X(19), 54]]);
     for (const y of [48, 78]) p.rect('#98a3b8', s < 0 ? 14 : 78, y, 12, 1).rect('#5b6478', s < 0 ? 14 : 78, y + 1, 12, 2);
   }
-  // Incavi: goccia, ruota, radice
-  ([[32, '#7ee0c0', '#2f8a78'], [52, '#fbe9a0', '#d0983f'], [72, '#c8f070', '#5f8f34']] as const).forEach(([cx, light, glow], i) => {
-    const lit = i < seals; const cy = 36;
-    p.ellipse('#8f89a2', cx, cy, 8.4, 8.4).ellipse('#2a2438', cx, cy, 7.2, 7.2);
-    if (lit) p.ellipse(glow, cx, cy, 6.4, 6.4);
-    const c = lit ? light : '#57506a';
-    if (i === 0) p.poly(c, [[cx, cy - 5], [cx + 4, cy + 1], [cx + 2, cy + 4], [cx - 2, cy + 4], [cx - 4, cy + 1]]);
-    else if (i === 1) { for (let k = 0; k < 8; k += 1) p.line(c, [[cx, cy], [cx + Math.cos(k * Math.PI / 4) * 5, cy + Math.sin(k * Math.PI / 4) * 5]]); p.ellipse(c, cx, cy, 3.4, 3.4).dot('#2a2438', cx, cy); }
-    else p.line(c, [[cx, cy - 5], [cx, cy], [cx - 4, cy + 4]]).line(c, [[cx, cy], [cx + 4, cy + 4]]).line(c, [[cx, cy - 1], [cx + 1, cy + 5]]).line(c, [[cx, cy - 3], [cx + 3, cy - 1]]);
-  });
+  // Incavi: a porta aperta stanno sull'arco, più piccoli
+  const socket = (i: number, cx: number, cy: number, k: number): void => {
+    const [light, glow] = SEALS[i]!; const lit = (mask >> i) % 2 === 1;
+    if (lit) { tint(p, glow, 0.3, cx, cy, 15 * k, 15 * k); tint(p, glow, 0.4, cx, cy, 11.5 * k, 11.5 * k); }
+    p.ellipse(lit ? light : '#8f89a2', cx, cy, 8.4 * k, 8.4 * k).ellipse('#2a2438', cx, cy, 7.2 * k, 7.2 * k);
+    if (lit) p.ellipse(glow, cx, cy, 6.4 * k, 6.4 * k);
+    emblem(p, i, lit ? light : '#57506a', cx, cy, k);
+    if (lit && i !== 1) p.dot('#ffffff', cx, cy - 2 * k);
+  };
+  if (!open) [32, 52, 72].forEach((cx, i) => socket(i, cx, 36, 1));
   // Edera sull'arco
   for (let i = 0; i < 16; i += 1) { const x = 3 + noise(i, 74) * 98; const y = 6 + Math.abs(x - 52) * 0.3 + noise(i, 75) * 8; p.line('#35553f', [[x, y], [x + 1, y + 5 + noise(i, 76) * 6]]).dot('#6f9a4c', x + 1, y + 2).dot('#4d7a48', x - 1, y + 4); }
-  return p.outline();
+  if (!open) return p.outline();
+  // Un pixel in più per lato: lo riempie il contorno, e il varco resta di 64.
+  const hole = (x: number, y: number) => x >= 19 && x < 85 && inside(x, y - 2, 0);
+  for (const s of [-1, 1]) { // battenti ruotati verso l'interno, visti di taglio
+    const a = s < 0 ? 14 : 85;
+    p.rect('#1b1430', a, 28, 5, h).rect('#57506a', a + (s < 0 ? 1 : 0), 30, 4, h).rect('#8f89a2', s < 0 ? 18 : 85, 30, 1, h);
+    for (const y of [48, 78]) p.rect('#98a3b8', a, y, 5, 1).rect('#5b6478', a, y + 1, 5, 2);
+  }
+  ([[25, 13], [52, 8], [79, 13]] as const).forEach(([cx, cy], i) => socket(i, cx, cy, 0.8));
+  const out = new Pix(w, h);
+  p.each((c, x, y) => { if (!hole(x, y)) out.dot(c, x, y); });
+  return out.outline();
 }
+
+/** Contorno, alone e scintille di ciò che si raccoglie. */
+const halo = (glow: string, light: string, draw: (p: Pix) => void): Pix => {
+  const p = new Pix(24, 28); draw(p); p.outline();
+  const shape = new Pix(24, 28); p.each((c, x, y) => shape.dot(c, x, y));
+  shape.outline(glow).each((c, x, y) => { if (!p.get(x, y)) p.dot(c, x, y); });
+  for (const [x, y] of [[2, 5], [21, 9], [4, 20], [19, 2]] as const) p.dot(light, x, y);
+  return p;
+};
 
 /** Gli oggetti personali come si trovano nel villaggio, con un alone di luce. */
 export function drawRelics(): Record<HeroId, Pix> {
-  const halo = (glow: string, light: string, draw: (p: Pix) => void): Pix => {
-    const p = new Pix(24, 28); draw(p); p.outline();
-    const shape = new Pix(24, 28); p.each((c, x, y) => shape.dot(c, x, y));
-    shape.outline(glow).each((c, x, y) => { if (!p.get(x, y)) p.dot(c, x, y); });
-    for (const [x, y] of [[2, 5], [21, 9], [4, 20], [19, 2]] as const) p.dot(light, x, y);
-    return p;
-  };
   return {
     ludo: halo('#5b9ad0', '#d8f0ff', (p) => p.line('#c98a4a', [[7, 3], [14, 6], [17, 14], [14, 22], [7, 25]], 2.4).line('#80594a', [[16, 11], [16, 17]], 2.4).line('#d8f0ff', [[7, 4], [7, 24]]).line('#9ad0f0', [[4, 14], [20, 14]]).rect('#ffffff', 19, 13, 2, 3)),
     axel: halo('#c8402f', '#f2a541', (p) => p.limb(['#1b1420', '#3a2b34', '#6a5058'], [[12, 26], [11, 18], [13, 11]], 3).line('#3a2b34', [[13, 11], [9, 7]], 2).line('#3a2b34', [[13, 11], [16, 7]], 2).ellipse('#c8402f', 12.5, 6, 3.6, 4).ellipse('#f2a541', 12.5, 6.4, 2.4, 3).ellipse('#fbe9a0', 12.5, 7, 1.2, 1.6)),
@@ -528,9 +705,24 @@ export function drawRelics(): Record<HeroId, Pix> {
   };
 }
 
+/** I tre sigilli di pietra, con i colori degli incavi accesi. */
+export function drawSeals(): Record<'indaco' | 'contabile' | 'gramigna', Pix> {
+  const seal = (i: number): Pix => {
+    const [light, glow] = SEALS[i]!;
+    return halo(glow, light, (p) => {
+      p.ellipse('#4f495f', 12, 15, 8.4, 8.4).ellipse('#7d778f', 12, 13, 8.4, 8.4).ellipse('#a8a2ba', 11.6, 12.6, 7.8, 7.8).ellipse('#2a2438', 12, 13, 6.8, 6.8).ellipse(glow, 12, 13, 6.2, 6.2);
+      emblem(p, i, light, 12, 13);
+      p.line('#4f495f', [[18, 18], [17, 21]]).rect('#d8d4e4', 6, 7, 2, 1);
+      if (i !== 1) p.dot('#ffffff', 12, 11);
+    });
+  };
+  return { indaco: seal(0), contabile: seal(1), gramigna: seal(2) };
+}
+
 export function createWorldArt(scene: Phaser.Scene): void {
   for (const [key, frames] of Object.entries(drawProps())) addTexture(scene, key, frames);
   for (const [id, relic] of Object.entries(drawRelics())) addTexture(scene, `relic-${id}`, [relic]);
+  for (const [id, seal] of Object.entries(drawSeals())) addTexture(scene, `seal-${id}`, [seal]);
 }
 
 /** Penombra a gradini con la luce della lanterna al centro. */

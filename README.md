@@ -8,7 +8,7 @@ Un villaggio in rovina, un culto che venera un drago, quattro eroi e tre sigilli
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 4. Dopo il prologo si esplora il villaggio di Rovoscuro e si recuperano i quattro oggetti personali. La Porta di Pietra si vede ma resta chiusa: capi, sigilli e finali sono della tappa 5.
+**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, Serra Grande, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
 
 ## Avvio
 
@@ -21,7 +21,7 @@ npm run dev
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo. Su telefono compaiono i controlli a schermo.
 
-Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
+Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
 
 ## Documenti
 

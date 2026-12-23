@@ -1,21 +1,24 @@
 import type * as Phaser from 'phaser';
 import type { Direction } from '../core/grid';
+import type { BossId } from '../data/bosses';
 import type { CultistId } from '../data/cultists';
 import type { HeroId } from '../data/heroes';
 import { addTexture, INK, Pix, type Ramp } from './pixels';
 
-export type WalkerId = HeroId | CultistId | 'ortica';
+export type WalkerId = HeroId | CultistId | BossId | 'ortica';
 type View = 'front' | 'side' | 'back';
 /**
  * Testa disegnata a caratteri, 14 colonne per riga (la tela ne ha 16, col contorno).
  * s/S pelle, e occhi, i/h/H capelli o cappuccio chiaro, medio, scuro, p/o/O veste,
- * t bordo, X/g corna e anello, x dettaglio, b sopracciglia, m bocca.
+ * t bordo, X/g corna e anello, x dettaglio, b sopracciglia, m bocca, w bianco (bende, lenti, piuma).
  */
 type Head = readonly string[];
 interface Look {
   skin: Ramp; hair: Ramp; outfit: Ramp; trim: string;
   front: Head; side: Head; back: Head;
-  eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; belt?: string; fur?: Ramp;
+  eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; belt?: string; fur?: Ramp; boots?: Ramp; cuffs?: string;
+  /** Più stretto di un pixel per lato, e con le braccia ferme quando cammina. */
+  slim?: boolean;
   /** Righe della testa che stanno davanti al corpo (barba, ciocche). */
   gear: (p: Pix, view: View, y: number, step: number) => void;
 }
@@ -25,6 +28,9 @@ const STEEL = ['#7d88a0', '#dfe6f0'] as const;
 const STICK = '#94694c';
 const HORN = '#7a6c92';
 const MOUTH = '#43202c';
+const LINEN = '#ece6ee';
+const APRON = ['#b9b47e', '#ece6bc'] as const;
+const DYE = ['#4c7d1e', '#c4f03c'] as const;
 
 /** Asta impugnata: davanti a destra, di spalle a sinistra, di profilo davanti al corpo. */
 const poleX = (view: View): number => (view === 'front' ? 14 : view === 'back' ? 1 : 2);
@@ -145,6 +151,42 @@ const LOOKS: Record<WalkerId, Look> = {
       if (view !== 'back') p.rect(STICK, x, y + 3, 1, 8).dot(STICK, x + (view === 'front' ? -1 : 1), y + 2);
     },
   },
+  indaco: {
+    skin: ['#8fb83e', '#c0e060', '#e2f89c'], hair: ['#36541a', '#527c22', '#7ea834'], outfit: ['#66882e', '#8cb23e', '#b4d660'], trim: '#ece6bc', pants: ['#4a6a1c', '#66882e', '#8cb23e'], boots: ['#3a5418', '#5a7c26', '#8cb23e'], belt: APRON[0],
+    front: ['..iiih........', '.iihhihhhh....', '.ihhHhhihhhH..', '.hhHihhhihhhH.', '..HHhihhhhHH..', '..HsHHssHSHH..', '..Hssessess...', '..HssessesS...', '..bsssbbsssb..', '...bbbssbbb...', '....sssSSS....'],
+    side: ['.iiih.........', 'iihhihhhh.....', 'ihhHhhihhhhH..', '.hHihhhihhhhH.', '..HHhihhhhHH..', '...ssssshhH...', '...sesssShH...', '..ssesssSH....', '.bsbbbssSS....', '..bbsssS......', '....ssSS......'],
+    back: ['.........iii..', '.....hhihhhii.', '...hhhihhHhhi.', '..hhhihhhihHh.', '..hihhhhihHH..', '..hihhhihhHH..', '...hhhhihHH...', '..shhhhhhHHS..', '...shhhhHHS...', '....sssSSS....'],
+    gear: (p, view, y, step) => { // pertica zuppa di tinta, che gocciola a ogni passo
+      const x = poleX(view); const inner = view === 'front' ? -1 : 1;
+      p.rect(STICK, x, y - 4, 1, 16).rect(DYE[1], x, y - 9, 1, 6).rect(DYE[1], x + inner, y - 8, 1, 3 + step).rect(DYE[0], x, y - 5, 1, 2);
+      p.dot(DYE[1], x, y - 1 + step).dot(DYE[1], x, y + 4 + step);
+      if (view === 'front') p.dot(DYE[1], x + inner, y + 9 + step);
+    },
+  },
+  contabile: {
+    skin: ['#94706c', '#caa492', '#e8ccb8'], hair: ['#2c2c3a', '#4c4c5e', '#e8ccb8'], outfit: ['#22263a', '#3a4058', '#5a6280'], trim: '#e0ae48', detail: '#b8d4e4', pants: ['#181a28', '#2a2e42', '#3a4058'], slim: true, cuffs: '#f1e8d6',
+    front: ['............w.', '.....ssss...w.', '....siissS.w..', '...sissssSSw..', '..hssssssSwH..', '..tttttttttt..', '..hhssssssHH..', '..hxexssxexH..', '...xxxSSxxx...', '....sssssS....', '.....sSSS.....'],
+    side: ['...........w..', '.....ssss..w..', '....siissS.w..', '....issssSw...', '....sssshhwH..', '.tttttshwhH...', '....sssshhhH..', '...xexSShhH...', '..sxxxsShhH...', '....ssssSS....', '.....sSS......'],
+    back: ['.w............', '.w...ssss.....', '..w.siissS....', '..wsisssSS....', '..hwssssSSH...', '..hhhhhhhHH...', '...hihhhhhH...', '...shhhhhHS...', '....hhhhHH....', '.....sSSS.....'],
+    gear: (p, view, y) => { // registro di ferro sotto il braccio
+      const x = view === 'front' ? 9 : view === 'back' ? 1 : 4;
+      p.rect('#5c6680', x, y + 2, 6, 7).rect('#96a2ba', x, y + 2, 6, 1).rect('#96a2ba', x, y + 2, 1, 7).rect('#f1e8d6', x + 1, y + 8, 5, 1);
+      p.rect('#e0ae48', x + 2, y + 4, 2, 2);
+      if (view === 'front') p.rect('#f1e8d6', 11, y + 6, 2, 1).rect('#d6c6bc', 11, y + 7, 2, 1);
+      if (view === 'side') p.rect('#3a4058', 8, y + 2, 2, 3).rect('#f1e8d6', 7, y + 5, 2, 1).rect('#d6c6bc', 6, y + 5, 1, 2);
+    },
+  },
+  gramigna: {
+    skin: PALE, hair: ['#15101f', '#2a2138', '#4a3e5c'], outfit: ['#15101f', '#2a2138', '#4a3e5c'], trim: '#6f8a3a', detail: '#d0405a', robe: true,
+    front: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..txttxttxtt..', '..hwwwwwwwwH..', '..hwSSSSSSwH..', '..hwsesseswH..', '..hwsesseswH..', '..hwssmmsSwH..', '..hhwssSSwHH..', '..hh.wwww.HH..', '.hhh......HHH.', '.tx........xt.'],
+    side: ['..............', '..............', '.....hhhhh....', '....hiihhhH...', '...txttxttxt..', '...wwwwhhhhH..', '...SSSwwhhhH..', '...seswwhhHH..', '..ssesswhhHHH.', '...mssSwhhHHH.', '....sSwwhhhHH.', '.....wwhhhhHH.', '........hhhHH.', '........xttxt.'],
+    back: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..ttxttxttxt..', '..hihhhhhhHH..', '..hihhhhhhHH..', '..hihhhihhHH..', '..hhhhhihhHH..', '..hhhhhihhHH..', '..hihhhhhhHH..', '..hihhhhhHHH..', '.hhihhhhhHHHH.', '.txttxttxttxt.'],
+    gear: (p, view, y) => { // falce: la lama fa un arco sopra il velo
+      const x = poleX(view); const at = (n: number) => (view === 'front' ? x - n : x + n);
+      p.rect(STICK, x, y - 8, 1, 20);
+      p.line(STEEL[0], [[at(0), y - 8], [at(9), y - 8], [at(11), y - 7]]).line(STEEL[1], [[at(1), y - 9], [at(9), y - 9], [at(11), y - 8], [at(12), y - 7], [at(12), y - 5]]);
+    },
+  },
 };
 
 const DIRS: readonly Direction[] = ['down', 'left', 'right', 'up'];
@@ -158,20 +200,21 @@ const HEAD = 9; // righe tra la cima della testa e le spalle
 function head(p: Pix, look: Look, rows: Head, x0: number, y0: number, from = 0, to = rows.length): void {
   const inks: Record<string, string> = {
     s: look.skin[1], S: look.skin[0], e: look.eye ?? '#1b1430', i: look.hair[2], h: look.hair[1], H: look.hair[0],
-    p: look.outfit[2], o: look.outfit[1], O: look.outfit[0], t: look.trim, X: HORN, g: '#e0ae48', x: look.detail ?? look.trim, b: look.hair[0], m: MOUTH,
+    p: look.outfit[2], o: look.outfit[1], O: look.outfit[0], t: look.trim, X: HORN, g: '#e0ae48', x: look.detail ?? look.trim, b: look.hair[0], m: MOUTH, w: LINEN,
   };
   for (let y = from; y < Math.min(to, rows.length); y += 1) [...rows[y]!].forEach((c, x) => { if (inks[c]) p.dot(inks[c]!, x0 + x, y0 + y); });
 }
 
 function legs(p: Pix, look: Look, side: boolean, top: number, step: number): void {
   const [pd, pm] = look.pants ?? look.outfit;
+  const [bd, bm, bl] = look.boots ?? BOOTS; const slim = look.slim ? 1 : 0;
   const leg = (near: boolean, x: number, bottom: number, toe: number) => {
     if (!look.robe) p.rect(near ? pm : pd, x, top, 3, Math.max(0, bottom - 2 - top));
-    p.rect(near ? BOOTS[1] : BOOTS[0], x, bottom - 2, 3, 3);
-    if (toe) p.rect(near ? BOOTS[1] : BOOTS[0], x + toe, bottom, 1, 1);
-    if (near) p.dot(BOOTS[2], x, bottom - 1);
+    p.rect(near ? bm : bd, x, bottom - 2, 3, 3);
+    if (toe) p.rect(near ? bm : bd, x + toe, bottom, 1, 1);
+    if (near) p.dot(bl, x, bottom - 1);
   };
-  if (!side) { leg(false, 9, step === 1 ? 20 : 22, 0); leg(true, 4, step === 2 ? 20 : 22, 0); if (!step) p.rect(INK, 7, top + 1, 2, 22 - top); return; }
+  if (!side) { leg(false, 9 - slim, step === 1 ? 20 : 22, 0); leg(true, 4 + slim, step === 2 ? 20 : 22, 0); if (!step) p.rect(INK, 7, top + 1, 2, 22 - top); return; }
   if (!step) { leg(false, 8, 22, 0); leg(true, 6, 22, -1); return; }
   // Passo lungo: un piede appoggiato davanti, l'altro che si stacca dietro.
   leg(step === 2, 10, 21, 0); leg(step === 1, 4, 22, -1);
@@ -186,11 +229,12 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
   const y = top + HEAD;
   const [od, om, ol] = look.outfit;
   const [sd, sm] = look.skin;
-  const swing = step === 1 ? 1 : step === 2 ? -1 : 0;
+  const slim = look.slim ? 1 : 0;
+  const swing = slim ? 0 : step === 1 ? 1 : step === 2 ? -1 : 0;
   const waist = look.small ? 18 : 17;
   legs(p, look, side, waist, step);
   // busto
-  const bx = side ? 5 : 4; const bw = side ? 6 : 8;
+  const bx = side ? 5 : 4 + slim; const bw = side ? 6 - slim : 8 - slim * 2;
   p.rect(om, bx, y, bw, waist - y + 1).rect(od, bx + bw - 2, y, 2, waist - y + 1).rect(ol, bx, y + 1, 1, waist - y);
   if (look.robe) {
     // La gonna ondeggia dalla parte del passo.
@@ -205,6 +249,13 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
     if (side) p.rect(look.trim, 5, y + 2, 1, 20 - y - 2);
   }
   if (look === LOOKS.esau && view === 'front') p.rect(look.fur![1], 5, y + 2, 1, 9).rect(look.fur![0], 10, y + 2, 1, 9).rect('#2c4a78', 6, y + 2, 4, 5);
+  if (look === LOOKS.indaco) { // grembiule con le prove di colore
+    if (view === 'front') p.rect(APRON[1], 5, y + 1, 6, 19 - y).rect(APRON[0], 10, y + 1, 1, 19 - y).rect(DYE[1], 6, y + 4, 2, 1).rect(DYE[0], 8, y + 8, 2, 1).dot(DYE[1], 6, y + 8);
+    else if (side) p.rect(APRON[1], 5, y + 1, 2, 19 - y).dot(DYE[1], 5, y + 8);
+    else p.line(APRON[1], [[5, y], [10, y + 5]]).line(APRON[1], [[10, y], [5, y + 5]]);
+  }
+  if (look === LOOKS.gramigna) for (let x = bx - 1; x < bx + bw + 1; x += 3) p.dot(look.detail!, x, 20).dot(look.trim, x + 1, 19); // orlo di rovi
+  if (look === LOOKS.contabile && view === 'front') p.rect(look.cuffs!, 7, y + 1, 2, 3).rect(INK, 7, y + 2, 1, 3);
   if (look.belt) p.rect(look.belt, bx, y + 6, bw, 1);
   if (look === LOOKS.novizio && view === 'front') p.rect(look.trim, 7, y + 2, 2, 2);
   const front = view === 'front'; const back = view === 'back';
@@ -213,10 +264,12 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
   if (side) {
     const ax = 7 - swing * 2;
     p.rect(ol, 7 - swing, y + 1, 2, 2).rect(om, ax, y + 2, 2, 3).rect(od, ax + 2, y + 2, 1, 3).rect(sm, ax, y + 5, 2, 1);
+    if (look.cuffs) p.rect(look.cuffs, ax, y + 4, 2, 1);
   } else {
     const a = swing > 0 ? 1 : 0; const b = swing < 0 ? 1 : 0;
-    p.rect(om, 2, y + 1, 2, 5 - a).rect(ol, 2, y + 1, 1, 3).rect(sm, 2, y + 6 - a, 2, 1);
-    p.rect(od, 12, y + 1, 2, 5 - b).rect(back ? sm : sd, 12, y + 6 - b, 2, 1);
+    p.rect(om, 2 + slim, y + 1, 2, 5 - a).rect(ol, 2 + slim, y + 1, 1, 3).rect(sm, 2 + slim, y + 6 - a, 2, 1);
+    p.rect(od, 12 - slim, y + 1, 2, 5 - b).rect(back ? sm : sd, 12 - slim, y + 6 - b, 2, 1);
+    if (look.cuffs) p.rect(look.cuffs, 2 + slim, y + 5, 2, 1).rect(look.cuffs, 12 - slim, y + 5, 2, 1);
   }
   if (look.fur) {
     const [fd, fm, fl] = look.fur;
@@ -237,7 +290,8 @@ function drawKo(look: Look): Pix {
   const [od, om, ol] = look.outfit;
   up.rect(om, 3, 9, 8, 5).rect(od, 9, 9, 2, 5).rect(ol, 3, 9, 1, 5);
   if (look.robe) up.rect(look.trim, 3, 12, 8, 1);
-  up.rect(BOOTS[1], 4, 13, 2, 2).rect(BOOTS[0], 8, 13, 2, 2);
+  const boots = look.boots ?? BOOTS;
+  up.rect(boots[1], 4, 13, 2, 2).rect(boots[0], 8, 13, 2, 2);
   if (look.belt) up.rect(look.belt, 3, 11, 8, 1);
   if (look.fur) up.rect(look.fur[1], 2, 9, 10, 1);
   head(up, { ...look, eye: look.skin[0] === LOOKS.esau.skin[0] ? '#1b1430' : look.eye }, look.front, 0, 0, 1, look.front.length);

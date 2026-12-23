@@ -1,0 +1,267 @@
+import { describe, expect, it } from 'vitest';
+import { Battle, billPerHit, rootsHeal, type BattleEvent } from '../src/core/battle';
+import { restore } from '../src/core/fighter';
+import { arm, createHero, type HeroState } from '../src/core/heroState';
+import { createRng } from '../src/core/rng';
+import { BOSS_IDS, bossLevel, DRAGON_LEVEL, sealCount, sparedCount } from '../src/data/bosses';
+import { createFoe, type FoeId } from '../src/data/creatures';
+import { HEROES, type HeroId } from '../src/data/heroes';
+import { clever, fight, grow, plain, winRate } from './simulator';
+
+const HIT = 99; const MISS = -99;
+const texts = (events: BattleEvent[]) => events.map((e) => e.text).join(' | ');
+/** Scontro lungo: 0,5 dà sempre 11 col d20 e nessuna mossa speciale. Si decide con la Mira chi va a segno. */
+function duel(foe: FoeId, level: number, ids: HeroId[], aims: { hero?: number; enemy?: number } = {}) {
+  const dice = { value: 0.5 };
+  const party = ids.map((id) => createHero(id, level));
+  const enemy = createFoe(foe, level);
+  for (const f of [enemy, ...party]) { f.maxHp = 9999; f.hp = 9999; }
+  for (const hero of party) { hero.aim = aims.hero ?? MISS; hero.maxBreath = 99; hero.breath = 99; }
+  enemy.aim = aims.enemy ?? MISS;
+  const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 9, miele: 9 } }, () => dice.value);
+  const use = (name?: string) => {
+    const index = name ? battle.hero.moves.findIndex((m) => m.name === name) : 0;
+    if (index < 0) throw new Error(`${name} manca`);
+    return battle.act({ type: 'move', index });
+  };
+  /** PF persi da chi resta in campo durante l'azione. */
+  const lost = (action: () => unknown, hero: HeroState = battle.hero) => { const before = hero.hp; action(); return before - hero.hp; };
+  return { battle, enemy, party, dice, use, lost };
+}
+
+describe('capi', () => {
+  it('il livello segue i sigilli ottenuti, comunque siano andate le cose', () => {
+    expect(bossLevel({})).toBe(6);
+    expect(bossLevel({ gramigna: 'spared' })).toBe(8);
+    expect(bossLevel({ indaco: 'banished', contabile: 'spared' })).toBe(10);
+    const all = { indaco: 'banished', contabile: 'spared', gramigna: 'spared' } as const;
+    expect([bossLevel(all), sealCount(all), sparedCount(all)]).toEqual([10, 3, 2]);
+  });
+  it('non si fugge da nessuno dei quattro', () => {
+    for (const id of [...BOSS_IDS, 'bandecus'] as const) {
+      const { battle } = duel(id, id === 'bandecus' ? DRAGON_LEVEL : 6, ['ludo']);
+      expect(battle.refusal({ type: 'flee' }), id).toBeDefined();
+      expect(() => battle.act({ type: 'flee' }), id).toThrow();
+    }
+  });
+
+  it('Mastro Indaco si ritinge ogni 3 turni, lo annuncia e cambia anche il suo attacco', () => {
+    const { battle, enemy, use, lost } = duel('indaco', 6, ['sigrid'], { enemy: HIT });
+    const seen: unknown[] = []; const losses: number[] = [];
+    for (let turn = 1; turn <= 9; turn += 1) {
+      let events: BattleEvent[] = [];
+      losses.push(lost(() => { events = use(); }));
+      const { essence, note, look } = battle.view().enemy;
+      seen.push([essence, note, look]);
+      expect(enemy.moves[0]!.essence).toBe(essence);
+      if (turn % 3) expect(texts(events)).not.toContain('secchio');
+      else expect(events.at(-1)).toMatchObject({ text: expect.stringMatching(new RegExp(`secchio.*${essence}`, 'i')), view: { enemy: { essence, look } } });
+    }
+    const wait = (essence: string, look?: string) => [[essence, 'Si ritinge tra 3 turni', look], [essence, 'Si ritinge tra 2 turni', look], [essence, 'Si ritinge a fine turno', look]];
+    expect([['miasma', 'Si ritinge tra 3 turni', undefined], ...seen]).toEqual([...wait('miasma'), ...wait('rovo', 'rovo'), ...wait('ossa', 'ossa'), wait('miasma')[0]]);
+    // Contro Sigrid (Astro): Miasma debole, Rovo forte, Ossa neutro.
+    expect(losses).toEqual([8, 8, 8, 17, 17, 17, 11, 11, 11]);
+  });
+
+  it('Il Contabile somma ogni colpo subito, lo tiene se manca e lo salda una volta sola', () => {
+    const { battle, enemy, party: [hero], use, lost } = duel('contabile', 6, ['esau'], { hero: HIT });
+    const entry = billPerHit(6);
+    for (let hits = 1; hits <= 3; hits += 1) {
+      expect(texts(use())).toContain('Lo mette in conto.');
+      expect([enemy.bill, battle.view().enemy.note]).toEqual([entry * hits, `In conto: +${entry * hits} danni`]);
+    }
+    hero!.aim = MISS;
+    use();
+    expect(enemy.bill).toBe(entry * 3);
+    enemy.aim = HIT;
+    let text = '';
+    const heavy = lost(() => { text = texts(use()); });
+    expect(text).toContain(`Il conto è saldato: +${entry * 3}.`);
+    expect([enemy.bill, battle.view().enemy.note]).toEqual([0, '']);
+    expect(heavy - lost(use)).toBe(entry * 3);
+  });
+  it('Il Contabile non mette in conto veleno e fuoco', () => {
+    for (const kind of ['avvelenato', 'inFiamme'] as const) {
+      const { enemy, use } = duel('contabile', 6, ['esau']);
+      enemy.status = { kind, turns: 9 };
+      use();
+      expect(enemy.hp, kind).toBeLessThan(enemy.maxHp);
+      expect(enemy.bill, kind).toBe(0);
+    }
+  });
+
+  it('Suor Gramigna si cura a fine turno, senza superare il massimo; un colpo normale non basta', () => {
+    const { battle, enemy, party: [hero], use } = duel('gramigna', 6, ['axel']);
+    expect(texts(use())).not.toContain('recupera');
+    enemy.hp = enemy.maxHp - rootsHeal(6) - 1;
+    expect(texts(use())).toContain(`recupera ${rootsHeal(6)} PF`);
+    expect(texts(use())).toContain('recupera 1 PF');
+    expect(enemy.hp).toBe(enemy.maxHp);
+    use('Vortice di Brace');
+    expect(enemy.rooted, 'il fuoco ha mancato').toBe(true);
+    hero!.aim = HIT;
+    use();
+    expect([enemy.rooted, battle.view().enemy.note]).toEqual([true, 'I rovi la curano']);
+  });
+  it('un critico o il fuoco spezzano i rovi per sempre, anche se ha già un altro stato', () => {
+    for (const way of ['critico', 'fuoco', 'fuoco su avvelenata'] as const) {
+      const { battle, enemy, party: [hero], dice, use } = duel('gramigna', 6, ['axel'], { hero: HIT });
+      enemy.hp = 9000;
+      if (way === 'fuoco su avvelenata') enemy.status = { kind: 'avvelenato', turns: Infinity };
+      if (way === 'critico') dice.value = 0.99;
+      const text = texts(use(way === 'critico' ? undefined : 'Vortice di Brace'));
+      expect(text, way).toContain(way === 'critico' ? 'Il colpo spezza i rovi' : 'I rovi prendono fuoco');
+      expect(text, way).not.toContain('recupera');
+      if (way === 'fuoco su avvelenata') expect(enemy.status?.kind).toBe('avvelenato');
+      expect([enemy.rooted, battle.view().enemy.note], way).toEqual([false, 'Rovi spezzati']);
+      dice.value = 0.5; hero!.aim = MISS;
+      for (let i = 0; i < 6; i += 1) expect(texts(use()), way).not.toContain('recupera');
+    }
+  });
+
+  describe('Bandecus', () => {
+    const angry = (ids: HeroId[], enemyAim = MISS) => { const d = duel('bandecus', DRAGON_LEVEL, ids, { enemy: enemyAim }); d.enemy.hp = 4999; return d; };
+    it('si offende solo sotto metà PF', () => {
+      const { battle, enemy, use } = duel('bandecus', DRAGON_LEVEL, ['esau']);
+      enemy.maxHp = 1000; enemy.hp = 500;
+      expect(texts(use())).toContain('Zampata Svogliata');
+      expect(battle.view().enemy.look).toBeUndefined();
+      enemy.hp = 499;
+      expect(texts(use())).toContain('Adesso basta');
+      expect(battle.view().enemy).toMatchObject({ look: 'offeso', note: 'Trattiene il fiato' });
+    });
+    it('annuncia il soffio un turno prima, poi fa due attacchi normali', () => {
+      const { battle, use, lost } = angry(['esau']);
+      const turns = Array.from({ length: 10 }, () => {
+        const warned = battle.view().enemy.note === 'Trattiene il fiato';
+        let text = '';
+        const hp = lost(() => { text = texts(use()); });
+        // Ha Mira -99: solo il soffio, che colpisce sempre, può fare danno.
+        if (text.includes('sta per soffiare')) return hp === 0 && !warned ? 'annuncio' : 'errore';
+        if (text.includes('Soffio di Miasma')) return hp > 0 && warned ? 'soffio' : 'errore';
+        return hp === 0 && text.includes('Artigliata Offesa') ? 'attacco' : 'errore';
+      });
+      const cycle = ['annuncio', 'soffio', 'attacco', 'attacco'];
+      expect(turns).toEqual([...cycle, ...cycle, 'annuncio', 'soffio']);
+    });
+    it('il soffio: Sigrid ne subisce meno, Ludo di più, nascondersi dimezza', () => {
+      const breath = (id: HeroId, name?: string) => { const { use, lost } = angry([id]); use(); return lost(() => use(name)); };
+      const base = breath('esau');
+      expect(breath('axel')).toBe(base);
+      expect(breath('sigrid')).toBe(Math.round(base * 0.75));
+      expect(breath('ludo')).toBe(Math.round(base * 1.5));
+      expect(breath('ludo', 'Dietro il Muretto')).toBe(Math.round(base * 0.75));
+      // Chi entra dopo l'annuncio prende il soffio al posto dell'altro.
+      const { battle, party, use, lost } = angry(['ludo', 'sigrid']);
+      use();
+      expect(lost(() => battle.act({ type: 'switch', index: 1 }), party[1])).toBe(breath('sigrid'));
+      expect(party[0]!.hp).toBe(9999);
+    });
+    const remarks = (d: ReturnType<typeof duel>) => {
+      const said: string[] = [];
+      const count = (events: BattleEvent[]) => said.push(...events.map((e) => e.text).filter((t) => t.startsWith('Bandecus: «')));
+      for (let round = 0; round < 2; round += 1) {
+        count(d.use());
+        count(d.battle.act({ type: 'item', item: 'miele' }));
+        count(d.battle.act({ type: 'switch', index: 1 - d.battle.active }));
+        count(d.battle.act({ type: 'switch', index: 1 - d.battle.active }));
+        count(d.use('Dietro il Muretto'));
+        d.dice.value = 0.99; count(d.use());
+        d.dice.value = 0; count(d.use());
+        d.dice.value = 0.5;
+      }
+      return said;
+    };
+    it('commenta ogni tipo di scelta una volta sola, e solo da annoiato', () => {
+      const bored = duel('bandecus', DRAGON_LEVEL, ['ludo', 'esau']);
+      const expected = Object.values(createFoe('bandecus', DRAGON_LEVEL).remarks);
+      const said = remarks(bored);
+      expect(said).toHaveLength(6);
+      expect(said.sort()).toEqual(expected.map((text) => `Bandecus: «${text}»`).sort());
+      const offended = angry(['ludo', 'esau']);
+      offended.enemy.offended = true;
+      expect(remarks(offended)).toEqual([]);
+    });
+  });
+});
+
+describe('bilanciamento dei capi', () => {
+  // clever ha con sé due infusi; `armed` sono gli oggetti personali.
+  it('il gruppo di quattro contro capi e Bandecus', () => {
+    const rng = createRng(1);
+    const table: Record<string, Record<string, string>> = {};
+    const measure = (foe: FoeId, level: number, party: number) => {
+      const run = (armed: boolean, smart: boolean) => winRate(foe, level, party, armed, smart ? clever : plain, rng, 1000, smart ? 2 : 0);
+      const r = { plain: run(false, false), plainArmed: run(true, false), clever: run(false, true), cleverArmed: run(true, true) };
+      table[`${foe} ${level}, gruppo ${party}`] = Object.fromEntries(Object.entries(r).map(([name, { rate, turns, standing }]) => [name, `${(rate * 100).toFixed(1)}% ${turns.toFixed(0)}t ${standing.toFixed(1)}`]));
+      return { plain: r.plain.rate, plainArmed: r.plainArmed.rate, clever: r.clever.rate, cleverArmed: r.cleverArmed.rate };
+    };
+    for (const id of BOSS_IDS) for (const level of [6, 8, 10]) {
+      const name = `${id} ${level}`;
+      const under = measure(id, level, level - 2);
+      expect.soft(under.plain, `${name}, due livelli sotto`).toBeLessThan(0.75);
+      measure(id, level, level - 1);
+      const even = measure(id, level, level);
+      expect.soft(even.clever, `${name}, clever`).toBeGreaterThanOrEqual(0.8);
+      expect.soft(even.cleverArmed, `${name}, clever con oggetti`).toBeGreaterThanOrEqual(0.9);
+      expect.soft(even.plainArmed, `${name}, plain con oggetti`).toBeGreaterThanOrEqual(0.75);
+    }
+    const dragon = [9, 10, 11, 12].map((level) => measure('bandecus', DRAGON_LEVEL, level));
+    expect.soft(dragon[0]!.clever, 'Bandecus, gruppo a 9').toBeLessThan(0.5);
+    expect.soft(dragon[2]!.cleverArmed, 'Bandecus, gruppo a 11 con oggetti').toBeGreaterThanOrEqual(0.75);
+    console.table(table);
+  }, 60000);
+
+  it('prima dei capi il gruppo è cresciuto, ma non troppo', () => {
+    const rng = createRng(5);
+    const runs = 100;
+    for (const share of [false, true]) {
+      const levels = [0, 0, 0, 0];
+      for (let i = 0; i < runs; i += 1) grow(i, share, 2, rng).map((hero) => hero.level).sort((a, b) => b - a).forEach((level, k) => { levels[k]! += level / runs; });
+      const name = share ? 'a turno' : 'prima fila';
+      console.log(`Livelli prima dei capi, ${name}: ${levels.map((l) => l.toFixed(2)).join(' ')}`);
+      expect(levels[0], name).toBeLessThanOrEqual(9);
+      const mean = levels.reduce((a, b) => a + b) / HEROES.length;
+      expect(mean, name).toBeGreaterThan(5.5);
+      expect(mean, name).toBeLessThan(8.5);
+    }
+  }, 60000);
+
+  it('la vittoria su un capo insegna a tutta la squadra, ma non rialza chi è KO', () => {
+    const party = HEROES.map(({ id }) => createHero(id, 6));
+    party[3]!.hp = 0;
+    const enemy = createFoe('indaco', 6);
+    enemy.hp = 1;
+    const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 0, miele: 0 } }, () => 0.99);
+    battle.act({ type: 'move', index: 0 });
+    expect(battle.phase).toBe('won');
+    expect(party.map(({ level }) => level)).toEqual([7, 7, 7, 7]);
+    expect(party[3]!.hp).toBe(0);
+    expect(battle.bag.coins).toBe(72);
+  });
+
+  it('partita di fila, senza allenarsi oltre: capi e Bandecus si vincono quasi sempre al primo colpo', () => {
+    const rng = createRng(11);
+    const runs = 200;
+    for (const share of [false, true]) {
+      const levels = [0, 0, 0, 0]; const wins = [0, 0, 0, 0];
+      for (let i = 0; i < runs; i += 1) {
+        const party = grow(i, share, 2, rng);
+        party.forEach(arm);
+        const order = [0, 1, 2].map((k) => BOSS_IDS[(i + k) % 3]!);
+        [...order, 'bandecus' as const].forEach((foe, step) => {
+          levels[step]! += party.reduce((sum, { level }) => sum + level, 0) / party.length / runs;
+          for (let tries = 0; tries < 20; tries += 1) {
+            party.forEach(restore);
+            const { won } = fight(party, foe, 6 + 2 * step, rng, plain);
+            if (won && tries === 0) wins[step]! += 1 / runs;
+            if (won) break;
+          }
+        });
+      }
+      const name = share ? 'a turno' : 'prima fila';
+      console.log(`Partita di fila, ${name}: livelli ${levels.map((l) => l.toFixed(1)).join(' ')}, primo tentativo ${wins.map((w) => `${Math.round(w * 100)}%`).join(' ')}`);
+      wins.forEach((rate, step) => expect.soft(rate, `${name}, scontro ${step + 1}`).toBeGreaterThan(0.75));
+    }
+  }, 60000);
+});

@@ -1,4 +1,5 @@
 import { HEROES, type HeroId } from '../data/heroes';
+import type { BossFates } from '../data/bosses';
 import type { Bag } from './battle';
 import { createHero, type HeroState } from './heroState';
 
@@ -15,6 +16,10 @@ export interface Session {
   /** Casse già frugate, come "x,y". */
   looted: Set<string>;
   metOrtica: boolean;
+  /** Capi battuti e che ne è stato di loro. Ogni capo battuto vale un sigillo. */
+  bosses: BossFates;
+  /** Il registro completo del Contabile. */
+  ledger: boolean;
 }
 
 export const createSession = (leader: HeroId): Session => ({
@@ -25,6 +30,8 @@ export const createSession = (leader: HeroId): Session => ({
   opened: new Set(),
   looted: new Set(),
   metOrtica: false,
+  bosses: {},
+  ledger: false,
 });
 
 /** Il compagno si unisce in fondo alla fila, al livello di chi guida. */

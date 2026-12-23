@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Battle, ITEMS, type Action, type BattleEvent, type ItemId, type Phase } from '../core/battle';
+import { Battle, ITEMS, type Action, type BattleEvent, type EnemyView, type ItemId, type Phase } from '../core/battle';
 import type { Rng } from '../core/rng';
 import type { Session } from '../core/session';
 import { heroTexture } from '../art/fighters';
@@ -30,7 +30,7 @@ export class BattleScene extends Phaser.Scene {
     this.pause = undefined;
     this.spinning = false;
 
-    this.add.image(0, 0, 'battle-bg').setOrigin(0);
+    this.add.image(0, 0, data.foe === 'bandecus' ? 'battle-bg-serra' : 'battle-bg').setOrigin(0);
     this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1));
     this.hero = this.add.image(66, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1);
     this.enemy = this.add.image(176, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true);
@@ -85,7 +85,7 @@ export class BattleScene extends Phaser.Scene {
         { label: 'Oggetto', detail: 'Usa qualcosa dalla borsa.', value: 'item' },
         { label: 'Cambio', detail: 'Manda avanti un altro eroe.', value: 'switch',
           disabled: this.battle.hero.status?.kind === 'avvinghiato' ? 'Avvinghiato: niente cambio.' : undefined },
-        { label: 'Fuga', detail: 'd20 + Velocità contro 10 + Velocità del nemico.', value: 'flee', disabled: this.battle.refusal(flee) },
+        { label: 'Fuga', detail: this.battle.enemy.noFlee ? '' : 'd20 + Velocità contro 10 + Velocità del nemico.', value: 'flee', disabled: this.battle.refusal(flee) },
       ], false);
       if (kind === 'flee') return flee;
       const options = kind === 'move' ? this.moves() : kind === 'item' ? this.items() : this.switches();
@@ -114,6 +114,12 @@ export class BattleScene extends Phaser.Scene {
     this.bench.forEach((sprite, i) => sprite.setVisible(i !== active).setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
   }
 
+  /** Mastro Indaco cambia tinta, Bandecus si offende. */
+  private showEnemy({ id, look }: EnemyView): void {
+    const key = `fight-${id}${look ? `-${look}` : ''}`;
+    if (this.enemy.texture.key !== key) this.enemy.setTexture(key);
+  }
+
   private async play(event: BattleEvent): Promise<void> {
     if (event.type === 'roll') {
       this.spinning = true;
@@ -130,6 +136,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.hud.update(event.view);
+    this.showEnemy(event.view.enemy);
     showDialog('', event.text);
     if (event.type === 'switch') this.showHeroes(event.view.active);
     if (event.type === 'damage') {

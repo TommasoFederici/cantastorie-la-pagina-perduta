@@ -1,11 +1,15 @@
+import { BOSS_IDS, type BossFates } from '../data/bosses';
 import { HEROES, type HeroId } from '../data/heroes';
 import { ITEMS, type ItemId } from './battle';
 import type { Cell, Direction } from './grid';
 import { createHero, MAX_LEVEL, xpToNext, type HeroState } from './heroState';
 import type { Session } from './session';
 
-/** Da aumentare quando cambia il formato: i salvataggi più vecchi vengono rifiutati. */
-export const SAVE_VERSION = 1;
+/**
+ * Da aumentare quando cambia il formato.
+ * 1: fino alla tappa 4, senza capi né registro. Si legge ancora: ciò che manca non è ancora successo.
+ */
+export const SAVE_VERSION = 2;
 
 export interface SavedGame {
   session: Session;
@@ -22,6 +26,7 @@ export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame)
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
     party: session.party.map(({ id, level, xp, hp, breath, armed, status }) => ({ id, level, xp, hp, breath, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
+    bosses: session.bosses, ledger: session.ledger,
     defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
   });
 }
@@ -49,11 +54,24 @@ function hero(value: unknown): HeroState {
   return state;
 }
 
+function bosses(value: unknown): BossFates {
+  const saved = object(value);
+  const fates: BossFates = {};
+  for (const id of BOSS_IDS) {
+    const fate = saved[id];
+    if (fate === undefined) continue;
+    if (fate !== 'spared' && fate !== 'banished') throw new BadSave();
+    fates[id] = fate;
+  }
+  return fates;
+}
+
 /** undefined se il testo è rovinato o di un'altra versione. */
 export function decodeSave(text: string): SavedGame | undefined {
   try {
     const data = object(JSON.parse(text));
-    if (data.version !== SAVE_VERSION) return undefined;
+    if (data.version !== SAVE_VERSION && data.version !== 1) return undefined;
+    const old = data.version === 1;
     const party = list(data.party).map(hero);
     const captives = list(data.captives).map(heroId);
     const everyone = new Set([...party.map(({ id }) => id), ...captives]);
@@ -62,6 +80,7 @@ export function decodeSave(text: string): SavedGame | undefined {
     return {
       session: {
         party, captives, metOrtica: data.metOrtica === true,
+        bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true,
         bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number> },
         defeated: strings(data.defeated), opened: strings(data.opened), looted: strings(data.looted),
       },

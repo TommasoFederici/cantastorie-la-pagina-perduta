@@ -12,7 +12,7 @@ export interface HeroState extends Fighter {
 export const START_LEVEL = 3;
 export const MAX_LEVEL = 12;
 const MOVE_LEVELS = [1, 1, 5, 9];
-export const xpToNext = (level: number): number => level * 20;
+export const xpToNext = (level: number): number => level * 40;
 
 function statsAt(id: HeroId, level: number, armed: boolean) {
   const base = HERO_COMBAT[id];
@@ -55,7 +55,8 @@ export function gainXp(hero: HeroState, amount: number): string[] {
     const known = hero.moves.length;
     const next = statsAt(hero.id, hero.level + 1, hero.armed);
     hero.level += 1;
-    hero.hp += next.maxHp - hero.maxHp;
+    // Crescere non rialza chi è KO.
+    if (hero.hp > 0) hero.hp += next.maxHp - hero.maxHp;
     hero.breath += next.maxBreath - hero.maxBreath;
     Object.assign(hero, next);
     messages.push(`${hero.name} sale al livello ${hero.level}!`);

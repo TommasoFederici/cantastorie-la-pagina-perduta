@@ -1,26 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, type Action } from '../src/core/battle';
-import { effectiveness } from '../src/core/fighter';
 import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from '../src/core/grid';
-import { createHero } from '../src/core/heroState';
 import { createRng } from '../src/core/rng';
-import { createFoe, type FoeId } from '../src/data/creatures';
-import { HEROES } from '../src/data/heroes';
-import { BOSS_DOORS, GATE, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS } from '../src/data/village';
+import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
+import type { FoeId } from '../src/data/creatures';
+import { DRAGON, GATE, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS } from '../src/data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
+import { plain, winRate } from './simulator';
 
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const key = (c: Cell) => `${c.x},${c.y}`;
 const cellOf = (k: string): Cell => { const [x, y] = k.split(',').map(Number); return { x: x!, y: y! }; };
 const relics = Object.entries(RELIC_SPOTS);
+const doors = BOSS_IDS.map((id) => BOSSES[id].door);
+const inSerra = (cell: Cell) => zoneAt(cell)?.id === 'serra';
 
-/** Il mondo con prologo finito: tronchi e cantina aperti, rovi chiusi. */
-function openWorld(): Grid {
+/** Il mondo con prologo finito: tronchi e cantina aperti, rovi chiusi. A richiesta, anche le stanze dei capi e la Porta di Pietra. */
+function openWorld({ bosses = false, gate = false } = {}): Grid {
   const grid = new Grid(WORLD_MAP);
   for (const { xs, y } of BARRIERS) for (const x of xs) grid.set({ x, y }, 'path');
   grid.set(CELLAR_DOOR, 'floor');
+  if (bosses) for (const door of doors) grid.set(door, 'floor');
+  if (gate) for (const cell of GATEWAY) grid.set(cell, 'path');
   return grid;
 }
 function reach(grid: Grid, blocked: ReadonlySet<string> = new Set()): Set<string> {
@@ -59,7 +61,7 @@ describe('villaggio', () => {
     for (const { id } of ZONES) expect(visited.has(id), id).toBe(id !== 'serra');
   });
   it('si raggiungono oggetti personali, casse, cartelli, porte dei capi e Nonna Ortica', () => {
-    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, ...[LOOT, SIGNS, BOSS_DOORS].flatMap((table) => Object.keys(table).map(cellOf))];
+    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, LEDGER_VAT, ...doors, ...[LOOT, SIGNS].flatMap((table) => Object.keys(table).map(cellOf)).filter((cell) => !inSerra(cell))];
     for (const goal of goals) expect(near(seen, goal), key(goal)).toBe(true);
     expect(seen.has(key(ORTICA_DOOR))).toBe(true);
   });
@@ -78,9 +80,44 @@ describe('villaggio', () => {
     expect(gates).toHaveLength(12);
     expect(gates).toContain(key(GATE));
     expect(near(seen, { x: GATE.x + 2, y: GATE.y })).toBe(true);
-    const cleared = openWorld();
+    const cleared = openWorld({ bosses: true });
     for (const { cells } of SHORTCUTS) for (const cell of cells) cleared.set(cell, 'path');
-    for (const k of reach(cleared)) expect(zoneAt(cellOf(k))?.id, k).not.toBe('serra');
+    for (const k of reach(cleared)) expect(inSerra(cellOf(k)), k).toBe(false);
+  });
+  it('dietro ogni porta c\'è il suo capo, e solo aprendola lo si raggiunge', () => {
+    const grid = openWorld({ bosses: true });
+    const open = reach(grid, fixed);
+    for (const id of BOSS_IDS) {
+      const { door, cell } = BOSSES[id];
+      expect(grid.isWalkable(cell), id).toBe(true);
+      expect(near(seen, cell), `${id}, porta chiusa`).toBe(false);
+      expect(near(open, cell), `${id}, porta aperta`).toBe(true);
+      const only = openWorld();
+      only.set(door, 'floor');
+      expect(near(reach(only, fixed), cell), `${id}, solo la sua porta`).toBe(true);
+    }
+  });
+  it('con la Porta di Pietra aperta si raggiunge tutta la Serra, fino a Bandecus', () => {
+    const grid = openWorld({ gate: true });
+    const open = reach(grid, fixed);
+    const left = cellsOf('gate').filter((k) => grid.at(cellOf(k)) === 'gate');
+    expect(left).toHaveLength(4);
+    for (const k of left) expect(open.has(k), k).toBe(false);
+    for (const cell of GATEWAY) expect(open.has(key(cell)), key(cell)).toBe(true);
+    const chests = Object.keys(LOOT).map(cellOf).filter(inSerra);
+    const fires = cellsOf('fire', true).map(cellOf).filter(inSerra);
+    const signs = Object.keys(SIGNS).map(cellOf).filter(inSerra);
+    expect([chests.length, fires.length, signs.length]).toEqual([2, 1, 1]);
+    for (const cell of [...chests, ...fires, ...signs]) expect(near(open, cell), key(cell)).toBe(true);
+    // Nessun angolo della Serra resta isolato.
+    for (let y = 0; y <= 10; y += 1) for (let x = 31; x <= 66; x += 1) if (grid.isWalkable({ x, y }) && inSerra({ x, y })) expect(open.has(key({ x, y })), key({ x, y })).toBe(true);
+    const body = [0, 1].flatMap((up) => [0, 1, 2, 3].map((side) => `${DRAGON.x + side},${DRAGON.y - up}`));
+    expect(cellsOf('dragon')).toEqual(body.sort());
+    for (let side = 0; side < 4; side += 1) expect(open.has(`${DRAGON.x + side},${DRAGON.y + 1}`)).toBe(true);
+  });
+  it('il registro è nel terzo tino della fila, vicino al cartello', () => {
+    const row = cellsOf('vat').map(cellOf).filter(({ x, y }) => y === LEDGER_VAT.y && x > 75).sort((a, b) => a.x - b.x);
+    expect(row[2]).toEqual(LEDGER_VAT);
   });
   it('ogni scorciatoia unisce due luoghi già raggiungibili e si taglia dal lato giusto', () => {
     expect(SHORTCUTS.flatMap(({ cells }) => cells.map(key)).sort()).toEqual(cellsOf('bramble'));
@@ -97,7 +134,7 @@ describe('villaggio', () => {
   it('cartelli, casse e porte dei capi coincidono con la mappa', () => {
     const grid = new Grid(WORLD_MAP);
     expect(Object.keys(SIGNS).sort()).toEqual(cellsOf('sign'));
-    expect(Object.keys(BOSS_DOORS).sort()).toEqual(cellsOf('lockedDoor', true));
+    expect(doors.map(key).sort()).toEqual(cellsOf('lockedDoor', true));
     for (const k of Object.keys(LOOT)) expect(grid.at(cellOf(k)), k).toBe('crates');
   });
   it('guardie: nomi unici, caselle libere e nessuna sovrapposizione', () => {
@@ -122,22 +159,13 @@ describe('villaggio', () => {
     expect(groups('frutteto')).toEqual(['arbusti', 'ragni']);
     expect(groups('mulino')).toEqual(['nonMorti']);
     expect(groups('cimitero')).toEqual(['arbusti', 'nonMorti']);
+    expect(groups('serra')).toEqual(['arbusti', 'nonMorti', 'ragni']);
+    expect(cellsOf('tallGrass').some((k) => inSerra(cellOf(k)))).toBe(true);
     expect(['ludo', 'axel', 'esau', 'sigrid'].map((id) => zoneAt(RELIC_SPOTS[id as 'ludo'].cell)!.id)).toEqual(['frutteto', 'tintorie', 'mulino', 'cimitero']);
   });
 });
 
 describe('scontri del villaggio', () => {
-  /** La mossa col danno atteso più alto; dopo un KO entra il primo in piedi. */
-  function choose(battle: Battle): Action {
-    if (battle.phase === 'replace') return { type: 'switch', index: battle.party.findIndex((h) => h.hp > 0) };
-    let best = 0; let score = -1;
-    battle.hero.moves.forEach((move, index) => {
-      if (!move.dice || move.cost > battle.hero.breath) return;
-      const value = (move.dice[0] * (move.dice[1] + 1) / 2 + battle.hero.power) * effectiveness(move.essence, battle.enemy.essence);
-      if (value > score) { score = value; best = index; }
-    });
-    return { type: 'move', index: best };
-  }
   it('quattro eroi di pari livello, senza oggetti personali, vincono quasi sempre', () => {
     const rng = createRng(4);
     const fights: { name: string; foe: FoeId; level: number }[] = [
@@ -146,20 +174,9 @@ describe('scontri del villaggio', () => {
     ];
     const report: string[] = [];
     for (const { name, foe, level } of fights) {
-      let won = 0; let standing = 0;
-      for (let i = 0; i < 1000; i += 1) {
-        const lead = HEROES[i % HEROES.length]!;
-        const party = [lead, ...HEROES.filter((hero) => hero !== lead)].map(({ id }) => createHero(id, level));
-        const battle = new Battle(party, createFoe(foe, level), { coins: 0, items: { infuso: 0, miele: 0 } }, rng);
-        for (let turn = 0; battle.phase === 'choose' || battle.phase === 'replace'; turn += 1) {
-          if (turn > 500) throw new Error('Battaglia infinita');
-          battle.act(choose(battle));
-        }
-        won += +(battle.phase === 'won');
-        standing += party.filter((hero) => hero.hp > 0).length;
-      }
-      report.push(`${name} liv.${level}: ${won / 10}%, in piedi ${(standing / 1000).toFixed(2)}`);
-      expect(won / 1000, name).toBeGreaterThan(0.95);
+      const { rate, standing } = winRate(foe, level, level, false, plain, rng, 1000);
+      report.push(`${name} liv.${level}: ${(rate * 100).toFixed(1)}%, in piedi ${standing.toFixed(2)}`);
+      expect(rate, name).toBeGreaterThan(0.95);
     }
     console.log(report.join('\n'));
   }, 60000);

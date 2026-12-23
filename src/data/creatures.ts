@@ -1,21 +1,29 @@
 import type { Dice, Essence, Fighter, Move, StatusKind } from '../core/fighter';
 import type { EncounterGroup } from '../core/encounters';
+import { BOSS_FOES, type BossId } from './bosses';
 import { CULTISTS, type CultistId } from './cultists';
 
 export type CreatureId = 'spinello' | 'radicante' | 'sporone' | 'tintore' | 'mugnaio' | 'becchino' | 'ragno';
 
-export type FoeId = CreatureId | CultistId;
+export type FoeId = CreatureId | CultistId | BossId | 'bandecus';
 /** Comportamenti particolari, risolti in core/battle.ts. */
-export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon';
+export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dye' | 'bill' | 'roots' | 'dragon';
+/** Scelte del giocatore che Bandecus commenta finché è annoiato. */
+export type Remark = 'move' | 'item' | 'switch' | 'hide' | 'crit' | 'fumble';
 
 export interface Foe {
   name: string; essence?: Essence; intro: string;
   hp?: number; aim?: number; power?: number; defense?: number; speed: number;
   trait?: Trait; noFlee?: boolean;
+  /** Dado d'attacco per livello, se diverso da quello comune. */
+  dice?: Partial<Record<number, Dice>>;
+  remarks?: Record<Remark, string>;
   attack: string;
   bonusVsGrappled?: Dice;
   special?: { name: string; dice: Dice; inflicts: StatusKind };
   skipChance?: number; poisonOnDeath?: boolean; reward?: number;
+  /** Moltiplicatore di esperienza dei capi: piena per tutta la squadra, anche chi è KO. */
+  lesson?: number;
 }
 interface Creature extends Foe { group: EncounterGroup }
 
@@ -38,17 +46,26 @@ export interface Enemy extends Fighter {
   aiming: boolean;
   /** Il Predicatore ha perso il filo e salta il turno. */
   lostThread: boolean;
-  skipChance: number; poisonOnDeath: boolean; reward: number;
+  skipChance: number; poisonOnDeath: boolean; reward: number; lesson: number | undefined;
+  /** Turni già giocati: Mastro Indaco si ritinge ogni tre. */
+  rounds: number;
+  /** Danni che il Contabile ha messo in conto per il prossimo colpo. */
+  bill: number;
+  /** Suor Gramigna si cura finché i rovi sono vivi. */
+  rooted: boolean;
+  /** Bandecus: seconda fase, fiato trattenuto, attacchi prima del prossimo soffio. */
+  offended: boolean; inhaling: boolean; untilBreath: number;
+  remarks: Partial<Record<Remark, string>>;
 }
 
-export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS };
+export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...BOSS_FOES };
 
 export function createFoe(id: FoeId, level: number): Enemy {
   const c = FOES[id];
   const g = level - 3;
   const up = Math.max(0, g);
   const maxHp = Math.max(4, Math.round((18 + 4 * g) * (c.hp ?? 1)));
-  const attack: Move = { name: c.attack, cost: 0, dice: level >= 7 ? [1, 10] : [1, 6], essence: c.essence, note: '',
+  const attack: Move = { name: c.attack, cost: 0, dice: c.dice?.[level] ?? (level >= 7 ? [1, 10] : [1, 6]), essence: c.essence, note: '',
     ...(c.bonusVsGrappled && { bonusVsGrappled: c.bonusVsGrappled }) };
   return {
     id, name: c.name, level, essence: c.essence, intro: c.intro, maxHp, hp: maxHp,
@@ -56,7 +73,8 @@ export function createFoe(id: FoeId, level: number): Enemy {
     aim: 4 + (c.aim ?? 0) + Math.floor(up / 3), power: 2 + Math.floor(up / 2) + (c.power ?? 0),
     defense: 11 + Math.floor(up / 3) + (c.defense ?? 0), speed: c.speed, maxBreath: 0, breath: 0,
     moves: [attack], special: c.special && { ...c.special, cost: 0, essence: c.essence, note: '' },
-    skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1,
+    skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
+    rounds: 0, bill: 0, rooted: c.trait === 'roots', offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
     status: undefined, hidden: false, powerUp: undefined, defenseDown: undefined,
   };
 }
