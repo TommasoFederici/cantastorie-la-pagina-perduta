@@ -1,3 +1,6 @@
 node_modules/
 dist/
 *.log
+
+# Materiale di altri autori: solo riferimento locale
+img/img_ref/mappa_ref.jpg
