@@ -16,6 +16,8 @@ type Head = readonly string[];
 interface Look {
   skin: Ramp; hair: Ramp; outfit: Ramp; trim: string;
   front: Head; side: Head; back: Head;
+  /** Testa di profilo verso destra, se non è lo specchio di quella verso sinistra: Ludo ha solo l'orecchio destro. */
+  sideRight?: Head;
   eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; belt?: string; fur?: Ramp; boots?: Ramp; cuffs?: string;
   /** Più stretto di un pixel per lato, e con le braccia ferme quando cammina. */
   slim?: boolean;
@@ -38,9 +40,9 @@ const poleX = (view: View): number => (view === 'front' ? 14 : view === 'back' ?
 const LOOKS: Record<WalkerId, Look> = {
   esau: {
     skin: ['#4f42a8', '#7566dc', '#9d90f4'], hair: ['#151022', '#2a2340', '#483c66'], outfit: ['#2a2033', '#493a50', '#6a5668'], trim: '#c23c40', eye: '#f6f0ff', robe: true, fur: ['#9a8c7c', '#cfc3b2', '#ece2d0'],
-    front: ['.X..........g.', '.XX..hhhh..XX.', '..XXhiihhhXX..', '...hiihhhhhH..', '..hhhhhhhhhH..', '..hhsshhhhHH..', '...ssessesS...', '...ssessesS...', '...sssssssS...', '....sssSSS....'],
-    side: ['.........XXg..', '....hhhhXX....', '..hhiihhXhhH..', '..hiihhhhhhH..', '..hhhhhhhhhH..', '...ssshhhhHH..', '...sesssshHH..', '..ssesssSSSs..', '...sssssSS....', '....ssssS.....'],
-    back: ['.g..........X.', '.XX..hhhh..XX.', '..XXhiihhhXX..', '...hiihhhhhH..', '..hhihhhhhhH..', '..hhhhhhhhHH..', '..hhhhhihhHH..', '...hhhhhhHH...', '....hhhHHH....'],
+    front: ['.X...h.....g..', 'XX..hhh.hh.gg.', 'XXX.hihhhhhhXX', '.XXhiihhhhhXX.', '..hhihhhhhhH..', '..hhsshhhhHH..', '...ssessesS...', '...ssessesS...', '...sssssssS...', '....sssSSS....'],
+    side: ['.....h.h..g...', '...hhhhh.Xg...', '..hhiihhXXhH..', '..hiihhhXhhHH.', '.hhihhhhhhhH..', '..hhhshhhhHHH.', '...sesssshHH..', '..ssesssSSSs..', '...sssssSS....', '....ssssS.....'],
+    back: ['..g.....h...X.', '.gg.hh.hhh..XX', 'XXhhhhhhih.XXX', '.XXhiihhhhhXX.', '..hiihhhhhhH..', '..hihhhhihhHH.', '.hhhhhihhhHH..', '..hhhihhhHHH..', '...hHhhHhH....'],
     gear: (p, view, y) => { // il teschio delle maledizioni
       if (view === 'back') return;
       const x = view === 'side' ? 2 : 11;
@@ -48,10 +50,10 @@ const LOOKS: Record<WalkerId, Look> = {
     },
   },
   sigrid: {
-    skin: ['#8f563f', '#c08062', '#dfa582'], hair: ['#120e18', '#2b2230', '#54445a'], outfit: ['#4a3226', '#7a5540', '#a07554'], trim: '#e2dae2', pants: ['#8a5440', '#b9795a', '#d89a78'], belt: '#e2dae2', fur: ['#9a8c7c', '#cfc3b2', '#ece2d0'],
-    front: ['....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hhhhhhhhhH..', '..hhhshhhhhH..', '..hhsssshhHH..', '..hssessesSH..', '..hssessesSH..', '..hhsssssSHH..', '..hh.ssSS.HH..', '..h........H..', '..hh......HH..', '...h......H...'],
-    side: ['.....hhhhh....', '....hiihhhH...', '...hiihhhhhH..', '...hhhhhhhhH..', '...hhhhhhhhHH.', '...ssshhhhhHH.', '...sesshhhhHH.', '..ssesshhhhHH.', '...ssssShhhHH.', '....sssShhhHH.', '........hhhHH.', '........hhHH..', '.........hH...'],
-    back: ['....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hihhhhhhhH..', '..hihhhhhhhH..', '..hhhhhhhhHH..', '..hhhhhihhHH..', '..hhhhhihhHH..', '..hihhhhhhHH..', '..hihhhhhHHH..', '..hhhhihhHHH..', '...hhhihhHH...', '....hhhHHH....', '.....hhH......'],
+    skin: ['#b06f58', '#e0a386', '#f8cfb2'], hair: ['#17121f', '#2b2338', '#575082'], outfit: ['#3a2622', '#64443a', '#92705a'], trim: '#e2e8f2', pants: ['#b06f58', '#e0a386', '#f8cfb2'], fur: ['#92705a', '#ab9a92', '#ddd2ca'],
+    front: ['....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hihhhhhhhH..', '..hhhshhhhhH..', '..hhssshshHH..', '..hssessesSH..', '.hhssessesSHH.', '.hhsssssSSHH..', '..hh.ssSS.HHH.', '.hh........HH.', '..hh......HH..', '.hh........HH.', '..h.......H...'],
+    side: ['.....hhhhh....', '....hiihhhH...', '...hiihhhhhH..', '...hhhihhhhH..', '...hhhhihhhHH.', '...ssshhihhHH.', '...sesshhihhHH', '..ssesshhhihH.', '...ssssShhhHH.', '....sssShhihHH', '.......hhhhiH.', '........hhhHHH', '.......hhhHHH.', '........hhH.H.', '.........hH...'],
+    back: ['....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hihhhhihhH..', '..hihhhhihhH..', '..hhihhhhiHH..', '.hhhihhihhHHH.', '..hihhhihhHH..', '.hhihhhhihhHH.', '..hhihhhihHHH.', '.hhhihhihhHH..', '..hhhihihHHHH.', '..hH.hhihH.HH.', '...h.hhhHH.H..', '.....hH.H.....'],
     gear: (p, view, y) => { // Artiglio, al fianco
       if (view === 'front') p.line(STEEL[0], [[13, y + 7], [14, y + 11]]).rect('#d9a441', 11, y + 6, 3, 1).dot(STEEL[1], 13, y + 8);
       else if (view === 'side') p.line(STEEL[1], [[10, y + 7], [13, y + 9]]).line(STEEL[0], [[10, y + 8], [13, y + 10]]).rect('#d9a441', 9, y + 6, 1, 3);
@@ -59,12 +61,13 @@ const LOOKS: Record<WalkerId, Look> = {
     },
   },
   ludo: {
-    skin: ['#a8704f', '#dda680', '#f4c8a4'], hair: ['#7a5630', '#b88a50', '#e2bc78'], outfit: ['#232a38', '#3d4860', '#5e6e8c'], trim: '#8c98b0', small: true, belt: '#80594a', pants: ['#1d1828', '#2e2a3a', '#474258'],
-    front: ['....h.hh.h....', '..hhihhihhhh..', '.hihhhhhihhhH.', '.hhhihhhhhihH.', '..hhhhihhhhH..', '..hhsshsshHH..', '.sHssessesSHS.', '..hssessesSH..', '..hHHHSSHHHH..', '...HhHHhHHH...', '....HHhHH.....'],
-    side: ['.....h.hh.h...', '...hhihhihhh..', '..hihhhhihhhH.', '..hhhihhhhihH.', '...hhhhihhhHH.', '...ssshhhhhH..', '...sesshsshH..', '..ssessshSH...', '...SHHHHhH....', '...HhHHHH.....', '....HHH.......'],
-    back: ['....h.hh.h....', '..hhihhihhhh..', '.hihhhhhihhhH.', '.hhhihhhhhihH.', '..hhhhihhhhH..', '..hihhhhihHH..', '.shhhihhhhHHS.', '..hhhhhhihHH..', '...hhHhhHH....'],
+    skin: ['#a06a4a', '#d9a07a', '#f5c8a2'], hair: ['#6b4a2c', '#a67a48', '#dcb076'], outfit: ['#191722', '#2f2e3c', '#4a4b5c'], trim: '#5d7090', small: true, belt: '#7c5742', pants: ['#191722', '#2a2936', '#434454'],
+    front: ['....hihhih....', '...ihhihhihH..', '..hhihhihhhH..', '..hihhihhihH..', '.s.HhshhshH...', '.ssHssssssHH..', '..sHsessesHH..', '...ssessesS...', '...HssssssH...', '...HHHSSHHH...', '....HHHHHH....'],
+    side: ['.....hihhi....', '....ihhihhH...', '...hhihhihhH..', '...hihhihhhH..', '...shhshhhHH..', '...ssssHhhhH..', '...sesssHhHH..', '..ssessssHH...', '...ssssHHH....', '...HHHHHH.....', '....HHHH......'],
+    sideRight: ['.....hihhi....', '....ihhihhH...', '...hhihhihhH..', '...hihhihhhH..', '...shhshhhHs..', '...ssssHHssH..', '...sesssHsSH..', '..ssessssSH...', '...ssssHHH....', '...HHHHHH.....', '....HHHH......'],
+    back: ['....hihhih....', '...ihhihhihH..', '..hhihhihhhH..', '..hihhihhihH..', '...HhihhihH.s.', '..hHhhihhHHSs.', '..hHHhhhHHHS..', '...HHHHHHHH...', '....sssSSS....'],
     gear: (p, view, y) => { // l'arco di Perin
-      const wood = '#c98a4a'; const string = '#9aa6bc';
+      const wood = '#8a5a40'; const string = '#9aa6bc';
       if (view === 'back') p.line(string, [[4, y], [11, y + 6]]).line(wood, [[4, y], [9, y], [11, y + 2], [11, y + 6]]);
       else if (view === 'front') p.line(string, [[12, y - 1], [12, y + 7]]).line(wood, [[12, y - 2], [14, y], [14, y + 6], [12, y + 8]]);
       else p.line(string, [[4, y], [4, y + 7]]).line(wood, [[4, y - 1], [2, y + 1], [2, y + 6], [4, y + 8]]);
@@ -78,7 +81,7 @@ const LOOKS: Record<WalkerId, Look> = {
     gear: (p, view, y) => { // bastone con la brace in cima
       const x = poleX(view);
       const left = view === 'front' ? x - 1 : x;
-      p.rect(STICK, x, y - 2, 1, 14).rect('#f47a58', left, y - 7, 2, 5).rect('#f2a541', left, y - 5, 2, 3).rect('#fbe9a0', x, y - 4, 1, 2).dot('#f47a58', x, y - 8);
+      p.rect('#5e4a54', x, y - 2, 1, 14).rect('#f47a58', left, y - 7, 2, 5).rect('#f2a541', left, y - 5, 2, 3).rect('#fbe9a0', x, y - 4, 1, 2).dot('#f47a58', x, y - 8);
     },
   },
   novizio: {
@@ -220,8 +223,8 @@ function legs(p: Pix, look: Look, side: boolean, top: number, step: number): voi
   leg(step === 2, 10, 21, 0); leg(step === 1, 4, 22, -1);
 }
 
-function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
-  if (dir === 'right') return draw(look, 'left', step, armed).mirrored();
+function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped = false): Pix {
+  if (dir === 'right') return draw(look, 'left', step, armed, true).mirrored();
   const p = new Pix(16, 24);
   const view: View = dir === 'left' ? 'side' : dir === 'up' ? 'back' : 'front';
   const side = view === 'side';
@@ -240,7 +243,7 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
     // La gonna ondeggia dalla parte del passo.
     const sway = swing;
     p.rect(om, bx - 1, waist - 1, bw + 2, 3).rect(od, bx + bw - 2, waist - 1, 3, 3).rect(ol, bx - 1, waist, 1, 2);
-    p.rect(om, bx - 1 + (sway < 0 ? 0 : -sway), waist + 2, bw + 2 + Math.abs(sway), 1).rect(look.trim, bx - 1 + (sway < 0 ? 0 : -sway), 20, bw + 2 + Math.abs(sway), 1);
+    p.rect(om, bx - 1 + (sway < 0 ? 0 : -sway), waist + 2, bw + 2 + Math.abs(sway), 1).rect(look === LOOKS.esau ? look.fur![1] : look.trim, bx - 1 + (sway < 0 ? 0 : -sway), 20, bw + 2 + Math.abs(sway), 1);
     if (view === 'front') p.rect(od, 7, y + 2, 1, 20 - y - 2);
     p.rect(od, side ? 7 : 5, waist, 1, 3);
   }
@@ -248,7 +251,15 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
     if (view === 'front') p.rect(look.trim, 7, y + 1, 1, 20 - y).rect(look.trim, 4, y, 2, 1).rect(look.trim, 10, y, 2, 1);
     if (side) p.rect(look.trim, 5, y + 2, 1, 20 - y - 2);
   }
-  if (look === LOOKS.esau && view === 'front') p.rect(look.fur![1], 5, y + 2, 1, 9).rect(look.fur![0], 10, y + 2, 1, 9).rect('#2c4a78', 6, y + 2, 4, 5);
+  if (look === LOOKS.sigrid) { // addome scoperto, cintura borchiata e gonna corta di pelliccia
+    const [fd, fm, fl] = look.fur!;
+    p.rect(look.skin[1], bx, y + 4, bw, 1).rect(look.skin[0], bx + bw - 2, y + 4, 2, 1).rect(od, bx, y + 5, bw, 1).rect('#d9a441', side ? 6 : 7, y + 5, side ? 1 : 2, 1);
+    p.rect(fm, bx, y + 6, bw, 2).rect(fd, bx + bw - 2, y + 6, 2, 2).rect(fl, bx, y + 6, 2, 1);
+    for (let x = bx + 1; x < bx + bw; x += 3) p.dot(fd, x, y + 7);
+    if (side) p.rect(om, 4, y + 2, 1, 2); // la figura prosperosa si legge anche di profilo
+    else if (view === 'front') p.rect(ol, 5, y + 2, 2, 1).rect(ol, 8, y + 2, 2, 1).rect(od, 5, y + 3, 6, 1);
+  }
+  if (look === LOOKS.esau && view === 'front') p.rect(look.fur![1], 5, y + 2, 1, 9).rect(look.fur![0], 10, y + 2, 1, 9).rect('#2d5c70', 6, y + 2, 4, 5).rect(look.fur![0], 6, y + 6, 4, 1);
   if (look === LOOKS.indaco) { // grembiule con le prove di colore
     if (view === 'front') p.rect(APRON[1], 5, y + 1, 6, 19 - y).rect(APRON[0], 10, y + 1, 1, 19 - y).rect(DYE[1], 6, y + 4, 2, 1).rect(DYE[0], 8, y + 8, 2, 1).dot(DYE[1], 6, y + 8);
     else if (side) p.rect(APRON[1], 5, y + 1, 2, 19 - y).dot(DYE[1], 5, y + 8);
@@ -271,14 +282,38 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean): Pix {
     p.rect(od, 12 - slim, y + 1, 2, 5 - b).rect(back ? sm : sd, 12 - slim, y + 6 - b, 2, 1);
     if (look.cuffs) p.rect(look.cuffs, 2 + slim, y + 5, 2, 1).rect(look.cuffs, 12 - slim, y + 5, 2, 1);
   }
+  if (look === LOOKS.sigrid) { // braccia nude con i segni bianchi, bracciali di cuoio
+    if (side) { const ax = 7 - swing * 2; p.rect(sm, 7 - swing, y + 1, 2, 2).rect(sm, ax, y + 2, 2, 2).rect(sd, ax + 2, y + 2, 1, 1).rect(look.trim, ax, y + 3, 2, 1).rect(om, ax, y + 4, 2, 1); }
+    else for (const [x, c, up] of [[2, sm, swing > 0 ? 1 : 0], [12, sd, swing < 0 ? 1 : 0]] as const) p.rect(c, x, y + 1, 2, 2).rect(look.trim, x, y + 3 - up, 2, 1).rect(c, x, y + 4 - up, 2, 1).rect(om, x, y + 5 - up, 2, 1);
+  }
+  if (look === LOOKS.axel) { // guanti neri
+    if (side) p.rect(ol, 7 - swing * 2, y + 5, 2, 1);
+    else p.rect(ol, 2, y + 6 - (swing > 0 ? 1 : 0), 2, 1).rect(om, 12, y + 6 - (swing < 0 ? 1 : 0), 2, 1);
+  }
   if (look.fur) {
     const [fd, fm, fl] = look.fur;
     if (side) p.rect(fm, 5, y, 6, 2).rect(fl, 5, y, 3, 1).rect(fd, 9, y + 1, 3, 1);
     else p.rect(fm, 2, y, 12, 1).rect(fm, 1, y + 1, 4, 1).rect(fd, 11, y + 1, 4, 1).rect(fl, 2, y, 3, 1).rect(fd, 3, y + 2, 1, 1);
   }
-  if (look === LOOKS.esau && !back) p.rect(look.trim, side ? 5 : 5, y, side ? 5 : 6, 1);
   if (look === LOOKS.ortica) look.gear(p, view, y, step);
-  head(p, look, look[view], 1, top);
+  const collar = (): void => { // il bavero alto di Axel, bordato d'oro
+    if (front) for (const [x, d] of [[3, 1], [12, -1]] as const) p.rect(om, x, y - 1, 1, 2).rect(om, x + d, y, 1, 2).dot(look.trim, x, y - 2).dot(look.trim, x + d, y - 1).dot(look.trim, x + d * 2, y).dot(look.trim, x + d * 3, y + 1);
+    else if (side) p.rect(om, 7, y, 3, 2).rect(om, 9, y - 1, 1, 1).dot(look.trim, 9, y - 2).dot(look.trim, 8, y - 1).dot(look.trim, 7, y).dot(look.trim, 6, y + 1);
+    else p.rect(look.trim, 2, y + 1, 2, 1).rect(look.trim, 12, y + 1, 2, 1);
+  };
+  if (look === LOOKS.axel && back) collar();
+  if (look === LOOKS.ludo) { // la sciarpa, con la coda sulla schiena
+    p.rect(look.trim, side ? 5 : 4, y, side ? 6 : 8, 2).rect('#7d8fa9', side ? 5 : 4, y + 1, 3, 1);
+    if (side) p.rect(look.trim, 10, y + 1, 2, 3);
+    if (back) p.rect(look.trim, 9, y + 2, 2, 3);
+    if (front) p.rect(look.trim, 6, y + 2, 4, 1);
+  }
+  head(p, look, flipped && look.sideRight ? look.sideRight : look[view], 1, top);
+  if (look === LOOKS.axel && !back) collar();
+  if (look === LOOKS.esau) { // il foulard rosso, davanti al bavero
+    if (front) p.rect(look.trim, 5, y + 1, 6, 1).rect(look.trim, 6, y + 2, 4, 1).rect(look.trim, 7, y + 3, 2, 1);
+    else if (side) p.rect(look.trim, 5, y + 1, 4, 1).rect(look.trim, 5, y + 2, 2, 1);
+  }
   if (!back && armed && look !== LOOKS.ortica) look.gear(p, view, y, step);
   if (front && p.get(4, top + 7) === sm) p.dot(look.skin[2], 5, top + 7);
   return p.outline();
@@ -289,16 +324,19 @@ function drawKo(look: Look): Pix {
   const up = new Pix(14, 16);
   const [od, om, ol] = look.outfit;
   up.rect(om, 3, 9, 8, 5).rect(od, 9, 9, 2, 5).rect(ol, 3, 9, 1, 5);
-  if (look.robe) up.rect(look.trim, 3, 12, 8, 1);
+  if (look.robe) up.rect(look === LOOKS.esau ? look.fur![1] : look.trim, 3, 12, 8, 1);
   const boots = look.boots ?? BOOTS;
   up.rect(boots[1], 4, 13, 2, 2).rect(boots[0], 8, 13, 2, 2);
+  if (look === LOOKS.sigrid) up.rect(look.skin[1], 3, 11, 8, 1).rect(look.fur![1], 3, 12, 8, 2);
   if (look.belt) up.rect(look.belt, 3, 11, 8, 1);
   if (look.fur) up.rect(look.fur[1], 2, 9, 10, 1);
+  if (look === LOOKS.ludo) up.rect(look.trim, 3, 9, 8, 2);
+  if (look === LOOKS.esau) up.rect(look.trim, 4, 10, 6, 1).rect(look.trim, 6, 11, 2, 1);
   head(up, { ...look, eye: look.skin[0] === LOOKS.esau.skin[0] ? '#1b1430' : look.eye }, look.front, 0, 0, 1, look.front.length);
   const p = new Pix(16, 24);
   up.each((c, x, y) => p.dot(c, 15 - y, x + 9));
   // braccio abbandonato in avanti
-  p.rect(om, 5, 20, 2, 2).rect(look.skin[1], 5, 22, 2, 1);
+  p.rect(look === LOOKS.sigrid ? look.skin[1] : om, 5, 20, 2, 2).rect(look === LOOKS.axel ? ol : look.skin[1], 5, 22, 2, 1);
   return p.outline();
 }
 

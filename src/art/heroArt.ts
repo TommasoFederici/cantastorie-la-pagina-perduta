@@ -35,11 +35,22 @@ function boot(p: Pix, [dark, mid, light]: Ramp, x: number, top: number): void {
   p.line(light, [[x + 1, top + 1], [x + 1, 55]]).line(light, [[x + 5, 57], [x + 7, 58]]).rect(dark, x, 60, 11, 1);
 }
 /** Fuoco a lingue: `x`,`y` è il palmo che lo regge. */
-function fire(p: Pix, x: number, y: number): void {
+/** Vortice di fuoco che gira sopra la mano; `turn` 1 o -1 è il verso. */
+function vortex(p: Pix, x: number, y: number, r: number, turn: 1 | -1): void {
   const [red, orange, yellow] = ['#c8402f', '#f2a541', '#fbe9a0'];
-  p.poly(red, [[x - 5, y - 2], [x - 6, y - 8], [x - 3, y - 6], [x - 1, y - 15], [x + 2, y - 8], [x + 4, y - 11], [x + 5, y - 3], [x + 2, y + 1], [x - 3, y + 1]]);
-  p.poly(orange, [[x - 4, y - 2], [x - 3, y - 5], [x - 1, y - 10], [x + 1, y - 5], [x + 3, y - 7], [x + 4, y - 2], [x + 1, y + 1], [x - 2, y + 1]]);
-  p.poly(yellow, [[x - 2, y - 2], [x, y - 6], [x + 2, y - 2], [x + 1, y], [x - 1, y]]);
+  const spiral = (from: number, to: number, grow: number): Point[] => Array.from({ length: 25 }, (_, i) => {
+    const t = from + ((to - from) * i) / 24; const a = -Math.PI / 2 + turn * t * Math.PI * 2; const k = (r + grow) * (1 - t * 0.55);
+    return [x + Math.cos(a) * k * 1.1, y + Math.sin(a) * k] as const;
+  });
+  // Lingue che si staccano verso l'alto, scie, cuore
+  p.poly(red, [[x - turn * r, y], [x - turn * (r + 2), y - r - 4], [x - turn * (r - 2), y - r - 1], [x - turn, y - r - 7], [x + turn * 3, y - r + 1], [x, y]]);
+  p.line(orange, [[x - turn * (r - 1), y - r + 1], [x - turn, y - r - 3]], 1.6);
+  p.ellipse(red, x, y, r, r - 0.5);
+  p.line(red, spiral(0, 1.1, 1), 3.4).line(orange, spiral(0.05, 1.4, 0), 2.2).line(yellow, spiral(0.3, 1.5, -0.4));
+}
+/** Brace stretta in cima al bastone. */
+function ember(p: Pix, x: number, y: number): void {
+  p.poly('#c8402f', [[x - 2, y], [x - 1, y - 6], [x + 2, y - 2], [x + 3, y], [x + 1, y + 3], [x - 1, y + 3]]).ellipse('#f2a541', x, y, 1.6, 2).rect('#fbe9a0', x, y, 1, 2);
 }
 function bolt(p: Pix, outer: string, inner: string, points: readonly Point[]): void { p.line(outer, points, 2.4).line(inner, points); }
 
@@ -50,48 +61,71 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     const p = new Pix(64, 64);
     const coat: Ramp = ['#2b1f2b', '#46333f', '#6d5260']; const hair = ['#1f1b38', '#332d58'] as const;
     const skin: Ramp = ['#43368f', '#6a5acd', '#9a8cf2']; const wool = ['#a89680', '#e2d5bd'] as const;
-    const pants: Ramp = [hair[0], hair[1], hair[1]]; const fleece: Ramp = [coat[2], wool[0], wool[1]];
+    const pants: Ramp = [hair[0], hair[1], hair[1]];
     const violet = '#7a4cff'; const glow = '#ecdcff'; const gold = '#e0ae48';
+    const shirt = ['#1b3a4c', '#2d5c70'] as const; const horn: Ramp = [hair[0], '#5b5078', '#9285b2']; const metal = STEEL[1];
+    // Pelo: una fascia liscia con pochi ciuffi chiari
+    const curls = (q: Pix, from: Point, to: Point, n: number): void => {
+      q.line(wool[0], [from, to], 3.6);
+      for (let k = 0.5; k < n; k += 2) q.rect(wool[1], from[0] + ((to[0] - from[0]) * k) / n - 1, from[1] + ((to[1] - from[1]) * k) / n - 1, 2, 1);
+    };
     // Interno del cappotto, gambe, busto
     part(p, (q) => q.poly(coat[0], [[23, 26], [42, 26], [47, 54], [17, 54]]));
-    part(p, (q) => { tube(q, pants, [[29, 41, 4.5], [25, 49, 3.6], [23, 54, 3.2]]); boot(q, coat, 20, 50); });
-    part(p, (q) => { tube(q, pants, [[35, 41, 4.5], [39, 48, 3.8], [39, 54, 3.2]]); boot(q, coat, 36, 50); });
-    part(p, (q) => q.poly(hair[1], [[26, 22], [40, 22], [39, 43], [27, 43]]).poly(hair[0], [[36, 22], [40, 22], [39, 43], [35, 43]])
-      .rect(coat[2], 27, 39, 12, 2).rect(gold, 32, 39, 3, 2));
-    // Falde del cappotto con il bordo di pelo
+    part(p, (q) => { tube(q, pants, [[29, 41, 4.5], [25, 48, 3.8]]); boot(q, coat, 20, 47); });
+    part(p, (q) => { tube(q, pants, [[35, 41, 4.5], [39, 48, 3.8]]); boot(q, coat, 36, 47); });
+    for (const x of [20, 36]) { // risvolto e lacci degli stivali alti
+      p.rect(coat[2], x, 47, 7, 1);
+      for (const y of [50, 53]) p.dot(wool[0], x + 2, y).dot(wool[0], x + 3, y + 1).dot(wool[0], x + 4, y);
+    }
     part(p, (q) => {
-      q.poly(coat[1], [[21, 23], [28, 22], [27, 40], [23, 57], [14, 55], [19, 38]]).line(coat[2], [[21, 27], [20, 38], [16, 53]]).line(coat[0], [[24, 30], [23, 42], [20, 55]]);
-      q.line(wool[0], [[28, 24], [27, 40], [23, 56]], 3.2);
-      for (let y = 25; y < 57; y += 2) q.dot(wool[1], 27 - Math.max(0, y - 40) * 0.25 - (y % 4 === 1 ? 1 : 0), y);
+      q.poly(shirt[1], [[26, 22], [40, 22], [39, 43], [27, 43]]).poly(shirt[0], [[36, 22], [40, 22], [39, 43], [35, 43]]);
+      q.rect(coat[2], 27, 38, 12, 2).rect(metal, 32, 37, 3, 4).rect(coat[0], 33, 38, 1, 2);
+    });
+    // Falde del cappotto, mosse, con il bordo di pelo riccio
+    part(p, (q) => {
+      q.poly(coat[1], [[21, 23], [28, 22], [27, 40], [23, 57], [19, 55], [16, 57], [11, 54], [16, 47], [19, 38]]).line(coat[2], [[21, 27], [20, 38], [16, 48], [13, 53]]).line(coat[0], [[24, 30], [23, 42], [19, 54]]).line(coat[0], [[20, 42], [16, 54]]);
+      curls(q, [27, 25], [26, 40], 7); curls(q, [26, 42], [22, 56], 6);
     });
     part(p, (q) => {
-      q.poly(coat[1], [[39, 22], [44, 23], [45, 38], [51, 55], [43, 57], [40, 40]]).poly(coat[0], [[43, 24], [44, 23], [45, 38], [51, 55], [47, 56], [43, 40]]);
-      q.line(wool[0], [[39, 24], [40, 40], [43, 56]], 3.2);
-      for (let y = 25; y < 57; y += 2) q.dot(wool[1], 39 + Math.max(0, y - 40) * 0.22 - (y % 4 === 1 ? 1 : 0), y);
+      q.poly(coat[1], [[39, 22], [44, 23], [45, 38], [49, 47], [54, 54], [49, 57], [46, 55], [43, 57], [40, 40]]).poly(coat[0], [[43, 24], [44, 23], [45, 38], [49, 47], [54, 54], [49, 57], [46, 48], [43, 40]]).line(coat[2], [[46, 46], [49, 54]]);
+      curls(q, [39, 25], [40, 40], 7); curls(q, [40, 42], [44, 56], 6);
+      for (const [x, y] of [[43, 33], [44, 40], [46, 47]] as const) q.dot(metal, x, y - 1).dot(metal, x - 1, y).dot(metal, x + 1, y).dot(metal, x, y + 1).dot(coat[0], x, y);
     });
     // Braccia: una alta che lancia, una bassa con il palmo in su
     part(p, (q) => tube(q, coat, [[43, 26, 4], [50, 31, 3.6], [53, 24, 3.4]]));
     part(p, (q) => tube(q, skin, [[53, 20, 2], [53, 17, 2.4]]));
-    part(p, (q) => { tube(q, fleece, [[51, 22, 2.6], [55, 22, 2.6]]); });
+    part(p, (q) => { curls(q, [50, 22], [56, 22], 3); });
     p.line(skin[1], [[51, 16], [49, 13]]).line(skin[2], [[53, 15], [53, 11]]).line(skin[1], [[55, 16], [57, 13]]);
     part(p, (q) => tube(q, coat, [[22, 26, 4], [15, 34, 3.8], [15, 40, 3.2]]));
     part(p, (q) => tube(q, skin, [[14, 43, 2], [13, 46, 2.4]]));
-    part(p, (q) => tube(q, fleece, [[13, 41, 2.6], [17, 41, 2.6]]));
+    part(p, (q) => curls(q, [12, 41], [18, 41], 3));
     p.line(skin[1], [[12, 47], [10, 50]]).line(skin[2], [[14, 48], [14, 51]]).line(skin[1], [[16, 47], [18, 49]]);
     // Collo di pelo e foulard
-    part(p, (q) => tube(q, fleece, [[24, 24, 3], [33, 21, 3], [42, 24, 3]]));
+    part(p, (q) => { q.line(wool[0], [[24, 27], [28, 24]], 3).line(wool[0], [[38, 24], [42, 27]], 3); curls(q, [22, 25], [29, 21], 4); curls(q, [37, 21], [44, 25], 4); curls(q, [23, 28], [27, 26], 2); curls(q, [39, 26], [43, 28], 2); });
     part(p, (q) => q.poly('#8c2a2e', [[27, 18], [40, 18], [41, 22], [35, 30], [28, 23]]).line('#c8484a', [[28, 20], [33, 22], [39, 20]]).line('#c8484a', [[30, 24], [34, 26]]));
-    // Corna, poi testa
-    part(p, (q) => q.line(hair[1], [[28, 9], [24, 6], [23, 3]], 2.6).dot(hair[1], 24, 1).line(skin[0], [[25, 6], [23, 3]]));
-    part(p, (q) => q.line(hair[1], [[38, 9], [42, 7]], 2.8).line(gold, [[42, 6], [43, 3]], 2).dot(wool[1], 42, 4).dot(gold, 43, 1));
-    part(p, (q) => stamp(q, 25, 5, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: skin[0], k: INK, e: glow }, [
-      '......HHHH......',
-      '....HHjjHHHH....',
-      '...HjjHHHHHHH...',
-      '..HHjHHHHHhHHh..',
-      '..HHHHHhHHhhHh..',
-      '..HHhHbHhbbHbh..',
-      '..HhbccbbhbbHb..',
+    p.dot(gold, 35, 31).rect('#c8484a', 35, 32, 1, 2); // ciondolo
+    // Corna grandi e ricurve, con gli anelli; la destra ha la punta d'oro lavorata. Poi la testa
+    part(p, (q) => {
+      tube(q, horn, [[29, 10, 2.6], [23, 9, 2.4], [20, 5, 1.8], [21, 1, 0.7]]);
+      for (const l of [[[26, 8], [26, 12]], [[23, 8], [22, 11]], [[21, 6], [19, 8]], [[21, 4], [18, 4]]] as const) q.line(horn[0], l);
+    });
+    part(p, (q) => {
+      tube(q, horn, [[37, 10, 2.6], [43, 9, 2.4], [46, 6, 2]]);
+      for (const l of [[[40, 8], [40, 12]], [[43, 8], [44, 11]]] as const) q.line(horn[0], l);
+      tube(q, ['#a8762c', gold, wool[1]], [[46, 6, 2.1], [46, 3, 1.5], [44, 0, 0.7]]);
+      q.line('#a8762c', [[44, 6], [48, 7]]).dot('#a8762c', 46, 4);
+    });
+    part(p, (q) => stamp(q, 25, 2, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: skin[0], k: INK, e: glow }, [
+      '.......H........',
+      '...H..HH..HH....',
+      '...HH.HHHHHH.H..',
+      '....HHHjjHHHHH..',
+      '.HHHHjjHHHHHHHH.',
+      '..HjHHHHjjHHHhh.',
+      '.HHHHHjjHHHHHHh.',
+      'HHHHHjHHHHHhHHhh',
+      '.HHhHHHHHhhbbHhh',
+      '..HhHHHhbbccbHh.',
       'a.hbcckkbbbkkb..',
       'baahbbeeebbeee..',
       '.baabcbeebcbea..',
@@ -103,89 +137,107 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     ]));
     // Magia, senza contorno
     bolt(p, violet, glow, [[53, 13], [50, 9], [54, 6], [52, 2]]); bolt(p, violet, glow, [[57, 13], [59, 9], [58, 6]]);
-    if (armed) { // il teschio delle maledizioni, sospeso sotto la mano
-      part(p, (q) => stamp(q, 5, 48, { a: '#8c8474', b: '#c4bba4', c: '#ece5d0', k: '#1b1430', v: '#b48cff' }, [
-        '...cccccb...', '..cccccccbb.', '.ccccccccbb.', '.ccccaccccbb', '.ckkkcckkkbb', '.ckvkcckvkba', '.ckkkcckkkba', '..ccckkccba.', '..bcccccba..', '..babababa..', '...cbcbcb...', '...a.a.a....']));
-      p.line(violet, [[4, 50], [3, 46], [5, 43]]).line(violet, [[19, 52], [20, 49]]).dot(glow, 3, 45).dot(glow, 20, 48).dot(violet, 3, 57).dot(violet, 19, 58);
+    if (armed) { // il teschio delle maledizioni, piccolo e sospeso accanto alla mano
+      part(p, (q) => stamp(q, 1, 45, { a: '#8c8474', b: wool[0], c: wool[1], k: '#1b1430', v: '#b48cff' }, [
+        '..cccc..', '.cccccb.', 'cccccccb', 'ckkcckkb', 'ckvccvkb', 'cckcckca', '.cckkcb.', '..cbcb..', '..a.a...']));
+      p.line(violet, [[11, 51], [9, 55], [5, 56], [2, 58]]).line(violet, [[10, 45], [8, 42], [4, 42]]).dot(glow, 9, 55).dot(glow, 4, 57).dot(glow, 8, 42).dot(violet, 7, 59);
     } else bolt(p, violet, glow, [[9, 51], [6, 54], [10, 56], [7, 60]]);
-    p.dot(violet, 8, 45).dot(violet, 48, 6);
+    if (!armed) p.dot(violet, 8, 45);
     return p;
   },
   sigrid(armed = false) {
     const p = new Pix(64, 64);
-    const skin: Ramp = ['#874e3a', '#c08060', '#e2aa84']; const hair: Ramp = ['#1c1622', '#33283a', '#5c4a60'];
-    const hide: Ramp = ['#3d291f', '#654632', '#94704e']; const pelt: Ramp = ['#8c7c6a', '#c4b5a0', '#ece2d0'];
-    const paint = '#f4f0fa';
-    // Chioma lunga mossa dal vento
+    const skin: Ramp = ['#b06f58', '#e0a386', '#f8cfb2']; const hair: Ramp = ['#17121f', '#2b2338', '#575082'];
+    const hide: Ramp = ['#3a2622', '#64443a', '#92705a']; const pelt: Ramp = [hide[2], '#ab9a92', '#ddd2ca'];
+    const paint = STEEL[2]; const gold = '#d9a441';
+    // Chioma lunga e mossa, a ciocche, con riflessi di cielo notturno
     part(p, (q) => {
-      q.poly(hair[1], [[27, 5], [38, 8], [33, 30], [24, 34], [18, 28], [15, 31], [13, 27], [6, 30], [9, 25], [2, 24], [9, 19], [5, 16], [14, 14], [19, 8]]);
-      q.poly(hair[1], [[24, 30], [21, 38], [16, 38], [18, 28]]);
-      q.line(hair[0], [[27, 11], [18, 19], [8, 25]]).line(hair[0], [[26, 16], [20, 23], [14, 28]]);
-      q.line(hair[2], [[24, 8], [17, 14], [8, 17]]).line(hair[2], [[24, 13], [17, 20], [6, 24]]).line(hair[2], [[26, 20], [18, 26]]);
+      const lock: Ramp = [hair[0], hair[1], hair[1]];
+      q.poly(hair[1], [[27, 5], [36, 6], [32, 24], [25, 36], [17, 36], [12, 28], [14, 13]]);
+      tube(q, lock, [[27, 24, 3.6], [21, 31, 3.6], [20, 38, 2.8], [16, 43, 1.8], [16, 48, 0.6]]);
+      tube(q, lock, [[24, 24, 3.6], [17, 30, 3.2], [13, 36, 2.4], [9, 38, 1.6], [7, 43, 0.6]]);
+      tube(q, lock, [[26, 18, 4], [17, 23, 3.8], [12, 29, 3], [7, 31, 2], [4, 36, 0.6]]);
+      tube(q, lock, [[27, 12, 4], [18, 16, 4], [12, 22, 3.4], [6, 22, 2], [2, 26, 0.6]]);
+      tube(q, lock, [[29, 7, 3.8], [20, 9, 3.6], [13, 14, 3], [8, 13, 1.8], [4, 16, 0.6]]);
+      for (const l of [[[25, 14], [18, 19], [13, 25], [7, 25]], [[25, 21], [18, 26], [14, 32]], [[23, 29], [19, 34], [17, 41]]] as const) q.line(hair[0], l);
+      for (const l of [[[26, 6], [20, 8], [15, 11]], [[13, 13], [8, 13]], [[23, 12], [17, 15], [12, 20]], [[9, 21], [5, 22]], [[22, 19], [16, 22], [12, 27]], [[8, 30], [5, 33]], [[19, 30], [18, 34]], [[17, 39], [15, 43]]] as const) q.line(hair[2], l);
     });
-    // Gambe piantate
-    part(p, (q) => { tube(q, skin, [[28, 42, 5], [22, 48, 4.4], [21, 54, 3.4]]); boot(q, hide, 17, 52); });
-    part(p, (q) => { tube(q, skin, [[37, 42, 5], [43, 48, 4.4], [43, 54, 3.6]]); boot(q, hide, 40, 52); });
-    for (const x of [17, 40]) part(p, (q) => { q.rect(pelt[1], x - 1, 53, 9, 2).rect(pelt[0], x + 5, 53, 3, 2); for (let i = 0; i < 4; i += 1) q.dot(pelt[2], x + i * 2 - 1, 53).dot(pelt[0], x + i * 2, 55); });
-    // Tunica di cuoio e gonna di pelliccia
-    part(p, (q) => {
-      q.poly(hide[1], [[22, 23], [44, 23], [42, 33], [40, 42], [26, 42], [24, 33]]).poly(hide[0], [[38, 23], [44, 23], [42, 33], [40, 42], [36, 42], [38, 33]]);
-      q.line(hide[2], [[24, 24], [26, 33], [27, 39]]).line(hide[0], [[33, 25], [33, 38]]);
-      for (const y of [28, 32, 36]) q.line(hide[2], [[31, y], [35, y + 1]]);
+    // Gambe lunghe e forti, ben piantate
+    part(p, (q) => { tube(q, skin, [[28, 41, 4.8], [23, 47, 4.2], [22, 54, 3]]); boot(q, hide, 18, 51); });
+    part(p, (q) => { tube(q, skin, [[37, 41, 4.8], [42, 47, 4.2], [43, 54, 3]]); boot(q, hide, 40, 51); });
+    for (const x of [18, 40]) part(p, (q) => {
+      q.rect(pelt[1], x - 1, 51, 9, 2).rect(pelt[0], x + 5, 51, 3, 2);
+      for (let i = 0; i < 4; i += 1) q.dot(pelt[2], x + i * 2 - 1, 51).dot(pelt[0], x + i * 2, 53);
     });
+    // Addome scoperto, tonico
     part(p, (q) => {
-      q.poly(pelt[1], [[25, 41], [41, 41], [44, 46], [42, 49], [39, 46], [37, 50], [34, 47], [31, 52], [29, 48], [26, 51], [24, 47], [21, 49], [21, 46]]);
-      q.poly(pelt[0], [[37, 41], [41, 41], [44, 46], [42, 49], [39, 46]]);
-      for (const [a, b] of [[[28, 43], [26, 49]], [[32, 43], [31, 50]], [[35, 43], [37, 48]]] as const) q.line(pelt[0], [a, b]);
-      for (const [a, b] of [[[26, 43], [23, 47]], [[30, 43], [29, 47]], [[34, 43], [34, 46]]] as const) q.line(pelt[2], [a, b]);
-      q.rect(hide[0], 25, 39, 16, 3).rect(pelt[2], 32, 39, 3, 3).line(hide[2], [[26, 39], [30, 39]]);
+      q.poly(skin[1], [[25, 20], [42, 20], [40, 30], [41, 38], [25, 38], [27, 30]]).poly(skin[0], [[38, 28], [40, 30], [41, 38], [37, 38]]);
+      q.line(skin[2], [[28, 30], [27, 36]]).line(skin[0], [[33, 30], [33, 33]]).dot(skin[0], 33, 35).line(skin[2], [[30, 31], [30, 34]]).dot(skin[0], 36, 32).dot(skin[0], 30, 36);
+    });
+    // Top di cuoio con cuciture e allacciatura: Sigrid ha una corporatura prosperosa
+    part(p, (q) => {
+      q.poly(hide[1], [[25, 19], [29, 21], [33, 23], [38, 21], [42, 19], [46, 24], [47, 28], [45, 32], [40, 34], [36, 33], [34, 31], [31, 33], [27, 34], [23, 32], [21, 28], [22, 24]]);
+      q.poly(hide[0], [[43, 21], [46, 24], [47, 28], [45, 32], [40, 34], [36, 33], [41, 31], [44, 27]]).line(hide[0], [[23, 31], [27, 33], [31, 32], [33, 29], [33, 24]]);
+      q.line(hide[2], [[25, 20], [29, 22], [33, 24], [38, 22], [41, 20]]).line(hide[2], [[24, 26], [26, 24], [29, 24]]).line(hide[2], [[37, 26], [39, 25], [41, 25]]).dot(pelt[1], 32, 26).dot(pelt[1], 34, 27).dot(pelt[1], 32, 28).dot(pelt[1], 34, 29);
+    });
+    // Gonna corta di pelliccia e cuoio, cintura borchiata
+    part(p, (q) => {
+      q.poly(pelt[1], [[25, 38], [41, 38], [45, 43], [43, 47], [41, 44], [39, 48], [36, 45], [34, 49], [31, 45], [28, 48], [26, 45], [23, 47], [21, 44]]);
+      q.poly(hide[1], [[30, 38], [37, 38], [37, 43], [34, 47], [30, 43]]).line(hide[0], [[36, 40], [36, 43], [34, 46]]).line(hide[2], [[31, 40], [31, 43]]);
+      for (const [a, b] of [[[27, 41], [25, 45]], [[29, 42], [28, 47]], [[38, 41], [39, 47]], [[41, 41], [43, 46]], [[43, 41], [44, 43]]] as const) q.line(pelt[0], [a, b]);
+      for (const [a, b] of [[[26, 40], [23, 44]], [[28, 41], [27, 44]], [[39, 40], [41, 43]]] as const) q.line(pelt[2], [a, b]);
+      q.rect(hide[0], 25, 36, 17, 3).line(hide[2], [[25, 36], [40, 36]]).rect(gold, 32, 36, 3, 3);
+      for (const x of [27, 29, 37, 39]) q.dot(gold, x, 37);
     });
     // Braccio avanti, pugno in guardia
-    part(p, (q) => { tube(q, skin, [[43, 27, 5], [49, 34, 4.6], [53, 28, 3.6]]); q.line(paint, [[44, 32], [48, 28]]).line(paint, [[46, 34], [50, 30]]); });
-    part(p, (q) => { tube(q, hide, [[52, 30, 3.8], [55, 24, 3.4]]); q.line(hide[2], [[50, 28], [55, 30]]).line(hide[2], [[52, 25], [57, 27]]); });
+    part(p, (q) => { tube(q, skin, [[43, 24, 4.6], [49, 31, 4.2], [53, 26, 3.2]]); q.line(paint, [[45, 30], [49, 26]]).line(paint, [[47, 32], [51, 28]]); });
+    part(p, (q) => { tube(q, hide, [[52, 27, 3.4], [55, 20, 2.8]]); q.line(pelt[1], [[50, 25], [55, 27]]).line(pelt[1], [[56, 23], [51, 26]]).line(pelt[1], [[53, 20], [57, 23]]); });
     // Braccio indietro, caricato
-    part(p, (q) => { tube(q, skin, [[22, 27, 5], [13, 33, 4.8], [15, 40, 3.8]]); q.line(paint, [[14, 28], [18, 34]]).line(paint, [[11, 30], [15, 36]]); });
-    part(p, (q) => { tube(q, hide, [[14, 39, 3.8], [21, 43, 3.4]]); q.line(hide[2], [[16, 37], [14, 42]]).line(hide[2], [[20, 39], [18, 44]]); });
-    if (armed) part(p, (q) => { // Artiglio: lama larga e ricurva, tenuta bassa davanti a sé
-      q.poly(STEEL[1], [[28, 43], [36, 42], [47, 44], [56, 40], [62, 32], [62, 42], [57, 50], [47, 54], [35, 51], [28, 48]]);
-      q.poly(STEEL[0], [[28, 47], [36, 50], [47, 53], [57, 49], [62, 41], [57, 45], [47, 49], [36, 47]]).line(STEEL[2], [[29, 43], [37, 43], [47, 45], [57, 40], [61, 34]]).line(STEEL[2], [[34, 45], [46, 47]]);
-      q.rect('#d9a441', 26, 39, 3, 12).rect('#f2d9a0', 26, 39, 1, 11).line(pelt[0], [[15, 43], [25, 45]], 3).line(pelt[2], [[15, 42], [24, 44]]).ellipse('#d9a441', 14, 42.5, 2, 2);
+    part(p, (q) => { tube(q, skin, [[22, 24, 4.6], [14, 30, 4.4], [15, 37, 3.3]]); q.line(paint, [[14, 26], [18, 31]]).line(paint, [[11, 28], [15, 33]]); });
+    part(p, (q) => { tube(q, hide, [[15, 36, 3.4], [20, 41, 2.8]]); q.line(pelt[1], [[17, 34], [13, 37]]).line(pelt[1], [[13, 37], [18, 39]]).line(pelt[1], [[19, 37], [16, 41]]); });
+    if (armed) part(p, (q) => { // Artiglio: lama larga e ricurva, elsa fasciata di pelliccia
+      q.line(pelt[1], [[14, 45], [27, 40]], 3).line(pelt[2], [[14, 44], [26, 39]]).ellipse(gold, 13, 45, 1.6, 1.6);
+      q.poly(STEEL[1], [[29, 37], [38, 36], [47, 36], [54, 32], [60, 25], [60, 32], [55, 39], [48, 43], [38, 43], [30, 42]]);
+      q.poly(STEEL[0], [[30, 40], [38, 40], [48, 40], [55, 35], [60, 29], [60, 32], [55, 39], [48, 43], [38, 43], [30, 42]]).line(STEEL[2], [[30, 37], [38, 36], [47, 36], [54, 32], [59, 26]]);
+      q.line(gold, [[27, 35], [30, 44]], 2);
     });
-    for (const [x, y] of [[53, 16], [21, 39]] as const) part(p, (q) => stamp(q, x, y, { a: skin[0], b: skin[1], c: skin[2] }, ['.ccbbb.', 'cbabab.', 'cbabaab', 'bbbbbba', 'bbaaaba', '.bbbba.', '..aaa..']));
-    // Collo e spallacci di pelliccia
-    part(p, (q) => q.poly(skin[1], [[29, 17], [37, 17], [38, 24], [33, 27], [28, 24]]).poly(skin[0], [[30, 18], [37, 18], [38, 24], [35, 23]]));
-    for (const [x, w] of [[15, 1], [39, 0]] as const) part(p, (q) => {
-      q.poly(pelt[1], [[x + 1, 25], [x + 4, 21], [x + 10, 21], [x + 13, 25], [x + 12, 29], [x + 10, 27], [x + 8, 31], [x + 6, 28], [x + 3, 31], [x + 2, 28], [x - w, 29]]);
-      q.line(pelt[2], [[x + 4, 22], [x + 2, 26]]).line(pelt[2], [[x + 7, 22], [x + 6, 26]]).line(pelt[0], [[x + 11, 23], [x + 11, 27]]).line(pelt[0], [[x + 9, 25], [x + 8, 29]]).line(pelt[0], [[x + 4, 26], [x + 4, 29]]);
+    for (const [x, y] of [[53, 13], [20, 38]] as const) part(p, (q) => stamp(q, x, y, { a: skin[0], b: skin[1], c: skin[2] }, ['.ccbb.', 'cbabab', 'cbabab', 'bbbbba', 'bbaaba', '.bbba.']));
+    // Collo e spallacci di pelliccia ispida
+    part(p, (q) => q.poly(skin[1], [[30, 14], [37, 14], [38, 20], [34, 23], [28, 20]]).poly(skin[0], [[31, 15], [37, 15], [37, 18], [34, 18]]));
+    for (const x of [15, 38]) part(p, (q) => {
+      q.poly(pelt[1], [[x + 1, 24], [x, 21], [x + 3, 21], [x + 3, 18], [x + 6, 19], [x + 9, 17], [x + 10, 19], [x + 13, 20], [x + 12, 23], [x + 14, 26], [x + 11, 25], [x + 10, 29], [x + 8, 25], [x + 6, 29], [x + 4, 25], [x + 1, 28]]);
+      for (const [a, b, c, d] of [[3, 24, 2, 26], [6, 23, 6, 27], [10, 22, 10, 27], [12, 21, 11, 24], [8, 21, 8, 24]] as const) q.line(pelt[0], [[x + a, b], [x + c, d]]);
+      for (const [a, b, c, d] of [[4, 20, 2, 23], [7, 20, 5, 24], [10, 19, 9, 21]] as const) q.line(pelt[2], [[x + a, b], [x + c, d]]);
     });
-    part(p, (q) => stamp(q, 25, 4, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: hair[2], k: INK, w: paint, g: hair[0] }, [
-      '......HHHHHH....',
-      '....HHHjjHHHh...',
-      '...HHjjHHHHHhh..',
-      '..HHjHHHHHhhbh..',
-      '..HjHHHhhbccbb..',
-      '.hHjHhbbbbcbbb..',
-      '.hHHhbbbbbcbbb..',
-      '.hHhbbkkkbbkkk..',
-      '.hHhabbwgbbwg...',
-      '.hHHabwcbbcwbb..',
-      '.hHHabbwbbcaa...',
-      '.hHHabbbbbbbb...',
-      '..hHhabbkkkb....',
-      '..hHhaabbbb.....',
-      '..hHh.aaaa......',
-      '..HHh...........',
-      '..hHh...........',
-      '...hh...........',
-    ]));
+    // Testa alta, sguardo fiero
+    part(p, (q) => {
+      tube(q, hair, [[28, 11, 2.2], [26, 17, 2.2], [28, 22, 1.8], [25, 28, 0.8]]);
+      stamp(q, 26, 2, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: hair[2], k: INK, w: paint }, [
+        '....HHHHHH....',
+        '..HHHjjjHHHH..',
+        '.HHjjHHHHHHHh.',
+        '.HjHHHHHhhbhh.',
+        'HHjHHhhbbbcch.',
+        'HHHHhbbbbbccb.',
+        'HjHhbkkkbbkkk.',
+        'HHHhbbwkbbwk..',
+        'hHhabwbbbbcbb.',
+        'hHhabbwbbbcab.',
+        '.Hhabbbbbbbb..',
+        '.hHaabbbkkb...',
+        '..hhaabbbbb...',
+        '......aaaa....',
+      ]);
+    });
     return p;
   },
   ludo(armed = false) {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#a06a4a', '#d9a07a', '#f5c8a2']; const hair: Ramp = ['#6b4a2c', '#a67a48', '#dcb076'];
-    const cloth: Ramp = ['#1e2430', '#343d4e', '#56637a']; const leather: Ramp = ['#38231d', '#644434', '#906a50'];
+    const cloth: Ramp = ['#191722', '#2a2936', '#434454']; const leather: Ramp = ['#2e1d18', '#523629', '#7c5742'];
+    const scarf: Ramp = [cloth[2], '#53637c', '#7d8fa9'];
     // Coda della sciarpa al vento
-    part(p, (q) => q.poly(cloth[1], [[27, 31], [26, 37], [18, 39], [13, 44], [11, 40], [5, 41], [11, 34], [19, 31]]).line(cloth[2], [[25, 32], [18, 33], [11, 38]]).line(cloth[0], [[25, 36], [18, 37], [14, 41]]));
+    part(p, (q) => q.poly(scarf[1], [[27, 31], [26, 37], [18, 39], [13, 44], [11, 40], [5, 41], [11, 34], [19, 31]]).line(scarf[2], [[25, 32], [18, 33], [11, 38]]).line(scarf[0], [[25, 36], [18, 37], [14, 41]]));
     // Gambe corte, piegate
     part(p, (q) => { tube(q, cloth, [[29, 46, 4.2], [23, 50, 3.6], [22, 55, 2.8]]); boot(q, leather, 19, 53); });
     part(p, (q) => { tube(q, cloth, [[36, 46, 4.2], [43, 49, 3.8], [42, 55, 2.8]]); boot(q, leather, 39, 53); });
@@ -211,9 +263,9 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     part(top, (q) => tube(q, cloth, [[25, 39, 3.6], [19, 43, 3.2], [21, 48, 2.8]]));
     part(top, (q) => { tube(q, leather, [[20, 47, 3], [23, 50, 2.8]]); q.line(leather[2], [[18, 49], [22, 46]]).rect(skin[1], 24, 51, 2, 1); });
     for (const x of [24, 42]) part(top, (q) => { q.ball(leather, x, 38, 4.4, 3.4).line(leather[0], [[x - 3, 39], [x + 3, 39]]); });
-    part(top, (q) => q.poly(skin[1], [[28, 24], [28, 32], [23, 30], [16, 21], [22, 24]]).line(skin[0], [[20, 24], [26, 30]]).line(skin[2], [[18, 22], [25, 25]]));
+    part(top, (q) => q.poly(skin[1], [[28, 24], [28, 31], [24, 30], [20, 22], [24, 23]]).line(skin[0], [[23, 25], [26, 29]]).line(skin[2], [[21, 22], [26, 24]]));
     // Sciarpa e testa
-    part(top, (q) => q.poly(cloth[1], [[26, 33], [42, 33], [44, 37], [38, 41], [29, 41], [24, 37]]).line(cloth[2], [[26, 36], [32, 38], [41, 36]]).line(cloth[0], [[28, 39], [34, 40], [41, 38]]));
+    part(top, (q) => q.poly(scarf[1], [[26, 33], [42, 33], [44, 37], [38, 41], [29, 41], [24, 37]]).line(scarf[2], [[26, 36], [32, 38], [41, 36]]).line(scarf[0], [[28, 39], [34, 40], [41, 38]]));
     part(top, (q) => stamp(q, 24, 18, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: hair[2], k: INK, w: STEEL[2], i: cloth[0] }, [
       '.....hHHhHHHh....',
       '...HHjHHjHhHjHh..',
@@ -241,11 +293,10 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#b07a60', '#e6b594', '#fbdcc2']; const hair: Ramp = ['#7a1a1c', '#c4342b', '#f06a4e'];
     const coat: Ramp = ['#17131f', '#2b2436', '#4c4260']; const gold = '#d9a441';
-    // Capelli lunghi al vento
+    // Capelli lunghi e sciolti: la massa cade sulla schiena, appena mossa
     part(p, (q) => {
-      q.poly(hair[1], [[28, 4], [34, 8], [30, 20], [22, 23], [15, 28], [15, 23], [6, 26], [9, 20], [2, 20], [10, 14], [6, 11], [15, 10], [21, 6]]);
-      q.line(hair[0], [[27, 11], [18, 16], [8, 19]]).line(hair[0], [[28, 16], [20, 20], [13, 24]]);
-      q.line(hair[2], [[25, 7], [18, 11], [10, 12]]).line(hair[2], [[26, 13], [18, 18], [9, 23]]).line(hair[2], [[25, 19], [18, 24]]);
+      q.poly(hair[1], [[29, 4], [22, 6], [18, 10], [16, 16], [14, 21], [12, 25], [16, 24], [18, 30], [25, 32], [32, 20]]);
+      q.line(hair[0], [[20, 14], [18, 19], [16, 23]]).line(hair[2], [[21, 8], [18, 13], [15, 21]]);
     });
     // Falda posteriore, gambe, falde anteriori
     part(p, (q) => q.poly(coat[0], [[24, 36], [42, 36], [50, 56], [14, 56]]));
@@ -264,31 +315,38 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     part(p, (q) => q.poly(skin[0], [[30, 17], [37, 17], [37, 23], [34, 26], [30, 23]]));
     part(p, (q) => q.poly(coat[1], [[22, 14], [28, 19], [33, 27], [30, 32], [24, 25]]).line(gold, [[22, 14], [24, 25], [30, 31]]).line(coat[2], [[24, 17], [28, 23]]));
     part(p, (q) => q.poly(coat[1], [[44, 15], [39, 19], [35, 27], [37, 32], [42, 25]]).line(gold, [[43, 16], [42, 24], [37, 31]]));
+    // Ciocche davanti alla spalla
+    part(p, (q) => {
+      q.poly(hair[1], [[25, 8], [21, 11], [19, 18], [18, 25], [18, 31], [20, 30], [21, 35], [23, 31], [25, 33], [25, 25], [27, 17]]);
+      q.line(hair[0], [[24, 13], [21, 21], [21, 32]]).line(hair[0], [[26, 16], [24, 24], [24, 30]]).line(hair[2], [[23, 11], [20, 18], [19, 25], [19, 28]]).line(hair[2], [[24, 17], [23, 23], [22, 29]]);
+    });
     // Spilla a drago
-    stamp(p, 40, 25, { g: gold, l: skin[2] }, ['g..gg', 'gggl.', '.ggg.', 'g.g..', '.g...']);
-    part(p, (q) => stamp(q, 25, 4, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: hair[2], k: INK, r: hair[1], E: '#c8402f', Y: '#fbe9a0' }, [
+    part(p, (q) => stamp(q, 38, 23, { g: gold, l: skin[2], d: '#94621f' }, ['..g...g.', '.ggg.ggg', 'glg.ggdg', '..ggggd.', '.g.ggd..', '..gg.g..', '.....gg.']));
+    part(p, (q) => stamp(q, 25, 4, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: hair[2], k: INK, r: '#d8705a', E: '#c8402f', Y: '#fbe9a0' }, [
       '.....HHjjHH.....',
       '...HHjjHHjHHH...',
       '..HHjHHjHHHHhH..',
       '.HHjHHHHHHhcbbH.',
-      '.HjHHHhhbccccbb.',
-      '.HHHhhbbrccrbbb.',
-      '.HHhbbbrcccbbbb.',
-      '.HHhkkkbccbkkk..',
-      '.hHaabYEbbYEb...',
-      '.hHbabrccbcabb..',
-      '.hHaabbrbbcaa...',
-      '..Hhabbbrbbbb...',
-      '...h.abbaaab....',
+      '.HjHHHhbbrrcbbb.',
+      '.HHHhbbrbccrbbb.',
+      '.HHhbbrkkkbbkkk.',
+      '.HHhabrYEbbYEb..',
+      '.hHbabrbbbbcabb.',
+      '.hHaabbrrbbca...',
+      '..Hhabbbbbbaa...',
+      '..Hhabbbkkkb....',
+      '...h.abbbbbb....',
       '.....aabbbb.....',
       '......aaaa......',
     ]));
+    // Nessuno stacco tra la testa e le ciocche: i capelli sono sciolti
+    p.line(hair[1], [[27, 5], [25, 7], [25, 13]]).line(hair[0], [[25, 11], [25, 15]]).dot(hair[1], 26, 6).dot(hair[1], 24, 8).dot(hair[1], 24, 9).dot(hair[0], 26, 15);
     // Mani aperte sotto il fuoco
-    fire(p, 7, 39);
+    vortex(p, 7, 34, 5.5, 1);
     if (armed) { // bastone annerito, con la brace viva in cima
-      part(p, (q) => q.limb(['#1b1420', '#4a3640', '#80626a'], [[57, 61], [56, 40], [58, 22]], 3.4).line('#4a3640', [[58, 22], [53, 17], [54, 12]], 2).line('#4a3640', [[58, 22], [62, 17], [61, 12]], 2));
-      fire(p, 57, 18);
-    } else fire(p, 57, 34);
+      part(p, (q) => q.limb(['#1b1420', '#4a3640', '#80626a'], [[57, 61], [56, 40], [58, 22]], 3.4).line('#4a3640', [[58, 22], [54, 18], [56, 11]], 2).line('#4a3640', [[58, 22], [62, 18], [61, 12]], 2));
+      ember(p, 58, 16);
+    } else vortex(p, 56, 30, 4.5, -1);
     for (const [x, y] of [[53, 35], [4, 40]] as const) part(p, (q) => stamp(q, x, y, { m: coat[1], l: coat[2], d: coat[0] }, ['l.....l', 'lmlmlmd', '.mmmdd.', '..mdd..']));
     return p;
   },

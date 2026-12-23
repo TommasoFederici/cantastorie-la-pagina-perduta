@@ -4,10 +4,10 @@ Riferimenti visivi in `img/img_ref/`. Tutti i numeri sono provvisori: si tarano 
 
 | Eroe | Concetto | Essenza | Ruolo | Dettagli da tenere nello sprite |
 |---|---|---|---|---|
-| Esau | Tiefling warlock | Ombra | Controllo, stati | Pelle blu-viola, corna (una con punta d'oro), cappotto col bavero di pelo, foulard rosso |
-| Sigrid | Barbara | Astro | Resistenza, colpi pesanti | Capelli neri lunghi, pelliccia sulle spalle, segni bianchi sulle braccia |
-| Ludo | Gnomo ladro | Acciaio | Velocità, critici | Ricci biondo-castani, barba corta, sciarpa scura, lama curva |
-| Axel | Stregone draconico | Brace | Danno alto, fragile | Capelli rossi lunghi, rune sul volto, cappotto nero bordato d'oro, spilla a drago |
+| Esau | Tiefling warlock | Ombra | Controllo, stati | Pelle blu-viola, capelli corti spettinati, corna grandi ad anelli (una con punta d'oro), cappotto foderato di pelo, foulard rosso, maglia blu petrolio, cintura con fibbia |
+| Sigrid | Barbara | Astro | Resistenza, colpi pesanti | Capelli neri lunghi e mossi con riflessi viola, pelle chiara, pelliccia sulle spalle, top di cuoio, gonna corta di pelliccia, segni bianchi sulle braccia |
+| Ludo | Gnomo ladro | Acciaio | Velocità, critici | Ricci biondo-castani, barba corta, un solo orecchio (il destro), abiti neri e cuoio scuro, sciarpa grigio-blu, lama curva |
+| Axel | Stregone draconico | Brace | Danno alto, fragile | Capelli rossi lunghi, rune attorno all'occhio, cappotto nero bordato d'oro con bavero alto, guanti neri, spilla a drago |
 
 Si gioca nei panni di uno dei quattro. Gli altri si uniscono nel prologo e lo seguono.
 
