@@ -3,6 +3,7 @@ import { controls } from './input/controls';
 import { BattleScene } from './scenes/BattleScene';
 import { HeroSelectScene } from './scenes/HeroSelectScene';
 import { MapScene } from './scenes/MapScene';
+import { TitleScene } from './scenes/TitleScene';
 
 const WIDTH = 240;
 const HEIGHT = 160;
@@ -17,7 +18,7 @@ const game = new Phaser.Game({
   backgroundColor: '#1b1430',
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
-  scene: [HeroSelectScene, MapScene, BattleScene],
+  scene: [TitleScene, HeroSelectScene, MapScene, BattleScene],
 });
 
 /**

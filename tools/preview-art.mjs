@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|creatures|walkers|props|ground|backdrop> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|creatures|walkers|props|relics|ground|world|backdrop> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -7,12 +7,26 @@ const [what, out, scaleArg] = process.argv.slice(2);
 const server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true }, cacheDir: `node_modules/.vite-preview-${process.pid}` });
 const load = (path) => server.ssrLoadModule(path);
 let sprites; let columns = 5; let scale = 4;
-if (what === 'heroes') { sprites = Object.values((await load('/src/art/heroArt.ts')).HERO_ART).map((f) => f()); columns = 4; scale = 6; }
+if (what === 'heroes') { sprites = Object.values((await load('/src/art/heroArt.ts')).HERO_ART).flatMap((f) => [f(), f(true)]); columns = 4; scale = 6; }
 else if (what === 'cultists') { sprites = Object.values((await load('/src/art/cultistArt.ts')).CULTIST_ART).map((f) => f()); scale = 6; }
 else if (what === 'creatures') { sprites = Object.values((await load('/src/art/creatureArt.ts')).CREATURE_ART).map((f) => f()); columns = 4; scale = 6; }
-else if (what === 'walkers') { const m = await load('/src/art/walkers.ts'); sprites = m.WALKER_IDS.flatMap((id) => m.walkerFrames(id)); columns = 13; scale = 5; }
+else if (what === 'walkers') { const m = await load('/src/art/walkers.ts'); sprites = m.WALKER_IDS.flatMap((id) => [...m.walkerFrames(id), ...(['esau', 'sigrid', 'ludo', 'axel'].includes(id) ? m.walkerFrames(id, true) : [])]); columns = 13; scale = 5; }
 else if (what === 'props') { sprites = Object.values((await load('/src/art/world.ts')).drawProps()).flat(); columns = 8; scale = 6; }
+else if (what === 'relics') { sprites = Object.values((await load('/src/art/world.ts')).drawRelics()); columns = 4; scale = 6; }
 else if (what === 'backdrop') { sprites = [(await load('/src/art/world.ts')).drawBackdrop()]; columns = 1; }
+else if (what === 'world') { // la mappa intera con gli arredi, come nel gioco
+  const { Grid } = await load('/src/core/grid.ts'); const { WORLD_MAP } = await load('/src/data/world.ts'); const art = await load('/src/art/world.ts');
+  const { GATE } = await load('/src/data/village.ts');
+  const grid = new Grid(WORLD_MAP); const ground = art.drawGround(grid); const props = art.drawProps(); const visible = art.visibleTiles(grid);
+  const stamp = (pix, cx, bottom) => pix.each((c, x, y) => ground.dot(c, Math.round(cx - pix.w / 2) + x, bottom - pix.h + y));
+  for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
+    const kind = grid.at({ x, y }); const prop = art.PROPS[kind];
+    if (prop && visible(x, y)) stamp(props[prop.key][prop.frames ? (x * 7 + y * 13) % prop.frames : 0], x * 16 + 8 + (prop.dx ?? 0), y * 16 + 16);
+    if (kind === 'well' && grid.at({ x: x - 1, y }) !== 'well') stamp(props.well[0], x * 16 + 16, y * 16 + 16);
+    if (x === GATE.x && y === GATE.y) stamp(props.gate[0], x * 16 + 48, y * 16 + 16);
+  }
+  sprites = [ground]; columns = 1; scale = 1;
+}
 else if (what === 'ground') {
   const { Grid } = await load('/src/core/grid.ts'); const { CAMP_MAP } = await load('/src/data/camp.ts');
   sprites = [(await load('/src/art/world.ts')).drawGround(new Grid(CAMP_MAP))]; columns = 1; scale = 2;

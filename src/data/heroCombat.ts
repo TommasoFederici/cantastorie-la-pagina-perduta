@@ -32,3 +32,17 @@ export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
     { name: 'Sangue di Drago', cost: 5, dice: [4, 8], essence: 'brace', fumbleDice: [1, 8], note: 'Con un 1 Axel si ferisce.' },
   ] },
 };
+
+/** Oggetti personali: effetti in docs/04-eroi.md. Il +1 al danno vale come +1 Potere. */
+export interface Relic { name: string; aim: number; power?: number; effect: string; improve: (move: Move) => Move }
+export const RELICS: Record<HeroId, Relic> = {
+  ludo: { name: 'Arco di Perin', aim: 1, power: 1, effect: '+1 Mira, +1 danno. Lama Curva diventa Freccia dal Nulla.',
+    improve: (move) => (move.name === 'Lama Curva' ? { ...move, name: 'Freccia dal Nulla', dice: [1, 8] } : move) },
+  axel: { name: 'Bastone magico', aim: 1, effect: '+1 Mira. Le mosse da 2 o più Fiato costano 1 in meno.',
+    improve: (move) => (move.cost >= 2 ? { ...move, cost: move.cost - 1 } : move) },
+  esau: { name: 'Teschio delle maledizioni', aim: 1, effect: '+1 Mira. La paura dura di più e Sussurro Viola toglie 1 Difesa.',
+    improve: (move) => (move.name === 'Sussurro Viola' ? { ...move, defenseDown: 1, defenseDownTurns: 2, note: '-1 Difesa al nemico per 2 turni.' }
+      : move.inflicts === 'spaventato' ? { ...move, longer: 1 } : move) },
+  sigrid: { name: 'Artiglio', aim: 1, power: 1, effect: "+1 Mira, +1 danno. Pugno di Pietra diventa Colpo d'Artiglio.",
+    improve: (move) => (move.name === 'Pugno di Pietra' ? { ...move, name: "Colpo d'Artiglio", dice: [1, 10] } : move) },
+};

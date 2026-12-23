@@ -25,11 +25,11 @@ export class EncounterTracker {
 
   constructor(private readonly rng: Rng, private readonly table: EncounterTable = DEFAULT_TABLE) {}
 
-  step(inTallGrass: boolean): EncounterGroup | undefined {
+  step(inTallGrass: boolean, table: EncounterTable = this.table): EncounterGroup | undefined {
     this.stepsSinceBattle += 1;
     if (!inTallGrass || this.stepsSinceBattle <= SAFE_STEPS) return undefined;
     if (this.rng() >= ENCOUNTER_CHANCE) return undefined;
     this.stepsSinceBattle = 0;
-    return pickGroup(this.table, this.rng);
+    return pickGroup(table, this.rng);
   }
 }

@@ -32,7 +32,7 @@ L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si
 ## Asset da produrre
 
 - 4 eroi: mappa (anche prigionieri e KO) e battaglia
-- 4 oggetti personali: icona e sprite in battaglia. Sulla mappa sono pronti: `walkerFrames(id, true)`
+- 4 oggetti personali: da raccogliere sulla mappa, in mano agli eroi sulla mappa e in battaglia
 - 5 cultisti e 3 capi: mappa e battaglia
 - 7 creature e Bandecus: battaglia
 - Nonna Ortica: mappa
@@ -40,9 +40,13 @@ L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si
 - Tileset: terreno, erba alta, canale, rovine, vegetazione, interni, serra
 - Interfaccia: riquadri, carattere con accenti italiani, d20, icone, controlli a schermo
 
-Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia. Mancano oggetti personali in battaglia, 3 capi, Bandecus, Porta di Pietra e icone.
+Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia.
 
-Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli. I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, la Porta di Pietra nei 4 stati, e gli arredi del villaggio: pozzo, tini, panni stesi, lapidi, alberi da frutto, rovi, acqua, ponte in orizzontale, ruota del mulino.
+
+Mancano 3 capi, Bandecus, interni della Serra Grande e icone.
+
+Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

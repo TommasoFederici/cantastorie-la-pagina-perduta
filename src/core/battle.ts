@@ -196,7 +196,7 @@ export class Battle {
     if (!move.dice) {
       if (move.powerUp) { user.powerUp = { amount: move.powerUp, turns: 3 }; this.say(`Il Potere di ${user.name} aumenta.`); }
       if (move.hides) { user.hidden = true; this.say(`${user.name} sparisce alla vista.`); }
-      if (move.defenseDown) { target.defenseDown = { amount: move.defenseDown, turns: 3 }; this.say(`La Difesa di ${target.name} cala.`); }
+      this.lowerDefense(target, move);
       return undefined;
     }
 
@@ -231,15 +231,25 @@ export class Battle {
         this.bag.coins += coins;
         this.say(`${user.name} sfila ${coins} monete.`);
       }
-      if (move.inflicts && target.hp > 0) this.inflict(target, move.inflicts);
+      if (target.hp > 0) this.lowerDefense(target, move);
+      if (move.inflicts && target.hp > 0) this.inflict(target, move.inflicts, move.longer);
     }
     if (move.recoil && user.hp > 1) this.hurt(side, Math.min(move.recoil, user.hp - 1), 'Il patto ha un prezzo.');
     return outcome;
   }
 
-  private inflict(target: Fighter, kind: StatusKind): void {
+  /** Non si somma e non sostituisce un calo più forte. */
+  private lowerDefense(target: Fighter, move: Move): void {
+    if (!move.defenseDown) return;
+    const before = target.defenseDown?.amount ?? 0;
+    if (move.defenseDown < before) return;
+    target.defenseDown = { amount: move.defenseDown, turns: move.defenseDownTurns ?? 3 };
+    if (move.defenseDown > before) this.say(`La Difesa di ${target.name} cala.`);
+  }
+
+  private inflict(target: Fighter, kind: StatusKind, longer = 0): void {
     if (target.status) return;
-    target.status = { kind, turns: STATUS_TURNS[kind] };
+    target.status = { kind, turns: STATUS_TURNS[kind] + longer };
     this.say(`${target.name} ${STATUS_TEXT[kind]}!`);
   }
 

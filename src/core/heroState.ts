@@ -1,36 +1,48 @@
 import type { HeroId } from '../data/heroes';
-import { HERO_COMBAT } from '../data/heroCombat';
+import { HERO_COMBAT, RELICS } from '../data/heroCombat';
 import { HEROES } from '../data/heroes';
 import type { Fighter } from './fighter';
 
-export interface HeroState extends Fighter { id: HeroId; xp: number }
+export interface HeroState extends Fighter {
+  id: HeroId; xp: number;
+  /** Ha ritrovato il suo oggetto personale. */
+  armed: boolean;
+}
 
 export const START_LEVEL = 3;
 export const MAX_LEVEL = 12;
 const MOVE_LEVELS = [1, 1, 5, 9];
 export const xpToNext = (level: number): number => level * 20;
 
-function statsAt(id: HeroId, level: number) {
+function statsAt(id: HeroId, level: number, armed: boolean) {
   const base = HERO_COMBAT[id];
+  const relic = armed ? RELICS[id] : undefined;
   const g = level - START_LEVEL;
+  const moves = base.moves.filter((_, index) => level >= MOVE_LEVELS[index]!);
   return {
     maxHp: base.hp + 5 * g,
-    aim: base.aim + Math.floor(g / 3),
-    power: base.power + Math.floor(g / 2),
+    aim: base.aim + Math.floor(g / 3) + (relic?.aim ?? 0),
+    power: base.power + Math.floor(g / 2) + (relic?.power ?? 0),
     defense: base.defense + Math.floor(g / 3),
     maxBreath: base.breath + Math.floor(g / 2),
-    moves: base.moves.filter((_, index) => level >= MOVE_LEVELS[index]!),
+    moves: relic ? moves.map(relic.improve) : moves,
   };
 }
 
-export function createHero(id: HeroId, level = START_LEVEL): HeroState {
+export function createHero(id: HeroId, level = START_LEVEL, armed = false): HeroState {
   const base = HERO_COMBAT[id];
-  const stats = statsAt(id, level);
+  const stats = statsAt(id, level, armed);
   return {
     id, name: HEROES.find((hero) => hero.id === id)!.name, level, essence: base.essence, speed: base.speed,
-    ...stats, hp: stats.maxHp, breath: stats.maxBreath, xp: 0,
+    ...stats, hp: stats.maxHp, breath: stats.maxBreath, xp: 0, armed,
     status: undefined, hidden: false, powerUp: undefined, defenseDown: undefined,
   };
+}
+
+/** Restituisce all'eroe il suo oggetto personale. */
+export function arm(hero: HeroState): void {
+  hero.armed = true;
+  Object.assign(hero, statsAt(hero.id, hero.level, true));
 }
 
 /** Assegna esperienza e restituisce i messaggi di crescita. */
@@ -41,7 +53,7 @@ export function gainXp(hero: HeroState, amount: number): string[] {
   while (hero.level < MAX_LEVEL && hero.xp >= xpToNext(hero.level)) {
     hero.xp -= xpToNext(hero.level);
     const known = hero.moves.length;
-    const next = statsAt(hero.id, hero.level + 1);
+    const next = statsAt(hero.id, hero.level + 1, hero.armed);
     hero.level += 1;
     hero.hp += next.maxHp - hero.maxHp;
     hero.breath += next.maxBreath - hero.maxBreath;

@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { Grid, TileKind } from '../core/grid';
+import type { HeroId } from '../data/heroes';
 import { addTexture, INK, noise, Pix, type Ramp } from './pixels';
 
 export const TILE = 16;
@@ -46,16 +47,30 @@ function stones(x: number, y: number, size: number, salt: number): { edge: numbe
 }
 
 const FLOORED: ReadonlySet<TileKind> = new Set(['floor', 'cauldron', 'shelf', 'bed', 'lockedDoor']);
-const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'barrier', 'floor', 'planks', 'lockedDoor']);
+const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor']);
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
-const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge']);
+const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'wheel']);
+const WET: ReadonlySet<TileKind> = new Set(['water', 'wheel']);
 const EARTH = { dark: '#273a3c', mid: '#304a44', light: '#3b5a4a', tuft: '#4d7050' };
+
+/** Quanto bosco si vede oltre le zone in cui si cammina: poco più di mezzo schermo. */
+const FRINGE = 9;
+/** Caselle che possono comparire sullo schermo. Le altre sono bosco fitto e non si disegnano. */
+export function visibleTiles(grid: Grid): (x: number, y: number) => boolean {
+  const seen = new Uint8Array(grid.width * grid.height);
+  for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
+    if (grid.at({ x, y }) === 'tree') continue;
+    for (let b = Math.max(0, y - FRINGE); b <= Math.min(grid.height - 1, y + FRINGE); b += 1) seen.fill(1, b * grid.width + Math.max(0, x - FRINGE), b * grid.width + Math.min(grid.width, x + FRINGE + 1));
+  }
+  return (x, y) => seen[y * grid.width + x] === 1;
+}
 
 /** Disegna tutto il terreno in una sola texture, tenendo conto delle caselle vicine. */
 export function drawGround(grid: Grid): Pix {
   const p = new Pix(grid.width * TILE, grid.height * TILE);
   const tiles: { x: number; y: number; kind: TileKind }[] = [];
-  for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) tiles.push({ x, y, kind: grid.at({ x, y })! });
+  const visible = visibleTiles(grid);
+  for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) if (visible(x, y)) tiles.push({ x, y, kind: grid.at({ x, y })! });
 
   // Stanze: pavimento più ingombri che lo toccano. Dove c'è un letto si vive, altrove è cantina.
   const indoor = new Map<number, { homely: boolean; x1: number; x2: number; y1: number; y2: number }>();
@@ -173,9 +188,14 @@ export function drawGround(grid: Grid): Pix {
       continue;
     }
 
-    if (kind === 'canal' || kind === 'bridge') {
-      const depth = at(0, -1) !== undefined && !CANAL.has(at(0, -1)!) ? 0 : at(0, -2) !== undefined && !CANAL.has(at(0, -2)!) ? 1 : 2;
-      each((px, py) => { // fango secco e crepato
+    if (CANAL.has(kind)) {
+      const depth = at(0, -1) !== undefined && at(0, -1) !== 'planks' && !CANAL.has(at(0, -1)!) ? 0 : at(0, -2) !== undefined && !CANAL.has(at(0, -2)!) ? 1 : 2;
+      if (WET.has(kind)) each((px, py) => { // acqua ferma e torbida del mulino
+        const deep = blotch(px, py * 1.6, 22, 41);
+        const ripple = (py + Math.round(Math.sin(px / 5 + py) * 1.2)) % 6 === 0 && noise(px >> 3, py, 44) > 0.6;
+        return ripple ? '#5f8f86' : deep > 0.68 ? '#33584f' : deep < 0.32 ? '#1d3440' : '#274648';
+      });
+      else each((px, py) => { // fango secco e crepato
         const s = stones(px, py * 1.35, 9, 51);
         const damp = blotch(px, py, 26, 13);
         if (damp > 0.72) return damp > 0.79 ? (py % 4 === 1 && noise(px >> 2, py, 3) > 0.62 ? '#8fb848' : '#4d6a38') : '#3a4a38'; // pozze di linfa
@@ -189,7 +209,21 @@ export function drawGround(grid: Grid): Pix {
         if (noise(x, y, 31) > 0.6) { r('#4c7a48', 4, 2, 3, 2); r('#35553f', 5, 4, 1, 5); r('#4c7a48', 6, 4, 1, 3); }
       }
       if (at(0, 1) !== undefined && !CANAL.has(at(0, 1)!)) { r('#352a42', 0, 10, 16, 1); r('#9a94ae', 0, 11, 16, 1); r('#7d778f', 0, 12, 16, 3); r('#4a4458', 0, 15, 16, 1); r('#5f596f', Math.floor(noise(x, y, 6) * 14), 12, 1, 3); }
-      else if (kind === 'canal' && depth && noise(x, y, 33) > 0.86) { r('#c4bba4', 5, 6, 5, 1); r('#ece5d0', 4, 5, 2, 1); r('#8c8474', 9, 7, 2, 1); } // ossa
+      const bank = (dx: number) => at(dx, 0) !== undefined && !CANAL.has(at(dx, 0)!) && at(dx, 0) !== 'planks';
+      if (bank(-1)) { r('#9a94ae', 0, 0, 1, 16); r('#7d778f', 1, 0, 2, 16); r('#3a3448', 3, 0, 1, 16); r('#5f596f', 1, Math.floor(noise(x, y, 7) * 14), 2, 1); }
+      if (bank(1)) { r('#3a3448', 12, 0, 1, 16); r('#7d778f', 13, 0, 2, 16); r('#9a94ae', 15, 0, 1, 16); r('#5f596f', 13, Math.floor(noise(x, y, 8) * 14), 2, 1); }
+      if (kind === 'canal' && depth && at(0, 1) !== undefined && CANAL.has(at(0, 1)!) && noise(x, y, 33) > 0.86) { r('#c4bba4', 5, 6, 5, 1); r('#ece5d0', 4, 5, 2, 1); r('#8c8474', 9, 7, 2, 1); } // ossa
+      if (kind === 'bridgeAcross') { // assi verticali, corrimano sopra e sotto
+        const north = at(0, -1) !== 'bridgeAcross'; const south = at(0, 1) !== 'bridgeAcross';
+        for (let col = 0; col < 4; col += 1) {
+          const c = noise(x * 4 + col, y >> 1) > 0.5 ? '#8a6250' : '#7a5648';
+          r('#1f182c', col * 4 + 3, 0, 1, 16); r(c, col * 4, 0, 3, 16); r('#b08464', col * 4, 0, 1, 16); r('#4b3340', col * 4 + 1, north ? 4 : 11);
+        }
+        for (const [edge, b] of [[north, 0], [south, 13]] as const) if (edge) {
+          r('#33242e', 0, b, 16, 3); r('#80594a', 0, b, 16, 2); r('#c49670', 0, b, 16, 1);
+          if (x % 2 === 0) { r('#33242e', 3, b, 7, 3); r('#a87c5e', 3, b, 5, 3); r('#d9b088', 3, b, 5, 1); }
+        }
+      }
       if (kind === 'bridge') {
         const west = at(-1, 0) !== 'bridge'; const east = at(1, 0) !== 'bridge';
         for (let row = 0; row < 4; row += 1) {
@@ -209,7 +243,7 @@ export function drawGround(grid: Grid): Pix {
     }
 
     // Terreno aperto: erba bassa a chiazze, sentiero e sottobosco con bordi mossi.
-    const onPath = kind === 'path' || kind === 'barrier';
+    const onPath = kind === 'path' || kind === 'barrier' || kind === 'bramble' || kind === 'well' || kind === 'gate';
     each((px, py, a, b) => {
       const wobble = (blotch(px, py, 5, 3) - 0.5) * 5;
       const patch = blotch(px, py, 24, 7) + ((px + py) % 2 ? 0.035 : -0.035);
@@ -237,7 +271,9 @@ export function drawGround(grid: Grid): Pix {
       if (edge(0, -1)) r('#b98a68', 0, 0, 16, 1);
       if (edge(-1, 0)) { r('#4b3340', 0, 0, 2, 16); r('#b98a68', 0, 0, 1, 16); }
       if (edge(1, 0)) r('#4b3340', 14, 0, 2, 16);
-      if (edge(0, 1)) { // fronte del palco con drappo
+      if (WET.has(at(0, 1)!)) { r('#4b3340', 0, 13, 16, 3); r('#33242e', 2, 13, 3, 3); r('#a87c5e', 2, 13, 2, 3); }
+      else if (edge(0, 1) && at(0, 1) === 'path') r('#4b3340', 0, 14, 16, 2);
+      else if (edge(0, 1)) { // fronte del palco con drappo
         r('#c49670', 0, 7, 16, 1); r('#3a2733', 0, 8, 16, 8); r('#2f5744', 0, 8, 16, 4);
         for (let a = 0; a < 16; a += 1) r(a % 4 === 0 ? '#1b352c' : '#2f5744', a, 8, 1, 4 + (a % 8 < 4 ? a % 4 : 3 - (a % 4)));
         r('#8fc040', 0, 8, 16, 1);
@@ -258,12 +294,12 @@ export function drawGround(grid: Grid): Pix {
 
   // Ombre a terra e aloni di luce.
   const night = '#171128';
-  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'canal'; };
+  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== undefined && !CANAL.has(k); };
   for (const { x, y, kind } of tiles) {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
-    if (kind === 'tree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
+    if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
     else if (kind === 'tent') tint(p, night, 0.45, cx + 10, cy - 1, 19, 6, outside);
-    else if (kind === 'sign' || kind === 'crates') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
+    else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
     else if (kind === 'palisade') for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     else if (kind === 'wall' && grid.at({ x, y: y + 1 }) !== 'wall' && !indoor.has(id(x, y + 1))) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     if (kind === 'fire') { tint(p, CANDLE, 0.12, cx, cy - 2, 40, 27, (a, b) => (a + b) % 2 === 0); tint(p, CANDLE, 0.12, cx, cy - 2, 29, 19); tint(p, CANDLE, 0.16, cx, cy - 2, 17, 11); tint(p, '#1b1430', 0.6, cx, cy, 8, 4); }
@@ -276,12 +312,15 @@ export function drawGround(grid: Grid): Pix {
 }
 
 export function createGround(scene: Phaser.Scene, key: string, grid: Grid): void {
-  if (scene.textures.exists(key)) scene.textures.remove(key);
+  // Il terreno di partenza è sempre lo stesso: basta disegnarlo una volta.
+  if (scene.textures.exists(key)) return;
   addTexture(scene, key, [drawGround(grid)]);
 }
 
 /** Oggetti in piedi: ancorati alla base della casella, in ordine di profondità. */
 export const PROPS: Partial<Record<TileKind, { key: string; dx?: number; frames?: number }>> = {
+  vat: { key: 'vat', frames: 3 }, cloth: { key: 'cloth', frames: 3 }, grave: { key: 'grave', frames: 4 }, fruitTree: { key: 'fruit-tree', frames: 2 },
+  bramble: { key: 'bramble' }, wheel: { key: 'wheel' },
   tree: { key: 'tree', frames: 3 }, tallGrass: { key: 'grass', frames: 3 }, sign: { key: 'sign' }, palisade: { key: 'palisade' }, barrier: { key: 'barrier' },
   tent: { key: 'tent', dx: 8 }, fire: { key: 'fire', frames: 2 }, crates: { key: 'crates' }, cauldron: { key: 'cauldron' }, shelf: { key: 'shelf' }, bed: { key: 'bed' }, lockedDoor: { key: 'door' },
 };
@@ -380,13 +419,118 @@ export function drawProps(): Record<string, Pix[]> {
   for (const x of [5, 18]) cage.ellipse(WOOD[0], x, 26, 3.4, 3.4).ellipse(WOOD[1], x, 26, 2.4, 2.4).rect(WOOD[2], x, 24, 1, 5).rect(WOOD[2], x - 2, 26, 5, 1).dot(INK, x, 26);
   cage.rect('#e0ae48', 11, 21, 3, 4).rect(INK, 12, 22, 1, 2);
   out.cage = [cage.outline()];
+  const vat = (liquid: Ramp): Pix => new Pix(16, 20).rect(WOOD[1], 1, 7, 14, 12).rect(WOOD[2], 2, 7, 2, 12).rect(WOOD[0], 11, 7, 4, 12).rect(WOOD[0], 5, 8, 1, 11).rect(WOOD[0], 8, 8, 1, 11)
+    .rect('#98a3b8', 1, 10, 14, 1).rect('#5b6478', 1, 16, 14, 1).ellipse(WOOD[2], 7.5, 6, 7, 3).ellipse(liquid[0], 7.5, 6, 5.6, 2).ellipse(liquid[1], 7, 6, 4.4, 1.2).rect(liquid[2], 4, 5, 3, 1).rect(liquid[1], 12, 8, 1, 4).outline();
+  out.vat = [vat(['#2f5a34', '#5f9a48', '#b4e050']), vat(['#2c4a2c', '#6a8a34', '#d0d860']), vat(['#1f4a48', '#3a8a78', '#8fe0c0'])];
+  const cloth = ([dark, mid, light]: Ramp, hem: number): Pix => {
+    const p = new Pix(16, 24).rect('#b8a070', 0, 4, 16, 1);
+    p.poly(mid, [[2, 4], [14, 4], [14, 18 + hem], [10, 16], [6, 19], [2, 17 - hem]]);
+    for (const a of [4, 8, 12]) p.line(dark, [[a, 6], [a, 15]]);
+    for (const a of [3, 7, 11]) p.line(light, [[a, 5], [a, 12]]);
+    return p.rect('#f1e8d6', 3, 3, 1, 3).rect('#f1e8d6', 12, 3, 1, 3).outline().rect('#b8a070', 0, 4, 2, 1).rect('#b8a070', 14, 4, 2, 1);
+  };
+  out.cloth = [cloth(['#33603a', '#5a9048', '#90c060'], 1), cloth(['#22585a', '#3f8a80', '#7cc8b0'], 0), cloth(['#5a6428', '#8f9a3c', '#ccd070'], -1)];
+  const stone: Ramp = ['#4f495f', '#7d778f', '#a8a2ba'];
+  const grave = (kind: number): Pix => {
+    const p = new Pix(16, 20);
+    if (kind === 0) p.rect(stone[1], 3, 6, 10, 12).ellipse(stone[1], 7.5, 6, 5, 4).line(stone[2], [[4, 6], [4, 16]]).line(stone[2], [[5, 3], [8, 2]]).rect(stone[0], 11, 6, 2, 12).rect(stone[0], 5, 8, 5, 1).rect(stone[0], 5, 10, 4, 1);
+    else if (kind === 1) p.rect(stone[1], 6, 2, 4, 16).rect(stone[1], 3, 5, 10, 4).rect(stone[2], 6, 2, 1, 15).rect(stone[2], 3, 5, 10, 1).rect(stone[0], 9, 9, 1, 9).rect(stone[0], 3, 8, 10, 1);
+    else if (kind === 2) p.poly(stone[1], [[3, 18], [5, 5], [13, 3], [14, 18]]).line(stone[2], [[4, 16], [6, 5]]).line(stone[2], [[6, 5], [12, 4]]).line(stone[0], [[12, 5], [9, 10], [11, 13]]).rect(stone[0], 6, 9, 3, 1);
+    else p.poly(stone[1], [[3, 18], [3, 10], [6, 11], [8, 8], [11, 12], [13, 11], [13, 18]]).line(stone[2], [[4, 11], [4, 17]]).rect(stone[0], 11, 13, 2, 5);
+    p.rect('#35553f', 2, 17, 12, 2).rect('#4d7a48', 3, 16, 3, 1).rect('#4d7a48', 10, 16, 2, 1);
+    return p.outline();
+  };
+  out.grave = [grave(0), grave(1), grave(2), grave(3)];
+  const fruitTree = (f: number): Pix => { // tronco contorto, poche foglie, frutti pallidi
+    const p = new Pix(32, 34); const bark: Ramp = ['#33242e', '#5f4648', '#876458'];
+    const s = f ? -1 : 1; const X = (v: number) => 16 + (v - 16) * s;
+    p.limb(bark, [[X(16), 32], [X(13), 25], [X(18), 19], [X(15), 13]], 5).limb(bark, [[X(17), 20], [X(25), 15], [X(27), 9]], 3).limb(bark, [[X(15), 16], [X(7), 13], [X(4), 7]], 3).limb(bark, [[X(15), 14], [X(18), 6]], 3);
+    p.line(bark[0], [[X(12), 32], [X(15), 28]], 2).line(bark[0], [[X(20), 32], [X(17), 28]], 2);
+    canopy(p, ['#26331f', '#465a2c', '#6f8238', '#a4ac50'], [[X(26), 8, 5], [X(6), 7, 5], [X(18), 6, 5.5], [X(12), 11, 4]], f + 21);
+    for (const [a, b] of [[25, 13], [6, 12], [20, 11], [12, 15]] as const) p.ellipse('#8a5a94', X(a), b, 1.6, 1.8).dot('#d8a8dc', X(a) - 1, b - 1);
+    return p.outline();
+  };
+  out['fruit-tree'] = [fruitTree(0), fruitTree(1)];
+  const bramble = new Pix(20, 22);
+  for (const [pts, c] of [[[[1, 20], [4, 9], [11, 5], [17, 11], [18, 20]], 0], [[[2, 12], [8, 18], [15, 17], [19, 9]], 1], [[[4, 20], [9, 11], [15, 8], [16, 3]], 1], [[[1, 7], [6, 6], [10, 13], [13, 20]], 0]] as const) bramble.limb(c ? ['#2b2038', '#553c5c', '#83628a'] : ['#22302a', '#40583a', '#6c8648'], pts, 3);
+  for (const [a, b] of [[4, 7], [12, 3], [18, 13], [7, 15], [13, 11], [2, 15], [10, 8]] as const) bramble.dot('#d8d0b0', a, b).dot('#d8d0b0', a + 1, b - 1);
+  out.bramble = [bramble.outline()];
+  const wheel = new Pix(32, 40);
+  for (let i = 0; i < 12; i += 1) { const a = (i / 12) * Math.PI * 2; wheel.line(WOOD[0], [[16, 20], [16 + Math.cos(a) * 14, 20 + Math.sin(a) * 17]], 2); wheel.rect(WOOD[1], 14 + Math.cos(a) * 13, 18 + Math.sin(a) * 17, 4, 4).rect(WOOD[2], 14 + Math.cos(a) * 13, 18 + Math.sin(a) * 17, 4, 1); }
+  for (let i = 0; i < 120; i += 1) { const a = (i / 120) * Math.PI * 2; wheel.dot(WOOD[2], 16 + Math.cos(a) * 11, 20 + Math.sin(a) * 14).dot(WOOD[1], 16 + Math.cos(a) * 10, 20 + Math.sin(a) * 13); }
+  wheel.ball(['#4b3340', '#80594a', '#c49670'], 16, 20, 3.5, 3.5).rect('#4c7a48', 8, 33, 5, 2).rect('#6f9a4c', 20, 35, 4, 2);
+  out.wheel = [wheel.outline()];
+  const well = new Pix(34, 38).ellipse('#4f495f', 17, 29, 14, 8).rect('#645e76', 3, 22, 28, 8).ellipse('#7d778f', 17, 22, 14, 6).ellipse('#a8a2ba', 16, 21, 13, 5).ellipse('#1b1430', 17, 22, 10.5, 3.6).ellipse('#2f5744', 17, 23.4, 7, 1.8);
+  for (let i = 0; i < 6; i += 1) well.rect('#4f495f', 5 + i * 5, 28 + (i > 0 && i < 5 ? 1 : 0), 1, 5).rect('#8f89a2', 6 + i * 5, 29, 3, 1);
+  well.rect(WOOD[1], 4, 8, 3, 15).rect(WOOD[2], 4, 8, 1, 15).rect(WOOD[1], 27, 8, 3, 15).rect(WOOD[0], 29, 8, 1, 15).rect(WOOD[0], 6, 11, 22, 2).line('#b8a070', [[17, 12], [17, 21]]);
+  well.poly('#5a2c3c', [[1, 9], [8, 1], [26, 1], [33, 9]]).poly('#84404c', [[1, 9], [8, 1], [16, 1], [11, 9]]).line('#a8606a', [[8, 2], [25, 2]]).line('#3c1c2c', [[1, 9], [32, 9]]);
+  out.well = [well.outline()];
+  out.gate = [0, 1, 2, 3].map(gate);
   out.alert = [new Pix(10, 13).ellipse('#f1e8d6', 5, 5, 4, 5).rect('#c8402f', 4, 2, 2, 4).rect('#c8402f', 4, 7, 2, 2).rect('#f1e8d6', 4, 10, 2, 2).outline()];
   out.sleep = [new Pix(12, 12).rect('#a9c8e0', 1, 5, 4, 1).rect('#a9c8e0', 3, 6).rect('#a9c8e0', 2, 7).rect('#a9c8e0', 1, 8, 4, 1).rect('#f1e8d6', 6, 1, 5, 1).rect('#f1e8d6', 9, 2).rect('#f1e8d6', 8, 3).rect('#f1e8d6', 7, 4).rect('#f1e8d6', 6, 5, 5, 1)];
   return out;
 }
 
+/** Porta di Pietra, 6 caselle: due battenti e tre incavi, accesi da sinistra in base ai sigilli. */
+function gate(seals: number): Pix {
+  const w = 104; const h = 84; const p = new Pix(w, h);
+  const rock = (x: number, y: number): string => { const s = stones(x, y, 9, 71); return s.edge < 1.2 ? '#3a3448' : s.dy < -2 ? '#8f89a2' : s.id > 0.5 ? '#6f6a80' : '#625c73'; };
+  // Arco di roccia, più largo dei battenti
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+    const top = 26 - Math.sqrt(Math.max(0, 1 - ((x - 52) / 53) ** 2)) * 25 + (blotch(x, 0, 6, 72) - 0.5) * 4;
+    if (y >= top) p.dot(rock(x, y), x, y);
+  }
+  // Battenti
+  const inside = (x: number, y: number, m: number) => x >= 14 + m && x < 90 - m && y >= 34 - Math.sqrt(Math.max(0, 1 - ((x + 0.5 - 52) / (38 - m)) ** 2)) * (20 - m);
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+    if (inside(x, y, -2)) p.dot('#1b1430', x, y);
+    if (inside(x, y, 0)) p.dot(blotch(x, y * 2, 14, 73) + ((x + y) % 2 ? 0.04 : -0.04) > 0.55 ? '#57506a' : '#4c465c', x, y);
+    if (inside(x, y, 0) && !inside(x, y - 1, 0)) p.dot('#8f89a2', x, y);
+    if (inside(x, y, 5) && !inside(x, y, 6)) p.dot('#393249', x, y);
+  }
+  p.rect('#1b1430', 51, 15, 2, h).rect('#7d778f', 53, 15, 1, h);
+  // Ali incise sui battenti, che si uniscono al centro
+  for (const s of [-1, 1]) {
+    const X = (v: number) => 52 + v * s;
+    for (const [a, b] of [[30, 64], [24, 70], [17, 74], [10, 76]] as const) p.line('#2f293e', [[X(4), 56], [X(a), b]]).line('#6f6a80', [[X(4), 57], [X(a), b + 1]]);
+    p.line('#2f293e', [[X(4), 56], [X(20), 55], [X(33), 60]], 2).line('#7fb03a', [[X(6), 55], [X(19), 54]]);
+    for (const y of [48, 78]) p.rect('#98a3b8', s < 0 ? 14 : 78, y, 12, 1).rect('#5b6478', s < 0 ? 14 : 78, y + 1, 12, 2);
+  }
+  // Incavi: goccia, ruota, radice
+  ([[32, '#7ee0c0', '#2f8a78'], [52, '#fbe9a0', '#d0983f'], [72, '#c8f070', '#5f8f34']] as const).forEach(([cx, light, glow], i) => {
+    const lit = i < seals; const cy = 36;
+    p.ellipse('#8f89a2', cx, cy, 8.4, 8.4).ellipse('#2a2438', cx, cy, 7.2, 7.2);
+    if (lit) p.ellipse(glow, cx, cy, 6.4, 6.4);
+    const c = lit ? light : '#57506a';
+    if (i === 0) p.poly(c, [[cx, cy - 5], [cx + 4, cy + 1], [cx + 2, cy + 4], [cx - 2, cy + 4], [cx - 4, cy + 1]]);
+    else if (i === 1) { for (let k = 0; k < 8; k += 1) p.line(c, [[cx, cy], [cx + Math.cos(k * Math.PI / 4) * 5, cy + Math.sin(k * Math.PI / 4) * 5]]); p.ellipse(c, cx, cy, 3.4, 3.4).dot('#2a2438', cx, cy); }
+    else p.line(c, [[cx, cy - 5], [cx, cy], [cx - 4, cy + 4]]).line(c, [[cx, cy], [cx + 4, cy + 4]]).line(c, [[cx, cy - 1], [cx + 1, cy + 5]]).line(c, [[cx, cy - 3], [cx + 3, cy - 1]]);
+  });
+  // Edera sull'arco
+  for (let i = 0; i < 16; i += 1) { const x = 3 + noise(i, 74) * 98; const y = 6 + Math.abs(x - 52) * 0.3 + noise(i, 75) * 8; p.line('#35553f', [[x, y], [x + 1, y + 5 + noise(i, 76) * 6]]).dot('#6f9a4c', x + 1, y + 2).dot('#4d7a48', x - 1, y + 4); }
+  return p.outline();
+}
+
+/** Gli oggetti personali come si trovano nel villaggio, con un alone di luce. */
+export function drawRelics(): Record<HeroId, Pix> {
+  const halo = (glow: string, light: string, draw: (p: Pix) => void): Pix => {
+    const p = new Pix(24, 28); draw(p); p.outline();
+    const shape = new Pix(24, 28); p.each((c, x, y) => shape.dot(c, x, y));
+    shape.outline(glow).each((c, x, y) => { if (!p.get(x, y)) p.dot(c, x, y); });
+    for (const [x, y] of [[2, 5], [21, 9], [4, 20], [19, 2]] as const) p.dot(light, x, y);
+    return p;
+  };
+  return {
+    ludo: halo('#5b9ad0', '#d8f0ff', (p) => p.line('#c98a4a', [[7, 3], [14, 6], [17, 14], [14, 22], [7, 25]], 2.4).line('#80594a', [[16, 11], [16, 17]], 2.4).line('#d8f0ff', [[7, 4], [7, 24]]).line('#9ad0f0', [[4, 14], [20, 14]]).rect('#ffffff', 19, 13, 2, 3)),
+    axel: halo('#c8402f', '#f2a541', (p) => p.limb(['#1b1420', '#3a2b34', '#6a5058'], [[12, 26], [11, 18], [13, 11]], 3).line('#3a2b34', [[13, 11], [9, 7]], 2).line('#3a2b34', [[13, 11], [16, 7]], 2).ellipse('#c8402f', 12.5, 6, 3.6, 4).ellipse('#f2a541', 12.5, 6.4, 2.4, 3).ellipse('#fbe9a0', 12.5, 7, 1.2, 1.6)),
+    esau: halo('#7a4cff', '#ecdcff', (p) => p.ellipse('#c4bba4', 12, 13, 7, 7).ellipse('#ece5d0', 11, 12, 6, 6).rect('#c4bba4', 8, 18, 8, 5).rect('#ece5d0', 8, 18, 6, 3).ellipse('#1b1430', 9, 14, 2, 2.2).ellipse('#1b1430', 15, 14, 2, 2.2).rect('#a87cff', 9, 14, 1, 1).rect('#a87cff', 15, 14, 1, 1).rect('#8c8474', 11, 17, 2, 1).rect('#8c8474', 9, 20, 1, 3).rect('#8c8474', 11, 20, 1, 3).rect('#8c8474', 13, 20, 1, 3).line('#8c8474', [[7, 8], [9, 11]])),
+    sigrid: halo('#a9c8e0', '#ffffff', (p) => p.poly('#98a3b8', [[9, 25], [8, 16], [10, 11], [16, 11], [16, 17], [13, 25]]).poly('#e2e8f2', [[9, 24], [9, 16], [11, 11], [13, 11], [11, 17], [11, 25]]).rect('#d9a441', 7, 9, 11, 2).rect('#c4b5a0', 11, 3, 4, 6).rect('#8c7c6a', 11, 5, 4, 1).rect('#8c7c6a', 11, 7, 4, 1).rect('#d9a441', 11, 1, 4, 2).rect('#35553f', 5, 24, 13, 2)),
+  };
+}
+
 export function createWorldArt(scene: Phaser.Scene): void {
   for (const [key, frames] of Object.entries(drawProps())) addTexture(scene, key, frames);
+  for (const [id, relic] of Object.entries(drawRelics())) addTexture(scene, `relic-${id}`, [relic]);
 }
 
 /** Penombra a gradini con la luce della lanterna al centro. */

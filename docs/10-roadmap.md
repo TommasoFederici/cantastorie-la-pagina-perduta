@@ -8,9 +8,9 @@ Ogni tappa lascia qualcosa di giocabile.
 | 1 ✓ | Movimento | Quattro eroi in fila si muovono con collisioni su una mappa di prova, da PC e telefono |
 | 2 ✓ | Battaglia | Una battaglia completa con segnaposto; test verdi; simulatore attivo |
 | 3 ✓ | Prima fetta | Scelta dell'eroe, prologo completo e casa di Nonna Ortica, con grafica definitiva |
-| 4 | Villaggio | Tutte le zone, creature, cultisti, equipaggiamenti e salvataggi |
+| 4 ✓ | Villaggio | Tutte le zone, creature, cultisti, equipaggiamenti e salvataggi |
 | 5 | Capi e finali | 3 capi, sigilli, Porta di Pietra, Bandecus e i 3 finali |
-| 6 | Rifinitura | Audio, bilanciamento, prova completa in 1-2 ore, pubblicazione |
+| 6 | Rifinitura | Audio, bilanciamento, esportazione e importazione del salvataggio tramite codice, prova completa in 1-2 ore, pubblicazione |
 
 La tappa 3 è il punto di verifica: si fa provare al gruppo prima di produrre il resto dei contenuti.
 

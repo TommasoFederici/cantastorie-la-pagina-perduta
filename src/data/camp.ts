@@ -7,7 +7,7 @@ import type { Line } from './dialogues';
 // | palizzata  / sbarramento  D porta chiusa  t tenda  f fuoco  b casse  p assi  k calderone
 // h scaffale  e letto  % ingombro
 export const CAMP_MAP: readonly string[] = [
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
   'T..................,,..................T',
   'T||||||||||||||||||//||||||||||||||||||T',
   'T..................,,..................T',
@@ -66,15 +66,16 @@ export const ORTICA: Cell = { x: 10, y: 6 };
 export const ORTICA_DOOR: Cell = { x: 10, y: 8 };
 
 /** Sbarramenti sul sentiero: servono abbastanza eroi per spostarli. */
-export interface Barrier { y: number; xs: readonly [number, number]; heroes: number }
+export interface Barrier { id: string; y: number; xs: readonly [number, number]; heroes: number }
 export const BARRIERS: readonly Barrier[] = [
-  { y: 40, xs: [19, 20], heroes: 2 },
-  { y: 28, xs: [19, 20], heroes: 3 },
-  { y: 17, xs: [19, 20], heroes: 4 },
+  { id: 'tronchi-campo', y: 40, xs: [19, 20], heroes: 2 },
+  { id: 'tronchi-palco', y: 28, xs: [19, 20], heroes: 3 },
+  { id: 'tronchi-ponte', y: 17, xs: [19, 20], heroes: 4 },
+  { id: 'tronchi-villaggio', y: 2, xs: [19, 20], heroes: 4 },
 ];
 
 /** Le tre prigioni, nell'ordine in cui si raggiungono. */
-export interface Prison { cell: Cell; guard: CultistId; respawn: Cell; caged: boolean }
+export interface Prison { cell: Cell; guard: string; respawn: Cell; caged: boolean }
 export const PRISONS: readonly Prison[] = [
   { cell: { x: 10, y: 44 }, guard: 'novizio', respawn: { x: 10, y: 45 }, caged: true },
   { cell: { x: 8, y: 33 }, guard: 'balestriere', respawn: { x: 8, y: 34 }, caged: false },
@@ -82,26 +83,27 @@ export const PRISONS: readonly Prison[] = [
 ];
 
 export interface CultistPost {
-  id: CultistId; cell: Cell; facing: Direction; level: number; asleep?: boolean;
+  /** Unico sulla mappa: chi è sconfitto non torna. */
+  id: string; foe: CultistId; cell: Cell; facing: Direction; level: number; asleep?: boolean;
   before: readonly Line[]; after: readonly Line[]; hint?: string;
 }
 export const CULTIST_POSTS: readonly CultistPost[] = [
-  { id: 'novizio', cell: { x: 10, y: 45 }, facing: 'down', level: 1, asleep: true,
+  { id: 'novizio', foe: 'novizio', cell: { x: 10, y: 45 }, facing: 'down', level: 1, asleep: true,
     before: [['Novizio', 'Zzz... linfa nera... zzz... Eh? Chi va là?'], ['Novizio', 'Non stavo dormendo! Pregavo con gli occhi chiusi!']],
     after: [['Novizio', 'Dirò che eravate in venti.']],
     hint: 'Scegli Mossa per attaccare. Il d20 più la Mira deve raggiungere la Difesa del nemico.' },
-  { id: 'avvelenatrice', cell: { x: 14, y: 35 }, facing: 'down', level: 2,
+  { id: 'avvelenatrice', foe: 'avvelenatrice', cell: { x: 14, y: 35 }, facing: 'down', level: 2,
     before: [['Avvelenatrice', 'Fermi! Questa è una fiala molto pericolosa. O forse è il pranzo.']],
     after: [['Avvelenatrice', 'Era il pranzo.']],
     hint: "Il veleno resta anche dopo la battaglia. L'Infuso d'ortica lo cura." },
-  { id: 'balestriere', cell: { x: 30, y: 33 }, facing: 'left', level: 2,
+  { id: 'balestriere', foe: 'balestriere', cell: { x: 30, y: 33 }, facing: 'left', level: 2,
     before: [['Balestriere', 'La chiave della cantina? Quale chiave? Questa? No.']],
     after: [['Balestriere', 'Va bene, era la chiave della cantina.']],
     hint: 'Quando prende la mira, il colpo dopo fa il doppio dei danni. Con Cambio puoi mandare avanti un altro eroe.' },
-  { id: 'zelota', cell: { x: 17, y: 24 }, facing: 'right', level: 3,
+  { id: 'zelota', foe: 'zelota', cell: { x: 17, y: 24 }, facing: 'right', level: 3,
     before: [['Zelota', 'LA LINFA SCORRE! LA LINFA... scusate, è il volume che ho.']],
     after: [['Zelota', 'la linfa scorre un po\' meno.']] },
-  { id: 'predicatore', cell: { x: 13, y: 22 }, facing: 'down', level: 3,
+  { id: 'predicatore', foe: 'predicatore', cell: { x: 13, y: 22 }, facing: 'down', level: 3,
     before: [['Predicatore', 'Fratelli, sorelle, prigioniero in prima fila...'], ['Predicatore', 'Interrompere un sermone? Bandecus sentirà parlare di voi. Da me. A lungo.']],
     after: [['Predicatore', 'E non ero nemmeno arrivato alla parte bella.']],
     hint: 'Il Sermone spaventa: -3 a colpire. Se manca, il Predicatore perde il filo e salta un turno.' },

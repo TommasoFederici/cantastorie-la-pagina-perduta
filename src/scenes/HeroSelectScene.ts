@@ -2,9 +2,6 @@ import * as Phaser from 'phaser';
 import { HEROES } from '../data/heroes';
 import { controls } from '../input/controls';
 import { showDialog } from '../ui/dialog';
-import { createFighters } from '../art/fighters';
-import { createWalkers } from '../art/walkers';
-import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
 
 export class HeroSelectScene extends Phaser.Scene {
   private selected = 0;
@@ -14,11 +11,6 @@ export class HeroSelectScene extends Phaser.Scene {
   constructor() { super('HeroSelect'); }
 
   create(): void {
-    createWalkers(this);
-    createFighters(this);
-    createWorldArt(this);
-    createLantern(this);
-    createBattleBackdrop(this);
     controls.flush();
     this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0x8878a8);
     this.marker = this.add.rectangle(0, 122, 44, 3, 0xf2a541);

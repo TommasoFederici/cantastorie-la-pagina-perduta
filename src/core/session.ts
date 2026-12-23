@@ -1,4 +1,3 @@
-import type { CultistId } from '../data/cultists';
 import { HEROES, type HeroId } from '../data/heroes';
 import type { Bag } from './battle';
 import { createHero, type HeroState } from './heroState';
@@ -9,8 +8,12 @@ export interface Session {
   bag: Bag;
   /** Prigionieri nell'ordine in cui si incontrano; quelli liberati passano in `party`. */
   captives: HeroId[];
-  defeated: Set<CultistId>;
-  cellarOpen: boolean;
+  /** Guardie sconfitte, per `CultistPost.id`. */
+  defeated: Set<string>;
+  /** Sbarramenti, rovi e porte aperti. */
+  opened: Set<string>;
+  /** Casse già frugate, come "x,y". */
+  looted: Set<string>;
   metOrtica: boolean;
 }
 
@@ -19,7 +22,8 @@ export const createSession = (leader: HeroId): Session => ({
   bag: { coins: 10, items: { infuso: 2, miele: 1 } },
   captives: HEROES.map((hero) => hero.id).filter((id) => id !== leader),
   defeated: new Set(),
-  cellarOpen: false,
+  opened: new Set(),
+  looted: new Set(),
   metOrtica: false,
 });
 

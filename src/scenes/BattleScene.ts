@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Battle, ITEMS, type Action, type BattleEvent, type ItemId, type Phase } from '../core/battle';
 import type { Rng } from '../core/rng';
 import type { Session } from '../core/session';
+import { heroTexture } from '../art/fighters';
 import { walkerFrame } from '../art/walkers';
 import { createFoe, type FoeId } from '../data/creatures';
 import { controls } from '../input/controls';
@@ -30,8 +31,8 @@ export class BattleScene extends Phaser.Scene {
     this.spinning = false;
 
     this.add.image(0, 0, 'battle-bg').setOrigin(0);
-    this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, `walk-${hero.id}`, walkerFrame('right', 0)).setOrigin(0.5, 1));
-    this.hero = this.add.image(66, GROUND, `fight-${this.battle.hero.id}`).setOrigin(0.5, 1);
+    this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1));
+    this.hero = this.add.image(66, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1);
     this.enemy = this.add.image(176, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true);
 
     this.hud = new BattleHud();
@@ -109,7 +110,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private showHeroes(active: number): void {
-    this.hero.setTexture(`fight-${this.battle.party[active]!.id}`).setAlpha(1);
+    this.hero.setTexture(heroTexture('fight', this.battle.party[active]!)).setAlpha(1);
     this.bench.forEach((sprite, i) => sprite.setVisible(i !== active).setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
   }
 

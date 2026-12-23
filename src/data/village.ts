@@ -1,0 +1,170 @@
+import type { Cell, Direction } from '../core/grid';
+import type { ItemId } from '../core/battle';
+import type { CultistPost } from './camp';
+import type { Line } from './dialogues';
+import type { HeroId } from './heroes';
+
+// Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
+// w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  o albero da frutto
+// * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
+export const VILLAGE_MAP: readonly string[] = [
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT..T..,,.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT.g....g..g..#######T.g..g..g.TTTTTTTTTTT.....,,.T..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT............###D###..........TTTTTTTTTTTT....,,.....TTTTTTTTTTTTTTTTTT....TT....TTTTTT....TTTT',
+  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTTTTTTTTTT.....,,.....TTTTTTTTTTTTTTT...........#########.....TT',
+  'TT...,,.".""".........."""....TTTTTTTTTTTT...T.,,...T.TTTTTTTTTTTTTTT.#######...#_______#"""".TT',
+  'TT###,,########################TTTTTTTTTTT.....,,.....TTTTTTTTTTTTTT..#h___b#...#_______#"""..TT',
+  'TTT..,,..g."g""g."g""g".g......TTTTTTTTTTT.T...,,.....TTTTTTTTTTTTTT..#_____#...#_______#"""".TT',
+  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTTTTTTTTTT.....,,....TTTTTTTTTTTTTTTT.#v____#...#_______#."""TTT',
+  'TTT......"g".g.."g""g""...,,...TTTTTTTTTTTT....,,..T..TTTTTTTTTTTTTTT.#v___v#...####D####""""TTT',
+  'TT########################,,###TTTTTTTTTTT.....,,.....TTTTTTTTTTTTTT..###_###.......,....""""TTT',
+  'TT..."".g""......g."g""g..,,...##############GGGGGG################T....,,,,........,....."""TTT',
+  'TT."g""""""g".,,,,,,,,,,,,,,...##############GGGGGG################T.""..,,,,,,,,,,,,.....""..TT',
+  'TT.."".""."...,,..g""".""".""..TTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
+  'TT############,,###############T.........T....!,,......T..........TTTv...,,..v.v.v.v...#######TT',
+  'TTT..."g".""..,,.""""g"".""g.,,,*,#######..""..,,.......########..TTT....,,............#h___b#TT',
+  'TTT"g"""""g"".,,."g"""""g"""....*.#bh__h#."""..,,.......#____hb#..TT.....,,..ccc.ccc...#_____#TT',
+  'TTTT".TT""""TT,,TT."TTTT."."TT..*.#______."""".,,.."."..#______#..TT.v...,,............#v____#TT',
+  'TTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTT..#_____#."""".,,..""""._______#..TT.....,,..v.v.v.v...###_###TT',
+  '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T..#____b#..""".,,.""""".#______#..TT.....,,...............,..TTT',
+  '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T..###_###."""".,,.""""".#b____b#..TT.ccc.,,...............,...TT',
+  '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T.....,.....""..,,.""""".###_####..TT.....,,,,,,,,,,,,,,,,,,...TT',
+  'TTTTTTTTTTTTTT,,TTTTTTTTTTTT~~~TT."".,......"..,,..""".....,......TTT""".,,.........."..."""".TT',
+  'TTTT......TT.!,,TT..""""TT.T~~~TT."".,.........,,..""".."".,..."..TTT"""",,.."""..."""""""""""TT',
+  'TTT#######o...,,o.""""o""oTT~~~TT.""",.........,,......"""",."""".TT""""",,."""...""."""""""".TT',
+  'TTT#b____#....,,."""""""""TT~~~TT.""",....,,,,,,,,,,,,.""".,."""""TT""""",,.""""..""""""""""""TT',
+  'TTT#_____#....,,."""""""""TT~~~TT.""",...,,,,,,,,,,,,,,."".,."""""TTT""".,,..."..."""""""""""TTT',
+  'TTT#____b#.o..,,.o""o"""""TT~~~TT."".,...,,,,,,,,,,,,,,....,..".".!TT....,,........""""""""""TTT',
+  'TT.###_###....,,.."""."."".T~~~T.!...,...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..."""b""".TTT',
+  'TT............,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...........TTT',
+  'TT..o..o..o..o,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,,,,,,,,,.........TTTT..TTTTTT..TT,,........TT..TT',
+  'TT."""."""""..,,...........T~~~TTT.......,,,,,,,,,,,,,,..........TTTTTTTTTTTTTT!,,TTTTTTTTTTTTTT',
+  'TTT"""""""""".,,.""""""""..T~~~TT........,,,,,,,,,,,,,,..########.TTTTTTTTTTTTTT,,TTTTTTTTTTTTTT',
+  'TTT"""""o"""".,,"o""o""o""oT~~~TT.#######.,,,,,,,,,,,,...#h____b#.TTTTTT....TT..,,."""""."""..TT',
+  'TT""""""""""..,,."""""""""TT~~~TT.#b_h__#..."".,,..""""..#______#TTT,,,,,,,,,,,,,,."""""""""".TT',
+  'TT."""""""""..,,""""""""""TT~~~TT.______#.."""",,."""""".#______#TTT,,."""""""....."."."""""..TT',
+  'TTT"o."o""o".o,,o""o""o".o.T~~~T..#_____#.""""",,."""""".#______#TTT,,..."".#########........TTT',
+  'TTT....,,,,,,,,,...........T~~~T..###_###..."..,,.."."...###_####TTT,,..^^^^#__hh__b#^######.TTT',
+  'TTT....,,,,,,,,,,#########.T~~~T.....,,,,,,,,,,,,,,,,,,,,,,,,.....TT,,.^^^^^#_______#^#____#^.TT',
+  'TTT..o.,o..o..o..#hh____b#.T~~~T...............,,.................TT,,.^^^^^#_______#^#____#^.TT',
+  'TT...".,...""..".#_______#.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^#_____b_#^#____#^TTT',
+  'TT""""",.""""""".#_______#.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^W#b______#^#____#^TTT',
+  'TT."o".,."o""o""o#b______#.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^####_####^##D###^TTT',
+  'TT.....,.""""""""####_####.TTTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
+  'TT.......""""""""....,.......*............TT..!,,TTTTT""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
+  'TT......o""o""o""o...,,,,,,,,*,,,,,,,,,,,,,,,,,,,...""""..""""....*..,..^^^^^^^ppp^^^^^^^^^^..TT',
+  'TTT......""""""".............*......."..".""...,,,,,,,,,,,,,,,,,,,*,,,,,,,,,,,,,,,!""""""."...TT',
+  'TTTT......TT."."TT..TT..TT...*......."""."""...,,...""""""."."....*..,,,,,,,,,,,,,""""""""""".TT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT..TT..TTTTTT...,,.TT".".TT""""....*..T."."........TTTT........TT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+];
+
+/** Angolo in basso a sinistra della Porta di Pietra, larga 6 caselle. */
+export const GATE: Cell = { x: 45, y: 12 };
+
+/** Rovi che si aprono da un lato solo: `push` è la direzione in cui guarda chi li taglia. */
+export interface Shortcut { id: string; cells: readonly Cell[]; push: Direction }
+export const SHORTCUTS: readonly Shortcut[] = [
+  { id: 'rovi-cimitero', cells: [{ x: 32, y: 15 }, { x: 32, y: 16 }, { x: 32, y: 17 }], push: 'right' },
+  { id: 'rovi-frutteto', cells: [{ x: 29, y: 44 }, { x: 29, y: 45 }, { x: 29, y: 46 }, { x: 29, y: 47 }], push: 'right' },
+  { id: 'rovi-mulino', cells: [{ x: 66, y: 45 }, { x: 66, y: 46 }, { x: 66, y: 47 }, { x: 66, y: 48 }], push: 'left' },
+];
+
+/** Porte dei tre capi: si aprono con la tappa 5. */
+export const BOSS_DOORS: Readonly<Record<string, readonly Line[]>> = {
+  '84,9': [['Cartello', 'MASTRO INDACO. Non disturbare: sto cercando il verde giusto.'], ['', 'Da dentro, un mescolio nervoso. La porta è sbarrata.']],
+  '88,42': [['Cartello', 'CONTABILITÀ. Si riceve solo su appuntamento. Gli appuntamenti sono finiti.'], ['', 'Una penna gratta la carta senza fermarsi. La porta è sbarrata.']],
+  '17,3': [['', "Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore."], ['', 'La porta è sbarrata.']],
+};
+
+export const VILLAGE_POSTS: readonly CultistPost[] = [
+  { id: 'piazza-novizio', foe: 'novizio', cell: { x: 49, y: 38 }, facing: 'left', level: 3,
+    before: [['Novizio', "Alt! Parola d'ordine!"], ['Novizio', 'No, aspettate. La so io o la dovete sapere voi?']],
+    after: [['Novizio', 'Era «linfa». È sempre «linfa».']] },
+  { id: 'piazza-balestriere', foe: 'balestriere', cell: { x: 53, y: 27 }, facing: 'left', level: 4,
+    before: [['Balestriere', 'Sorveglio il pozzo. Finora non è scappato.']],
+    after: [['Balestriere', 'Se il pozzo scappa, la colpa è vostra.']] },
+  { id: 'porta-zelota', foe: 'zelota', cell: { x: 49, y: 15 }, facing: 'left', level: 4,
+    before: [['Zelota', 'NESSUNO APRE LA PORTA SENZA I SIGILLI! Nemmeno noi. Ci abbiamo provato.']],
+    after: [['Zelota', 'comunque i sigilli li hanno i capi. non vi ho detto niente.']] },
+  { id: 'tintorie-avvelenatrice', foe: 'avvelenatrice', cell: { x: 78, y: 24 }, facing: 'left', level: 5,
+    before: [['Avvelenatrice', 'Questa fiala è veleno, questa è tinta verde. Le ho riconosciute quasi sempre.']],
+    after: [['Avvelenatrice', 'Ecco perché il bucato moriva.']] },
+  { id: 'tintorie-balestriere', foe: 'balestriere', cell: { x: 73, y: 15 }, facing: 'down', level: 5,
+    before: [['Balestriere', 'Mastro Indaco ha tinto anche i dardi. Adesso non li trovo più nell\'erba.']],
+    after: [['Balestriere', 'Se ne vedete uno verde, è mio.']] },
+  { id: 'tintorie-zelota', foe: 'zelota', cell: { x: 75, y: 11 }, facing: 'left', level: 6,
+    before: [['Zelota', 'IL BASTONE NEL CAPANNONE NON È IMPORTANTE! NON GUARDATELO!']],
+    after: [['Zelota', 'forse un po\' importante lo era.']] },
+  { id: 'mulino-balestriere', foe: 'balestriere', cell: { x: 69, y: 37 }, facing: 'up', level: 6,
+    before: [['Balestriere', 'Il pedaggio è di due monete. Il Contabile dice tre. Io ne ho viste arrivare una.']],
+    after: [['Balestriere', 'Segno «passati gratis». Mi toglierà la cena.']] },
+  { id: 'mulino-zelota', foe: 'zelota', cell: { x: 76, y: 46 }, facing: 'left', level: 6,
+    before: [['Zelota', 'IL MULINO È CHIUSO! È ANCHE SOTT\'ACQUA, MA SOPRATTUTTO È CHIUSO!']],
+    after: [['Zelota', 'attenti al terzo asse. è quello che manca.']] },
+  { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', cell: { x: 81, y: 40 }, facing: 'left', level: 7,
+    before: [['Avvelenatrice', 'Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!']],
+    after: [['Avvelenatrice', 'Prendetelo. Stanotte dormo.']] },
+];
+
+/** Dove sono finiti gli oggetti personali e chi li tiene. */
+export interface RelicSpot { cell: Cell; guardian?: { foe: 'ragno' | 'becchino'; level: number }; before: readonly Line[]; found: readonly Line[] }
+export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
+  ludo: { cell: { x: 4, y: 45 }, guardian: { foe: 'ragno', level: 5 },
+    before: [['', "L'arco è appeso al centro di una ragnatela. La proprietaria è in casa."]],
+    found: [['Ludo', 'Perin.'], ['Sigrid', 'Chi è Perin?'], ['Ludo', "Quello dell'arco."], ['Axel', 'Una storia commovente. Grazie di averla condivisa.']] },
+  axel: { cell: { x: 73, y: 7 }, before: [],
+    found: [['Axel', 'Lo usavano per mescolare la tinta.'], ['Ludo', 'È verde.'], ['Axel', 'Passerà. Vi ringrazio tutti: senza di voi sarei ancora a mani vuote.'],
+      ['Esau', 'La brace in cima non si è mai spenta. È un buon bastone.']] },
+  esau: { cell: { x: 78, y: 38 }, before: [],
+    found: [['Esau', "È lui. Ventidue denti, una crepa sopra l'occhio sinistro, nessun danno nuovo."], ['Axel', 'Ne sono lieto. Vuoi un momento?'],
+      ['Esau', 'No. Vorrei raccontarvi le sue maledizioni. Sono quattordici.'], ['Sigrid', 'Quanto ci vuole?'], ['Esau', 'Undici minuti.'],
+      ['Sigrid', 'Allora comincia. Camminiamo e ascoltiamo.'], ['Esau', 'Bene. La prima riguarda un notaio.']] },
+  sigrid: { cell: { x: 28, y: 4 }, guardian: { foe: 'becchino', level: 7 },
+    before: [['Becchino Smemorato', "Questa spada è morta. L'ho sepolta io. Oppure era un ombrello."]],
+    found: [['Sigrid', 'Eccoti.'], ['Axel', 'Ti era mancata?'], ['Sigrid', 'Io ero mancata a lei.'],
+      ['Esau', 'Era piantata per ventun centimetri. Estrarla con una mano sola è notevole.'], ['Sigrid', '...Sì. Grazie.']] },
+};
+
+/** Casse da frugare, una volta sola. */
+export interface Loot { coins?: number; items?: Partial<Record<ItemId, number>>; text: string }
+export const LOOT: Readonly<Record<string, Loot>> = {
+  '35,16': { items: { infuso: 1 }, text: 'Sotto i sacchi c\'è un infuso. Scaduto, ma le ortiche non lo sanno.' },
+  '62,16': { coins: 12, text: 'Il fondo cassa del mercato. Il mercato non farà obiezioni.' },
+  '35,34': { items: { miele: 1 }, text: 'Un vasetto di miele. Le api hanno lasciato un reclamo scritto.' },
+  '63,33': { coins: 15, text: 'Monete cucite in un cuscino. Dormivano scomodi, ma ricchi.' },
+  '24,39': { items: { infuso: 2 }, text: 'Due infusi tra le mele marce. Hanno un retrogusto di mela marcia.' },
+  '4,25': { coins: 18, text: 'Un salvadanaio a forma di drago. Romperlo dà una certa soddisfazione.' },
+  '75,6': { items: { infuso: 1, miele: 1 }, text: 'La merenda dei tintori. Non è verde: quindi è avanzata.' },
+  '92,15': { coins: 24, text: 'Le paghe dei tintori, mai ritirate. Una busta dice «scusate».' },
+  '88,28': { items: { miele: 2 }, text: 'Qualcuno ha nascosto del miele nell\'erba alta e poi ha avuto troppa paura di tornare.' },
+  '83,37': { coins: 30, items: { miele: 1 }, text: 'Offerte per Bandecus, voce «varie». Il Contabile se ne accorgerà. Bene.' },
+};
+
+export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
+  '46,44': 'PIAZZA DEL POZZO. Pericolo: tre spaventi su dieci. Il mercato del giovedì è sospeso, come il giovedì.',
+  '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Indaco, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
+  '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
+  '66,27': 'TINTORIE. Pericolo: cinque macchie su dieci. I capi lasciati oltre trenta giorni si sono alzati e sono usciti.',
+  '79,31': 'MULINO SOMMERSO. Pericolo: sei annegati su dieci. Farina fresca. Molto fresca. Bagnata.',
+  '82,46': 'PONTILE. Correre è vietato, scivolare è gratis.',
+  '82,13': 'TINO 1: verde. TINO 2: verde. TINO 3: verde, ma con rammarico.',
+  '13,23': 'CIMITERO A TERRAZZE. Pericolo: sette pale su dieci. I signori ospiti sono pregati di restare sdraiati.',
+};
+
+export const EPITAPHS: readonly string[] = [
+  'QUI GIACE OSVALDO. Di solito.',
+  'A TERESA, che lo aveva detto, di non mangiare quel fungo.',
+  'FAMIGLIA BRUGNOLI. Posti esauriti.',
+  'TORNO SUBITO.',
+  'QUI RIPOSA IL MUGNAIO. Il martedì no.',
+  'Il nome è stato cancellato. Accanto, con altra grafia: «meglio così».',
+];
+
+export const GATE_LINES: Record<HeroId, readonly Line[]> = {
+  axel: [['Axel', 'Buonasera. Vorremmo entrare.'], ['', 'La porta non risponde.'], ['Axel', 'Valeva la pena chiedere.']],
+  esau: [['Esau', 'Tre incavi, larghi nove centimetri. Le forme sono una goccia, una ruota e una radice.'], ['Esau', 'Quindi servono i tre sigilli, tutti. Con due non si apre.']],
+  sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
+  ludo: [['Ludo', 'Niente serratura.'], ['Ludo', 'Peccato.']],
+};

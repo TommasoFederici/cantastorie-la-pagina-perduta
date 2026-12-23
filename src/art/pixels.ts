@@ -85,10 +85,18 @@ export function addTexture(scene: Phaser.Scene, key: string, frames: readonly Pi
   const { w, h } = frames[0]!;
   const texture = scene.textures.createCanvas(key, w * frames.length, h);
   if (!texture) throw new Error(`Texture ${key} non creata`);
+  // Scrivere i pixel tutti insieme è molto più veloce: conta per il terreno, che ne ha milioni.
+  const rgb = new Map<string, number>();
+  const image = texture.context.createImageData(w * frames.length, h);
   frames.forEach((frame, i) => {
-    frame.each((c, x, y) => { texture.context.fillStyle = c; texture.context.fillRect(i * w + x, y, 1, 1); });
+    frame.each((c, x, y) => {
+      let value = rgb.get(c);
+      if (value === undefined) { value = parseInt(c.length === 4 ? [...c.slice(1)].map((d) => d + d).join('') : c.slice(1), 16); rgb.set(c, value); }
+      image.data.set([value >> 16, (value >> 8) & 255, value & 255, 255], (y * w * frames.length + i * w + x) * 4);
+    });
     texture.add(i, 0, i * w, 0, w, h);
   });
+  texture.context.putImageData(image, 0, 0);
   texture.refresh();
 }
 

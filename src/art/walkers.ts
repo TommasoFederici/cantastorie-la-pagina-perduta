@@ -271,7 +271,7 @@ function limitColors(frames: readonly Pix[], max = 16): Pix[] {
   return frames.map((frame) => { const out = new Pix(frame.w, frame.h); frame.each((c, x, y) => out.dot(swap.get(c) ?? c, x, y)); return out; });
 }
 
-const HERO_IDS: ReadonlySet<string> = new Set<HeroId>(['esau', 'sigrid', 'ludo', 'axel']);
+const HERO_IDS: ReadonlySet<WalkerId> = new Set<HeroId>(['esau', 'sigrid', 'ludo', 'axel']);
 
 /** `armed`: con l'oggetto in mano. Gli eroi lo ritrovano nel villaggio, quindi partono senza. */
 export function walkerFrames(id: WalkerId, armed = !HERO_IDS.has(id)): Pix[] {
@@ -282,4 +282,5 @@ export const WALKER_IDS = Object.keys(LOOKS) as WalkerId[];
 
 export function createWalkers(scene: Phaser.Scene): void {
   for (const id of WALKER_IDS) addTexture(scene, `walk-${id}`, walkerFrames(id));
+  for (const id of HERO_IDS) addTexture(scene, `walk-${id}-armed`, walkerFrames(id, true));
 }

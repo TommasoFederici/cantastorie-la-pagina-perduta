@@ -68,3 +68,14 @@ P02-P08 confermate il 2026-12-23, con l'avvio della tappa 1.
 | P06 | Nomi di luoghi, cultisti, creature e titolo |
 | P07 | Gli oggetti personali sono confiscati e si recuperano nel villaggio |
 | P08 | I cultisti sono visibili sulla mappa e, una volta sconfitti, non tornano |
+
+## Proposte della tappa 4, da confermare
+
+| # | Proposta |
+|---|---|
+| P09 | Il "+1 danno" di Arco di Perin e Artiglio vale come +1 Potere |
+| P10 | Due oggetti sono custoditi: l'arco da un ragno gigante di livello 5, Artiglio da un Becchino di livello 7 |
+| P11 | Dieci casse del villaggio si frugano una volta sola e danno monete, infusi o miele |
+| P12 | Lo sbarramento verso il villaggio si apre solo dopo aver parlato con Nonna Ortica |
+| P13 | I cartelli delle zone dicono quanto sono pericolose, in tono ironico: "sette pale su dieci" vuol dire livello 7 |
+| P14 | La mappa unica, prologo compreso, è di 96 × 100 caselle invece di circa 96 × 80 |

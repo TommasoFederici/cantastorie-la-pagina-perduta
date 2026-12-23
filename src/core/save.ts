@@ -1,0 +1,74 @@
+import { HEROES, type HeroId } from '../data/heroes';
+import { ITEMS, type ItemId } from './battle';
+import type { Cell, Direction } from './grid';
+import { createHero, MAX_LEVEL, xpToNext, type HeroState } from './heroState';
+import type { Session } from './session';
+
+/** Da aumentare quando cambia il formato: i salvataggi più vecchi vengono rifiutati. */
+export const SAVE_VERSION = 1;
+
+export interface SavedGame {
+  session: Session;
+  at: Cell; facing: Direction;
+  /** Dove ci si risveglia dopo una sconfitta. */
+  respawn: Cell;
+  /** Millisecondi, come Date.now(). */
+  savedAt: number;
+}
+
+export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame): string {
+  return JSON.stringify({
+    version: SAVE_VERSION, savedAt, at, facing, respawn,
+    // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
+    party: session.party.map(({ id, level, xp, hp, breath, armed, status }) => ({ id, level, xp, hp, breath, armed, poisoned: status?.kind === 'avvelenato' })),
+    bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
+    defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
+  });
+}
+
+type Json = Record<string, unknown>;
+class BadSave extends Error {}
+const object = (value: unknown): Json => { if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new BadSave(); return value as Json; };
+const list = (value: unknown): unknown[] => { if (!Array.isArray(value)) throw new BadSave(); return value; };
+const whole = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): number => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min) throw new BadSave();
+  return Math.min(value, max);
+};
+const strings = (value: unknown): Set<string> => new Set(list(value).map((entry) => { if (typeof entry !== 'string') throw new BadSave(); return entry; }));
+const heroId = (value: unknown): HeroId => { const hero = HEROES.find(({ id }) => id === value); if (!hero) throw new BadSave(); return hero.id; };
+const cell = (value: unknown): Cell => { const { x, y } = object(value); return { x: whole(x, 0), y: whole(y, 0) }; };
+const direction = (value: unknown): Direction => { if (value !== 'up' && value !== 'down' && value !== 'left' && value !== 'right') throw new BadSave(); return value; };
+
+function hero(value: unknown): HeroState {
+  const saved = object(value);
+  const state = createHero(heroId(saved.id), whole(saved.level, 1, MAX_LEVEL), saved.armed === true);
+  state.xp = whole(saved.xp, 0, xpToNext(state.level) - 1);
+  state.hp = whole(saved.hp, 0, state.maxHp);
+  state.breath = whole(saved.breath, 0, state.maxBreath);
+  if (saved.poisoned === true) state.status = { kind: 'avvelenato', turns: Infinity };
+  return state;
+}
+
+/** undefined se il testo è rovinato o di un'altra versione. */
+export function decodeSave(text: string): SavedGame | undefined {
+  try {
+    const data = object(JSON.parse(text));
+    if (data.version !== SAVE_VERSION) return undefined;
+    const party = list(data.party).map(hero);
+    const captives = list(data.captives).map(heroId);
+    const everyone = new Set([...party.map(({ id }) => id), ...captives]);
+    if (everyone.size !== HEROES.length || party.length + captives.length !== HEROES.length || !party.some(({ hp }) => hp > 0)) return undefined;
+    const bag = object(data.bag); const items = object(bag.items);
+    return {
+      session: {
+        party, captives, metOrtica: data.metOrtica === true,
+        bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number> },
+        defeated: strings(data.defeated), opened: strings(data.opened), looted: strings(data.looted),
+      },
+      at: cell(data.at), facing: direction(data.facing), respawn: cell(data.respawn), savedAt: whole(data.savedAt, 0),
+    };
+  } catch (error) {
+    if (error instanceof BadSave || error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}

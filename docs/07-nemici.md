@@ -12,6 +12,22 @@ Combattono di persona, ognuno con arma e abilità proprie. Non hanno essenza: da
 | Zelota | Mazza chiodata | Fervore: sotto metà PF guadagna +2 Potere | Molti PF, lento |
 | Predicatore | Bastone | Sermone: spaventa. Se manca, perde il filo e salta il turno | Capo del prologo: livello 3, PF × 1,5 |
 
+### Guardie del villaggio
+
+| Zona | Cultista | Livello |
+|---|---|---|
+| Piazza del Pozzo | Novizio | 3 |
+| Piazza del Pozzo | Balestriere | 4 |
+| Porta di Pietra | Zelota | 4 |
+| Tintorie | Avvelenatrice | 5 |
+| Tintorie | Balestriere | 5 |
+| Tintorie | Zelota | 6 |
+| Mulino Sommerso | Balestriere | 6 |
+| Mulino Sommerso | Zelota | 6 |
+| Mulino Sommerso | Avvelenatrice | 7 |
+
+Due creature custodiscono un oggetto personale: un Ragno gigante di livello 5 nel Frutteto e un Becchino Smemorato di livello 7 al Cimitero.
+
 ## Creature dell'erba alta
 
 | Creatura | Gruppo | Essenza | Particolarità |

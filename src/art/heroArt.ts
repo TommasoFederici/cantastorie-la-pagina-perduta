@@ -44,8 +44,9 @@ function fire(p: Pix, x: number, y: number): void {
 function bolt(p: Pix, outer: string, inner: string, points: readonly Point[]): void { p.line(outer, points, 2.4).line(inner, points); }
 
 // Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
-export const HERO_ART: Record<HeroId, () => Pix> = {
-  esau() {
+/** `armed`: con l'oggetto personale ritrovato. */
+export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
+  esau(armed = false) {
     const p = new Pix(64, 64);
     const coat: Ramp = ['#2b1f2b', '#46333f', '#6d5260']; const hair = ['#1f1b38', '#332d58'] as const;
     const skin: Ramp = ['#43368f', '#6a5acd', '#9a8cf2']; const wool = ['#a89680', '#e2d5bd'] as const;
@@ -102,10 +103,15 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
     ]));
     // Magia, senza contorno
     bolt(p, violet, glow, [[53, 13], [50, 9], [54, 6], [52, 2]]); bolt(p, violet, glow, [[57, 13], [59, 9], [58, 6]]);
-    bolt(p, violet, glow, [[9, 51], [6, 54], [10, 56], [7, 60]]); p.dot(violet, 8, 45).dot(violet, 48, 6);
+    if (armed) { // il teschio delle maledizioni, sospeso sotto la mano
+      part(p, (q) => stamp(q, 5, 48, { a: '#8c8474', b: '#c4bba4', c: '#ece5d0', k: '#1b1430', v: '#b48cff' }, [
+        '...cccccb...', '..cccccccbb.', '.ccccccccbb.', '.ccccaccccbb', '.ckkkcckkkbb', '.ckvkcckvkba', '.ckkkcckkkba', '..ccckkccba.', '..bcccccba..', '..babababa..', '...cbcbcb...', '...a.a.a....']));
+      p.line(violet, [[4, 50], [3, 46], [5, 43]]).line(violet, [[19, 52], [20, 49]]).dot(glow, 3, 45).dot(glow, 20, 48).dot(violet, 3, 57).dot(violet, 19, 58);
+    } else bolt(p, violet, glow, [[9, 51], [6, 54], [10, 56], [7, 60]]);
+    p.dot(violet, 8, 45).dot(violet, 48, 6);
     return p;
   },
-  sigrid() {
+  sigrid(armed = false) {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#874e3a', '#c08060', '#e2aa84']; const hair: Ramp = ['#1c1622', '#33283a', '#5c4a60'];
     const hide: Ramp = ['#3d291f', '#654632', '#94704e']; const pelt: Ramp = ['#8c7c6a', '#c4b5a0', '#ece2d0'];
@@ -140,6 +146,11 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
     // Braccio indietro, caricato
     part(p, (q) => { tube(q, skin, [[22, 27, 5], [13, 33, 4.8], [15, 40, 3.8]]); q.line(paint, [[14, 28], [18, 34]]).line(paint, [[11, 30], [15, 36]]); });
     part(p, (q) => { tube(q, hide, [[14, 39, 3.8], [21, 43, 3.4]]); q.line(hide[2], [[16, 37], [14, 42]]).line(hide[2], [[20, 39], [18, 44]]); });
+    if (armed) part(p, (q) => { // Artiglio: lama larga e ricurva, tenuta bassa davanti a sé
+      q.poly(STEEL[1], [[28, 43], [36, 42], [47, 44], [56, 40], [62, 32], [62, 42], [57, 50], [47, 54], [35, 51], [28, 48]]);
+      q.poly(STEEL[0], [[28, 47], [36, 50], [47, 53], [57, 49], [62, 41], [57, 45], [47, 49], [36, 47]]).line(STEEL[2], [[29, 43], [37, 43], [47, 45], [57, 40], [61, 34]]).line(STEEL[2], [[34, 45], [46, 47]]);
+      q.rect('#d9a441', 26, 39, 3, 12).rect('#f2d9a0', 26, 39, 1, 11).line(pelt[0], [[15, 43], [25, 45]], 3).line(pelt[2], [[15, 42], [24, 44]]).ellipse('#d9a441', 14, 42.5, 2, 2);
+    });
     for (const [x, y] of [[53, 16], [21, 39]] as const) part(p, (q) => stamp(q, x, y, { a: skin[0], b: skin[1], c: skin[2] }, ['.ccbbb.', 'cbabab.', 'cbabaab', 'bbbbbba', 'bbaaaba', '.bbbba.', '..aaa..']));
     // Collo e spallacci di pelliccia
     part(p, (q) => q.poly(skin[1], [[29, 17], [37, 17], [38, 24], [33, 27], [28, 24]]).poly(skin[0], [[30, 18], [37, 18], [38, 24], [35, 23]]));
@@ -169,7 +180,7 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
     ]));
     return p;
   },
-  ludo() {
+  ludo(armed = false) {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#a06a4a', '#d9a07a', '#f5c8a2']; const hair: Ramp = ['#6b4a2c', '#a67a48', '#dcb076'];
     const cloth: Ramp = ['#1e2430', '#343d4e', '#56637a']; const leather: Ramp = ['#38231d', '#644434', '#906a50'];
@@ -186,12 +197,15 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
       q.line(leather[1], [[26, 38], [39, 47]], 2.4).line(leather[2], [[27, 38], [38, 46]]).rect(leather[1], 25, 46, 16, 2).rect(leather[0], 36, 46, 5, 2).rect(STEEL[1], 32, 46, 2, 2);
       q.rect(leather[2], 27, 47, 3, 3).rect(leather[0], 27, 50, 3, 1);
     });
-    // Lama curva, poi il braccio che la impugna
-    part(top, (q) => {
+    // L'arco di Perin con la freccia di luce, oppure la lama curva; poi il braccio che li impugna
+    if (armed) {
+      part(top, (q) => q.line('#5a3a2c', [[44, 24], [51, 27], [55, 35], [54, 44], [55, 52], [51, 60], [44, 63]], 3).line('#a87048', [[45, 23], [51, 26], [54, 34], [53, 44], [54, 52], [50, 59]]).line('#e0ae48', [[52, 40], [52, 48]], 2));
+      top.line('#a9c8e0', [[44, 25], [40, 44], [44, 62]]);
+    } else part(top, (q) => {
       q.poly(STEEL[1], [[49, 40], [53, 38], [56, 33], [56, 27], [53, 21], [59, 25], [61, 31], [60, 37], [55, 42], [51, 43]]);
       q.line(STEEL[2], [[54, 22], [58, 26], [60, 31], [59, 36], [55, 41]]).line(STEEL[0], [[52, 39], [55, 35], [56, 31], [55, 26]]);
     });
-    part(top, (q) => q.line(leather[1], [[46, 47], [50, 42]], 2.4).line(STEEL[0], [[48, 39], [53, 44]], 1));
+    if (!armed) part(top, (q) => q.line(leather[1], [[46, 47], [50, 42]], 2.4).line(STEEL[0], [[48, 39], [53, 44]], 1));
     part(top, (q) => { tube(q, cloth, [[41, 39, 3.6], [43, 46, 3.2], [47, 46, 2.8]]); });
     part(top, (q) => { tube(q, leather, [[47, 45, 2.8], [49, 44, 2.6]]); q.rect(skin[1], 50, 43, 2, 1).rect(skin[1], 50, 45, 1, 1); });
     part(top, (q) => tube(q, cloth, [[25, 39, 3.6], [19, 43, 3.2], [21, 48, 2.8]]));
@@ -219,10 +233,11 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
       '....hHHjHHHHh....',
       '.....hhHHHhh.....',
     ]));
+    if (armed) top.line('#5b9ad0', [[36, 44], [61, 44]], 2.4).line('#eafaff', [[36, 44], [62, 44]]).line('#eafaff', [[59, 42], [62, 44], [59, 46]]);
     top.each((c, x, y) => p.dot(c, x, y - 3));
     return p;
   },
-  axel() {
+  axel(armed = false) {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#b07a60', '#e6b594', '#fbdcc2']; const hair: Ramp = ['#7a1a1c', '#c4342b', '#f06a4e'];
     const coat: Ramp = ['#17131f', '#2b2436', '#4c4260']; const gold = '#d9a441';
@@ -269,7 +284,11 @@ export const HERO_ART: Record<HeroId, () => Pix> = {
       '......aaaa......',
     ]));
     // Mani aperte sotto il fuoco
-    fire(p, 57, 34); fire(p, 7, 39);
+    fire(p, 7, 39);
+    if (armed) { // bastone annerito, con la brace viva in cima
+      part(p, (q) => q.limb(['#1b1420', '#4a3640', '#80626a'], [[57, 61], [56, 40], [58, 22]], 3.4).line('#4a3640', [[58, 22], [53, 17], [54, 12]], 2).line('#4a3640', [[58, 22], [62, 17], [61, 12]], 2));
+      fire(p, 57, 18);
+    } else fire(p, 57, 34);
     for (const [x, y] of [[53, 35], [4, 40]] as const) part(p, (q) => stamp(q, x, y, { m: coat[1], l: coat[2], d: coat[0] }, ['l.....l', 'lmlmlmd', '.mmmdd.', '..mdd..']));
     return p;
   },

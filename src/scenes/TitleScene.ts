@@ -1,0 +1,59 @@
+import * as Phaser from 'phaser';
+import { createFighters } from '../art/fighters';
+import { createWalkers } from '../art/walkers';
+import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
+import { HEROES } from '../data/heroes';
+import { zoneAt } from '../data/zones';
+import { controls } from '../input/controls';
+import { readSave } from '../storage';
+import { ChoiceMenu, type Option } from '../ui/battleUi';
+import { hideTitle, showTitle } from '../ui/dialog';
+
+/** Avvio: riprende la partita salvata o ne comincia una nuova. */
+export class TitleScene extends Phaser.Scene {
+  private menu!: ChoiceMenu;
+
+  constructor() { super('Title'); }
+
+  create(): void {
+    createWalkers(this);
+    createFighters(this);
+    createWorldArt(this);
+    createLantern(this);
+    createBattleBackdrop(this);
+    controls.flush();
+    this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0xb8a8d0);
+    this.menu = new ChoiceMenu();
+    showTitle('I Sigilli di Rovoscuro');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.menu.destroy(); hideTitle(); });
+    void this.choose();
+  }
+
+  override update(): void {
+    this.menu.update();
+    controls.take('cancel');
+    controls.take('menu');
+  }
+
+  private async choose(): Promise<void> {
+    const save = readSave();
+    const options: Option<'continue' | 'new'>[] = [{ label: 'Nuova partita', detail: 'Quattro eroi, un ponte, una pessima giornata.', value: 'new' }];
+    if (save === 'broken') options.push({ label: 'Continua', detail: '', value: 'continue', disabled: 'Il salvataggio è rovinato o di una versione diversa.' });
+    else if (save !== 'none') {
+      const leader = save.session.party[0]!;
+      const when = new Date(save.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      options.unshift({ label: 'Continua', detail: `${HEROES.find(({ id }) => id === leader.id)!.name}, livello ${leader.level} · ${zoneAt(save.at)?.name ?? 'Rovoscuro'} · ${when}`, value: 'continue' });
+    }
+    for (;;) {
+      const chosen = await this.menu.ask(options, false);
+      if (chosen === 'continue' && typeof save === 'object') { this.scene.start('Map', { save }); return; }
+      if (typeof save !== 'object') break;
+      const sure = await this.menu.ask([
+        { label: 'No, torna indietro', detail: 'La partita salvata resta dov\'è.', value: false },
+        { label: 'Sì, da capo', detail: 'La partita salvata resta finché non salvi di nuovo.', value: true },
+      ], true);
+      if (sure) break;
+    }
+    this.scene.start('HeroSelect');
+  }
+}

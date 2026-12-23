@@ -15,12 +15,17 @@ export interface Move {
   critFromHidden?: number;
   actsLast?: boolean;
   inflicts?: StatusKind;
+  /** Turni in più per lo stato inflitto. */
+  longer?: number;
   /** PF persi da chi la usa. */
   recoil?: number;
   /** Si ferisce con questo dado se esce 1. */
   fumbleDice?: Dice;
   powerUp?: number;
+  /** Punti di Difesa tolti al bersaglio. Le mosse che fanno danno devono colpire. */
   defenseDown?: number;
+  /** Durata di `defenseDown`, 3 turni se assente. */
+  defenseDownTurns?: number;
   hides?: boolean;
   steals?: boolean;
   /** Dadi in più contro un bersaglio avvinghiato. */

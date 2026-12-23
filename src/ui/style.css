@@ -43,8 +43,13 @@ body { color: #f1e8d6; font-family: Georgia, 'Times New Roman', serif; }
   #buttons button { height: 58px; }
 }
 
-/* Battaglia */
 #frame { position: relative; width: max-content; }
+#title { position: absolute; left: 0; right: 0; top: 14%; margin: 0; padding: 0 4%; text-align: center; color: #f1e8d6; font-size: calc(var(--game-width, 240px) * 0.078); line-height: 1.1; text-shadow: 0 2px 0 #1b1430, 0 0 14px #1b1430; pointer-events: none; }
+#place { position: absolute; left: 50%; top: 5%; transform: translateX(-50%); padding: .25em .9em; white-space: nowrap; background: #1b1430d9; border-bottom: 2px solid #f2a541; font-size: clamp(14px, calc(var(--game-width, 240px) * 0.036), 26px); pointer-events: none; opacity: 0; animation: place 2.6s; }
+#title[hidden], #place[hidden] { display: none; }
+@keyframes place { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Battaglia */
 #hud { position: absolute; inset: 0; pointer-events: none; font-size: clamp(10px, calc(var(--game-width, 240px) * 0.031), 26px); line-height: 1.25; }
 #hud[hidden], #menu[hidden], #dialog strong[hidden] { display: none; }
 .card { position: absolute; top: 3%; display: flex; gap: .5em; align-items: flex-end; }

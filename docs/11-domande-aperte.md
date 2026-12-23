@@ -15,6 +15,11 @@
 - [x] I dialoghi in [12-dialoghi](12-dialoghi.md) suonano come i personaggi?
 - [ ] Chi gioca Esau si ritrova nel modo in cui è scritto?
 
+## Prima della tappa 5
+
+- [ ] I nuovi dialoghi in [12-dialoghi](12-dialoghi.md) suonano giusti a chi gioca i personaggi? Soprattutto quelli di Esau.
+- [ ] Vanno bene le proposte P09-P14 in [02-decisioni](02-decisioni.md)?
+
 ## Prima della tappa 6
 
 - [ ] Dove si pubblica: GitHub Pages o altro?

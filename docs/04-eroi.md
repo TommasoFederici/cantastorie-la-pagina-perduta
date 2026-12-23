@@ -56,6 +56,20 @@ La Congrega li confisca nell'imboscata. Fino al recupero ogni eroe usa le mosse 
 | Esau | Teschio delle maledizioni | +1 Mira. Spaventato dura 1 turno in più, e Sussurro Viola toglie 1 Difesa per 2 turni | Teschio con occhi viola accesi |
 | Sigrid | Artiglio, spada magica +1 | +1 Mira e +1 danno. Pugno di Pietra diventa **Colpo d'Artiglio**: 1d10 | Lama larga e ricurva, elsa fasciata di pelliccia |
 
+| Oggetto | Dove si trova | Chi lo custodisce |
+|---|---|---|
+| Arco di Perin | Frutteto Storto, angolo a sud-ovest | Ragno gigante, livello 5 |
+| Bastone magico | Tintorie, capannone a ovest | Uno Zelota all'ingresso |
+| Teschio delle maledizioni | Mulino Sommerso, dentro il mulino | Un'Avvelenatrice nella stanza |
+| Artiglio | Cimitero a Terrazze, terrazza più alta | Becchino Smemorato, livello 7 |
+
+Precisazioni:
+
+- Il +1 danno si somma al Potere, quindi conta anche per l'efficacia.
+- Lo sconto di Axel vale per le mosse che in origine costano 2 o più.
+- Un calo di Difesa non si somma a quello già attivo. Uno più debole non sostituisce uno più forte; uno uguale ne rinnova la durata.
+- La durata della paura cresce con tutte le mosse di Esau che spaventano.
+
 ## Carattere
 
 | Eroe | In breve | Quando viene liberato |

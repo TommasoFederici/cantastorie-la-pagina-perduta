@@ -87,4 +87,6 @@ Simulazione del 2026-12-23: un eroe da solo, solo mossa base, senza efficacia, F
 
 I tre scontri obbligati del prologo sono provati con ognuno dei quattro eroi e la sola mossa base: in `tests/camp.test.ts` devono essere vinti almeno nell'85% dei casi.
 
-Restano da simulare capi e oggetti personali.
+Gli oggetti personali sono provati in `tests/relics.test.ts`. In `tests/village.test.ts` un gruppo di quattro, senza oggetti e allo stesso livello del nemico, vince tutti gli scontri fissi del villaggio: a pari livello sono facili.
+
+Restano da simulare i capi. Da controllare nella tappa 6 la crescita: chi combatte sempre in prima fila può arrivare al livello 10 prima dei capi.
