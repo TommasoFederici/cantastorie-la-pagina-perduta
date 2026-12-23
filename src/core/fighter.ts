@@ -1,5 +1,7 @@
 export type Essence = 'brace' | 'acciaio' | 'astro' | 'ombra' | 'rovo' | 'ossa' | 'miasma';
 export type StatusKind = 'avvelenato' | 'inFiamme' | 'spaventato' | 'avvinghiato';
+/** Dono di un eroe, sempre attivo. Effetti in core/battle.ts. */
+export type Passive = 'sangueCaldo' | 'pelleDura' | 'contropiede' | 'hoContato';
 export type Dice = readonly [count: number, sides: number];
 
 export interface Move {
@@ -21,7 +23,22 @@ export interface Move {
   recoil?: number;
   /** Si ferisce con questo dado se esce 1. */
   fumbleDice?: Dice;
-  powerUp?: number;
+  /** Furia: Potere in più e un quarto dei danni in meno per 3 turni. */
+  fury?: number;
+  /** Punti di Potere tolti al bersaglio per 2 attacchi, se colpisce. */
+  powerDown?: number;
+  /** Colpisce senza tirare il d20. */
+  sureHit?: boolean;
+  /** Se manca fa comunque metà danni, tranne che con un 1. */
+  halfOnMiss?: boolean;
+  /** Dadi in più se chi la usa è stato colpito in questo turno. */
+  bonusIfHurt?: Dice;
+  /** Dadi in più contro un bersaglio in fiamme. */
+  bonusVsBurning?: Dice;
+  /** Contro chi ha paura il contraccolpo diventa una cura: metà del danno fatto. */
+  pact?: boolean;
+  /** Chi ha già paura salta il turno, una volta per battaglia. */
+  petrifies?: boolean;
   /** Punti di Difesa tolti al bersaglio. Le mosse che fanno danno devono colpire. */
   defenseDown?: number;
   /** Durata di `defenseDown`, 3 turni se assente. */
@@ -32,16 +49,24 @@ export interface Move {
   bonusVsGrappled?: Dice;
 }
 
-export interface Status { kind: StatusKind; turns: number }
+export interface Status { kind: Exclude<StatusKind, 'spaventato'>; turns: number }
 
 export interface Fighter {
   id: string; name: string; level: number; essence: Essence | undefined;
   maxHp: number; hp: number; aim: number; power: number; defense: number; speed: number;
-  maxBreath: number; breath: number;
+  /** Parte da 0 e sale con le mosse: al massimo restano solo quelle gratuite. */
+  fatigue: number; maxFatigue: number;
   moves: Move[];
+  passive?: Passive | undefined;
   status: Status | undefined;
+  /** Attacchi ancora tirati con la paura. Convive con un altro stato. */
+  scared: number;
   hidden: boolean;
-  powerUp: { amount: number; turns: number } | undefined;
+  /** Fervore dello Zelota. */
+  powerUp: number;
+  fury: { power: number; turns: number } | undefined;
+  /** `turns` conta gli attacchi. */
+  powerDown: { amount: number; turns: number } | undefined;
   defenseDown: { amount: number; turns: number } | undefined;
 }
 
@@ -60,14 +85,17 @@ export function effectiveness(attack: Essence | undefined, target: Essence | und
 /** Toglie ciò che dura solo mentre si è in campo. */
 export function clearFieldEffects(fighter: Fighter): void {
   fighter.hidden = false;
-  fighter.powerUp = undefined;
+  fighter.scared = 0;
+  fighter.powerUp = 0;
+  fighter.fury = undefined;
+  fighter.powerDown = undefined;
   fighter.defenseDown = undefined;
-  if (fighter.status?.kind === 'spaventato' || fighter.status?.kind === 'avvinghiato') fighter.status = undefined;
+  if (fighter.status?.kind === 'avvinghiato') fighter.status = undefined;
 }
 
 export function restore(fighter: Fighter): void {
   clearFieldEffects(fighter);
   fighter.status = undefined;
   fighter.hp = fighter.maxHp;
-  fighter.breath = fighter.maxBreath;
+  fighter.fatigue = 0;
 }

@@ -22,9 +22,54 @@ Dai capi non si può fuggire. Altrove la fuga riesce con d20 + Velocità ≥ 10 
 | 20 naturale | Colpisce sempre, i dadi di danno raddoppiano |
 | 1 naturale | Manca sempre, con un messaggio buffo |
 
+**Vantaggio:** si tirano due d20 e vale il più alto. Lo ha chi attacca da Nascosto. Il dado scartato resta in vista, piccolo.
+
+Urlo Rovente colpisce sempre, senza d20. Il Sangue Chiama, se manca, fa metà danni (con 1 naturale nulla).
+
+All'inizio il giocatore non vede la Difesa del nemico: il suo tiro mostra solo il totale, "15 + 7 = 22", e l'esito. Lo stesso vale per la fuga. Dopo due turni in campo Esau la svela (passiva Ho Contato): da allora fino a fine battaglia si legge nel riquadro del nemico e nel tiro dell'eroe, chiunque sia in campo. Quando attacca il nemico si legge invece contro quale Difesa tira, perché è quella dell'eroe.
+
 ## Danno
 
 **(dado della mossa + Potere) × efficacia**, arrotondato, minimo 1.
+
+I dadi danno si vedono, con il conto accanto: "(14 + 7) × 1,5 = 32". Veleno, fiamme e contraccolpi mostrano solo il numero.
+
+Dadi in più, che sul critico raddoppiano come gli altri:
+
+| Quando | Dadi |
+|---|---|
+| Attacco Furtivo: primo attacco da Nascosto | +2d6 |
+| Spallata del Menhir, se Sigrid è stata colpita nel turno | +1d8 |
+| Sangue di Drago contro un nemico in fiamme | +2d8 |
+| Morso del Ragno gigante contro chi è avvinghiato | +1d6 |
+
+## Passive e riduzioni
+
+Le passive sono sempre attive: elenco in [04-eroi](04-eroi.md). Toccano i tiri così:
+
+| Effetto | Cosa cambia |
+|---|---|
+| Sangue Caldo | Un colpo di Axel con 19-20 sul d20 incendia. Urlo Rovente con 8 sul d8 |
+| Pelle Dura | Sigrid subisce 7/8 dei danni sotto metà PF, 3/4 sotto un quarto |
+| Furia (Grido alle Stelle) | +4 Potere e 3/4 dei danni subiti, per i 3 turni dopo quello in cui si usa |
+| Contropiede | Se il nemico manca Ludo, subisce 1d6 |
+| Ho Contato | Esau ha +1 a colpire dopo aver contato |
+
+Furia e Pelle Dura riducono tutti i danni, anche veleno, fiamme e Soffio. Si applicano una dopo l'altra, poi si arrotonda, minimo 1.
+
+## Sequenza di un attacco
+
+1. **Annuncio:** chi usa la mossa fa un passo avanti.
+2. **Lancio:** il d20 rotola ai suoi piedi, a sinistra per l'eroe e a destra per il nemico.
+3. **Conto:** il d20 resta fermo. Sotto compare "15 + 7 = 22", poi l'esito.
+4. **Totale:** se colpisce, il conto sale nel dado, che ora porta il 22, si rimpicciolisce e sale alle spalle di chi attacca.
+5. **Dadi danno:** rotolano dove prima c'era il d20, con il loro conto sotto.
+6. **Mossa:** la sua animazione, che finisce nel momento del contatto. Se manca, il bersaglio si scansa.
+7. **Impatto:** lampo e contraccolpo sul bersaglio, "−22" sopra di lui e barra dei PF che cala, tutto insieme. Sul critico il numero è dorato e lo schermo trema. A zero PF cade.
+
+Un attacco a segno dura da 5 a 6 secondi, le mosse più forti fino a 7: ogni numero deve restare fermo il tempo di leggerlo. Con A si salta al passo successivo o si accelera l'animazione.
+
+Gli stati si vedono addosso ai combattenti: fiamme, bolle di veleno, radici, segni di paura, stelle della Furia, muretto di chi è Nascosto.
 
 ## Essenze
 
@@ -44,15 +89,28 @@ Esau non ha vantaggi né punti deboli: è la scelta iniziale più equilibrata. I
 
 ## Stati
 
-Un solo stato negativo alla volta. Nascosto è un vantaggio e non conta.
+Un solo stato negativo alla volta, a parte la paura, che si aggiunge a qualunque altro. Nascosto è un vantaggio e non conta.
 
 | Stato | Effetto | Fine |
 |---|---|---|
 | Avvelenato | -1/10 dei PF massimi a fine turno | Oggetto o guaritrice |
 | In fiamme | 1d4 danni a fine turno | 3 turni |
-| Spaventato | -3 a colpire | 2 turni |
+| Spaventato | -3 a colpire | Dopo 2 attacchi di chi ha paura |
 | Avvinghiato | Niente cambio né fuga | d20 ≥ 12 a fine turno |
-| Nascosto | Il nemico ha -5 a colpire | Al primo attacco di chi è nascosto |
+| Nascosto | Il nemico ha -5 a colpire. Il primo attacco è furtivo: vantaggio e +2d6 | Al primo attacco di chi è nascosto |
+
+La paura si conta in attacchi, non in turni. Spaventare di nuovo chi ha già paura riporta la durata piena, senza sommarla. Con il Teschio delle maledizioni gli attacchi sono 3.
+
+Altri effetti temporanei:
+
+| Effetto | Durata |
+|---|---|
+| Furia | 3 turni dopo quello in cui si usa |
+| Calo di Potere (Tasche Altrui) | 2 attacchi di chi lo subisce |
+| Calo di Difesa (Urlo Rovente, Sussurro Viola con il Teschio) | 3 turni, 2 con il Teschio |
+| Bloccato (Quello Dietro di Me su chi ha già paura) | Il prossimo turno, una volta per battaglia |
+
+Cambiando eroe, chi esce perde paura, Nascosto, Furia, cali e Avvinghiato.
 
 ## Capi
 
@@ -69,9 +127,17 @@ Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro 
 
 Il cambio si risolve prima del Soffio, quindi il turno di preavviso basta. Anche Dietro il Muretto arriva in tempo: Ludo è più veloce di Bandecus.
 
-## Fiato
+## Fatica
 
-Le mosse base costano 0, quindi si può sempre agire. Il Fiato si recupera dalla guaritrice, con oggetti, e 1 punto dopo ogni vittoria.
+Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il massimo dell'eroe non si può usare. Le mosse base costano 0, quindi si può sempre agire.
+
+| Quando | Fatica |
+|---|---|
+| Vittoria, per chi è in piedi | -1 |
+| Miele amaro | -4 |
+| Guaritrice, falò, compagno liberato | Torna a 0 |
+
+Fuori da questi casi resta da una battaglia all'altra.
 
 ## Esperienza
 
@@ -87,7 +153,7 @@ Nel prologo si riparte invece dall'ultimo compagno liberato, senza perdere nulla
 
 ## Prima verifica dei numeri
 
-Simulazione del 2026-12-23: un eroe da solo, solo mossa base, senza efficacia, Fiato, stati, oggetti o cambi.
+Simulazione del 2026-12-23: un eroe da solo, solo mossa base, senza efficacia, Fatica, stati, oggetti o cambi.
 
 - Livello 3 contro creatura normale: circa 96% di vittorie in 3-4 turni.
 - Dal livello 7 il dado delle creature era 2d6 e i danni crescevano troppo: portato a 1d10.
@@ -108,6 +174,8 @@ I tre scontri obbligati del prologo sono provati con ognuno dei quattro eroi e l
 Gli oggetti personali sono provati in `tests/relics.test.ts`. In `tests/village.test.ts` un gruppo di quattro, senza oggetti e allo stesso livello del nemico, vince tutti gli scontri fissi del villaggio: a pari livello sono facili.
 
 ## Tappa 5
+
+Misure fatte con le mosse di allora: quelle attuali sono nella sezione successiva.
 
 `tests/simulator.ts` gioca le battaglie con il gruppo di quattro, con e senza oggetti personali, e segue la crescita lungo la partita. Prova due modi di giocare: sempre la mossa più forte, oppure essenze, cambi e infusi usati bene.
 
@@ -132,3 +200,33 @@ Partita di fila con gli oggetti ritrovati, due incontri nell'erba per zona e nes
 
 - Esperienza per salire portata a livello × 40: con × 20 chi combatteva sempre in prima fila arrivava al livello 10 prima dei capi.
 - Esperienza dei capi piena per tutta la squadra e portata a livello × 60: prima il gruppo arrivava a Bandecus tra i livelli 8 e 9 e vinceva di rado.
+
+## Cosa si legge sullo schermo
+
+**Schede.** In alto nome e livello, "Sigrid (lv. 9)". Sotto, la barra con i PF scritti dentro: verde sopra il 75%, poi verde oliva, ambra sotto il 50%, arancio sotto il 35%, rossa sotto il 20%. La Fatica ha una tacca per punto, accese quelle spese: 2/9 sono due tacche blu su nove. Il nemico non ha Fatica: al suo posto c'è l'essenza.
+
+Ogni effetto ha un sigillo, un nome e, se finisce da solo, i turni o gli attacchi rimasti: "Difesa −2 · 3". Compaiono stati, paura, Nascosto, Furia, Potere e Difesa cambiati, il Balestriere che prende la mira, chi è bloccato. Quando una passiva fa effetto, il suo sigillo d'oro appare nella scheda dell'eroe fino al messaggio dopo.
+
+**Menu delle mosse.** Sotto al nome: emblema dell'essenza, dadi e Fatica ("Gratis" se non costa). "Forte" o "Debole" compare solo se l'essenza conta contro il nemico in campo.
+
+**Passive.** La descrizione si legge scegliendo l'eroe all'inizio e nel menu del gruppo.
+
+## Mosse nuove e passive
+
+Con le mosse e le passive riviste i capi erano diventati troppo facili: un gruppo di livello 9 batteva Bandecus nel 63% dei casi. I PF dei capi sono saliti di circa il 10%.
+
+Vittorie su 1000 scontri a pari livello, con le regole e i PF attuali:
+
+| Scontro | Mossa più forte | Con oggetti | Gioco attento | Con oggetti |
+|---|---|---|---|---|
+| Indaco 6 / 8 / 10 | 95 / 82 / 91% | 98 / 93 / 98% | 100 / 98 / 99% | 100 / 100 / 100% |
+| Contabile 6 / 8 / 10 | 94 / 82 / 92% | 100 / 95 / 99% | 100 / 98 / 97% | 100 / 100 / 100% |
+| Gramigna 6 / 8 / 10 | 85 / 77 / 62% | 94 / 90 / 84% | 100 / 99 / 99% | 100 / 100 / 100% |
+| Bandecus 12, gruppo a 12 | 97% | 99% | 96% | 99% |
+| Bandecus 12, gruppo a 11 | 78% | 93% | 86% | 98% |
+| Bandecus 12, gruppo a 10 | 45% | 78% | 57% | 87% |
+
+- "Gioco attento" ora usa anche le combinazioni nuove, quindi non si confronta alla pari con la tabella della tappa 5.
+- Partita di fila con gli oggetti: primo tentativo riuscito nel 99% dei casi al primo capo, 91-98% al secondo, 90-95% al terzo, 95% contro Bandecus. I livelli non cambiano.
+- Eroe da solo contro le creature: Ludo e Sigrid guadagnano di più. Al livello 6 Ludo batte il Ragno gigante nel 61% dei casi, prima 42%.
+- Le mosse sono provate in `tests/moves.test.ts`.

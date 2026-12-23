@@ -18,7 +18,7 @@ import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, DRAGON_LEVEL, LEDGER_HINT, LEDG
 import { creaturesIn, type FoeId } from '../data/creatures';
 import { RESCUES, type Line } from '../data/dialogues';
 import { DRAGON_LINES, type EndingId } from '../data/finale';
-import { RELICS } from '../data/heroCombat';
+import { passiveLine, RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
 import { EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
@@ -386,7 +386,7 @@ export class MapScene extends Phaser.Scene {
       ]);
     } else await this.talk([['Nonna Ortica', 'Ancora vivi. Bene. Fermi, che brucia.']]);
     this.session.party.forEach(restore);
-    await this.talk([['', this.save() ? 'Il gruppo recupera PF e Fiato. Partita salvata.' : 'Il gruppo recupera PF e Fiato.']]);
+    await this.talk([['', this.save() ? 'Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata.' : 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
     const { bag } = this.session;
     for (;;) {
       const options: Option<ItemId>[] = (Object.keys(ITEMS) as ItemId[]).map((item) => ({
@@ -406,7 +406,7 @@ export class MapScene extends Phaser.Scene {
       const seals = BOSS_IDS.filter((id) => this.session.bosses[id]).map((id) => BOSSES[id].seal);
       const options: Option<number | 'seals' | 'save' | 'title'>[] = party.map((hero, index) => ({
         label: hero.name, value: index, disabled: hero.hp <= 0 ? 'KO.' : undefined,
-        detail: `Liv. ${hero.level} · PF ${hero.hp}/${hero.maxHp} · Fiato ${hero.breath}/${hero.maxBreath} · Esp. ${hero.level < MAX_LEVEL ? `${hero.xp}/${xpToNext(hero.level)}` : 'al massimo'}${hero.status ? ' · Avvelenato' : ''}${hero.armed ? ` · ${RELICS[hero.id].name}` : ''}`,
+        detail: `Liv. ${hero.level} · PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue} · Esp. ${hero.level < MAX_LEVEL ? `${hero.xp}/${xpToNext(hero.level)}` : 'al massimo'}${hero.status ? ' · Avvelenato' : ''}${hero.armed ? ` · ${RELICS[hero.id].name}` : ''}. ${passiveLine(hero.id)}`,
       }));
       options.push(
         { label: `Sigilli ${seals.length}/${BOSS_IDS.length}`, value: 'seals', detail: `${seals.join(', ') || 'Nessuno, per ora'}.${this.session.ledger ? ' Nello zaino: il registro completo del Contabile.' : ''}` },
@@ -616,7 +616,7 @@ export class MapScene extends Phaser.Scene {
     if (same(target, LEDGER_VAT) && !this.session.ledger) { void this.script(() => this.takeLedger()); return; }
     if (kind === 'fire') {
       this.session.party.forEach(restore);
-      void this.script(() => this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa e recupera PF e Fiato.']]));
+      void this.script(() => this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica.']]));
       return;
     }
     const key = `${target.x},${target.y}`;

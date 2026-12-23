@@ -21,14 +21,14 @@ describe('oggetti personali', () => {
       const [plain, hero] = [createHero(id, level), armed(id, level)];
       expect(hero.aim, id).toBe(plain.aim + 1);
       expect(hero.power, id).toBe(plain.power + (id === 'ludo' || id === 'sigrid' ? 1 : 0));
-      expect([hero.maxHp, hero.hp, hero.defense, hero.speed, hero.maxBreath, hero.moves.length]).toEqual([plain.maxHp, plain.hp, plain.defense, plain.speed, plain.maxBreath, plain.moves.length]);
+      expect([hero.maxHp, hero.hp, hero.defense, hero.speed, hero.maxFatigue, hero.moves.length]).toEqual([plain.maxHp, plain.hp, plain.defense, plain.speed, plain.maxFatigue, plain.moves.length]);
     }
   });
   it('ritrovare l\'oggetto non cura', () => {
     const hero = createHero('axel');
-    hero.hp = 3; hero.breath = 1;
+    hero.hp = 3; hero.fatigue = 1;
     arm(hero);
-    expect([hero.hp, hero.breath, hero.armed]).toEqual([3, 1, true]);
+    expect([hero.hp, hero.fatigue, hero.armed]).toEqual([3, 1, true]);
   });
   it('Ludo: Lama Curva diventa Freccia dal Nulla', () => {
     const [first, ...rest] = armed('ludo', 12).moves;
@@ -40,13 +40,13 @@ describe('oggetti personali', () => {
     expect(first).toMatchObject({ name: "Colpo d'Artiglio", dice: [1, 10], cost: 0, essence: 'astro' });
     expect(rest).toEqual(createHero('sigrid', 12).moves.slice(1));
   });
-  it('Axel: le mosse da 2 o più Fiato costano 1 in meno', () => {
+  it('Axel: le mosse da 2 o più Fatica costano 1 in meno', () => {
     expect(armed('axel', 12).moves.map((m) => m.cost)).toEqual([0, 1, 1, 4]);
     const hero = armed('axel');
     const battle = duel([hero]);
-    const before = hero.breath;
+    const before = hero.fatigue;
     battle.act(move(hero, 'Vortice di Brace'));
-    expect(hero.breath).toBe(before - 1);
+    expect(hero.fatigue).toBe(before + 1);
     expect(battle.refusal(move(hero, 'Vortice di Brace'))).toBeUndefined();
     expect(createHero('axel', 12).moves.map((m) => m.cost)).toEqual([0, 2, 2, 5]);
   });
@@ -67,7 +67,7 @@ describe('oggetti personali', () => {
   it('Esau: la paura dura un attacco in più', () => {
     for (const [hero, scaredFor] of [[createHero('esau', 9), 2], [armed('esau', 9), 3]] as const) for (const name of ["Mano dall'Altrove", 'Quello Dietro di Me']) {
       const battle = duel([hero]);
-      hero.breath = hero.maxBreath;
+      hero.fatigue = 0;
       const bonuses = [battle.act(move(hero, name))];
       for (let i = 0; i < 4; i += 1) bonuses.push(battle.act({ type: 'move', index: 0 }));
       const scared = bonuses.map((events) => battle.enemy.aim - rolls(events, 'enemy')[0]!.bonus);

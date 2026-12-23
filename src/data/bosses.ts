@@ -18,13 +18,13 @@ export const DRAGON_LEVEL = 12;
 
 // Numeri fissati col simulatore in tests/bosses.test.ts.
 export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
-  indaco: { name: 'Mastro Indaco', essence: 'miasma', speed: 5, hp: 4.6, noFlee: true, reward: 4, lesson: 6, trait: 'dye', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Pertica Gocciolante',
+  indaco: { name: 'Mastro Indaco', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 6, trait: 'dye', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Pertica Gocciolante',
     intro: 'Cola verde da ogni parte. Lo considera un successo.' },
-  contabile: { name: 'Il Contabile', essence: 'ossa', speed: 3, hp: 4.4, noFlee: true, reward: 4, lesson: 6, trait: 'bill', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Registro di Ferro',
+  contabile: { name: 'Il Contabile', essence: 'ossa', speed: 3, hp: 4.8, noFlee: true, reward: 4, lesson: 6, trait: 'bill', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Registro di Ferro',
     intro: 'Apre una pagina nuova. In cima scrive i vostri nomi.' },
-  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 4.8, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
+  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 5.3, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
     special: { name: 'Abbraccio di Rovi', dice: [1, 6], inflicts: 'avvinghiato' }, intro: 'I rovi le si stringono addosso e richiudono ogni ferita.' },
-  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 5, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
+  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 5.5, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
     remarks: {
       move: 'Attaccate. Ma certo. Nessuno apre mai con una domanda.', item: 'Uno spuntino. Fate pure, io aspetto. Aspetto sempre.',
       switch: 'Un cambio di cast a metà scena. Audace.', hide: 'Vi vedo. No, un momento. Non vi vedo.',

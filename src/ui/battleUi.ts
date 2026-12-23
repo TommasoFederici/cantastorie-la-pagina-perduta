@@ -1,6 +1,7 @@
-import type { BattleEvent, EnemyView, FighterView, View } from '../core/battle';
-import type { Essence, StatusKind } from '../core/fighter';
-import { candle as drawCandle } from '../art/uiArt';
+import { total, type BattleEvent, type DamageRoll, type EffectKind, type EnemyView, type FighterView, type Side, type View } from '../core/battle';
+import type { Essence, Passive } from '../core/fighter';
+import { PASSIVES } from '../data/heroCombat';
+import { BAR, fatigueBar, lifeBar } from '../art/uiArt';
 import { controls } from '../input/controls';
 import { installSkin, paint } from './skin';
 
@@ -8,8 +9,9 @@ installSkin();
 
 const hud = document.querySelector<HTMLElement>('#hud')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
-const STATUS_LABEL: Record<StatusKind, string> = {
-  avvelenato: 'Avvelenato', inFiamme: 'In fiamme', spaventato: 'Spaventato', avvinghiato: 'Avvinghiato',
+const EFFECT_LABEL: Record<EffectKind, string> = {
+  avvelenato: 'Avvelenato', inFiamme: 'In fiamme', spaventato: 'Spaventato', avvinghiato: 'Avvinghiato', nascosto: 'Nascosto',
+  furia: 'Furia', fervore: 'Potere', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato',
 };
 
 const ESSENCE_LABEL: Record<Essence, string> = {
@@ -25,6 +27,9 @@ const el = (tag: string, className: string, text = ''): HTMLElement => {
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/** Da dove partono le tacche, dopo la parola "Fatica". */
+const NOTCHES_AT = 38;
+
 /** Voce con il suo piccolo disegno davanti: emblema dell'essenza o goccia di ceralacca. */
 function mark(art: string, text: string, spoken = text): HTMLElement {
   const node = el('span', 'mark', text);
@@ -35,98 +40,200 @@ function mark(art: string, text: string, spoken = text): HTMLElement {
   return node;
 }
 
+function bar(className: string): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = className;
+  canvas.setAttribute('aria-hidden', 'true');
+  return canvas;
+}
+
 function card(side: 'hero' | 'enemy') {
   const root = el('div', `card ${side}`);
-  const candle = document.createElement('canvas');
-  candle.className = 'candle';
-  candle.setAttribute('aria-hidden', 'true');
-  const info = el('div', 'info');
   const name = el('b', '');
-  const level = el('span', '');
-  const breath = el('span', 'breath');
-  const status = el('span', 'status');
-  info.append(name, level, breath, status);
-  root.append(candle, info);
-  let life = 1; let shown: number | undefined; let tick = 0; let drawn = '';
-  const draw = () => {
-    const key = `${Math.round((shown ?? life) * 100)}/${tick}`;
-    if (key !== drawn) { drawn = key; paint(candle, drawCandle(shown ?? life, tick)); }
-  };
+  const life = el('div', 'life');
+  const level = bar('bar');
+  const points = el('span', '');
+  life.append(level, points);
+  const effort = el('div', 'effort');
+  const notches = bar('notches');
+  const status = el('div', 'status');
+  root.append(name, life, effort, status);
+  let left = 1; let shown: number | undefined;
+  const draw = () => paint(level, lifeBar(shown ?? left));
   return {
     root,
-    update(f: FighterView | EnemyView) {
-      life = Math.max(0, f.hp / f.maxHp);
-      if (shown === undefined || calm.matches) shown = life;
+    /** `passive`: la passiva che ha appena fatto effetto. */
+    update(f: FighterView | EnemyView, passive?: Passive) {
+      left = Math.max(0, f.hp / f.maxHp);
+      if (shown === undefined || calm.matches) shown = left;
       draw();
-      name.textContent = f.name;
-      level.textContent = `Liv. ${f.level} · PF ${f.hp}/${f.maxHp}`;
+      name.textContent = `${f.name} (lv.\u00a0${f.level})`;
+      points.textContent = `PF ${f.hp}/${f.maxHp}`;
       const foe = 'note' in f ? f : undefined;
-      if (!foe) breath.textContent = `Fiato ${(f as FighterView).breath}/${(f as FighterView).maxBreath}`;
-      else breath.replaceChildren(...(foe.essence ? [mark(`essence-${foe.essence}`, ESSENCE_LABEL[foe.essence], `Essenza ${ESSENCE_LABEL[foe.essence]}`)] : []));
-      status.replaceChildren(...[
-        foe?.note ? mark('status-nota', foe.note) : '',
-        f.status ? mark(`status-${f.status}`, STATUS_LABEL[f.status]) : '',
-        f.hidden ? mark('status-nascosto', 'Nascosto') : '',
-      ].filter((node) => node !== ''));
+      if (foe) effort.replaceChildren(
+        ...(foe.essence ? [mark(`essence-${foe.essence}`, ESSENCE_LABEL[foe.essence], `Essenza ${ESSENCE_LABEL[foe.essence]}`)] : []),
+        ...(foe.defense === undefined ? [] : [el('span', '', `Difesa ${foe.defense}`)]),
+      );
+      else {
+        const { fatigue, maxFatigue } = f as FighterView;
+        paint(notches, fatigueBar(fatigue, maxFatigue, BAR - NOTCHES_AT));
+        effort.replaceChildren(el('span', '', 'Fatica'), notches);
+        effort.setAttribute('aria-label', `Fatica ${fatigue} su ${maxFatigue}`);
+      }
+      status.replaceChildren(
+        ...(foe?.note ? [mark('status-nota', foe.note)] : []),
+        ...f.effects.map(({ kind, amount, left }) => mark(`status-${kind}`,
+          `${EFFECT_LABEL[kind]}${amount ? ` ${amount > 0 ? '+' : '−'}${Math.abs(amount)}` : ''}${left ? ` · ${left}` : ''}`)),
+        ...(passive ? [mark('status-passiva', PASSIVES[passive].name)] : []),
+      );
     },
-    /** La fiamma trema e la cera cala un po' alla volta. */
-    flicker() {
-      if (shown === undefined) return;
-      tick += 1;
-      if (shown !== life) shown = Math.abs(shown - life) < 0.05 ? life : shown + (life - shown) * 0.4;
+    /** La barra cala, o sale, un po' alla volta. */
+    ease() {
+      if (shown === undefined || shown === left) return;
+      shown = Math.abs(shown - left) < 0.02 ? left : shown + (left - shown) * 0.3;
       draw();
     },
   };
 }
 
-/** Il d20 al centro dello schermo: in battaglia e nelle prove. */
-export class Die {
-  private readonly die = el('div', 'd20');
-  private readonly sum = el('div', 'sum');
-  private turns = 0;
+type RollEvent = Extract<BattleEvent, { type: 'roll' }>;
+const signed = (n: number): string => `${n < 0 ? '−' : '+'} ${Math.abs(n)}`;
 
-  constructor(...others: readonly HTMLElement[]) {
+/** Il d20: grande al centro nelle prove, piccolo ai piedi di chi attacca in battaglia. */
+export class Die {
+  protected readonly die = el('div', 'd20');
+  protected readonly sum = el('div', 'sum');
+  protected turns = 0;
+  private change = 1;
+  private tilted = false;
+
+  constructor(private readonly art = 'die', ...others: readonly HTMLElement[]) {
     hud.replaceChildren(...others, this.die, this.sum);
     this.clearDie();
     hud.hidden = false;
   }
+  protected look(name: string | undefined, art = this.art): void {
+    this.die.classList.toggle('off', !name);
+    this.die.classList.toggle('fumble', name === 'fumble');
+    if (name) this.die.style.backgroundImage = `var(--art-${art}-${name})`;
+  }
+  /** Vero quando è ora di cambiare numero: arriva una chiamata per fotogramma, a ogni fotogramma sarebbe solo sfarfallio. */
+  protected tick(): boolean {
+    this.turns += 1;
+    if (this.turns === 1) this.change = 1;
+    if (this.turns < this.change) return false;
+    // Rallenta, come un dado che sta per fermarsi.
+    this.change += calm.matches ? 15 : 4 + Math.floor(this.turns / 8);
+    return true;
+  }
   /** Numeri che scorrono mentre il dado rotola. */
   spin(): void {
-    // Arriva una chiamata per fotogramma: il numero cambia ogni cinque, altrimenti è solo sfarfallio.
-    this.turns += 1;
-    if (this.turns % (calm.matches ? 15 : 5) !== 1) return;
-    this.die.className = `d20 ${calm.matches || this.turns % 10 < 5 ? 'spin' : 'tumble'}`;
+    if (!this.tick()) return;
+    this.tilted = !this.tilted && !calm.matches;
+    this.look(this.tilted ? 'tumble' : 'spin');
     this.die.textContent = String(1 + Math.floor(Math.random() * 20));
     this.sum.textContent = '';
   }
-  land(event: Pick<Extract<BattleEvent, { type: 'roll' }>, 'die' | 'bonus' | 'target' | 'outcome'>): void {
+  /** Senza `target` mostra il totale e basta: la Difesa del nemico resta nascosta. */
+  land({ die, bonus, target, outcome }: Pick<RollEvent, 'die' | 'bonus' | 'outcome'> & { target?: number | undefined }): void {
     this.turns = 0;
-    this.die.className = `d20 ${event.outcome}`;
-    this.die.textContent = String(event.die);
-    const sign = event.bonus < 0 ? '−' : '+';
-    this.sum.textContent = `${event.die} ${sign} ${Math.abs(event.bonus)} contro ${event.target}`;
+    this.look(outcome);
+    this.die.textContent = String(die);
+    this.sum.textContent = `${die} ${signed(bonus)}${target === undefined ? ` = ${die + bonus}` : ` contro ${target}`}`;
   }
-  clearDie(): void { this.die.className = 'd20 off'; this.sum.textContent = ''; }
+  clearDie(): void { this.look(undefined); this.sum.textContent = ''; }
   destroy(): void { hud.hidden = true; hud.replaceChildren(); }
 }
 
 export class BattleHud extends Die {
   private readonly hero: ReturnType<typeof card>;
   private readonly enemy: ReturnType<typeof card>;
+  private readonly spare = el('span', 'spare');
+  private readonly dice = el('div', 'dice');
+  /** Il conto del danno, sotto i suoi dadi. */
+  private readonly tally = el('div', 'sum');
+  private readonly cast = el('div', 'cast');
   private readonly timer: number;
 
   constructor() {
     const hero = card('hero'); const enemy = card('enemy');
-    super(hero.root, enemy.root);
+    super('die-small', hero.root, enemy.root);
+    const hit = el('div', 'throw'); const harm = el('div', 'throw harm');
+    hit.append(this.spare, this.die, this.sum);
+    harm.append(this.dice, this.tally);
+    this.cast.append(hit, harm);
+    hud.append(this.cast);
     this.hero = hero;
     this.enemy = enemy;
-    this.timer = window.setInterval(() => { if (!calm.matches) { hero.flicker(); enemy.flicker(); } }, 140);
+    this.timer = window.setInterval(() => { hero.ease(); enemy.ease(); }, 80);
   }
   override destroy(): void { window.clearInterval(this.timer); super.destroy(); }
-  update(view: View): void { this.hero.update(view.hero); this.enemy.update(view.enemy); }
+  update(view: View, passive?: Passive): void { this.hero.update(view.hero, passive); this.enemy.update(view.enemy); }
+
+  /** Le schede sbiadiscono quando una mossa riempie la scena. */
+  aside(on: boolean): void { for (const { root } of [this.hero, this.enemy]) root.classList.toggle('aside', on); }
+
+  /** Mette i dadi ai piedi di chi attacca. */
+  castFrom(side: Side): void { this.cast.className = `cast ${side}`; }
+  /** Il conto sale nel dado e ci sparisce dentro. */
+  absorb(): void { this.sum.classList.add('gone'); }
+  /** Il dado porta il totale, si fa più piccolo e sale: sotto c'è posto per i dadi danno. */
+  lift({ die, bonus, outcome }: Pick<RollEvent, 'die' | 'bonus' | 'outcome'>): void {
+    this.sum.textContent = '';
+    this.spare.textContent = '';
+    this.look(outcome, 'die-total');
+    this.die.classList.add('total');
+    this.die.textContent = String(die + bonus);
+  }
+  /** I dadi danno rotolano dove prima c'era il d20. */
+  showDamage({ rolls, crit }: DamageRoll): void {
+    this.turns = 0;
+    const tiny = rolls.length > 4;
+    this.dice.classList.toggle('tiny', tiny);
+    this.dice.replaceChildren(...rolls.map(({ sides }) => {
+      const node = el('span', '');
+      node.dataset.sides = String(sides);
+      node.style.backgroundImage = `var(--art-d${sides}${crit ? '-crit' : ''}${tiny ? '-tiny' : ''})`;
+      return node;
+    }));
+  }
+  spinDamage(): void {
+    if (!this.tick()) return;
+    for (const node of this.dice.children as HTMLCollectionOf<HTMLElement>) node.textContent = String(1 + Math.floor(Math.random() * Number(node.dataset.sides)));
+  }
+  landDamage({ rolls, power, factor }: DamageRoll, amount: number): void {
+    rolls.forEach(({ value }, i) => { this.dice.children[i]!.textContent = String(value); });
+    const plain = `${total(rolls)} ${signed(power)}`;
+    this.tally.textContent = `${factor === 1 ? plain : `(${plain}) × ${factor.toLocaleString('it-IT', { maximumFractionDigits: 2 })}`} = ${amount}`;
+  }
+  /** Il danno sale sopra chi è colpito. `x` in pixel del gioco. */
+  pop(amount: number, x: number, crit: boolean): void {
+    const node = el('div', `pop${crit ? ' crit' : ''}`, `−${amount}`);
+    node.style.left = `calc(var(--u) * ${x})`;
+    node.addEventListener('animationend', () => node.remove());
+    hud.append(node);
+  }
+  /** Con vantaggio resta in vista anche il dado scartato, piccolo e spento. */
+  override land(event: Parameters<Die['land']>[0] & { other?: number | undefined }): void {
+    super.land(event);
+    if (event.other === undefined) return;
+    this.spare.textContent = String(event.other);
+    this.spare.setAttribute('aria-label', `dado scartato: ${event.other}`);
+  }
+  // Il costruttore di Die la chiama prima che gli altri pezzi esistano.
+  override clearDie(): void {
+    super.clearDie();
+    this.die.classList.remove('total');
+    this.sum.classList.remove('gone');
+    for (const node of [this.spare, this.dice, this.tally]) node?.replaceChildren();
+  }
 }
 
-export interface Option<T> { label: string; detail: string; value: T; disabled?: string | undefined }
+export interface Option<T> {
+  label: string; detail: string; value: T; disabled?: string | undefined;
+  /** Riga sotto al nome di una mossa: essenza, dadi e costo, e se conviene contro questo nemico. */
+  tag?: { essence: Essence; text: string; edge: 'forte' | 'debole' | undefined };
+}
 
 /** Menu a due colonne: frecce e A/B, oppure tocco diretto. */
 export class ChoiceMenu {
@@ -147,6 +254,12 @@ export class ChoiceMenu {
     detail.append(...this.details);
     this.buttons = options.map((option, i) => {
       const button = el('button', option.disabled ? 'no' : '', option.label);
+      if (option.tag) {
+        const { essence, text, edge } = option.tag;
+        const line = el('small', '');
+        line.append(mark(`essence-${essence}`, text), ...(edge ? [el('em', edge, edge === 'forte' ? 'Forte' : 'Debole')] : []));
+        button.append(line);
+      }
       button.tabIndex = -1;
       button.addEventListener('click', () => { this.index = i; this.refresh(); this.confirm(); });
       button.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && this.index !== i) { this.index = i; this.refresh(); } });

@@ -14,7 +14,7 @@ export type Policy = (battle: Battle) => Action;
 function bestMove(battle: Battle): Action {
   let best = 0; let score = -1;
   battle.hero.moves.forEach((move, index) => {
-    if (!move.dice || move.cost > battle.hero.breath) return;
+    if (!move.dice || battle.hero.fatigue + move.cost > battle.hero.maxFatigue) return;
     const value = (move.dice[0] * (move.dice[1] + 1) / 2 + battle.hero.power) * effectiveness(move.essence, battle.enemy.essence);
     if (value > score) { score = value; best = index; }
   });
@@ -32,7 +32,7 @@ export const clever: Policy = (battle) => {
   if (battle.phase === 'replace') return { type: 'switch', index: strongest!.index };
   const can = (index: number) => battle.refusal({ type: 'switch', index }) === undefined;
   const named = (id: HeroId) => ready.find(({ h, index }) => h.id === id && can(index));
-  const move = (name: string): Action | undefined => { const index = hero.moves.findIndex((m) => m.name === name); return index >= 0 && hero.moves[index]!.cost <= hero.breath ? { type: 'move', index } : undefined; };
+  const move = (name: string): Action | undefined => { const index = hero.moves.findIndex((m) => m.name === name); return index >= 0 && hero.fatigue + hero.moves[index]!.cost <= hero.maxFatigue ? { type: 'move', index } : undefined; };
   if (enemy.inhaling && !hero.hidden && hero.id !== 'sigrid') {
     const hide = move('Dietro il Muretto');
     if (hide && hero.speed > enemy.speed) return hide;
@@ -44,10 +44,15 @@ export const clever: Policy = (battle) => {
     const burn = move('Vortice di Brace');
     if (burn) return burn;
     const axel = named('axel');
-    if (axel && axel.h.breath >= 2 && hero.id !== 'axel') return { type: 'switch', index: axel.index };
+    if (axel && axel.h.maxFatigue - axel.h.fatigue >= 2 && hero.id !== 'axel') return { type: 'switch', index: axel.index };
   }
   if (strongest && can(strongest.index) && effectiveness(hero.essence, enemy.essence) < 1 && effectiveness(strongest.h.essence, enemy.essence) > 1) return { type: 'switch', index: strongest.index };
-  return bestMove(battle);
+  const combo = (name: string, when: boolean) => (when ? move(name) : undefined);
+  const long = enemy.hp > 25;
+  return combo('Colpo Basso', hero.hidden) ?? combo('Dietro il Muretto', long && !hero.hidden)
+    ?? combo('Sangue di Drago', enemy.status?.kind === 'inFiamme') ?? combo('Vortice di Brace', long && !enemy.status)
+    ?? combo('Quello Dietro di Me', enemy.scared > 0 && long) ?? combo("Mano dall'Altrove", long && !enemy.scared) ?? combo('Patto Scomodo', enemy.scared > 0)
+    ?? combo('Grido alle Stelle', enemy.hp > 60 && !hero.fury) ?? bestMove(battle);
 };
 
 export function fight(party: HeroState[], foe: FoeId, level: number, rng: Rng, policy: Policy, bag: Bag = { coins: 0, items: { infuso: 0, miele: 0 } }) {

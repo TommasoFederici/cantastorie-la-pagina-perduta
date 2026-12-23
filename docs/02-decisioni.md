@@ -39,6 +39,12 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D25 | Caratteri | Axel nobile gentile, Esau autistico, Sigrid orgogliosa, Ludo di poche parole |
 | D26 | Magia di Axel | Tutta basata sul fuoco |
 | D31 | Torre di Bandecus | La tana si vede da lontano come una torre. La chiude una cupola magica, invisibile, non di vetro: la sciolgono i tre sigilli, mentre si apre la Porta di Pietra. Prende il posto della Serra Grande, con lo stesso percorso. Negli sfondi una leggerissima nebbia verde sta sopra la torre |
+| D32 | Dadi in battaglia | Il d20 rotola ai piedi di chi attacca e si ferma lì, con il conto sotto. Se colpisce assorbe il totale, sale rimpicciolito alle spalle di chi attacca e lascia il posto ai dadi danno. Il danno appare sopra chi è colpito, nel momento del colpo |
+| D33 | Difesa del nemico | Nascosta: si vede il totale del tiro e se passa o no. I PF del nemico restano visibili |
+| D34 | Mosse e passive | Riviste con il giocatore eroe per eroe: vedi "Mosse" e "Passive" in [04-eroi](04-eroi.md). Sono nel gioco, ognuna con la sua animazione |
+| D35 | PF dei capi | Alzati di circa il 10%, Bandecus da 270 a 297: le mosse nuove li avevano resi troppo facili |
+| D36 | Fatica al posto del Fiato | Funziona al contrario: parte da 0, sale con le mosse e, quando è piena, restano solo quelle gratuite. Costi, massimi e recuperi non cambiano |
+| D37 | Schede e menu | Eroi e nemici hanno lo stesso riquadro di pergamena; cambiano gli angoli, ottone o ferro con le spine. I PF sono una barra dal verde al rosso, la Fatica una fila di tacche blu. La scheda elenca gli effetti in corso con i turni rimasti e la passiva quando scatta. Il menu mostra essenza, dadi, Fatica e Forte o Debole contro il nemico in campo |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
@@ -62,7 +68,7 @@ P02-P08 confermate il 2026-12-23, con l'avvio della tappa 1.
 | # | Proposta |
 |---|---|
 | P01 | *Superata da D21.* I nemici sono visibili sulla mappa, senza incontri casuali |
-| P02 | Le mosse forti consumano Fiato, una riserva unica per eroe |
+| P02 | Le mosse forti costano Fatica, una sola barra per eroe (prima era il Fiato: vedi D36) |
 | P03 | I capi si rafforzano in base ai sigilli già ottenuti |
 | P04 | La sconfitta costa il 10% delle monete, mai oggetti o progressi |
 | P05 | Si salva dal menu ovunque, tranne in battaglia |

@@ -24,7 +24,7 @@ export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame)
   return JSON.stringify({
     version: SAVE_VERSION, savedAt, at, facing, respawn,
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
-    party: session.party.map(({ id, level, xp, hp, breath, armed, status }) => ({ id, level, xp, hp, breath, armed, poisoned: status?.kind === 'avvelenato' })),
+    party: session.party.map(({ id, level, xp, hp, fatigue, armed, status }) => ({ id, level, xp, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
     bosses: session.bosses, ledger: session.ledger,
     defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
@@ -49,7 +49,8 @@ function hero(value: unknown): HeroState {
   const state = createHero(heroId(saved.id), whole(saved.level, 1, MAX_LEVEL), saved.armed === true);
   state.xp = whole(saved.xp, 0, xpToNext(state.level) - 1);
   state.hp = whole(saved.hp, 0, state.maxHp);
-  state.breath = whole(saved.breath, 0, state.maxBreath);
+  // Prima della Fatica si salvava il Fiato rimasto.
+  state.fatigue = saved.fatigue === undefined ? state.maxFatigue - whole(saved.breath, 0, state.maxFatigue) : whole(saved.fatigue, 0, state.maxFatigue);
   if (saved.poisoned === true) state.status = { kind: 'avvelenato', turns: Infinity };
   return state;
 }

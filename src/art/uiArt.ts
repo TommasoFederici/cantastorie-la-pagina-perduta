@@ -1,4 +1,5 @@
-import type { Essence, StatusKind } from '../core/fighter';
+import type { EffectKind } from '../core/battle';
+import type { Essence } from '../core/fighter';
 import { INK, noise, Pix, type Point, type Ramp } from './pixels';
 
 // L'interfaccia è fatta delle stesse cose di Rovoscuro: assi, ferro, pergamena, cera. Scuro, medio, chiaro.
@@ -44,12 +45,49 @@ export function plank(w = 60, h = 36): Pix {
   return p;
 }
 
-/** Piastra di ferro battuto con ribattini. Cornice da 5. */
-export function ironPlate(w = 40, h = 26): Pix {
-  const p = new Pix(w, h).rect(INK, 1, 0, w - 2, h).rect(INK, 0, 1, w, h - 2).rect(IRON[1], 1, 1, w - 2, h - 2);
-  p.rect(IRON[2], 2, 1, w - 4, 1).rect('#322d3f', 3, 3, w - 6, h - 6);
-  for (let y = 3; y < h - 3; y += 1) for (let x = 3; x < w - 3; x += 1) if (noise(x, y, 41) > 0.95) p.rect('#3b3549', x, y, 2, 1);
-  for (const x of [2, w - 4]) for (const y of [2, h - 4]) p.rect(IRON[2], x, y, 2, 2).dot(INK, x + 1, y + 1);
+/** Riquadro di chi combatte: la stessa pergamena per tutti. Angoli d'ottone per gli eroi, di ferro con le spine per i nemici. Cornice da 8. */
+export function cardFrame(side: 'hero' | 'enemy', w = 40, h = 32): Pix {
+  const p = new Pix(w, h).rect(INK, 1, 0, w - 2, h).rect(INK, 0, 1, w, h - 2).rect(PAPER.burnt, 1, 1, w - 2, h - 2).rect(PAPER.base, 2, 2, w - 4, h - 4);
+  for (let y = 2; y < h - 2; y += 1) for (let x = 2; x < w - 2; x += 1) {
+    const grain = noise(x, y, 21);
+    if (Math.min(x, y, w - 1 - x, h - 1 - y) === 2 ? grain > 0.45 : grain > 0.975) p.dot(PAPER.worn, x, y);
+  }
+  const [dark, mid, light] = side === 'hero' ? ['#8a5a1c', '#e0a63c', '#fbe9a0'] : IRON;
+  for (const right of [false, true]) for (const low of [false, true]) {
+    const dot = (color: string, x: number, y: number) => p.dot(color, right ? w - 1 - x : x, low ? h - 1 - y : y);
+    for (let i = 3; i < 8; i += 1) { dot(INK, i, 3); dot(INK, 3, i); }
+    for (const i of [1, 2]) { dot(INK, 7, i); dot(INK, i, 7); }
+    for (let i = 1; i < 7; i += 1) { dot(low ? mid : light, i, 1); dot(dark, i, 2); dot(right ? mid : light, 1, i); dot(dark, 2, i); }
+    dot(mid, 2, 2);
+    // Spina verso l'interno, oppure un ribattino.
+    if (side === 'enemy') { dot(INK, 4, 4); dot(INK, 5, 5); } else dot(INK, 4, 4);
+  }
+  return p;
+}
+
+/** Barra dei PF, dal verde al rosso man mano che `life` scende da 1 a 0. */
+const LIFE: readonly [number, Ramp][] = [
+  [0.75, ['#3f6a24', '#6fa83a', '#a8d468']], [0.5, ['#6f7424', '#a8a83a', '#dcd86a']], [0.35, ['#94631c', '#dc9c34', '#fbd482']],
+  [0.2, ['#8f3f1c', '#d9682c', '#f7a35c']], [0, ['#6a1a24', '#b8322f', '#ea6a50']],
+];
+export const BAR = 116;
+export function lifeBar(life: number): Pix {
+  const h = 13;
+  const p = new Pix(BAR, h).rect(INK, 1, 0, BAR - 2, h).rect(INK, 0, 1, BAR, h - 2).rect('#3a2a38', 1, 1, BAR - 2, h - 2).rect('#2c1d2b', 1, 1, BAR - 2, 2);
+  const [dark, mid, light] = LIFE.find(([least]) => life > least)?.[1] ?? LIFE.at(-1)![1];
+  const long = life <= 0 ? 0 : Math.max(1, Math.round(life * (BAR - 2)));
+  if (long) p.rect(mid, 1, 1, long, h - 2).rect(light, 1, 1, long, 2).rect(dark, 1, h - 4, long, 3).rect(light, long, 1, 1, h - 2);
+  return p;
+}
+/** Fatica: una tacca per punto, accese quelle già spese. */
+export function fatigueBar(spent: number, most: number, w: number): Pix {
+  const h = 9; const p = new Pix(w, h);
+  for (let i = 0; i < most; i += 1) {
+    const x = Math.round((i * (w + 1)) / most); const wide = Math.round(((i + 1) * (w + 1)) / most) - 1 - x;
+    p.rect(INK, x, 0, wide, h);
+    if (i < spent) p.rect('#3f74c0', x + 1, 1, wide - 2, h - 2).rect('#8fc4f0', x + 1, 1, wide - 2, 2).rect('#2a4a86', x + 1, h - 3, wide - 2, 2);
+    else p.rect('#3a2a38', x + 1, 1, wide - 2, h - 2).rect('#2c1d2b', x + 1, 1, wide - 2, 2);
+  }
   return p;
 }
 
@@ -124,43 +162,29 @@ function place(source: Pix, w: number, h: number, dx: number, dy: number): Pix {
   return p;
 }
 
-const STATUS_WAX: Record<StatusKind | 'nascosto' | 'nota', Ramp> = {
+export type SealKind = EffectKind | 'nota' | 'passiva';
+const STATUS_WAX: Record<SealKind, Ramp> = {
   avvelenato: ['#3c5a24', '#7fb03a', '#c3e07a'], inFiamme: ['#8f3524', '#e0702f', '#fbc96a'], spaventato: ['#3a2458', '#7a50a8', '#b898dc'],
   avvinghiato: ['#22382d', '#3f6640', '#6f9a4c'], nascosto: STONE, nota: WAX,
+  furia: ['#3f6f9a', '#9fd0f0', '#ffffff'], fervore: ['#5a1420', '#a82a38', '#e0705f'], potere: ['#4a2f4a', '#8a5a72', '#c8a0b0'], difesa: ['#2f3a50', '#5b6e90', '#a8bcd8'],
+  mira: ['#5a4a1c', '#a8923a', '#ead77a'], bloccato: ['#241a38', '#4a3a6a', '#8a78b0'], passiva: ['#8a5a1c', '#e0a63c', '#fbe9a0'],
 };
 /** Goccia di ceralacca: lo stato di chi combatte. */
-export function statusSeal(kind: StatusKind | 'nascosto' | 'nota'): Pix {
+export const SEALS = Object.keys(STATUS_WAX) as SealKind[];
+export function statusSeal(kind: SealKind): Pix {
   const [dark, mid, light] = STATUS_WAX[kind];
   return place(sketch(['..mmm.d..', '.mLLmmmd.', 'mLmmmmdmd', 'mLmddmmmd', 'mmmdLmmd.', 'mmmmLmmmd', '.mmmmmmdd', 'dmdmmmdd.', '..ddddd..'], { d: dark, m: mid, L: light }), 11, 11, 1, 1).outline();
 }
 
-/** Candela dei PF: 16 × 32. `life` da 0 a 1 è quanto ne resta, `tick` fa tremare la fiamma. */
-export function candle(life: number, tick: number): Pix {
+/** Candela accesa accanto all'eroe scelto: 16 × 32. `tick` fa tremare la fiamma. */
+export function candle(tick: number): Pix {
   const p = new Pix(16, 32);
-  const low = life <= 0.3;
   // Bugia di ferro, con il manico.
   p.rect(IRON[1], 1, 28, 13, 2).rect(IRON[2], 1, 28, 12, 1).rect(IRON[1], 4, 30, 7, 1).rect(IRON[0], 4, 27, 8, 1).rect(IRON[1], 13, 26, 2, 1).dot(IRON[1], 14, 27);
-  const tall = life <= 0 ? 1 : Math.max(2, Math.round(life * 18));
-  const top = 27 - tall;
-  const [shade, wax, shine] = low ? ['#8f7a5a', '#d9b98a', '#f1dcb0'] : ['#b8a584', '#ece0c4', '#fffaf0'];
-  p.rect(wax, 5, top, 6, tall).rect(shade, 10, top, 1, tall).rect(shine, 6, top + 1, 1, Math.max(0, tall - 2));
-  // Colature: scendono dal bordo e si allungano mentre la candela si accorcia.
-  const run = Math.min(tall, 2 + Math.round((1 - life) * 5));
-  if (tall > 2) p.rect(wax, 4, top + 1, 1, run).dot(shine, 4, top + run).rect(shade, 11, top + 1, 1, Math.max(1, run - 2));
-  if (life < 0.75) p.rect(wax, 3, 26, 3, 1);
-  if (life < 0.5) p.rect(shade, 10, 26, 3, 1).dot(wax, 11, 26);
-  p.dot(INK, 7, top - 1).dot(INK, 7, top - 2);
-  if (life > 0) {
-    const sway = [0, 0, 1, 0, -1, 0][tick % 6]!; const size = low ? (tick % 3 === 0 ? 0 : 1) : 2;
-    const f = top - 2;
-    if (size === 2) p.rect('#e0702f', 6, f - 3, 4, 3).rect('#e0702f', 7, f - 5, 2, 2).dot('#e0702f', 7 + (sway > 0 ? 1 : 0), f - 6).rect('#f2a541', 7, f - 3, 2, 3).dot('#f2a541', 7 + (sway < 0 ? 0 : 1), f - 4).rect('#fff3bf', 7, f - 1, 2, 1);
-    else if (size === 1) p.rect('#c8402f', 6, f - 2, 3, 2).dot('#c8402f', 7 + sway, f - 3).rect('#f2a541', 7, f - 1, 1, 1);
-    else p.rect('#c8402f', 7, f - 1, 1, 1);
-  } else {
-    // Resta un filo di fumo.
-    const s = tick % 4;
-    for (let i = 0; i < 12; i += 1) if ((i + s) % 4 !== 3) p.dot(i < 6 ? '#9a94a8' : '#6f6a80', 7 + Math.round(Math.sin((i + tick) / 2)), top - 4 - i);
-  }
+  p.rect('#ece0c4', 5, 9, 6, 18).rect('#b8a584', 10, 9, 1, 18).rect('#fffaf0', 6, 10, 1, 16).rect('#ece0c4', 4, 10, 1, 2).dot('#fffaf0', 4, 11).dot('#b8a584', 11, 10);
+  p.dot(INK, 7, 8).dot(INK, 7, 7);
+  const sway = [0, 0, 1, 0, -1, 0][tick % 6]!;
+  p.rect('#e0702f', 6, 4, 4, 3).rect('#e0702f', 7, 2, 2, 2).dot('#e0702f', 7 + (sway > 0 ? 1 : 0), 1).rect('#f2a541', 7, 4, 2, 3).dot('#f2a541', 7 + (sway < 0 ? 0 : 1), 3).rect('#fff3bf', 7, 6, 2, 1);
   return p.outline();
 }
 
@@ -170,19 +194,20 @@ const DIE: Record<DieLook, readonly [string, string, string, string, string]> = 
   spin: ['#7d725f', '#a89c82', '#c4bba4', '#dcd3ba', '#ece5d0'], tumble: ['#7d725f', '#a89c82', '#c4bba4', '#dcd3ba', '#ece5d0'], hit: ['#7d725f', '#a89c82', '#c4bba4', '#dcd3ba', '#ece5d0'],
   crit: ['#8f4f24', '#c47a2c', '#e0983a', '#f2b95a', '#fbdf8e'], miss: ['#3d3852', '#565068', '#6f6a80', '#8a849a', '#a49eb2'], fumble: ['#4f1626', '#7a2230', '#9a2c30', '#b8362f', '#cf4a3a'],
 };
-/** Il d20, 52 × 52: osso inciso; oro per il critico, pietra per il mancato, sangue rappreso per l'1. */
-export function die(look: DieLook): Pix {
-  const p = new Pix(52, 52);
+/** Il d20, 52 × 52 nelle prove, 36 × 36 in battaglia e 28 × 28 quando porta il totale: osso inciso; oro per il critico, pietra per il mancato, sangue rappreso per l'1. */
+export function die(look: DieLook, size: 52 | 36 | 28 = 52): Pix {
+  const p = new Pix(size, size);
+  const k = size / 52; const o = size / 2;
   const [deep, dark, mid, light, front] = DIE[look];
   const tilt = look === 'tumble' ? 0.52 : look === 'spin' ? -0.2 : 0;
-  const at = (x: number, y: number): Point => [26 + x * Math.cos(tilt) - y * Math.sin(tilt), 26 + x * Math.sin(tilt) + y * Math.cos(tilt)];
+  const at = (x: number, y: number): Point => [o + (x * Math.cos(tilt) - y * Math.sin(tilt)) * k, o + (x * Math.sin(tilt) + y * Math.cos(tilt)) * k];
   const hex = [at(0, -18.5), at(16, -9), at(16, 9), at(0, 18.5), at(-16, 9), at(-16, -9)] as const;
   const [a, b, c] = [at(0, -13.5), at(12.5, 7.5), at(-12.5, 7.5)];
   if (look === 'crit') for (let i = 0; i < 12; i += 1) {
     const angle = (i * Math.PI) / 6 + 0.26; const far = i % 2 ? 24 : 22;
-    p.line(i % 2 ? '#f2a541' : '#fbdf8e', [[26 + Math.cos(angle) * 20, 26 + Math.sin(angle) * 20], [26 + Math.cos(angle) * far, 26 + Math.sin(angle) * far]]);
+    p.line(i % 2 ? '#f2a541' : '#fbdf8e', [[o + Math.cos(angle) * 20 * k, o + Math.sin(angle) * 20 * k], [o + Math.cos(angle) * far * k, o + Math.sin(angle) * far * k]]);
   }
-  p.poly(INK, hex.map(([x, y]) => [26 + (x - 26) * 1.07, 26 + (y - 26) * 1.06] as const));
+  p.poly(INK, hex.map(([x, y]) => [o + (x - o) * 1.07, o + (y - o) * 1.06] as const));
   const faces: [string, Point, Point, Point][] = [
     [light, hex[0], a, hex[5]], [mid, hex[0], hex[1], a], [mid, hex[1], b, a], [front, hex[5], a, c], [dark, hex[1], hex[2], b],
     [mid, hex[5], c, hex[4]], [deep, hex[2], hex[3], b], [deep, hex[3], c, b], [dark, hex[4], c, hex[3]], [front, a, b, c],
@@ -190,9 +215,23 @@ export function die(look: DieLook): Pix {
   for (const [color, ...points] of faces) p.poly(color, points);
   // Spigoli incisi: scuri verso l'ombra, chiari verso la luce.
   p.line(deep, [a, b, c, a]).line(light, [hex[5], a]).line(dark, [a, hex[0]]).line(dark, [a, hex[1], b, hex[2]]).line(INK, [b, hex[3], c]).line(dark, [c, hex[4]]).line(dark, [c, hex[5]]);
-  if (look === 'fumble') p.line(INK, [[33, 9], [31, 14], [34, 17], [32, 21]]).line(INK, [[16, 40], [19, 36], [17, 33]]);
-  if (look !== 'crit' && look !== 'fumble') for (let i = 0; i < 9; i += 1) { const x = 14 + noise(i, 1, 61) * 24; const y = 12 + noise(i, 2, 61) * 28; if (p.get(Math.round(x), Math.round(y)) === front) p.dot(light, x, y); }
+  if (look === 'fumble') p.line(INK, [at(7, -17), at(5, -12), at(8, -9), at(6, -5)]).line(INK, [at(-10, 14), at(-7, 10), at(-9, 7)]);
+  if (look !== 'crit' && look !== 'fumble') for (let i = 0; i < 9; i += 1) { const x = (14 + noise(i, 1, 61) * 24) * k; const y = (12 + noise(i, 2, 61) * 28) * k; if (p.get(Math.round(x), Math.round(y)) === front) p.dot(light, x, y); }
   return p;
+}
+
+/** Dadi danno, 18 × 18 oppure 12 × 12 se sono tanti: ogni tipo ha la sua sagoma. */
+export type DamageDie = 4 | 6 | 8 | 10;
+const DAMAGE_SHAPE: Record<DamageDie, readonly Point[]> = {
+  4: [[9, 1], [17, 16], [1, 16]], 6: [[2, 2], [16, 2], [16, 16], [2, 16]],
+  8: [[9, 0], [18, 9], [9, 18], [0, 9]], 10: [[9, 1], [17, 7], [17, 11], [9, 17], [1, 11], [1, 7]],
+};
+export function damageDie(sides: DamageDie, crit: boolean, size: 18 | 12 = 18): Pix {
+  const o = size / 2;
+  const [, dark, , light, front] = DIE[crit ? 'crit' : 'hit'];
+  const shape = DAMAGE_SHAPE[sides];
+  const shrink = (by: number, dx = 0, dy = 0): Point[] => shape.map(([x, y]) => [o + (x - 9) * by * (size / 18) + dx, o + (y - 9) * by * (size / 18) + dy] as const);
+  return new Pix(size, size).poly(INK, shrink(1)).poly(dark, shrink(0.86)).poly(light, shrink(0.8, -0.5, -0.5)).poly(front, shrink(0.62, -0.5, -0.5));
 }
 
 /** Fregio del titolo: un rovo con i tre sigilli. */

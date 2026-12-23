@@ -1,6 +1,6 @@
 # Dialoghi
 
-Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5). Cartelli, lapidi e casse sono in `src/data/village.ts`.
+Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5), e i messaggi nuovi di "Battaglia". Cartelli, lapidi e casse sono in `src/data/village.ts`.
 
 ## Voci
 
@@ -493,6 +493,62 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 **Fallisce**
 > **Bandecus:** Revisori. Con quelle facce.
 > **Bandecus:** Il registro lo leggerò dopo. Con calma. Da solo.
+
+## Battaglia
+
+**Da approvare.** Messaggi e testi nuovi delle mosse e delle passive. *Nome*, *Nemico*, *Eroe* e *N* cambiano in gioco.
+
+### Messaggi
+
+| Quando | Testo |
+|---|---|
+| Grido alle Stelle | *Nome* è in preda alla furia! |
+| La furia finisce | La furia di *Nome* si spegne. |
+| Tasche Altrui, Potere | *Nemico*: il Potere cala. |
+| Tasche Altrui, oggetto | *Nome* sfila qualcosa: *Oggetto*. |
+| Quello Dietro di Me su chi ha paura | *Nemico* guarda dietro *Nome* e si blocca. |
+| Il nemico bloccato salta il turno | *Nemico* non osa muoversi. |
+| Contropiede | *Nome* risponde al volo! |
+| Patto Scomodo su chi ha paura | Il patto lo paga *Nemico*: *Nome* recupera *N* PF. |
+| Pelle Dura, la prima volta | Pelle Dura: *Nome* stringe i denti e subisce meno danni. |
+| Ho Contato | *Nome* ha contato: la Difesa di *Nemico* è *N*. |
+| Il Sangue Chiama manca | Mancato! Ma qualcosa arriva lo stesso. |
+| Mossa troppo cara | Troppa Fatica. |
+| Descrizione del Miele amaro | -4 Fatica. |
+| Riposo dalla guaritrice | Il gruppo recupera i PF e smaltisce la Fatica. |
+| Falò | Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica. |
+
+### Schede e menu
+
+| Dove | Testo |
+|---|---|
+| Scheda | *Nome* (lv. *N*) · PF *N*/*N* · Fatica |
+| Effetti nella scheda | Avvelenato, In fiamme, Spaventato, Avvinghiato, Nascosto, Furia, Potere, Difesa, Prende la mira, Bloccato |
+| Menu delle mosse | Gratis · Fatica +*N* · Forte · Debole |
+
+### Descrizioni delle mosse
+
+| Mossa | Testo |
+|---|---|
+| Patto Scomodo | Costa 4 PF. Se il nemico ha paura, invece, cura. |
+| Quello Dietro di Me | Spaventa. Chi ha già paura salta un turno. |
+| Grido alle Stelle | Furia per 3 turni: +4 Potere, meno danni subiti. |
+| Spallata del Menhir | Agisce per ultima. +1d8 se è stata colpita. |
+| Il Sangue Chiama | -2 a colpire, ma se manca fa metà danni. |
+| Dietro il Muretto | Nascosto: -5 al nemico, poi Attacco Furtivo. |
+| Tasche Altrui | Ruba una volta. -2 Potere al nemico. |
+| Dardo Infuocato | Forte contro Rovo. |
+| Urlo Rovente | Colpisce sempre. -2 Difesa per 3 turni. |
+| Sangue di Drago | +2d8 se è in fiamme. Con un 1 si ferisce. |
+
+### Passive
+
+| Passiva | Testo |
+|---|---|
+| Sangue Caldo | Ogni tanto anche le altre mosse incendiano. |
+| Pelle Dura | Sotto metà PF subisce meno danni. |
+| Contropiede | Chi lo manca riceve 1d6 danni. |
+| Ho Contato | Dopo due turni svela la Difesa del nemico. |
 
 ## Schermate finali
 

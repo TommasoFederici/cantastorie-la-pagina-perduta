@@ -3,6 +3,7 @@ import { createBackdrops } from '../art/backdrops';
 import { createFighters } from '../art/fighters';
 import { createWalkers } from '../art/walkers';
 import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
+import { createFx } from '../fx';
 import { HEROES } from '../data/heroes';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
@@ -19,6 +20,7 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     createWalkers(this);
     createFighters(this);
+    createFx(this);
     createWorldArt(this);
     createLantern(this);
     createBattleBackdrop(this);

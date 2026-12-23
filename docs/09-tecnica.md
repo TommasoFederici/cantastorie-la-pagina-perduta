@@ -28,16 +28,19 @@ src/
   scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, EndingScene
     MapProps.ts arredi della mappa: in scena solo quelli vicini
   storage.ts legge e scrive il salvataggio in localStorage
-  ui/        riquadri, candela dei PF, d20, controlli a schermo
+  ui/        riquadri, barre di PF e Fatica, d20, controlli a schermo
     glyphs.ts    lettere dei due caratteri, disegnate a pixel
     font.ts      le trasforma in un carattere vero all'avvio
     skin.ts      porta i disegni dell'interfaccia nel CSS
   input/     tastiera e tocco tradotti nelle stesse azioni
   art/       sprite, terreno e oggetti disegnati da codice
     bossArt.ts   capi e Bandecus
-    uiArt.ts     pergamene, assi, ceralacca, dado, candela, emblemi
+    uiArt.ts     pergamene, assi, ceralacca, dado, barre, candela, emblemi
     backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
-tools/       anteprima dei disegni
+  fx/        animazioni delle mosse, un file per eroe più i nemici
+    stage.ts     ciò che una mossa può fare in scena: disegni, movimenti, attese
+    status.ts    disegni degli stati; auras.ts li tiene addosso ai combattenti
+tools/       anteprima dei disegni e delle mosse
 tests/       test di core e controlli sui dati
   simulator.ts battaglie automatiche e crescita del gruppo, usato dai test
 ```
@@ -75,6 +78,9 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 | `ground`, `world` | Terreno del prologo, mappa intera con gli arredi |
 | `backdrop`, `torre` | Sfondi di battaglia |
 | `endings` | Immagini dei finali |
+| `fx:ludo`, `fx:sigrid`, `fx:axel`, `fx:esau`, `fx:foes`, `fx:status` | Disegni delle mosse e degli stati |
+
+`node tools/preview-fx.mjs "<mossa>" <file.png> <chi> <bersaglio> <esito> [ms]` esporta una mossa come sequenza di fotogrammi, senza aprire il gioco. Esito: `hit`, `crit`, `half`, `miss`, `fumble`, `support`.
 
 ## Dadi
 
@@ -101,7 +107,7 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 | Si salva | Dettagli |
 |---|---|
-| Eroi | Livello, esperienza, PF, Fiato, veleno, oggetto ritrovato |
+| Eroi | Livello, esperienza, PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
 | Borsa | Monete e oggetti |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, casse frugate, incontro con Nonna Ortica |
 | Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |

@@ -56,6 +56,8 @@ export interface Enemy extends Fighter {
   /** Bandecus: seconda fase, fiato trattenuto, attacchi prima del prossimo soffio. */
   offended: boolean; inhaling: boolean; untilBreath: number;
   remarks: Partial<Record<Remark, string>>;
+  /** Impietrito da Quello Dietro di Me: salta il prossimo turno. */
+  stunned: boolean;
 }
 
 export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...BOSS_FOES };
@@ -71,11 +73,11 @@ export function createFoe(id: FoeId, level: number): Enemy {
     id, name: c.name, level, essence: c.essence, intro: c.intro, maxHp, hp: maxHp,
     trait: c.trait, noFlee: c.noFlee ?? false, aiming: false, lostThread: false,
     aim: 4 + (c.aim ?? 0) + Math.floor(up / 3), power: 2 + Math.floor(up / 2) + (c.power ?? 0),
-    defense: 11 + Math.floor(up / 3) + (c.defense ?? 0), speed: c.speed, maxBreath: 0, breath: 0,
+    defense: 11 + Math.floor(up / 3) + (c.defense ?? 0), speed: c.speed, maxFatigue: 0, fatigue: 0,
     moves: [attack], special: c.special && { ...c.special, cost: 0, essence: c.essence, note: '' },
     skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
     rounds: 0, bill: 0, rooted: c.trait === 'roots', offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
-    status: undefined, hidden: false, powerUp: undefined, defenseDown: undefined,
+    status: undefined, scared: 0, hidden: false, powerUp: 0, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
   };
 }
 

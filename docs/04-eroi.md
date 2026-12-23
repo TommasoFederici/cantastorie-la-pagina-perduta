@@ -13,37 +13,50 @@ Si gioca nei panni di uno dei quattro. Gli altri si uniscono nel prologo e lo se
 
 ## Statistiche al livello 3
 
-| Eroe | PF | Mira | Potere | Difesa | Velocità | Fiato |
+| Eroe | PF | Mira | Potere | Difesa | Velocità | Fatica massima |
 |---|---|---|---|---|---|---|
 | Esau | 26 | +5 | 3 | 12 | 5 | 8 |
 | Sigrid | 34 | +4 | 4 | 11 | 3 | 6 |
 | Ludo | 24 | +6 | 3 | 13 | 8 | 6 |
 | Axel | 22 | +5 | 5 | 11 | 6 | 8 |
 
-Crescita: +5 PF a ogni livello, +1 Potere ogni 2 livelli, +1 Mira e +1 Difesa ogni 3, +1 Fiato ogni 2. Livello finale previsto: 12.
+Crescita: +5 PF a ogni livello, +1 Potere ogni 2 livelli, +1 Mira e +1 Difesa ogni 3, +1 Fatica massima ogni 2. Livello finale previsto: 12.
 
 ## Mosse
 
-Due mosse all'inizio, la terza al livello 5, la quarta al livello 9.
+Due mosse all'inizio, la terza al livello 5, la quarta al livello 9. I numeri sono provati col simulatore: vedi [05-combattimento](05-combattimento.md).
 
-| Eroe | Mossa | Fiato | Dado | Effetto |
-|---|---|---|---|---|
-| Esau | Sussurro Viola | 0 | 1d8 | - |
-| Esau | Mano dall'Altrove | 2 | 1d6 | Spaventa |
-| Esau | Patto Scomodo | 2 | 2d8 | Esau perde 4 PF |
-| Esau | Quello Dietro di Me | 4 | 3d8 | Spaventa |
-| Sigrid | Pugno di Pietra | 0 | 1d8 | - |
-| Sigrid | Grido alle Stelle | 2 | - | +2 Potere per 3 turni |
-| Sigrid | Spallata del Menhir | 2 | 2d8 | Agisce per ultima |
-| Sigrid | Cade il Cielo | 4 | 3d10 | -2 a colpire |
-| Ludo | Lama Curva | 0 | 1d6 | Critico con 19-20 |
-| Ludo | Dietro il Muretto | 2 | - | Nascosto |
-| Ludo | Tasche Altrui | 1 | 1d6 | Ruba monete o un oggetto |
-| Ludo | Colpo Basso | 3 | 2d10 | Critico con 18-20 se nascosto |
-| Axel | Scintilla | 0 | 1d8 | - |
-| Axel | Vortice di Brace | 2 | 2d6 | Incendia |
-| Axel | Urlo Rovente | 2 | - | Vampata: -2 Difesa al nemico per 3 turni |
-| Axel | Sangue di Drago | 5 | 4d8 | Con 1 naturale si ferisce |
+| Eroe | Mossa | Liv. | Fatica | Dado | Effetto | Animazione |
+|---|---|---|---|---|---|---|
+| Esau | Sussurro Viola | 1 | 0 | 1d8 | - | Parole viola illeggibili |
+| Esau | Mano dall'Altrove | 1 | 2 | 1d8 | Spaventa | Una mano d'ombra stringe il nemico |
+| Esau | Patto Scomodo | 5 | 2 | 2d8 | Esau perde 4 PF, senza scendere sotto 1. Se il nemico ha già paura non paga e recupera metà del danno fatto | Un filo viola tra i due |
+| Esau | Quello Dietro di Me | 9 | 4 | 3d8 | Spaventa. Se il nemico ha già paura e viene colpito salta il suo prossimo turno, una volta per battaglia | Due occhi alle spalle di Esau, che non si volta |
+| Sigrid | Pugno di Pietra | 1 | 0 | 1d8 | - | Pugno e schegge |
+| Sigrid | Grido alle Stelle | 1 | 2 | - | Furia per i 3 turni dopo quello in cui si usa: +4 Potere, un quarto dei danni in meno | Stelle bianche attorno a lei |
+| Sigrid | Spallata del Menhir | 5 | 2 | 2d8 | Agisce per ultima. +1d8 se un attacco l'ha colpita nel turno | Carica con la sagoma di un menhir |
+| Sigrid | Il Sangue Chiama (era Cade il Cielo) | 9 | 4 | 3d10 | -2 a colpire. Se manca fa metà danni, con 1 naturale nulla | Tre spiriti azzurri attaccano per lei, un dado ciascuno: la madre, il padre e la vecchia maga della tribù |
+| Ludo | Lama Curva | 1 | 0 | 1d6 | Critico con 19-20 | Taglio curvo bianco |
+| Ludo | Dietro il Muretto | 1 | 2 | - | Nascosto. Il primo attacco dopo è un Attacco Furtivo: vantaggio (due d20, vale il più alto) e +2d6 | Spunta un muretto |
+| Ludo | Tasche Altrui | 5 | 1 | 1d6 | Solo se colpisce: -2 Potere al nemico per i suoi 2 attacchi successivi. La prima volta nella battaglia ruba anche: monete (da 3 a 8) 4 volte su 6, un infuso 1 su 6, un miele 1 su 6 | Scatta oltre il nemico e torna con qualcosa in mano |
+| Ludo | Colpo Basso | 9 | 3 | 2d10 | Critico con 18-20 se nascosto, e prende anche l'Attacco Furtivo | Due tagli dal basso |
+| Axel | Dardo Infuocato (era Scintilla) | 1 | 0 | 1d8 | - | Fiammella che scoppia sul nemico |
+| Axel | Vortice di Brace | 1 | 2 | 2d6 | Incendia | Spirale di fuoco attorno al nemico |
+| Axel | Urlo Rovente | 5 | 2 | 1d8 | Colpisce sempre, senza d20. -2 Difesa per 3 turni | Onde di calore e ombra di una testa di drago |
+| Axel | Sangue di Drago | 9 | 5 | 4d8 | +2d8 se il nemico è in fiamme. Con 1 naturale si ferisce | Un drago di fuoco attraversa lo schermo |
+
+La paura può stare insieme a un altro stato. Regole di Furia, vantaggio e paura in [05-combattimento](05-combattimento.md).
+
+## Passive
+
+Sempre attive, una per eroe.
+
+| Eroe | Passiva | Effetto |
+|---|---|---|
+| Axel | Sangue Caldo | Un colpo a segno con 19-20 sul d20 incendia (serve a Dardo Infuocato e Sangue di Drago). Urlo Rovente incendia se il suo 1d8 fa 8 |
+| Sigrid | Pelle Dura | Danni subiti -1/8 sotto metà PF, -1/4 sotto un quarto. Si somma alla Furia, una riduzione dopo l'altra |
+| Ludo | Contropiede | Quando un nemico lo manca risponde con 1d6 danni, senza uscire dal nascondiglio |
+| Esau | Ho Contato | Dopo due turni in campo contro lo stesso nemico, anche non di fila, ne svela la Difesa al gruppo e ha +1 a colpire fino a fine battaglia |
 
 ## Oggetti personali
 
@@ -52,8 +65,8 @@ La Congrega li confisca nell'imboscata. Fino al recupero ogni eroe usa le mosse 
 | Eroe | Oggetto | Effetto | Aspetto |
 |---|---|---|---|
 | Ludo | Arco di Perin, arco magico +1 che non ha bisogno di frecce | +1 Mira e +1 danno. Lama Curva diventa **Freccia dal Nulla**: 1d8, critico con 19-20 | Arco corto scuro, la freccia è un filo di luce |
-| Axel | Bastone magico, incanala le sue magie di fuoco | +1 Mira. Le mosse che costano 2 o più Fiato costano 1 in meno | Legno annerito, brace viva in cima |
-| Esau | Teschio delle maledizioni | +1 Mira. Spaventato dura 1 turno in più, e Sussurro Viola toglie 1 Difesa per 2 turni | Teschio con occhi viola accesi |
+| Axel | Bastone magico, incanala le sue magie di fuoco | +1 Mira. Le mosse che costano 2 o più Fatica costano 1 in meno | Legno annerito, brace viva in cima |
+| Esau | Teschio delle maledizioni | +1 Mira. La paura dura 1 attacco in più, e Sussurro Viola toglie 1 Difesa per 2 turni | Teschio con occhi viola accesi |
 | Sigrid | Artiglio, spada magica +1 | +1 Mira e +1 danno. Pugno di Pietra diventa **Colpo d'Artiglio**: 1d10 | Lama larga e ricurva, elsa fasciata di pelliccia |
 
 | Oggetto | Dove si trova | Chi lo custodisce |

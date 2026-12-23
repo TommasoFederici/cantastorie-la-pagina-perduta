@@ -21,6 +21,23 @@ describe('combattimento', () => {
     new Battle([createHero('esau')], enemy, bag(), rig([20, 20], [4, 8], [6, 8])).act({ type: 'move', index: 0 });
     expect(before - enemy.hp).toBe(4 + 6 + 3);
   });
+  it('il danno porta con sé i dadi, e il conto torna', () => {
+    const enemy = createFoe('sporone', 9); enemy.speed = 1;
+    const events = new Battle([createHero('sigrid')], enemy, bag(), rig([20, 20], [4, 8], [6, 8])).act({ type: 'move', index: 0 });
+    expect(events.find((e) => e.type === 'text' && e.by === 'hero')).toBeDefined();
+    // (4 + 6 + 4) × 1,5
+    expect(events.find((e) => e.type === 'damage' && e.side === 'enemy')).toMatchObject({
+      amount: 21, roll: { rolls: [{ sides: 8, value: 4 }, { sides: 8, value: 6 }], power: 4, factor: 1.5, crit: true },
+    });
+  });
+  it('il veleno non mostra dadi', () => {
+    const hero = createHero('esau');
+    hero.status = { kind: 'avvelenato', turns: Infinity };
+    const events = new Battle([hero], createFoe('mugnaio', 9), bag(), rig([1, 20], [1, 4], [1, 20])).act({ type: 'move', index: 0 });
+    const poison = events.find((e) => e.type === 'damage' && e.text.includes('veleno'));
+    expect(poison).toMatchObject({ side: 'hero', amount: 2 });
+    expect(poison).toHaveProperty('roll', undefined);
+  });
   it('1 manca sempre', () => {
     const enemy = createFoe('mugnaio', 1);
     enemy.defense = -50;
@@ -28,12 +45,12 @@ describe('combattimento', () => {
     expect(events.find((e) => e.type === 'roll')).toMatchObject({ outcome: 'fumble' });
     expect(enemy.hp).toBe(enemy.maxHp);
   });
-  it('consuma Fiato e rifiuta mosse troppo care', () => {
+  it('le mosse danno Fatica: quando è piena restano solo quelle gratuite', () => {
     const hero = createHero('axel');
     const battle = new Battle([hero], createFoe('mugnaio', 9), bag(), rig());
     battle.act({ type: 'move', index: 1 });
-    expect(hero.breath).toBe(6);
-    hero.breath = 0;
+    expect(hero.fatigue).toBe(2);
+    hero.fatigue = hero.maxFatigue;
     expect(battle.refusal({ type: 'move', index: 1 })).toBeDefined();
     expect(battle.refusal({ type: 'move', index: 0 })).toBeUndefined();
   });
@@ -85,7 +102,8 @@ describe('combattimento', () => {
   });
   it('la paura dura due attacchi', () => {
     const hero = createHero('esau');
-    hero.status = { kind: 'spaventato', turns: 2 };
+    hero.passive = undefined;
+    hero.scared = 2;
     const battle = new Battle([hero], createFoe('mugnaio', 12), bag(), rig());
     const bonus = () => (battle.act({ type: 'move', index: 0 }).find((e) => e.type === 'roll') as { bonus: number }).bonus;
     hero.speed = 99;

@@ -1,5 +1,5 @@
 import type { Pix } from '../art/pixels';
-import { bookmark, bramble, chain, die, emblem, fadedParchment, groove, ironPlate, manicule, parchment, plank, ribbon, slip, statusSeal, stoneKey, wall, waxButton, type DieLook } from '../art/uiArt';
+import { bookmark, bramble, cardFrame, chain, damageDie, die, emblem, fadedParchment, groove, manicule, parchment, plank, ribbon, SEALS, slip, statusSeal, stoneKey, wall, waxButton, type DieLook } from '../art/uiArt';
 import { installFonts } from './font';
 
 const colors = new Map<string, number>();
@@ -24,13 +24,14 @@ const set = (name: string, value: string): void => root.style.setProperty(name, 
 /** I disegni diventano variabili CSS (--art-…): style.css le usa come cornici e sfondi. */
 function installArt(): void {
   const art: Record<string, Pix> = {
-    wall: wall(), parchment: parchment(), plank: plank(), iron: ironPlate(), groove: groove(), slip: slip(), faded: fadedParchment(),
+    wall: wall(), parchment: parchment(), plank: plank(), 'card-hero': cardFrame('hero'), 'card-enemy': cardFrame('enemy'), groove: groove(), slip: slip(), faded: fadedParchment(),
     bookmark: bookmark(), ribbon: ribbon(), chain: chain(), manicule: manicule(), bramble: bramble(), 'wax-red': waxButton('red'), 'wax-violet': waxButton('violet'), hub: stoneKey('hub', false),
   };
   for (const direction of ['up', 'down', 'left', 'right'] as const) { art[direction] = stoneKey(direction, false); art[`${direction}-on`] = stoneKey(direction, true); }
-  for (const look of ['spin', 'tumble', 'hit', 'crit', 'miss', 'fumble'] satisfies DieLook[]) art[`die-${look}`] = die(look);
+  for (const look of ['spin', 'tumble', 'hit', 'crit', 'miss', 'fumble'] satisfies DieLook[]) { art[`die-${look}`] = die(look); art[`die-small-${look}`] = die(look, 36); art[`die-total-${look}`] = die(look, 28); }
+  for (const sides of [4, 6, 8, 10] as const) { art[`d${sides}`] = damageDie(sides, false); art[`d${sides}-crit`] = damageDie(sides, true); art[`d${sides}-tiny`] = damageDie(sides, false, 12); art[`d${sides}-crit-tiny`] = damageDie(sides, true, 12); }
   for (const essence of ['brace', 'acciaio', 'astro', 'ombra', 'rovo', 'ossa', 'miasma'] as const) art[`essence-${essence}`] = emblem(essence);
-  for (const kind of ['avvelenato', 'inFiamme', 'spaventato', 'avvinghiato', 'nascosto', 'nota'] as const) art[`status-${kind}`] = statusSeal(kind);
+  for (const kind of SEALS) art[`status-${kind}`] = statusSeal(kind);
   for (const [name, pix] of Object.entries(art)) set(`--art-${name}`, toUrl(pix));
 }
 
@@ -49,7 +50,8 @@ function measure(stage: HTMLElement, frame: HTMLElement): void {
   stage.classList.toggle('roomy', roomy);
   set('--u', `${unit}px`);
   set('--t', `${crisp(unit * 0.42, 1.5)}px`);
-  set('--h', `${roomy ? Math.round(1.3 * dpr) / dpr : crisp(unit * 0.5, 1)}px`);
+  // Fuori dal quadro due schede (130 pixel l'una) stanno affiancate.
+  set('--h', `${roomy ? Math.max(1, Math.floor(Math.min(1.5, (width / 2 - unit * 3) / 130) * dpr) / dpr) : crisp(unit * 0.5, 1)}px`);
 }
 
 let installed = false;

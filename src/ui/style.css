@@ -58,28 +58,54 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   14%, 84% { transform: translate(-50%, 0); clip-path: inset(calc(var(--u) * -8) 0 0 0); }
 }
 
-/* Battaglia: pergamena per l'eroe, ferro per il nemico */
+/* Battaglia: la stessa pergamena per tutti, larga uguale; cambiano gli angoli */
 #hud { position: absolute; inset: 0; pointer-events: none; font-size: calc(var(--h) * 16); line-height: .6875; }
-.card { position: absolute; top: calc(var(--u) * 2); display: flex; align-items: flex-end; }
-.card.hero { left: calc(var(--u) * 2); } .card.enemy { right: calc(var(--u) * 2); flex-direction: row-reverse; }
-.card .info { display: grid; min-width: 0; padding: 0 var(--h); border: calc(var(--u) * 3) solid transparent; border-image: var(--art-slip) 3 fill repeat; color: var(--ink); }
-.card.enemy .info { border-width: calc(var(--u) * 4); border-image: var(--art-iron) 5 fill repeat; color: var(--bone); }
-.card b { font-weight: 400; color: var(--rubric); } .card.enemy b { color: #fbc96a; }
-.card .breath { color: #34507e; } .card.enemy .breath { color: var(--bone); }
-.card .breath:empty, .card .status:empty { display: none; }
-.card .status { display: grid; }
+.card {
+  position: absolute; top: calc(var(--u) * 2); width: calc(var(--h) * 130); padding: calc(var(--h) * 7); display: grid; gap: calc(var(--h) * 2); color: var(--ink); transition: opacity 0.2s;
+  border: 0 solid transparent; border-image: var(--art-card-hero) 8 fill / calc(var(--h) * 8) repeat;
+} .card.aside { opacity: 0; }
+.card.hero { left: calc(var(--u) * 2); } .card.enemy { right: calc(var(--u) * 2); border-image-source: var(--art-card-enemy); }
+.card b { font-weight: 400; color: var(--rubric); }
+.card canvas { display: block; image-rendering: pixelated; }
+.life { position: relative; } .life .bar { width: 100%; height: calc(var(--h) * 13); }
+.life span {
+  position: absolute; inset: var(--h) 0 0; text-align: center; color: #fffaf0;
+  text-shadow: var(--h) 0 #2a1a26, calc(var(--h) * -1) 0 #2a1a26, 0 var(--h) #2a1a26, 0 calc(var(--h) * -1) #2a1a26, var(--h) var(--h) #2a1a26, calc(var(--h) * -1) var(--h) #2a1a26, var(--h) calc(var(--h) * -1) #2a1a26, calc(var(--h) * -1) calc(var(--h) * -1) #2a1a26;
+}
+.effort { display: flex; justify-content: space-between; align-items: center; min-height: calc(var(--h) * 11); color: #34507e; } .card.enemy .effort { color: var(--ink); }
+.notches { width: calc(var(--h) * 78); height: calc(var(--h) * 9); }
+.status { display: grid; gap: var(--h); } .status:empty, .effort:empty { display: none; }
 .mark { display: flex; align-items: center; gap: calc(var(--h) * 2); }
 .mark i { flex: none; width: calc(var(--h) * 11); height: calc(var(--h) * 11); background: 0 0 / 100% 100%; }
-.candle { flex: none; width: calc(var(--u) * 16); height: calc(var(--u) * 32); image-rendering: pixelated; }
-.roomy .card { top: auto; bottom: calc(100% + var(--u) * 6); max-width: calc(50% - var(--u) * 3); }
+.roomy .card { top: auto; bottom: calc(100% + var(--u) * 6); }
 .sum:empty { display: none; }
 .roomy .sum { top: calc(var(--u) * 118); }
 .d20 {
   position: absolute; left: 50%; top: calc(var(--u) * 34); width: calc(var(--u) * 52); height: calc(var(--u) * 52); margin-left: calc(var(--u) * -26);
-  display: grid; place-items: center; padding-top: calc(var(--u) * 2); background: var(--art-die-hit) 0 0 / 100% 100%; color: var(--ink); font: 400 calc(var(--u) * 16) / 1 var(--show);
+  display: grid; place-items: center; padding-top: calc(var(--u) * 2); background: 0 0 / 100% 100%; color: var(--ink); font: 400 calc(var(--u) * 16) / 1 var(--show);
 }
-.d20.off { visibility: hidden; } .d20.spin { background-image: var(--art-die-spin); } .d20.tumble { background-image: var(--art-die-tumble); }
-.d20.crit { background-image: var(--art-die-crit); } .d20.miss { background-image: var(--art-die-miss); } .d20.fumble { background-image: var(--art-die-fumble); color: var(--bone); }
+.d20.off { visibility: hidden; } .d20.fumble { color: var(--bone); }
+/* In battaglia i dadi stanno ai piedi di chi attacca, centrati su di lui (64 pixel dal bordo). Il d20 con il suo conto sotto; poi, con il totale, sale alle sue spalle, sopra i compagni, e lascia il posto ai dadi danno. */
+.cast { position: absolute; top: calc(var(--u) * 113); left: 0; width: 100%; }
+.throw { position: absolute; width: calc(var(--u) * 120); display: flex; flex-direction: column; align-items: center; } .throw.harm { top: calc(var(--u) * 9); }
+.cast.hero .throw { left: calc(var(--u) * 4); --in: 1; } .cast.enemy .throw { right: calc(var(--u) * 4); --in: -1; }
+.cast .d20 { position: static; flex: none; width: calc(var(--u) * 36); height: calc(var(--u) * 36); margin: 0; padding-top: var(--u); font-size: max(var(--t) * 16, round(down, var(--u) * 14, var(--t) * 16)); }
+.cast .d20.total { width: calc(var(--u) * 28); height: calc(var(--u) * 28); font-size: calc(var(--t) * 16); transform: translate(calc(var(--u) * -42 * var(--in)), calc(var(--u) * -60)); transition: transform .3s ease-out; }
+.cast .d20.off, .dice:empty, .spare:empty { display: none; }
+.cast .sum { position: static; transform: none; margin-top: calc(var(--u) * -3); animation: tally .1s .3s both; }
+.cast .sum.gone { transform: translateY(calc(var(--u) * -20)) scale(.2); opacity: 0; animation: none; transition: transform .28s ease-in, opacity .1s .18s; } .harm .sum { margin-top: 0; }
+@keyframes tally { from { opacity: 0; } }
+.dice { max-width: calc(var(--u) * 72); height: calc(var(--u) * 24); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; }
+.dice span, .spare { width: calc(var(--u) * 18); height: calc(var(--u) * 18); display: grid; place-items: center; background: 0 0 / 100% 100%; color: var(--ink); font: 400 calc(var(--t) * 16) / 1 var(--show); }
+.dice.tiny span { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+.spare { position: absolute; top: calc(var(--u) * 9); left: calc(var(--u) * 24); background-image: var(--art-die-small-miss); opacity: .85; }
+.roomy .dice span, .roomy .spare { font-size: 16px; }
+.pop {
+  position: absolute; top: calc(var(--u) * 46); transform: translateX(-50%); color: var(--bone); font: 400 calc(var(--u) * 16) / 1 var(--show); animation: pop .9s steps(9) both;
+  text-shadow: var(--u) 0 #140e20, calc(var(--u) * -1) 0 #140e20, 0 var(--u) #140e20, 0 calc(var(--u) * -1) #140e20, var(--u) var(--u) #140e20, calc(var(--u) * -1) var(--u) #140e20;
+}
+.pop.crit { color: #fbc96a; }
+@keyframes pop { 0% { margin-top: calc(var(--u) * 10); } 30%, 100% { margin-top: 0; } }
 .sum {
   position: absolute; left: 50%; top: calc(var(--u) * 84); transform: translateX(-50%); white-space: nowrap; color: var(--ink);
   border: calc(var(--u) * 3) solid transparent; border-image: var(--art-slip) 3 fill repeat;
@@ -95,6 +121,10 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
 }
 #menu .grid button.on { border-image: var(--art-slip) 3 fill / calc(var(--u) * 3) repeat; color: var(--ink); }
 #menu .grid button.on::before { content: ''; position: absolute; left: calc(var(--t) * 2); top: 50%; width: calc(var(--t) * 16); height: calc(var(--t) * 11); margin-top: calc(var(--t) * -5.5); background: var(--art-manicule) 0 0 / 100% 100%; }
+#menu small { display: flex; flex-wrap: wrap; justify-content: space-between; white-space: nowrap; margin-top: calc(var(--t) * 2); font-size: inherit; color: #c9b38f; } #menu small i { width: calc(var(--t) * 11); height: calc(var(--t) * 11); }
+#menu em { font-style: normal; } #menu .forte { color: #a8d468; } #menu .debole { color: #e08a78; }
+#menu .on small { color: #4a2f22; } #menu .on .forte { color: #3f6a24; } #menu .on .debole { color: #a02c2c; }
+#menu .no small, #menu .no em { color: inherit; }
 #menu .grid button.no { border-image: none; color: #a08c86; }
 #menu .grid button.no.on { border-image: var(--art-faded) 3 fill / calc(var(--u) * 3) repeat; color: #4b3d40; }
 #menu button.back { min-height: 40px; margin-top: var(--u); padding: 0 calc(var(--t) * 2) 0 0; border: solid transparent; border-width: calc(var(--t) * 4) calc(var(--t) * 4) calc(var(--t) * 4) calc(var(--t) * 8); border-image: var(--art-bookmark) 4 4 4 8 fill repeat; }
@@ -132,4 +162,4 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   #menu button.back { grid-area: 1 / 2; height: 100%; max-height: 60px; margin-left: calc(var(--t) * 2); }
   #menu .detail { grid-column: 1 / -1; }
 }
-@media (prefers-reduced-motion: reduce) { #place { animation: place-calm 2.8s steps(1) both; } @keyframes place-calm { 0% { visibility: visible; } 100% { visibility: hidden; } } }
+@media (prefers-reduced-motion: reduce) { .pop { animation-timing-function: steps(1, start); } #place { animation: place-calm 2.8s steps(1) both; } @keyframes place-calm { 0% { visibility: visible; } 100% { visibility: hidden; } } }

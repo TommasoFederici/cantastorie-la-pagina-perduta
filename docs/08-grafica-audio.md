@@ -27,7 +27,7 @@ Crepuscolo perenne, luce di candela contro nebbia verde. L'eroe in testa porta u
 | Brace, pericolo | `#c8402f` |
 | Testo | `#f1e8d6` |
 
-L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si consuma**. Il d20 rotola al centro dello schermo in ogni attacco.
+L'interfaccia richiama cera e pergamena: in battaglia eroi e nemici hanno lo stesso riquadro di pergamena, con angoli d'ottone o di ferro e spine. La barra dei PF va dal verde al rosso, la Fatica è a tacche blu. In battaglia il d20 e i dadi danno rotolano ai piedi di chi attacca; nelle prove con Bandecus il d20 è grande, al centro.
 
 ## Asset da produrre
 
@@ -52,12 +52,14 @@ Fatti nella tappa 5:
 - Porta di Pietra: 8 combinazioni di incavi e la versione aperta
 - 3 sigilli
 - 3 immagini dei finali
-- Interfaccia medievale: pergamena per i testi, quercia per i menu, ferro per la scheda del nemico, ceralacca per stati e pulsanti, d20 d'osso, emblemi delle essenze
+- Interfaccia medievale: pergamena per i testi, quercia per i menu, riquadri di battaglia con angoli d'ottone o di ferro, ceralacca per stati e pulsanti, d20 d'osso, emblemi delle essenze
 - Due caratteri originali con gli accenti: uno tondo per i testi, uno gotico per titoli e nomi
+
+Fatti con la revisione del combattimento: dadi danno, animazioni di tutte le mosse di eroi e nemici, stati visibili addosso.
 
 Manca l'audio.
 
-Gli sprite sono disegnati da codice in `src/art/` all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

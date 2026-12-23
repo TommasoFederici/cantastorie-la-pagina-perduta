@@ -68,7 +68,7 @@ Una torre di pietra con due ali invase dalle piante, a nord della Porta di Pietr
 
 | Parte | Contenuto |
 |---|---|
-| Cortile | Cartello e un falò che recupera PF e Fiato. Nessun incontro |
+| Cortile | Cartello e un falò che recupera i PF e azzera la Fatica. Nessun incontro |
 | Ala ovest | Erba alta, aiuole, una cassa in fondo. Porta alla tana |
 | Ala est | Erba alta, aiuole, una cassa in fondo |
 | Tana, a nord | Bandecus sulle offerte. Nessun incontro |

@@ -16,7 +16,7 @@ function duel(foe: FoeId, level: number, ids: HeroId[], aims: { hero?: number; e
   const party = ids.map((id) => createHero(id, level));
   const enemy = createFoe(foe, level);
   for (const f of [enemy, ...party]) { f.maxHp = 9999; f.hp = 9999; }
-  for (const hero of party) { hero.aim = aims.hero ?? MISS; hero.maxBreath = 99; hero.breath = 99; }
+  for (const hero of party) { hero.aim = aims.hero ?? MISS; hero.maxFatigue = 99; }
   enemy.aim = aims.enemy ?? MISS;
   const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 9, miele: 9 } }, () => dice.value);
   const use = (name?: string) => {

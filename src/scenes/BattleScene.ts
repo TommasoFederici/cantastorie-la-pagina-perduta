@@ -1,16 +1,26 @@
 import * as Phaser from 'phaser';
-import { Battle, ITEMS, type Action, type BattleEvent, type EnemyView, type ItemId, type Phase } from '../core/battle';
+import { Battle, ITEMS, type Action, type BattleEvent, type DamageRoll, type EnemyView, type ItemId, type Outcome, type Phase, type Side, type View } from '../core/battle';
+import { effectiveness, type Passive } from '../core/fighter';
 import type { Rng } from '../core/rng';
 import type { Session } from '../core/session';
 import { heroTexture } from '../art/fighters';
 import { walkerFrame } from '../art/walkers';
 import { createFoe, type FoeId } from '../data/creatures';
+import { PASSIVES } from '../data/heroCombat';
+import { Auras } from '../fx/auras';
+import { MOVE_FX } from '../fx';
+import { DEPTH, GROUND, HOME, Stage, type Result } from '../fx/stage';
 import { controls } from '../input/controls';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
 export interface BattleData { session: Session; foe: FoeId; level: number; rng: Rng; penalty: number; hint?: string | undefined }
-const GROUND = 114;
+/** Chi usa una mossa fa un passo avanti; lo scatto serve alle mosse senza un'animazione propria. */
+const STEP = 10;
+const LUNGE = 22;
+const DODGE = 14;
+/** Durate in millisecondi, senza contare l'animazione della mossa. */
+const TIME = { announce: 500, d20: 900, sum: 450, landed: 750, absorb: 280, lift: 350, dice: 600, diceLanded: 900, lunge: 90, impact: 750, missed: 600, read: 1000 };
 
 export class BattleScene extends Phaser.Scene {
   private battle!: Battle;
@@ -20,7 +30,17 @@ export class BattleScene extends Phaser.Scene {
   private enemy!: Phaser.GameObjects.Image;
   private bench: Phaser.GameObjects.Image[] = [];
   private pause: { left: number; done: () => void } | undefined;
-  private spinning = false;
+  private spin: (() => void) | undefined;
+  private stage: Stage | undefined;
+  /** Situazione mostrata adesso: la battaglia ha già risolto tutto il turno. */
+  private seen!: View;
+  private auras!: Record<Side, Auras>;
+  /** Mossa annunciata e, dopo il d20, com'è andata. */
+  private current: { side: Side; move: string; outcome?: Outcome } | undefined;
+  // Premendo A i tempi si accorciano: ogni movimento nuovo ferma quello prima dello stesso combattente.
+  private walks: Partial<Record<Side, Phaser.Tweens.Tween>> = {};
+  private blinks: Partial<Record<Side, Phaser.Tweens.Tween>> = {};
+  private fallen: Partial<Record<Side, boolean>> = {};
 
   constructor() { super('Battle'); }
 
@@ -28,16 +48,22 @@ export class BattleScene extends Phaser.Scene {
     const foe = createFoe(data.foe, data.level);
     this.battle = new Battle(data.session.party, foe, data.session.bag, data.rng, data.penalty);
     this.pause = undefined;
-    this.spinning = false;
+    this.spin = undefined;
+    this.stage = undefined;
+    this.current = undefined;
+    this.walks = {};
+    this.blinks = {};
+    this.fallen = {};
 
     this.add.image(0, 0, data.foe === 'bandecus' ? 'battle-bg-tower' : 'battle-bg').setOrigin(0);
-    this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1));
-    this.hero = this.add.image(66, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1);
-    this.enemy = this.add.image(176, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true);
+    this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1).setDepth(DEPTH.bench));
+    this.hero = this.add.image(HOME.hero, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1).setDepth(DEPTH.fighter);
+    this.enemy = this.add.image(HOME.enemy, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true).setDepth(DEPTH.fighter);
+    this.auras = { hero: new Auras(this, this.hero, 1), enemy: new Auras(this, this.enemy, -1) };
 
     this.hud = new BattleHud();
     this.menu = new ChoiceMenu();
-    this.hud.update(this.battle.view());
+    this.refresh(this.battle.view());
     this.showHeroes(this.battle.active);
     controls.flush();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.hud.destroy(); this.menu.destroy(); hideDialog(); });
@@ -46,8 +72,10 @@ export class BattleScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     controls.take('menu');
-    if (this.spinning) this.hud.spin();
+    this.spin?.();
     this.menu.update();
+    this.auras.hero.update(delta);
+    this.auras.enemy.update(delta);
     if (this.pause) {
       this.pause.left -= delta;
       if (this.pause.left <= 0 || controls.take('confirm')) {
@@ -55,7 +83,7 @@ export class BattleScene extends Phaser.Scene {
         this.pause = undefined;
         done();
       }
-    }
+    } else if (this.stage && controls.take('confirm')) this.stage.hurry();
   }
 
   private wait(ms: number): Promise<void> { return new Promise((done) => { this.pause = { left: ms, done }; }); }
@@ -66,8 +94,9 @@ export class BattleScene extends Phaser.Scene {
     if (hint) { showDialog('Consiglio', hint); await this.wait(6000); }
     while (this.battle.phase === 'choose' || this.battle.phase === 'replace') {
       const action = await this.chooseAction();
-      for (const event of this.battle.act(action)) await this.play(event);
-      this.hud.update(this.battle.view());
+      const events = this.battle.act(action);
+      for (const [i, event] of events.entries()) await this.play(event, events[i + 1]);
+      this.refresh(this.battle.view());
     }
     const result: Phase = this.battle.phase;
     this.scene.stop();
@@ -76,6 +105,8 @@ export class BattleScene extends Phaser.Scene {
 
   private async chooseAction(): Promise<Action> {
     hideDialog();
+    this.clearStage();
+    this.stepBack();
     this.hud.clearDie();
     if (this.battle.phase === 'replace') return (await this.menu.ask(this.switches(), false))!;
     for (;;) {
@@ -98,19 +129,26 @@ export class BattleScene extends Phaser.Scene {
     return { label, detail, value, disabled: this.battle.refusal(value) };
   }
   private moves(): Option<Action>[] {
-    return this.battle.hero.moves.map((move, index) => this.option(move.name,
-      `${move.dice ? `${move.dice[0]}d${move.dice[1]}` : 'Nessun danno'} · Fiato ${move.cost} · ${move.note}`, { type: 'move', index }));
+    return this.battle.hero.moves.map((move, index) => {
+      const factor = move.dice ? effectiveness(move.essence, this.battle.enemy.essence) : 1;
+      return { ...this.option(move.name, move.note, { type: 'move', index }),
+        tag: { essence: move.essence!, text: `${move.dice ? `${move.dice[0]}d${move.dice[1]} · ` : ''}${move.cost ? `Fatica +${move.cost}` : 'Gratis'}`,
+          edge: factor > 1 ? 'forte' : factor < 1 ? 'debole' : undefined } };
+    });
   }
   private items(): Option<Action>[] {
     return (Object.keys(ITEMS) as ItemId[]).map((item) =>
       this.option(`${ITEMS[item].name} ×${this.battle.bag.items[item]}`, ITEMS[item].note, { type: 'item', item }));
   }
   private switches(): Option<Action>[] {
-    return this.battle.party.map((hero, index) => this.option(hero.name, `PF ${hero.hp}/${hero.maxHp} · Fiato ${hero.breath}/${hero.maxBreath}`, { type: 'switch', index }));
+    return this.battle.party.map((hero, index) => this.option(hero.name, `PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue}${hero.passive ? ` · ${PASSIVES[hero.passive].name}` : ''}`, { type: 'switch', index }));
   }
 
   private showHeroes(active: number): void {
-    this.hero.setTexture(heroTexture('fight', this.battle.party[active]!)).setAlpha(1);
+    this.blinks.hero?.stop();
+    this.fallen.hero = false;
+    this.hero.setTexture(heroTexture('fight', this.battle.party[active]!));
+    this.settle('hero');
     this.bench.forEach((sprite, i) => sprite.setVisible(i !== active).setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
   }
 
@@ -120,30 +158,137 @@ export class BattleScene extends Phaser.Scene {
     if (this.enemy.texture.key !== key) this.enemy.setTexture(key);
   }
 
-  private async play(event: BattleEvent): Promise<void> {
+  /** Fa passare il tempo con i numeri che scorrono. */
+  private async rolling(ms: number, spin: () => void): Promise<void> {
+    this.spin = spin;
+    await this.wait(ms);
+    this.spin = undefined;
+  }
+
+  private refresh(view: View, passive?: Passive): void {
+    this.hud.update(view, passive);
+    this.showEnemy(view.enemy);
+    this.auras.hero.sync(view.hero);
+    this.auras.enemy.sync(view.enemy);
+    this.seen = view;
+    if (!this.stage) { this.settle('hero'); this.settle('enemy'); }
+  }
+
+  private async play(event: BattleEvent, next: BattleEvent | undefined): Promise<void> {
     if (event.type === 'roll') {
-      this.spinning = true;
-      await this.wait(650);
-      this.spinning = false;
-      this.hud.land(event);
+      this.hud.clearDie();
+      this.hud.castFrom(event.side);
+      await this.rolling(TIME.d20, () => this.hud.spin());
+      this.hud.land({ ...event, target: event.side === 'enemy' || event.view.enemy.defense !== undefined ? event.target : undefined });
+      // Prima il numero sul dado, poi il conto, poi l'esito.
+      await this.wait(TIME.sum);
       showDialog('', event.text);
-      if (event.outcome === 'hit' || event.outcome === 'crit') {
-        const sprite = event.side === 'hero' ? this.hero : this.enemy;
-        this.tweens.add({ targets: sprite, x: sprite.x + (event.side === 'hero' ? 14 : -14), duration: 90, yoyo: true });
-        if (event.outcome === 'crit') this.cameras.main.shake(200, 0.012);
+      if (next?.type === 'damage' && next.roll) {
+        if (this.current) this.current.outcome = event.outcome;
+        await this.wait(TIME.landed);
+        this.hud.absorb();
+        await this.wait(TIME.absorb);
+        this.hud.lift(event);
+        await this.wait(TIME.lift);
+        return;
       }
-      await this.wait(1000);
+      // La fuga tira un d20 ma non è una mossa.
+      const missed = this.current?.side === event.side && (event.outcome === 'miss' || event.outcome === 'fumble');
+      if (missed) { await this.wait(TIME.landed); await this.perform(event.outcome as Result); }
+      await this.wait(missed && event.outcome === 'miss' ? TIME.missed : TIME.read);
       return;
     }
-    this.hud.update(event.view);
-    this.showEnemy(event.view.enemy);
-    showDialog('', event.text);
-    if (event.type === 'switch') this.showHeroes(event.view.active);
-    if (event.type === 'damage') {
-      const sprite = event.side === 'hero' ? this.hero : this.enemy;
-      const down = (event.side === 'hero' ? event.view.hero : event.view.enemy).hp <= 0;
-      this.tweens.add({ targets: sprite, alpha: 0.2, duration: 70, yoyo: true, repeat: 2, onComplete: () => sprite.setAlpha(down ? 0.25 : 1) });
+    if (event.type === 'damage' && event.roll) await this.strike(event.side, event.roll, event.amount);
+    else { this.hud.clearDie(); this.clearStage(); }
+    this.stepBack();
+    if (event.type === 'text') {
+      this.current = event.by && event.move ? { side: event.by, move: event.move } : undefined;
+      if (event.by) this.move(event.by, STEP, 120);
     }
-    await this.wait(1100);
+    showDialog('', event.text);
+    this.refresh(event.view, 'passive' in event ? event.passive : undefined);
+    if (event.type === 'switch') this.showHeroes(event.view.active);
+    if (event.type === 'damage') this.impact(event);
+    await this.wait(event.type === 'text' && event.by ? TIME.announce : event.type === 'damage' ? TIME.impact : TIME.read);
+    // Mossa che non attacca: niente dadi, si vede subito.
+    if (event.type === 'text' && event.by && next?.type === 'text') await this.perform('support');
+  }
+
+  /** Dadi danno di chi attacca, poi l'animazione della mossa: finisce nel momento del contatto. */
+  private async strike(side: Side, roll: DamageRoll, amount: number): Promise<void> {
+    const by: Side = side === 'hero' ? 'enemy' : 'hero';
+    this.hud.castFrom(by);
+    this.hud.showDamage(roll);
+    await this.rolling(TIME.dice, () => this.hud.spinDamage());
+    this.hud.landDamage(roll, amount);
+    await this.wait(TIME.diceLanded);
+    await this.perform(roll.crit ? 'crit' : this.current?.outcome === 'miss' ? 'half' : 'hit');
+  }
+
+  /** Recita la mossa annunciata. Chi non è colpito si scansa. */
+  private async perform(result: Result): Promise<void> {
+    this.clearStage();
+    const { side, move } = this.current!;
+    const fx = MOVE_FX[move];
+    const other: Side = side === 'hero' ? 'enemy' : 'hero';
+    if (result === 'fumble' && !fx?.fumbles) return;
+    if (result === 'miss') this.time.delayedCall(60, () => this.move(other, -DODGE, 130));
+    if (!fx) {
+      if (result === 'support') return;
+      this.move(side, LUNGE, TIME.lunge);
+      await this.wait(TIME.lunge);
+      return;
+    }
+    // La mossa sposta chi la usa: il passo avanti non deve contenderselo.
+    this.walks[side]?.stop();
+    this.stage = new Stage(this, side, this.sprite(side), this.sprite(other), result);
+    this.hud.aside(fx.tall ?? false);
+    await fx.play(this.stage);
+    this.stage.landed();
+    this.hud.aside(false);
+  }
+  /** Toglie ciò che la mossa ha lasciato in scena e rimette in ordine chi l'ha usata. */
+  private clearStage(): void {
+    if (!this.stage) return;
+    const { side } = this.stage;
+    this.stage.end();
+    this.stage = undefined;
+    this.settle(side);
+  }
+  private sprite(side: Side): Phaser.GameObjects.Image { return side === 'hero' ? this.hero : this.enemy; }
+  /** Posa di riposo; la posizione la rimette `stepBack`. */
+  private settle(side: Side): void {
+    if (this.fallen[side]) return;
+    this.sprite(side).setAlpha(this.seen[side].hidden ? 0.6 : 1).setFlipX(side === 'enemy').setAngle(0).setScale(1).setY(GROUND).setDepth(DEPTH.fighter);
+  }
+
+  /** Sposta un combattente di `by` pixel verso l'avversario, a partire dal suo posto. Zero: torna indietro. */
+  private move(side: Side, by: number, duration: number): void {
+    const sprite = this.sprite(side); const home = HOME[side]; const way = side === 'hero' ? 1 : -1;
+    if (!by && sprite.x === home) return;
+    this.walks[side]?.stop();
+    this.walks[side] = this.tweens.add({ targets: sprite, x: home + by * way, duration });
+  }
+  private stepBack(): void { this.move('hero', 0, 120); this.move('enemy', 0, 120); }
+
+  /** Lampo, contraccolpo, numero e, sul critico, scossa: tutto insieme. A zero PF il combattente cade. */
+  private impact({ side, amount, roll, view }: Extract<BattleEvent, { type: 'damage' }>): void {
+    const sprite = this.sprite(side);
+    const down = view[side].hp <= 0;
+    this.blinks[side]?.stop();
+    this.blinks[side] = this.tweens.add({ targets: sprite, alpha: { from: 1, to: 0.2 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => { if (down) this.fall(side); else this.settle(side); } });
+    if (roll && !down) {
+      this.walks[side]?.stop();
+      this.walks[side] = this.tweens.add({ targets: sprite, x: HOME[side] + (side === 'hero' ? -1 : 1) * (roll.crit ? 12 : 7), duration: 60, hold: 60, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.move(side, 0, 60) });
+    }
+    this.hud.pop(amount, HOME[side], roll?.crit ?? false);
+    if (roll?.crit) this.cameras.main.shake(200, 0.012);
+  }
+  /** Cade all'indietro; chi è troppo grosso si accascia. */
+  private fall(side: Side): void {
+    this.fallen[side] = true;
+    const sprite = this.sprite(side); const back = side === 'hero' ? -1 : 1;
+    this.tweens.add(sprite.width > 70 ? { targets: sprite, y: GROUND + 8, angle: back * 4, alpha: 0.4, duration: 500 }
+      : { targets: sprite, angle: back * 84, alpha: 0.4, duration: 320, ease: 'Quad.easeIn' });
   }
 }

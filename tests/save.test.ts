@@ -22,7 +22,7 @@ function village(): SavedGame {
   arm(session.party[0]!); arm(session.party[2]!);
   session.party[1]!.status = { kind: 'avvelenato', turns: Infinity };
   session.party[3]!.hp = 0;
-  session.party[2]!.breath = 1;
+  session.party[2]!.fatigue = 5;
   session.bag = { coins: 123, items: { infuso: 0, miele: 4 } };
   session.opened.add('rovi-mulino'); session.opened.add('cantina');
   session.looted.add('35,16');
@@ -75,8 +75,9 @@ describe('salvataggi', () => {
       captives: [], metOrtica: true, bosses: {}, ledger: false, bag: { coins: 231, items: { infuso: 3, miele: 0 } },
       defeated: new Set(['novizio', 'balestriere', 'predicatore', 'porta-zelota']), opened: new Set(['tronchi-villaggio', 'cantina', 'rovi-mulino']), looted: new Set(['35,16', '75,6']),
     });
-    expect(party.map(({ id, level, xp, hp, breath, armed, status }) => [id, level, xp, hp, breath, armed, status?.kind])).toEqual([
-      ['sigrid', 8, 150, 41, 3, true, undefined], ['ludo', 7, 12, 0, 8, true, undefined], ['axel', 6, 119, 20, 0, false, 'avvelenato'], ['esau', 6, 0, 41, 9, true, undefined],
+    // Il vecchio Fiato rimasto diventa la Fatica già accumulata.
+    expect(party.map(({ id, level, xp, hp, fatigue, armed, status }) => [id, level, xp, hp, fatigue, armed, status?.kind])).toEqual([
+      ['sigrid', 8, 150, 41, 5, true, undefined], ['ludo', 7, 12, 0, 0, true, undefined], ['axel', 6, 119, 20, 9, false, 'avvelenato'], ['esau', 6, 0, 41, 0, true, undefined],
     ]);
     // Riscritto nel formato nuovo resta identico.
     expect(JSON.parse(encodeSave(game)).version).toBe(SAVE_VERSION);
@@ -128,11 +129,11 @@ describe('salvataggi', () => {
     for (const [name, change] of Object.entries(cases)) expect(decodeSave(tampered(change)), name).toBeUndefined();
   });
   it('riporta entro i limiti i valori troppo alti', () => {
-    const back = decodeSave(tampered((d) => { d.party[0].hp = 9999; d.party[0].breath = 9999; d.party[0].level = 99; d.party[0].xp = 99999; }))!;
+    const back = decodeSave(tampered((d) => { d.party[0].hp = 9999; d.party[0].fatigue = 9999; d.party[0].level = 99; d.party[0].xp = 99999; }))!;
     const hero = back.session.party[0]!;
     expect(hero.level).toBe(12);
     expect(hero.hp).toBe(createHero('ludo', 12).maxHp);
-    expect(hero.breath).toBe(hero.maxBreath);
+    expect(hero.fatigue).toBe(hero.maxFatigue);
     expect(hero.xp).toBe(xpToNext(12) - 1);
   });
 });

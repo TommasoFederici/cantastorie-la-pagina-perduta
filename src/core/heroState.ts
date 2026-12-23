@@ -24,7 +24,7 @@ function statsAt(id: HeroId, level: number, armed: boolean) {
     aim: base.aim + Math.floor(g / 3) + (relic?.aim ?? 0),
     power: base.power + Math.floor(g / 2) + (relic?.power ?? 0),
     defense: base.defense + Math.floor(g / 3),
-    maxBreath: base.breath + Math.floor(g / 2),
+    maxFatigue: base.maxFatigue + Math.floor(g / 2),
     moves: relic ? moves.map(relic.improve) : moves,
   };
 }
@@ -33,9 +33,9 @@ export function createHero(id: HeroId, level = START_LEVEL, armed = false): Hero
   const base = HERO_COMBAT[id];
   const stats = statsAt(id, level, armed);
   return {
-    id, name: HEROES.find((hero) => hero.id === id)!.name, level, essence: base.essence, speed: base.speed,
-    ...stats, hp: stats.maxHp, breath: stats.maxBreath, xp: 0, armed,
-    status: undefined, hidden: false, powerUp: undefined, defenseDown: undefined,
+    id, name: HEROES.find((hero) => hero.id === id)!.name, level, essence: base.essence, passive: base.passive, speed: base.speed,
+    ...stats, hp: stats.maxHp, fatigue: 0, xp: 0, armed,
+    status: undefined, scared: 0, hidden: false, powerUp: 0, fury: undefined, powerDown: undefined, defenseDown: undefined,
   };
 }
 
@@ -57,7 +57,6 @@ export function gainXp(hero: HeroState, amount: number): string[] {
     hero.level += 1;
     // Crescere non rialza chi è KO.
     if (hero.hp > 0) hero.hp += next.maxHp - hero.maxHp;
-    hero.breath += next.maxBreath - hero.maxBreath;
     Object.assign(hero, next);
     messages.push(`${hero.name} sale al livello ${hero.level}!`);
     for (const move of hero.moves.slice(known)) messages.push(`${hero.name} impara ${move.name}!`);

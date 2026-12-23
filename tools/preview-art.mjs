@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|backdrop|torre|endings> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -17,6 +17,7 @@ else if (what === 'endings') { sprites = Object.values((await load('/src/art/bac
 else if (what === 'creatures') { sprites = Object.values((await load('/src/art/creatureArt.ts')).CREATURE_ART).map((f) => f()); columns = 4; scale = 6; }
 else if (what === 'walkers') { const m = await load('/src/art/walkers.ts'); sprites = m.WALKER_IDS.flatMap((id) => [...m.walkerFrames(id), ...(['esau', 'sigrid', 'ludo', 'axel'].includes(id) ? m.walkerFrames(id, true) : [])]); columns = 13; scale = 5; }
 else if (what === 'props') { sprites = Object.values((await load('/src/art/world.ts')).drawProps()).flat(); columns = 8; scale = 6; }
+else if (what?.startsWith('fx:')) { const name = what.slice(3); sprites = Object.values((await load(`/src/fx/${name}.ts`))[name].sheets).flatMap((draw) => draw()); columns = 6; scale = 4; }
 else if (what === 'relics') { sprites = Object.values((await load('/src/art/world.ts')).drawRelics()); columns = 4; scale = 6; }
 else if (what === 'backdrop') { sprites = [(await load('/src/art/world.ts')).drawBackdrop()]; columns = 1; }
 else if (what === 'world') { // la mappa intera con gli arredi, come nel gioco
