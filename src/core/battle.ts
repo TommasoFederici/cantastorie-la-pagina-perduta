@@ -216,7 +216,7 @@ export class Battle {
     if (dragon.inhaling) { this.breathe(); return true; }
     if (dragon.untilBreath > 0) { dragon.untilBreath -= 1; return false; }
     dragon.inhaling = true;
-    this.say('Bandecus trattiene il fiato. I vetri tremano: sta per soffiare!');
+    this.say('Bandecus trattiene il fiato. Le pietre tremano: sta per soffiare!');
     return true;
   }
   /** Colpisce sempre: contano solo chi è in campo e se è nascosto. */

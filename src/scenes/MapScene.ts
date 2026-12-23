@@ -20,7 +20,7 @@ import { RESCUES, type Line } from '../data/dialogues';
 import { DRAGON_LINES, type EndingId } from '../data/finale';
 import { RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
-import { EPITAPHS, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
+import { EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
@@ -523,14 +523,15 @@ export class MapScene extends Phaser.Scene {
     const seals = sealCount(bosses);
     const leader = party[0]!.id;
     if (opened.has(STONE_GATE)) { await this.talk([['', 'La porta è aperta. Da vicino si sente che ha fatto uno sforzo.']]); return; }
-    if (seals < BOSS_IDS.length) { await this.talk(seals ? GATE_WAITING(seals) : GATE_LINES[leader]); return; }
+    if (seals < BOSS_IDS.length) { await this.talk(seals ? GATE_WAITING(seals) : [...GATE_LINES[leader], DOME_HINT]); return; }
     await this.talk(GATE_OPENING[leader]);
     this.cameras.main.shake(900, 0.008);
     await this.pause(900);
     this.props.setGate(bosses, true);
     this.openCells(GATEWAY);
     opened.add(STONE_GATE);
-    await this.talk([['', 'I battenti si ritirano nella roccia. Oltre, un sentiero e una luce verde: la Serra Grande.']]);
+    this.cameras.main.flash(700, 143, 174, 90);
+    await this.talk(DOME_FALLS);
   }
 
   private async takeLedger(): Promise<void> {

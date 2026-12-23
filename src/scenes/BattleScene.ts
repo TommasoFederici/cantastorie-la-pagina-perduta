@@ -30,7 +30,7 @@ export class BattleScene extends Phaser.Scene {
     this.pause = undefined;
     this.spinning = false;
 
-    this.add.image(0, 0, data.foe === 'bandecus' ? 'battle-bg-serra' : 'battle-bg').setOrigin(0);
+    this.add.image(0, 0, data.foe === 'bandecus' ? 'battle-bg-tower' : 'battle-bg').setOrigin(0);
     this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1));
     this.hero = this.add.image(66, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1);
     this.enemy = this.add.image(176, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true);

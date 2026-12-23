@@ -14,7 +14,7 @@ const key = (c: Cell) => `${c.x},${c.y}`;
 const cellOf = (k: string): Cell => { const [x, y] = k.split(',').map(Number); return { x: x!, y: y! }; };
 const relics = Object.entries(RELIC_SPOTS);
 const doors = BOSS_IDS.map((id) => BOSSES[id].door);
-const inSerra = (cell: Cell) => zoneAt(cell)?.id === 'serra';
+const inTower = (cell: Cell) => zoneAt(cell)?.id === 'torre';
 
 /** Il mondo con prologo finito: tronchi e cantina aperti, rovi chiusi. A richiesta, anche le stanze dei capi e la Porta di Pietra. */
 function openWorld({ bosses = false, gate = false } = {}): Grid {
@@ -56,12 +56,12 @@ describe('villaggio', () => {
     expect([...reach(grid)].every((k) => cellOf(k).y > north.y)).toBe(true);
     expect(near(reach(grid), { x: north.xs[0], y: north.y })).toBe(true);
   });
-  it('ogni zona tranne la Serra si raggiunge senza tagliare i rovi', () => {
+  it('ogni zona tranne la Torre si raggiunge senza tagliare i rovi', () => {
     const visited = new Set([...seen].map((k) => zoneAt(cellOf(k))?.id));
-    for (const { id } of ZONES) expect(visited.has(id), id).toBe(id !== 'serra');
+    for (const { id } of ZONES) expect(visited.has(id), id).toBe(id !== 'torre');
   });
   it('si raggiungono oggetti personali, casse, cartelli, porte dei capi e Nonna Ortica', () => {
-    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, LEDGER_VAT, ...doors, ...[LOOT, SIGNS].flatMap((table) => Object.keys(table).map(cellOf)).filter((cell) => !inSerra(cell))];
+    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, LEDGER_VAT, ...doors, ...[LOOT, SIGNS].flatMap((table) => Object.keys(table).map(cellOf)).filter((cell) => !inTower(cell))];
     for (const goal of goals) expect(near(seen, goal), key(goal)).toBe(true);
     expect(seen.has(key(ORTICA_DOOR))).toBe(true);
   });
@@ -82,7 +82,7 @@ describe('villaggio', () => {
     expect(near(seen, { x: GATE.x + 2, y: GATE.y })).toBe(true);
     const cleared = openWorld({ bosses: true });
     for (const { cells } of SHORTCUTS) for (const cell of cells) cleared.set(cell, 'path');
-    for (const k of reach(cleared)) expect(inSerra(cellOf(k)), k).toBe(false);
+    for (const k of reach(cleared)) expect(inTower(cellOf(k)), k).toBe(false);
   });
   it('dietro ogni porta c\'è il suo capo, e solo aprendola lo si raggiunge', () => {
     const grid = openWorld({ bosses: true });
@@ -97,20 +97,20 @@ describe('villaggio', () => {
       expect(near(reach(only, fixed), cell), `${id}, solo la sua porta`).toBe(true);
     }
   });
-  it('con la Porta di Pietra aperta si raggiunge tutta la Serra, fino a Bandecus', () => {
+  it('con la Porta di Pietra aperta si raggiunge tutta la Torre, fino a Bandecus', () => {
     const grid = openWorld({ gate: true });
     const open = reach(grid, fixed);
     const left = cellsOf('gate').filter((k) => grid.at(cellOf(k)) === 'gate');
     expect(left).toHaveLength(4);
     for (const k of left) expect(open.has(k), k).toBe(false);
     for (const cell of GATEWAY) expect(open.has(key(cell)), key(cell)).toBe(true);
-    const chests = Object.keys(LOOT).map(cellOf).filter(inSerra);
-    const fires = cellsOf('fire', true).map(cellOf).filter(inSerra);
-    const signs = Object.keys(SIGNS).map(cellOf).filter(inSerra);
+    const chests = Object.keys(LOOT).map(cellOf).filter(inTower);
+    const fires = cellsOf('fire', true).map(cellOf).filter(inTower);
+    const signs = Object.keys(SIGNS).map(cellOf).filter(inTower);
     expect([chests.length, fires.length, signs.length]).toEqual([2, 1, 1]);
     for (const cell of [...chests, ...fires, ...signs]) expect(near(open, cell), key(cell)).toBe(true);
-    // Nessun angolo della Serra resta isolato.
-    for (let y = 0; y <= 10; y += 1) for (let x = 31; x <= 66; x += 1) if (grid.isWalkable({ x, y }) && inSerra({ x, y })) expect(open.has(key({ x, y })), key({ x, y })).toBe(true);
+    // Nessun angolo della Torre resta isolato.
+    for (let y = 0; y <= 10; y += 1) for (let x = 31; x <= 66; x += 1) if (grid.isWalkable({ x, y }) && inTower({ x, y })) expect(open.has(key({ x, y })), key({ x, y })).toBe(true);
     const body = [0, 1].flatMap((up) => [0, 1, 2, 3].map((side) => `${DRAGON.x + side},${DRAGON.y - up}`));
     expect(cellsOf('dragon')).toEqual(body.sort());
     for (let side = 0; side < 4; side += 1) expect(open.has(`${DRAGON.x + side},${DRAGON.y + 1}`)).toBe(true);
@@ -148,7 +148,7 @@ describe('villaggio', () => {
   });
   it('le zone rispettano docs/06: livelli, incontri e guardie', () => {
     const levels = Object.fromEntries(ZONES.map((zone) => [zone.id, zone.levels]));
-    expect(levels).toMatchObject({ piazza: [3, 4], frutteto: [4, 5], tintorie: [5, 6], mulino: [6, 7], cimitero: [7, 8], serra: [10, 12] });
+    expect(levels).toMatchObject({ piazza: [3, 4], frutteto: [4, 5], tintorie: [5, 6], mulino: [6, 7], cimitero: [7, 8], torre: [10, 12] });
     for (const k of cellsOf('tallGrass')) expect(zoneAt(cellOf(k))?.encounters, k).toBeDefined();
     for (const { id, cell, level } of VILLAGE_POSTS) {
       const [min, max] = zoneAt(cell)!.levels;
@@ -159,8 +159,8 @@ describe('villaggio', () => {
     expect(groups('frutteto')).toEqual(['arbusti', 'ragni']);
     expect(groups('mulino')).toEqual(['nonMorti']);
     expect(groups('cimitero')).toEqual(['arbusti', 'nonMorti']);
-    expect(groups('serra')).toEqual(['arbusti', 'nonMorti', 'ragni']);
-    expect(cellsOf('tallGrass').some((k) => inSerra(cellOf(k)))).toBe(true);
+    expect(groups('torre')).toEqual(['arbusti', 'nonMorti', 'ragni']);
+    expect(cellsOf('tallGrass').some((k) => inTower(cellOf(k)))).toBe(true);
     expect(['ludo', 'axel', 'esau', 'sigrid'].map((id) => zoneAt(RELIC_SPOTS[id as 'ludo'].cell)!.id)).toEqual(['frutteto', 'tintorie', 'mulino', 'cimitero']);
   });
 });

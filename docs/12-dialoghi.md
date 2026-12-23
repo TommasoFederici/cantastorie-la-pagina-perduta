@@ -169,6 +169,9 @@ Dopo:
 > **Ludo:** Niente serratura.
 > **Ludo:** Peccato.
 
+**Per tutti, dopo** (da approvare: la cupola magica)
+> *Oltre la porta, un corvo vola verso la torre e si ferma a mezz'aria, contro niente. Ci riprova. Niente è molto solido.*
+
 ## Porte dei capi
 
 **Da approvare.** Sostituiscono le versioni della tappa 4, con la porta sbarrata.
@@ -264,6 +267,10 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Ludo**
 > **Ludo:** Tre chiavi.
 > **Ludo:** Così sì.
+
+**Per tutti, dopo** (da approvare: la cupola magica)
+> *Sopra la torre qualcosa di invisibile si incrina, da un capo all'altro del cielo. La cupola si scioglie. Un corvo, finalmente, passa.*
+> *I battenti si ritirano nella roccia. Oltre, un sentiero e una nebbia verde: la torre di Bandecus.*
 
 ## Capi
 
@@ -424,14 +431,14 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Prima**
 > **Sigrid:** Finalmente.
-> **Bandecus:** Che scelta tradizionale. Attenti ai vetri: sono antichi.
+> **Bandecus:** Che scelta tradizionale. Attenti alle pietre: sono antiche.
 
 **Inizio battaglia**
 > *Mette un segnalibro. Non sembra preoccupato.*
 
 **Dopo la vittoria**
 > **Bandecus:** Finale prevedibile. Lo avrei scritto meglio.
-> *Il drago chiude gli occhi. Il miasma sale dai vetri rotti come un sospiro e si disperde.*
+> *Il drago chiude gli occhi. Il miasma sale dal tetto sfondato come un sospiro e si disperde.*
 
 ### Commenti in battaglia
 
@@ -450,7 +457,7 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 > *Bandecus chiude il libro. «Adesso basta.»*
 
 **Annuncia il Soffio**
-> *Bandecus trattiene il fiato. I vetri tremano: sta per soffiare!*
+> *Bandecus trattiene il fiato. Le pietre tremano: sta per soffiare!*
 
 ### Trattare
 
@@ -509,7 +516,7 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 > *Sul calendario di Nonna Ortica c'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».*
 
 > **Axel:** «Una promessa è una promessa. Porterò io i biscotti.»
-> **Esau:** «Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla serra.»
+> **Esau:** «Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla torre.»
 > **Sigrid:** «Lo abbiamo convinto a parole. Non raccontatelo in giro.»
 > **Ludo:** «Parlate voi.»
 

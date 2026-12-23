@@ -2,7 +2,7 @@
 
 ## Premessa
 
-Rovoscuro era un villaggio di tintori e mugnai. Poi nella Serra Grande si è insediato **Bandecus**, un drago verde che respira miasma, e il villaggio è marcito: i morti camminano, le piante mordono.
+Rovoscuro era un villaggio di tintori e mugnai. Poi nella torre sopra il villaggio si è insediato **Bandecus**, un drago verde che respira miasma, e il villaggio è marcito: i morti camminano, le piante mordono.
 
 La **Congrega della Linfa Nera** lo venera. Crede che Bandecus farà rifiorire il mondo. Bandecus li trova utili e un po' ridicoli.
 
@@ -36,7 +36,7 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 
 1. **Prologo:** scelta dell'eroe e liberazione degli altri tre.
 2. **Esplorazione libera:** tre capi e tre sigilli, in qualsiasi ordine.
-3. **Porta di Pietra:** i tre sigilli aprono il sentiero verso la Serra Grande.
+3. **Porta di Pietra:** i tre sigilli aprono il sentiero verso la torre di Bandecus e sciolgono la cupola magica, invisibile, che la chiude.
 4. **Confronto con Bandecus** e finale.
 
 ## Finali

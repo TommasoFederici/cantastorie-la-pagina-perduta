@@ -5,7 +5,7 @@ Una mappa continua di **96 × 100 tile** da 16 px, pensata come un dungeon all'a
 Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: servono quattro eroi e aver parlato con lei.
 
 ```
-   [Cimitero a Terrazze]        [Serra Grande]
+   [Cimitero a Terrazze]        [   Torre    ]
              |                        |
              |                =PORTA DI PIETRA=
              |                        |
@@ -28,7 +28,7 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Tintorie | 5-6 | Cultisti, arbusti | Mastro Indaco, bastone di Axel, registro completo |
 | Mulino Sommerso | 6-7 | Cultisti, non morti | Il Contabile, teschio di Esau |
 | Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
-| Serra Grande | 10-12 | Tutti | Bandecus |
+| Torre di Bandecus | 10-12 | Tutti | Bandecus |
 
 Nel villaggio si entra in 9 rovine: 4 in Piazza, 2 nel Frutteto, 2 alle Tintorie e il mulino. Si aggiungono le tre stanze dei capi. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
 
@@ -44,9 +44,9 @@ I rovi si tagliano da un lato solo, poi il passaggio resta aperto.
 
 ## Porta di Pietra
 
-Un'enorme porta chiude il sentiero a nord della Piazza, l'unico accesso alla Serra Grande. Ha tre incavi, uno per sigillo, che si illuminano man mano. Si vede già dai primi minuti: l'obiettivo è chiaro da subito.
+Un'enorme porta chiude il sentiero a nord della Piazza, l'unico accesso alla torre. Ha tre incavi, uno per sigillo, che si illuminano man mano. Si vede già dai primi minuti: l'obiettivo è chiaro da subito.
 
-Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I sigilli arrivano in qualsiasi ordine, quindi la porta ha otto combinazioni, più quella aperta. Con tutti e tre si apre interagendo, e resta aperta.
+Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I sigilli arrivano in qualsiasi ordine, quindi la porta ha otto combinazioni, più quella aperta. Con tutti e tre si apre interagendo, e resta aperta. Nello stesso momento si scioglie la cupola invisibile sopra la torre.
 
 | Sigillo | Capo | Zona |
 |---|---|---|
@@ -62,9 +62,9 @@ Ogni capo ha una stanza nella sua zona: ufficio alle Tintorie, contabilità acca
 
 È in fondo al terzo tino delle Tintorie, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare il Contabile. Serve per ingannare Bandecus.
 
-## Serra Grande
+## Torre di Bandecus
 
-Una serra di vetro a nord della Porta di Pietra. Si entra dal cortile.
+Una torre di pietra con due ali invase dalle piante, a nord della Porta di Pietra. Si entra dal cortile.
 
 | Parte | Contenuto |
 |---|---|
@@ -83,7 +83,7 @@ Una serra di vetro a nord della Porta di Pietra. Si entra dal cortile.
 | Non morti | 40% |
 | Ragno gigante | 10% |
 
-Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto i ragni salgono al 20%. Nella Serra Grande valgono le quote della tabella, ai livelli 10-12. Nel prologo i ragni non compaiono.
+Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto i ragni salgono al 20%. Nella torre valgono le quote della tabella, ai livelli 10-12. Nel prologo i ragni non compaiono.
 
 **Cultisti.** Sono visibili sulla mappa e attaccano se ti vedono, fino a 4 caselle in linea retta. Si possono aggirare. Dopo una fuga non ti notano per 6 passi. Una volta sconfitti non tornano.
 
@@ -93,7 +93,7 @@ Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto 
 | Tintorie | 3 |
 | Mulino Sommerso | 3 |
 
-Frutteto, Cimitero e Serra Grande non ne hanno. Livelli in [07-nemici](07-nemici.md).
+Frutteto, Cimitero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).
 
 **Sentieri e interni** sono sicuri, salvo i cultisti. Un cartello all'ingresso di ogni zona dà un'indicazione ironica del pericolo.
 

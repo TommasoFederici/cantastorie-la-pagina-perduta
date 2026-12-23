@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|backdrop|serra|endings> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|backdrop|torre|endings> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -12,7 +12,7 @@ else if (what === 'cultists') { sprites = Object.values((await load('/src/art/cu
 else if (what === 'bosses') { const { BOSS_ART } = await load('/src/art/bossArt.ts'); sprites = [BOSS_ART.indaco(), BOSS_ART.indaco('rovo'), BOSS_ART.indaco('ossa'), BOSS_ART.contabile(), BOSS_ART.gramigna(), BOSS_ART.bandecus(), BOSS_ART.bandecus('offeso')]; columns = 4; scale = 5; }
 else if (what === 'dragon') { sprites = (await load('/src/art/bossArt.ts')).drawMapDragon(); columns = 2; scale = 6; }
 else if (what === 'seals') { sprites = Object.values((await load('/src/art/world.ts')).drawSeals()); columns = 3; scale = 8; }
-else if (what === 'serra') { sprites = [(await load('/src/art/backdrops.ts')).drawSerraBackdrop()]; columns = 1; }
+else if (what === 'torre') { sprites = [(await load('/src/art/backdrops.ts')).drawTowerBackdrop()]; columns = 1; }
 else if (what === 'endings') { sprites = Object.values((await load('/src/art/backdrops.ts')).drawEndings()); columns = 1; scale = 3; }
 else if (what === 'creatures') { sprites = Object.values((await load('/src/art/creatureArt.ts')).CREATURE_ART).map((f) => f()); columns = 4; scale = 6; }
 else if (what === 'walkers') { const m = await load('/src/art/walkers.ts'); sprites = m.WALKER_IDS.flatMap((id) => [...m.walkerFrames(id), ...(['esau', 'sigrid', 'ludo', 'axel'].includes(id) ? m.walkerFrames(id, true) : [])]); columns = 13; scale = 5; }

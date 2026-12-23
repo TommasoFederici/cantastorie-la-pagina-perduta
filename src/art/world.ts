@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { Grid, TileKind } from '../core/grid';
 import type { HeroId } from '../data/heroes';
+import { haze, tower } from './backdrops';
 import { addTexture, INK, noise, Pix, type Ramp } from './pixels';
 
 export const TILE = 16;
@@ -48,11 +49,11 @@ function stones(x: number, y: number, size: number, salt: number): { edge: numbe
 
 const FLOORED: ReadonlySet<TileKind> = new Set(['floor', 'cauldron', 'shelf', 'bed', 'lockedDoor']);
 const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor', 'tile']);
-/** Serra Grande: caselle con le piastrelle, e vicini davanti ai quali le piastrelle non si sgretolano. */
+/** Torre di Bandecus: caselle lastricate, e vicini davanti ai quali le lastre non si sgretolano. */
 const PAVED: ReadonlySet<TileKind> = new Set(['tile', 'planter', 'hoard', 'dragon']);
-const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'glass', 'crates', 'path', 'wall']);
-const IRON: Ramp = ['#262331', '#4a4350', '#857a80'];
-const PANE = { deep: '#2f5a62', mid: '#4f8a8c', light: '#7fb9b0', glare: '#c4e8da', hole: '#151a28' };
+const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'path', 'wall']);
+/** Pietra della torre: più scura e più viola di quella del villaggio. */
+const KEEP = { gap: '#241d38', dark: '#3a3150', mid: '#4d4366', light: '#655a82', rim: '#8a7fa8' };
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
 const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'wheel']);
 const WET: ReadonlySet<TileKind> = new Set(['water', 'wheel']);
@@ -163,43 +164,28 @@ export function drawGround(grid: Grid): Pix {
       continue;
     }
 
-    if (kind === 'glass') {
-      const smashed = (pane: number) => noise(x * 4 + pane, y, 101) > 0.82;
-      if (at(0, 1) === 'glass') { // sommità: colmo di ferro e due falde di vetro tra i cordoli
-        r(IRON[0], 0, 0, 16, 16);
-        for (let row = 0; row < 2; row += 1) for (const side of [0, 1]) {
-          const a = side ? 9 : 2; const b = row * 8 + 1;
-          if (smashed(row * 2 + side)) { r(PANE.hole, a, b, 5, 7); r(PANE.light, a, b, 2, 1); r(PANE.light, a, b + 1); r(PANE.mid, a + 3, b + 6, 2, 1); r(PANE.mid, a + 4, b + 5); continue; }
-          r(side ? PANE.deep : PANE.mid, a, b, 5, 7); r(side ? PANE.mid : PANE.light, a, b, 5, 1); r(side ? PANE.mid : PANE.light, a, b, 1, 7);
-          if (noise(x * 4 + side, y * 2 + row, 102) > 0.45) for (let i = 0; i < 3; i += 1) r(side ? PANE.light : PANE.glare, a + 1 + i, b + 5 - i);
+    if (kind === 'keep') {
+      if (at(0, 1) === 'keep') { // sommità del muro: conci grossi, con i merli verso l'esterno
+        r(KEEP.gap, 0, 0, 16, 16);
+        for (let row = 0; row < 2; row += 1) for (let k = -1; k < 2; k += 1) {
+          const a0 = k * 11 + ((x * 5 + row * 6 + y * 3) % 11); const a = Math.max(0, a0); const w = Math.min(16, a0 + 10) - a;
+          if (w <= 0) continue;
+          r(noise(x * 3 + k, y * 2 + row, 101) > 0.5 ? KEEP.mid : KEEP.dark, a, row * 8 + 1, w, 7); r(KEEP.light, a, row * 8 + 1, w, 1);
         }
-        r(IRON[1], 7, 0, 2, 16); r(IRON[2], 7, 0, 1, 16);
-        for (const b of [0, 8]) { r(IRON[1], 2, b, 12, 1); r(IRON[2], 6, b, 3, 1); }
-        if (at(-1, 0) !== 'glass') { r('#7d778f', 0, 0, 2, 16); r('#a8a2ba', 0, 0, 1, 16); r('#4a4458', 0, Math.floor(noise(x, y, 103) * 15), 2, 1); }
-        if (at(1, 0) !== 'glass') { r('#6f6a80', 14, 0, 2, 16); r('#423c52', 15, 0, 1, 16); r('#4a4458', 14, Math.floor(noise(x, y, 104) * 15), 2, 1); }
-        if (noise(x, y, 105) > 0.6) for (let i = 0; i < 14; i += 1) { // edera che scavalca il colmo
-          const a = 3 + Math.floor(i * 0.6) + Math.round(Math.sin(i * 1.3 + y) * 1.4); const b = noise(x, y, 106) > 0.5 ? i : 15 - i;
-          r('#2f5238', a - 1, b, 3); if (i % 3 !== 1) r('#4c7a48', a, b, 2); if (i % 4 === 0) r('#8fae4a', a + 1, b);
-        }
-      } else { // facciata: finestre a sesto acuto su un muretto
+        for (const [dx, a] of [[-1, 0], [1, 12]] as const) if (at(dx, 0) !== 'keep') { r(KEEP.gap, a, 0, 4, 16); for (const b of [1, 9]) { r(KEEP.light, a, b, 4, 5); r(KEEP.rim, a, b, 4, 1); } }
+        if (at(0, -1) !== 'keep') { r(KEEP.gap, 0, 0, 16, 4); for (const a of [1, 9]) { r(KEEP.light, a, 0, 5, 4); r(KEEP.rim, a, 0, 5, 1); } }
+        if (noise(x, y, 105) > 0.68) { r('#2f5238', 3, 6, 7, 4); r('#4c7a48', 4, 5, 4, 3); r('#6f9a4c', 5, 5, 2); }
+      } else { // facciata: conci sfalsati, e una feritoia ogni due caselle
         const glow = inLair(ox + 8, oy);
-        r(IRON[0], 0, 0, 16, 12);
-        for (const side of [0, 1]) {
-          const a = side * 8 + (side ? 1 : 2); const w = side ? 7 : 6;
-          if (smashed(side)) {
-            r(PANE.hole, a, 2, w, 10); r(PANE.light, a, 9, 1, 3); r(PANE.mid, a + 1, 10, 1, 2); r(PANE.mid, a + 2, 11); r(PANE.light, a + w - 1, 2, 1, 4); r(PANE.mid, a + w - 2, 2, 1, 2); r(PANE.light, a + w - 1, 10, 1, 2);
-          } else {
-            const c = (from: string) => (glow ? mix(from, '#a8c840', 0.32) : from);
-            r(c(PANE.mid), a, 2, w, 10); r(c(PANE.deep), a, 2, w, 2);
-            for (let i = 0; i < w; i += 1) r(c(PANE.light), a + i, 9 + Math.floor(noise(ox + a + i, y, 107) * 3), 1, 3); // condensa
-            for (let i = 0; i < 4; i += 1) r(c(PANE.glare), a + 1 + i, 7 - i, i < 3 ? 2 : 1, 1);
-            r(IRON[1], a, 8, w, 1);
-          }
-          r(IRON[0], a, 2); r(IRON[0], a + w - 1, 2);
+        r(KEEP.rim, 0, 0, 16, 1); r(KEEP.light, 0, 1, 16, 1); r(KEEP.gap, 0, 2, 16, 14);
+        for (let row = 0; row < 3; row += 1) for (let k = -1; k < 3; k += 1) {
+          const a0 = k * 8 + (row % 2) * 4; const a = Math.max(0, a0); const w = Math.min(16, a0 + 7) - a;
+          if (w <= 0) continue;
+          r(noise(x * 3 + k, y * 3 + row, 107) > 0.5 ? KEEP.mid : KEEP.dark, a, 3 + row * 4, w, 3); r(KEEP.light, a, 3 + row * 4, w, 1);
         }
-        r(IRON[2], 0, 0, 16, 1); r(IRON[1], 0, 1, 16, 1); r(IRON[1], 0, 1, 2, 11); r(IRON[2], 0, 1, 1, 11); r('#7a5048', 0, 5 + Math.floor(noise(x, y, 108) * 5), 1, 2);
-        r('#a8a2ba', 0, 12, 16, 1); r('#6f6a80', 0, 13, 16, 2); r('#423c52', 0, 15, 16, 1); r('#4a4458', x % 2 ? 4 : 10, 13, 1, 2);
-        if (noise(x, y, 109) > 0.52) for (let i = 0; i < 13; i += 1) { // edera
+        r(KEEP.gap, 0, 15, 16, 1);
+        if (x % 2) { r(KEEP.light, 5, 3, 6, 10); r(KEEP.rim, 5, 3, 6, 1); r('#171128', 6, 4, 4, 9); r(glow ? '#7fb03a' : '#56753a', 7, 5, 2, 7); r(glow ? '#c8e070' : '#8fae5a', 7, 7, 1, 4); }
+        else if (noise(x, y, 109) > 0.5) for (let i = 0; i < 13; i += 1) { // edera
           const a = 8 + Math.round(noise(x, y, 110) * 5 + Math.sin(i * 0.8 + x) * 1.7);
           r('#2f5238', a - 1, 1 + i, 3); if (i % 3 !== 2) r('#4c7a48', a - (i % 2), 1 + i, 2); if (i % 3 === 0) r('#8fae4a', a + 1, 1 + i);
         }
@@ -208,25 +194,24 @@ export function drawGround(grid: Grid): Pix {
     }
 
     if (PAVED.has(kind) || (kind === 'crates' && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile'))) {
-      each((px, py, a, b) => { // scacchi consumati, che l'erba solleva ai bordi
+      each((px, py, a, b) => { // lastre di pietra a file sfalsate, che l'erba solleva ai bordi
         const wear = inset(TILE_EDGE, a, b) + (blotch(px, py, 5, 3) - 0.5) * 5;
         if (wear < 0.9) return blotch(px, py, 24, 7) > 0.5 ? EARTH.light : EARTH.mid;
-        const tx = px >> 3; const ty = py >> 3; const u = px & 7; const v = py & 7; const fate = noise(tx, ty, 111);
+        const ty = py >> 3; const sx = px + (ty % 2) * 6; const tx = Math.floor(sx / 12); const u = sx % 12; const v = py & 7; const fate = noise(tx, ty, 111);
         const dim = inLair(px, py);
-        if (wear < 2 || (fate > 0.95 && u && v)) return dim ? '#2a2f38' : '#33443f'; // piastrella mancante
+        if (wear < 2 || (fate > 0.96 && u && v)) return dim ? '#262338' : '#35403f'; // lastra mancante
         const crack = stones(px, py, 13, 113).edge < 0.9 && blotch(px, py, 19, 114) > 0.5;
         if (dim && crack) return blotch(px, py, 15, 115) > 0.42 ? '#7fb03a' : '#46602f';
-        if (u === 7 || v === 7) return blotch(px, py, 11, 112) > 0.64 ? '#4d7050' : dim ? '#272a38' : '#3a4a4a';
-        if (crack) return '#41504e';
-        const pale = (tx + ty) % 2 === 0;
-        const c = pale ? (fate > 0.5 ? '#9ba596' : '#8d988c') : fate > 0.5 ? '#50706c' : '#486462';
-        const lit = v === 0 || u === 0 ? mix(c, '#c8d8c0', 0.16) : c;
-        const moss = blotch(px, py, 11, 112) > 0.74 && noise(px, py >> 1, 116) > 0.4 ? '#4d7a48' : lit;
+        if (u === 11 || v === 7) return blotch(px, py, 11, 112) > 0.66 ? '#46674a' : dim ? '#231f36' : '#3a3850';
+        if (crack) return '#45425a';
+        const stone = fate > 0.66 ? '#7a758c' : fate > 0.33 ? '#6e6982' : '#645f78';
+        const lit = v === 0 || u === 0 ? mix(stone, '#c0b8d0', 0.2) : stone;
+        const moss = blotch(px, py, 11, 112) > 0.76 && noise(px, py >> 1, 116) > 0.4 ? '#4d7a48' : lit;
         return dim ? mix(moss, '#231c3c', 0.42) : moss;
       });
       const find = noise(x, y, 117); const a = 3 + Math.floor(noise(x, y, 118) * 8); const b = 4 + Math.floor(noise(x, y, 119) * 8);
-      if (kind === 'tile' && find > 0.72) { r('#2f5238', a, b, 4, 2); r(find > 0.86 ? '#b08a48' : '#6f9a4c', a, b, 3, 1); r('#4c7a48', a + 3, b - 1); } // foglia
-      else if (kind === 'tile' && find < 0.2) { r(PANE.light, a, b, 2, 1); r(PANE.glare, a + 1, b - 1); r(PANE.mid, a + 4, b + 2, 1, 1); } // schegge
+      if (kind === 'tile' && find > 0.76) { r('#2f5238', a, b, 4, 2); r(find > 0.88 ? '#b08a48' : '#6f9a4c', a, b, 3, 1); r('#4c7a48', a + 3, b - 1); } // foglia
+      else if (kind === 'tile' && find < 0.16) { r(KEEP.dark, a, b, 4, 3); r(KEEP.rim, a, b, 3, 1); r(KEEP.light, a, b + 1, 3, 1); r(KEEP.light, a + 5, b + 2, 2, 1); } // calcinacci
       continue;
     }
 
@@ -372,7 +357,7 @@ export function drawGround(grid: Grid): Pix {
 
   // Ombre a terra e aloni di luce.
   const night = '#171128';
-  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'glass' && k !== undefined && !CANAL.has(k); };
+  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'keep' && k !== undefined && !CANAL.has(k); };
   if (lair.x1 < Infinity) { // letto di monete e coperte, più largo di chi ci dorme
     const paved = (px: number, py: number) => PAVED.has(grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) })!);
     tint(p, night, 0.5, lairX, lairY + 5, 53, 25, paved);
@@ -394,20 +379,19 @@ export function drawGround(grid: Grid): Pix {
     else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
     else if (kind === 'palisade') for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     else if (kind === 'wall' && grid.at({ x, y: y + 1 }) !== 'wall' && !indoor.has(id(x, y + 1))) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
-    if (kind === 'glass') { // i vetri bucano l'ombra: riquadri di luce a terra
+    if (kind === 'keep') { // ombra del muro, e una lama di luce verde sotto le feritoie
       const below = grid.at({ x, y: y + 1 }); const ox = x * 16; const oy = y * 16 + 16;
       const shade = (px: number, py: number, to: string, t: number) => { const c = p.get(px, py); if (c && outside(px, py)) p.dot(mix(c, to, t), px, py); };
-      if (below !== 'glass' && below !== 'wall') {
-        for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) shade(ox + a, oy + b, night, 0.4);
-        const beam = inLair(ox + 8, oy - 16) ? '#b4d860' : '#b8ecd8';
-        for (let b = 4; b < 14; b += 1) for (let a = 0; a < 14; a += 1) if (a % 8 < 5 && b !== 8) shade(ox + a + 2 + (b >> 1), oy + b, beam, b < 8 ? 0.24 : 0.15);
+      if (below !== 'keep' && below !== 'wall') {
+        for (let a = 0; a < 16; a += 1) for (let b = 0; b < 4; b += 1) shade(ox + a, oy + b, night, 0.42);
+        if (x % 2) for (let b = 4; b < 15; b += 1) for (let a = 0; a < 3; a += 1) shade(ox + 6 + a + (b >> 2), oy + b, '#b4d860', inLair(ox + 8, oy - 16) ? 0.26 : 0.14);
       }
-      if (below === 'glass' && !['glass', 'tree'].includes(grid.at({ x: x + 1, y })!)) for (let b = 0; b < 16; b += 1) for (let a = 0; a < 3; a += 1) shade(ox + 16 + a, oy - 16 + b, night, 0.36);
+      if (below === 'keep' && !['keep', 'tree'].includes(grid.at({ x: x + 1, y })!)) for (let b = 0; b < 16; b += 1) for (let a = 0; a < 3; a += 1) shade(ox + 16 + a, oy - 16 + b, night, 0.36);
     }
     if (kind === 'planter' || kind === 'hoard') {
       for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c && outside(x * 16 + a, y * 16 + 16 + b)) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
       // Le teste dell'aiuola: la figura non conosce i vicini, il terreno sì.
-      if (kind === 'planter') for (const [side, a] of [[-1, -1], [1, 16]] as const) { const k = grid.at({ x: x + side, y }); if (k !== 'planter' && k !== 'glass') p.rect(INK, x * 16 + a, y * 16 + 5, 1, 11); }
+      if (kind === 'planter') for (const [side, a] of [[-1, -1], [1, 16]] as const) { const k = grid.at({ x: x + side, y }); if (k !== 'planter' && k !== 'keep') p.rect(INK, x * 16 + a, y * 16 + 5, 1, 11); }
     }
     if (kind === 'fire') { tint(p, CANDLE, 0.12, cx, cy - 2, 40, 27, (a, b) => (a + b) % 2 === 0); tint(p, CANDLE, 0.12, cx, cy - 2, 29, 19); tint(p, CANDLE, 0.16, cx, cy - 2, 17, 11); tint(p, '#1b1430', 0.6, cx, cy, 8, 4); }
     const room = indoor.get(id(x, y + 1));
@@ -759,15 +743,9 @@ export function drawBackdrop(): Pix {
   const ridge = (c: string, base: number, tall: number, size: number, salt: number) => { for (let x = 0; x < 240; x += 1) { const y = Math.round(base - blotch(x, 0, size, salt) * tall); p.rect(c, x, y, 1, 100 - y); } };
   ridge('#54407a', 76, 26, 58, 5);
   p.poly('#54407a', [[84, 80], [108, 52], [134, 52], [160, 80]]);
-  // la Serra Grande: cupola di vetro con costole di ferro, lastre mancanti e luce verde all'interno
-  p.rect('#473468', 96, 46, 50, 9).ellipse('#5f5288', 121, 46, 24, 20).poly('#54407a', [[84, 80], [105, 55], [137, 55], [160, 80]]).rect('#473468', 96, 47, 50, 8);
-  for (let y = 27; y < 47; y += 1) for (let x = 97; x < 146; x += 1) {
-    const d = ((x - 121) / 24) ** 2 + ((y - 46) / 20) ** 2;
-    if (d <= 1 && ((x - 121) / 15) ** 2 + ((y - 47) / 11) ** 2 < 1 && (x + y) % 2) p.dot('#8fae5a', x, y);
-    if (d <= 1 && ((x > 129 && x < 135 && y > 31 && y < 38) || (x > 106 && x < 111 && y > 36 && y < 41))) p.dot('#33254e', x, y);
-  }
-  for (const w of [24, 15, 5]) for (let y = 0; y <= 20; y += 1) { const half = w * Math.sqrt(1 - (y / 20) ** 2); p.dot('#3a2b58', 121 - half, 46 - y).dot('#3a2b58', 121 + half, 46 - y); }
-  p.line('#3a2b58', [[99, 38], [143, 38]]).line('#3a2b58', [[106, 31], [136, 31]]).rect('#3a2b58', 97, 46, 49, 1).rect('#473468', 119, 23, 4, 4).rect('#a8d050', 118, 49, 6, 6);
+  // la torre, sotto una nebbia verde appena accennata; la cupola magica che la chiude non si vede
+  tower(p, 118, 54, 14, 34, { wall: '#473468', shade: '#3a2b58', light: '#5a4a80', line: '#33254e', window: '#8fae5a' });
+  haze(p, '#8fc06a', 119, 13, 38, 11, 0.14);
   ridge('#4b3a6a', 84, 18, 34, 8);
   // case sfondate di Rovoscuro
   const house = (x: number, w: number, h: number, c: string, lit: boolean, ruined: boolean) => {

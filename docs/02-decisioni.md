@@ -38,6 +38,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D24 | Oggetti personali | Ludo: Arco di Perin. Axel: bastone magico. Esau: teschio delle maledizioni. Sigrid: spada Artiglio |
 | D25 | Caratteri | Axel nobile gentile, Esau autistico, Sigrid orgogliosa, Ludo di poche parole |
 | D26 | Magia di Axel | Tutta basata sul fuoco |
+| D31 | Torre di Bandecus | La tana si vede da lontano come una torre. La chiude una cupola magica, invisibile, non di vetro: la sciolgono i tre sigilli, mentre si apre la Porta di Pietra. Prende il posto della Serra Grande, con lo stesso percorso. Negli sfondi una leggerissima nebbia verde sta sopra la torre |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
@@ -51,7 +52,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | A02 | Mappa di riferimento | Nuovo villaggio, Rovoscuro, con disposizione propria | Mappa di altri autori |
 | A03 | Trama di Tuonceppo | Storia nuova con culto, drago, non morti e arbusti | Avventura pubblicata |
 | A04 | Reidoth | Nonna Ortica, stesso ruolo nel gioco | Personaggio del modulo |
-| A06 | Tana nella torre della mappa di riferimento | Serra Grande, oltre la Porta di Pietra | Luogo del modulo |
+| A06 | Tana nella torre della mappa di riferimento | Una torre nostra, oltre la Porta di Pietra. Fino alla tappa 5 era la Serra Grande (vedi D31) | Luogo del modulo |
 | A05 | Grafica come Verde Foglia | Stessi limiti tecnici d'epoca, disegni e interfaccia nostri | Stile e sprite di altri |
 
 ## Proposte di Claude
@@ -97,5 +98,5 @@ P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
 | P21 | Un capo risparmiato resta al suo posto e parla ancora, uno cacciato sparisce |
 | P22 | Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
 | P23 | L'essenza del nemico è scritta nel suo riquadro di battaglia |
-| P24 | Un falò nel cortile della Serra Grande permette di riposare |
+| P24 | Un falò nel cortile della torre permette di riposare |
 | P25 | Il salvataggio passa alla versione 2 e legge ancora la 1 |

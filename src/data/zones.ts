@@ -22,7 +22,7 @@ export const ZONES: readonly Zone[] = [
   { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 11, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
   { id: 'tintorie', name: 'Tintorie', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
   { id: 'mulino', name: 'Mulino Sommerso', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
-  { id: 'serra', name: 'Serra Grande', area: [31, 0, 66, 10], levels: [10, 12], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
+  { id: 'torre', name: 'Torre di Bandecus', area: [31, 0, 66, 10], levels: [10, 12], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
 ];
 
 export const zoneAt = ({ x, y }: Cell): Zone | undefined =>

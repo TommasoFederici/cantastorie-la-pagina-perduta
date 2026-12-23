@@ -37,7 +37,7 @@ L'interfaccia richiama cera e pergamena: la barra dei PF è una **candela che si
 - 7 creature e Bandecus: battaglia
 - Nonna Ortica: mappa
 - Porta di Pietra: 8 combinazioni di incavi accesi, più quella aperta
-- Tileset: terreno, erba alta, canale, rovine, vegetazione, interni, serra
+- Tileset: terreno, erba alta, canale, rovine, vegetazione, interni, torre
 - Interfaccia: riquadri, carattere con accenti italiani, d20, icone, controlli a schermo
 
 Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia.
@@ -48,7 +48,7 @@ Fatti nella tappa 5:
 
 - 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Mastro Indaco
 - Bandecus in battaglia, annoiato e offeso, e sulla mappa con il respiro
-- Serra Grande: vetrate, piastrelle, aiuole, offerte, e il suo sfondo di battaglia
+- Torre di Bandecus: muri con feritoie, lastricato, aiuole, offerte, e il suo sfondo di battaglia. Ha sostituito la Serra Grande
 - Porta di Pietra: 8 combinazioni di incavi e la versione aperta
 - 3 sigilli
 - 3 immagini dei finali

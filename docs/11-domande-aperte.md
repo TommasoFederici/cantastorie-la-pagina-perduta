@@ -24,5 +24,7 @@
 
 - [ ] I dialoghi della tappa 5 in [12-dialoghi](12-dialoghi.md), cioè capi, Bandecus e finali, suonano giusti? Soprattutto quelli di Esau.
 - [x] Vanno bene le proposte P15-P25 in [02-decisioni](02-decisioni.md)?
+- [x] Con la torre (D31), la Serra Grande di vetro sulla mappa e in battaglia diventa l'interno della torre? Sì
+- [x] Sono i tre sigilli a sciogliere la cupola magica? Sì
 - [ ] Dove si pubblica: GitHub Pages o altro?
 - [ ] Il link è libero o protetto?

@@ -7,7 +7,7 @@ import type { HeroId } from './heroes';
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  o albero da frutto
 // * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
-// Serra Grande: V vetrata  : piastrelle  P aiuola  m offerte ammucchiate  B Bandecus
+// Torre di Bandecus: V muro della torre  : lastre  P aiuola  m offerte ammucchiate  B Bandecus
 export const VILLAGE_MAP: readonly string[] = [
   'TTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   'TTTTTTTTTTTTTT#_____#TTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -143,7 +143,7 @@ export const LOOT: Readonly<Record<string, Loot>> = {
 };
 
 export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
-  '45,9': 'SERRA GRANDE. Pericolo: dieci su dieci, undici nei festivi. Si prega di non dare da mangiare alle piante. Nemmeno voi stessi.',
+  '45,9': 'TORRE DI BANDECUS. Pericolo: dieci su dieci, undici nei festivi. Si prega di non dare da mangiare alle piante. Nemmeno voi stessi.',
   '46,44': 'PIAZZA DEL POZZO. Pericolo: tre spaventi su dieci. Il mercato del giovedì è sospeso, come il giovedì.',
   '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Indaco, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
   '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
@@ -169,6 +169,14 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
   ludo: [['Ludo', 'Niente serratura.'], ['Ludo', 'Peccato.']],
 };
+
+/** Dopo le battute dell'eroe, senza sigilli: la cupola magica che chiude la torre non si vede. */
+export const DOME_HINT: Line = ['', 'Oltre la porta, un corvo vola verso la torre e si ferma a mezz\'aria, contro niente. Ci riprova. Niente è molto solido.'];
+/** I tre sigilli aprono la porta e sciolgono la cupola. */
+export const DOME_FALLS: readonly Line[] = [
+  ['', 'Sopra la torre qualcosa di invisibile si incrina, da un capo all\'altro del cielo. La cupola si scioglie. Un corvo, finalmente, passa.'],
+  ['', 'I battenti si ritirano nella roccia. Oltre, un sentiero e una nebbia verde: la torre di Bandecus.'],
+];
 
 /** Alla Porta di Pietra con uno o due sigilli. */
 export const GATE_WAITING = (lit: number): readonly Line[] => [['', lit === 1 ? 'Un incavo è acceso. Gli altri due aspettano, con pazienza minerale.' : 'Due incavi sono accesi. Il terzo sembra quasi impaziente.']];

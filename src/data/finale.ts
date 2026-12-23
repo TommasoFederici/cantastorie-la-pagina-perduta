@@ -14,10 +14,10 @@ export const DRAGON_LINES = {
   ],
   again: [['Bandecus', 'Ancora voi. Ero a metà capitolo. Sono sempre a metà capitolo.']],
   leave: [['Bandecus', 'Chiudete la porta. Entra il villaggio.']],
-  fight: [['Sigrid', 'Finalmente.'], ['Bandecus', 'Che scelta tradizionale. Attenti ai vetri: sono antichi.']],
+  fight: [['Sigrid', 'Finalmente.'], ['Bandecus', 'Che scelta tradizionale. Attenti alle pietre: sono antiche.']],
   won: [
     ['Bandecus', 'Finale prevedibile. Lo avrei scritto meglio.'],
-    ['', 'Il drago chiude gli occhi. Il miasma sale dai vetri rotti come un sospiro e si disperde.'],
+    ['', 'Il drago chiude gli occhi. Il miasma sale dal tetto sfondato come un sospiro e si disperde.'],
   ],
   treat: [
     ['Axel', 'Abbiamo risparmiato chi la serviva, quando abbiamo potuto. Le chiediamo la stessa cortesia per Rovoscuro.'],
@@ -71,7 +71,7 @@ export const ENDINGS: Record<EndingId, Ending> = {
     ],
     last: {
       axel: '«Una promessa è una promessa. Porterò io i biscotti.»',
-      esau: '«Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla serra.»',
+      esau: '«Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla torre.»',
       sigrid: '«Lo abbiamo convinto a parole. Non raccontatelo in giro.»',
       ludo: '«Parlate voi.»',
     },

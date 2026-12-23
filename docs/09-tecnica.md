@@ -36,7 +36,7 @@ src/
   art/       sprite, terreno e oggetti disegnati da codice
     bossArt.ts   capi e Bandecus
     uiArt.ts     pergamene, assi, ceralacca, dado, candela, emblemi
-    backdrops.ts sfondo della Serra Grande e immagini dei finali
+    backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
 tools/       anteprima dei disegni
 tests/       test di core e controlli sui dati
   simulator.ts battaglie automatiche e crescita del gruppo, usato dai test
@@ -55,7 +55,7 @@ Quelli del prologo sono in cima a `camp.ts`. Il villaggio aggiunge:
 | `v` | Tino | `-` | Ponte in orizzontale |
 | `c` | Panni stesi | `W` | Ruota del mulino |
 | `g` | Lapide | `o` | Albero da frutto |
-| `V` | Vetrata | `:` | Piastrelle |
+| `V` | Muro della torre | `:` | Lastre |
 | `P` | Aiuola | `m` | Offerte ammucchiate |
 | `B` | Bandecus | | |
 
@@ -73,7 +73,7 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 | `walkers` | Personaggi sulla mappa |
 | `props`, `relics`, `seals` | Arredi, oggetti personali, sigilli |
 | `ground`, `world` | Terreno del prologo, mappa intera con gli arredi |
-| `backdrop`, `serra` | Sfondi di battaglia |
+| `backdrop`, `torre` | Sfondi di battaglia |
 | `endings` | Immagini dei finali |
 
 ## Dadi
@@ -118,4 +118,4 @@ Da fare: esportazione e importazione tramite codice testuale, per passare da PC 
 - Dati: ogni mossa, creatura e zona citata esiste.
 - Simulatore: migliaia di battaglie automatiche per tarare i numeri.
 - Prologo: completabile con ognuno dei quattro eroi.
-- Mappa: ogni zona è raggiungibile e la Serra solo con 3 sigilli.
+- Mappa: ogni zona è raggiungibile e la torre solo con 3 sigilli.

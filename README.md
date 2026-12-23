@@ -8,7 +8,7 @@ Un villaggio in rovina, un culto che venera un drago, quattro eroi e tre sigilli
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, Serra Grande, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
+**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, torre di Bandecus, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
 
 ## Avvio
 
