@@ -54,9 +54,9 @@ export const RESCUES: Record<HeroId, Partial<Record<HeroId, readonly Line[]>>> =
     ],
     ludo: [
       ['Sigrid', 'Mi stavo per liberare da sola.'],
-      ['Ludo', 'Mh.'],
-      ['Sigrid', 'Cosa vuol dire "mh"?'],
-      ['Ludo', 'Mh.'],
+      ['Ludo', 'Vedo. Torno più tardi?'],
+      ['Sigrid', '...Slegami.'],
+      ['Ludo', 'Si dice per favore.'],
     ],
   },
   ludo: {

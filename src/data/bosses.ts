@@ -146,9 +146,10 @@ export const LEDGER_LINES: readonly Line[] = [
   ['Esau', 'Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.'],
   ['Esau', '«Tuniche, quaranta: pagate.» In verde.'],
   ['Ludo', 'C\'è molto verde.'],
+  ['Sigrid', 'E ci sono io. A ogni riga.'],
 ];
 /** Cosa dice Broumotto dopo la sconfitta, prima e dopo aver trovato il registro. */
 export const LEDGER_HINT: Record<'missing' | 'found', readonly Line[]> = {
-  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.'], ['Ludo', 'Mh.']],
+  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.'], ['Ludo', 'E io non ho sentito. Terzo tino.']],
   found: [['Broumotto', 'Il registro delle offerte lo avete voi? Bene. Fatene buon uso.']],
 };

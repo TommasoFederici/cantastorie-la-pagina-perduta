@@ -90,6 +90,6 @@ Precisazioni:
 | Axel | Nobile gentile | Ringrazia e si mette in azione |
 | Esau | Autistico: preciso, diretto, letterale | Dà subito informazioni utili |
 | Sigrid | Barbara orgogliosa | "Mi stavo per liberare da sola" |
-| Ludo | Di poche parole, poco espansivo | Ringrazia, e basta |
+| Ludo | Di poche parole, ma pungente, soprattutto con Axel | Ringrazia, e basta |
 
 Voci e dialoghi completi in [12-dialoghi](12-dialoghi.md).

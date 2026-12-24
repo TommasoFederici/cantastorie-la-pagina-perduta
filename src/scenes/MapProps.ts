@@ -33,8 +33,8 @@ export class MapProps {
     };
     for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
       const kind = grid.at({ x, y })!;
-      // Il pozzo occupa due caselle.
-      if (kind === 'well' && grid.at({ x: x - 1, y }) !== 'well') add(placeImage(scene, 'well', { x, y }, 0, 0, TILE / 2), { x, y });
+      // Il pozzo e la lapide doppia occupano due caselle.
+      if ((kind === 'well' || kind === 'doubleGrave') && grid.at({ x: x - 1, y }) !== kind) add(placeImage(scene, kind, { x, y }, 0, 0, TILE / 2), { x, y });
       const prop = PROPS[kind];
       if (!prop || !visible(x, y)) continue;
       const frame = prop.frames ? (x * 7 + y * 13) % prop.frames : 0;

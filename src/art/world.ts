@@ -376,7 +376,7 @@ export function drawGround(grid: Grid): Pix {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
     if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
     else if (kind === 'tent') tint(p, night, 0.45, cx + 10, cy - 1, 19, 6, outside);
-    else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
+    else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'doubleGrave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
     else if (kind === 'palisade') for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     else if (kind === 'wall' && grid.at({ x, y: y + 1 }) !== 'wall' && !indoor.has(id(x, y + 1))) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     if (kind === 'keep') { // ombra del muro, e una lama di luce verde sotto le feritoie
@@ -577,6 +577,19 @@ export function drawProps(): Record<string, Pix[]> {
     return p.outline();
   };
   out.grave = [grave(0), grave(1), grave(2), grave(3)];
+  // Lapide doppia: due archi di marmo uniti da un cuore, con le rose e un lume.
+  const marble: Ramp = ['#77708c', '#b4aec4', '#e6e0ee'];
+  const couple = new Pix(32, 28);
+  for (const x of [3, 17]) {
+    couple.ellipse(marble[1], x + 5.5, 9, 5.5, 5.5).rect(marble[1], x, 9, 12, 13).rect(marble[2], x, 8, 1, 14).line(marble[2], [[x + 1, 6], [x + 4, 4], [x + 7, 4]]).rect(marble[0], x + 10, 8, 2, 14);
+    couple.rect(marble[0], x + 3, 13, 6, 1).rect(marble[0], x + 3, 15, 5, 1).rect(marble[0], x + 4, 17, 4, 1);
+  }
+  couple.rect(marble[1], 14, 12, 4, 10).rect(marble[0], 14, 20, 4, 2);
+  couple.rect('#c8485a', 13, 8, 2, 2).rect('#c8485a', 17, 8, 2, 2).rect('#c8485a', 13, 9, 6, 2).rect('#c8485a', 14, 11, 4, 1).rect('#c8485a', 15, 12, 2, 1).dot('#f0a0a0', 13, 8).dot('#f0a0a0', 14, 9);
+  couple.rect(marble[0], 1, 22, 30, 4).rect(marble[1], 1, 22, 30, 2).rect(marble[2], 1, 22, 30, 1);
+  for (const [x, y] of [[4, 22], [8, 23], [24, 23], [28, 22]] as const) couple.rect('#4d7a48', x - 2, y + 1, 4, 2).rect('#c8485a', x - 1, y - 1, 2, 2).dot('#f0a0a0', x - 1, y - 1);
+  couple.rect('#f1e8d6', 15, 20, 2, 4).rect('#f2a541', 15, 18, 2, 2).dot('#fbe9a0', 15, 18);
+  out.doubleGrave = [couple.outline()];
   const fruitTree = (f: number): Pix => { // tronco contorto, poche foglie, frutti pallidi
     const p = new Pix(32, 34); const bark: Ramp = ['#33242e', '#5f4648', '#876458'];
     const s = f ? -1 : 1; const X = (v: number) => 16 + (v - 16) * s;

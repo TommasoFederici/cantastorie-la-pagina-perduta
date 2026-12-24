@@ -8,8 +8,8 @@ Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in po
 |---|---|
 | Axel | Nobile e gentile. Ringrazia sempre, frasi curate, poi passa subito all'azione |
 | Esau | Preciso, diretto, letterale. Dice quello che pensa e nota dettagli che gli altri perdono |
-| Sigrid | Orgogliosa. Non ammette mai di aver avuto bisogno di aiuto |
-| Ludo | Poche parole. Ringrazia, ma non si dilunga |
+| Sigrid | Orgogliosa. Non ammette mai di aver avuto bisogno di aiuto. Non sa leggere, e non ammette neanche quello |
+| Ludo | Poche parole, ma pungenti, soprattutto con Axel. Frasi corte e complete, mai solo «Mh» |
 
 ### Esau
 
@@ -76,9 +76,9 @@ Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dal
 
 **Da Ludo**
 > **Sigrid:** Mi stavo per liberare da sola.
-> **Ludo:** Mh.
-> **Sigrid:** Cosa vuol dire "mh"?
-> **Ludo:** Mh.
+> **Ludo:** Vedo. Torno più tardi?
+> **Sigrid:** ...Slegami.
+> **Ludo:** Si dice per favore.
 
 ### Ludo liberato
 
@@ -120,7 +120,7 @@ Dopo:
 ### Bastone magico
 
 > **Axel:** Lo usavano per mescolare la tinta.
-> **Ludo:** È verde.
+> **Ludo:** È verde. Ti dona.
 > **Axel:** Passerà. Vi ringrazio tutti: senza di voi sarei ancora a mani vuote.
 > **Esau:** La brace in cima non si è mai spenta. È un buon bastone.
 
@@ -196,11 +196,49 @@ Dopo:
 
 **Da approvare.** Compare una volta sola, quando il gruppo al completo si avvicina al pozzo e Suor Gramigna non è ancora stata battuta.
 
-> *Al pozzo è appeso un biglietto: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».*
+> *Al pozzo è appeso un biglietto.*
+> **Sigrid:** Da' qua, faccio io.
+> **Sigrid:** Inutile come gli altri. Dice: SIGRID SIGRID, e poi ancora SIGRID SIGRID SIGRID.
+> **Esau:** Dice: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».
+> **Sigrid:** È quello che ho detto.
 > **Esau:** L'inchiostro è sbiadito. La cena era settimane fa.
 > **Axel:** Dovremmo cercarla. Per puro interesse generale.
-> **Ludo:** Generale.
-> **Axel:** Generale, Ludo.
+> **Ludo:** Certo. Il generale Graele.
+> **Axel:** Ludo, ti prego.
+
+## I signori Borgia
+
+**Da approvare.** La lapide doppia sulla terrazza della cripta, al cimitero.
+
+> **Lapide:** SIGNORE E SIGNORA BORGIA.
+> **Esau:** Ah. Si chiamano proprio come i miei genitori.
+> **Axel:** Esau... i tuoi genitori come stanno?
+> **Esau:** Non scrivono da un po'.
+> **Ludo:** Bella domanda, Axel. Complimenti.
+
+## Sigrid legge
+
+**Da approvare.** Se guida Sigrid, su cartelli e lapidi ogni parola diventa SIGRID. Poi c'è uno di questi commenti, sempre lo stesso per lo stesso cartello. I compagni parlano solo se sono già nel gruppo.
+
+**Cartelli**
+> **Sigrid:** Un altro cartello su di me. Qui mi conoscono.
+
+> **Sigrid:** Breve e ben scritto.
+
+> **Esau:** Non c'è scritto questo.
+> **Sigrid:** Ho riassunto.
+
+> **Ludo:** Tutto qui?
+> **Sigrid:** Ti serve altro?
+
+> **Axel:** Vuoi che lo rilegga io, per sicurezza?
+> **Sigrid:** Perché? L'ho appena letto.
+
+**Lapidi**
+> **Sigrid:** Un'altra tomba mia. Devo essere morta parecchio.
+
+> **Esau:** Non sei sepolta qui. Sei in piedi.
+> **Sigrid:** Appunto. Ho vinto io.
 
 ## Guardie del villaggio
 
@@ -353,7 +391,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Indizio, se il registro non è ancora stato trovato**
 > **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.
-> **Ludo:** Mh.
+> **Ludo:** E io non ho sentito. Terzo tino.
 
 **Indizio, se il registro c'è già**
 > **Broumotto:** Il registro delle offerte lo avete voi? Bene. Fatene buon uso.
@@ -442,6 +480,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
 > **Esau:** «Tuniche, quaranta: pagate.» In verde.
 > **Ludo:** C'è molto verde.
+> **Sigrid:** E ci sono io. A ogni riga.
 
 ## Bandecus
 

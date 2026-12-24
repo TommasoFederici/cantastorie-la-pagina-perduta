@@ -65,6 +65,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D55 | Suor Gramigna | I rovi vanno spezzati due volte: sotto metà PF rifioriscono una volta sola, al posto di un attacco. PF da 5,3 a 4,7 volte la base, cura 4 / 5 / 6. Disegno nuovo con i rovi grigi e rotti. Sostituisce P20 |
 | D56 | Filanda | Le Tintorie diventano la Filanda, dove si filava, si tingeva e si cuciva. Tini, mappa e Sigillo della Goccia restano. Il registro segna come pagate le tuniche di Madama Cocciniglia. |
 | D57 | Sorella Graele | Suor Gramigna è Graele posseduta dai rovi. Regole di battaglia invariate. Risparmiare o cacciare riguarda l'ultimo rovo, Graele si salva sempre. Axel è innamorato di lei e non riesce a dirglielo. |
+| D58 | Sigrid non sa leggere | Se guida lei, su cartelli e lapidi ogni parola diventa SIGRID, e segue un commento. Non lo ammette mai |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |

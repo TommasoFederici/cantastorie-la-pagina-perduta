@@ -42,7 +42,7 @@ L'interfaccia richiama cera e pergamena: in battaglia eroi e nemici hanno lo ste
 
 Fatti nella tappa 3: eroi, cultisti, creature, Nonna Ortica, terreno del prologo e sfondo di battaglia.
 
-Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, la Porta di Pietra, e gli arredi del villaggio: pozzo, tini, panni stesi, lapidi, alberi da frutto, rovi, acqua, ponte in orizzontale, ruota del mulino.
+Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, la Porta di Pietra, e gli arredi del villaggio: pozzo, tini, panni stesi, lapidi (una doppia, dei signori Borgia), alberi da frutto, rovi, acqua, ponte in orizzontale, ruota del mulino.
 
 Fatti nella tappa 5:
 

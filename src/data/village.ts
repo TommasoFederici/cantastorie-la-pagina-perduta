@@ -5,13 +5,13 @@ import type { Line } from './dialogues';
 import type { HeroId } from './heroes';
 
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
-// w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  o albero da frutto
+// w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
 // * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
 // Torre di Bandecus: V muro della torre  : lastre  P aiuola  m offerte ammucchiate  B Bandecus
 export const VILLAGE_MAP: readonly string[] = [
   'TTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   'TTTTTTTTTTTTTT#_____#TTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT.g....g..g..#_____#T.g..g..g.TTVb:"""":Vmm::BBBB::mmV:"""":bVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT.g.dd.g..g..#_____#T.g..g..g.TTVb:"""":Vmm::BBBB::mmV:"""":bVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   'TT............###D###..........TTV"":""":Vm:::BBBB:::mV:""":""VTTTTTTTTT....TT....TTTTTT....TTTT',
   'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTV""""":::::::::::::::V""":"""VTTTTTT...........#########.....TT',
   'TT...,,.".""".........."""....TTTVPPPPP::VP::::::::::PV::PPPPPVTTTTTT.#######...#_______#"""".TT',
@@ -113,7 +113,7 @@ export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
     before: [['', "L'arco è appeso al centro di una ragnatela. La proprietaria è in casa."]],
     found: [['Ludo', 'Perin.'], ['Sigrid', 'Chi è Perin?'], ['Ludo', "Quello dell'arco."], ['Axel', 'Una storia commovente. Grazie di averla condivisa.']] },
   axel: { cell: { x: 73, y: 7 }, before: [],
-    found: [['Axel', 'Lo usavano per mescolare la tinta.'], ['Ludo', 'È verde.'], ['Axel', 'Passerà. Vi ringrazio tutti: senza di voi sarei ancora a mani vuote.'],
+    found: [['Axel', 'Lo usavano per mescolare la tinta.'], ['Ludo', 'È verde. Ti dona.'], ['Axel', 'Passerà. Vi ringrazio tutti: senza di voi sarei ancora a mani vuote.'],
       ['Esau', 'La brace in cima non si è mai spenta. È un buon bastone.']] },
   esau: { cell: { x: 78, y: 38 }, before: [],
     found: [['Esau', "È lui. Ventidue denti, una crepa sopra l'occhio sinistro, nessun danno nuovo."], ['Axel', 'Ne sono lieto. Vuoi un momento?'],
@@ -154,6 +154,15 @@ export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
   '13,23': 'CIMITERO A TERRAZZE. Pericolo: sette pale su dieci. I signori ospiti sono pregati di restare sdraiati.',
 };
 
+/** La lapide doppia vicino alla cripta. Esau non trae conclusioni. */
+export const BORGIA_GRAVE: readonly Line[] = [
+  ['Lapide', 'SIGNORE E SIGNORA BORGIA.'],
+  ['Esau', 'Ah. Si chiamano proprio come i miei genitori.'],
+  ['Axel', 'Esau... i tuoi genitori come stanno?'],
+  ['Esau', 'Non scrivono da un po\'.'],
+  ['Ludo', 'Bella domanda, Axel. Complimenti.'],
+];
+
 export const EPITAPHS: readonly string[] = [
   'QUI GIACE OSVALDO. Di solito.',
   'A TERESA, che lo aveva detto, di non mangiare quel fungo.',
@@ -173,11 +182,15 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
 /** Il biglietto di Graele al pozzo: lo si legge una volta sola, avvicinandosi. */
 export const WELL: Cell = { x: 47, y: 29 };
 export const WELL_NOTE: readonly Line[] = [
-  ['', 'Al pozzo è appeso un biglietto: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».'],
+  ['', 'Al pozzo è appeso un biglietto.'],
+  ['Sigrid', 'Da\' qua, faccio io.'],
+  ['Sigrid', 'Inutile come gli altri. Dice: SIGRID SIGRID, e poi ancora SIGRID SIGRID SIGRID.'],
+  ['Esau', 'Dice: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».'],
+  ['Sigrid', 'È quello che ho detto.'],
   ['Esau', 'L\'inchiostro è sbiadito. La cena era settimane fa.'],
   ['Axel', 'Dovremmo cercarla. Per puro interesse generale.'],
-  ['Ludo', 'Generale.'],
-  ['Axel', 'Generale, Ludo.'],
+  ['Ludo', 'Certo. Il generale Graele.'],
+  ['Axel', 'Ludo, ti prego.'],
 ];
 
 /** Dopo le battute dell'eroe, senza sigilli: la cupola magica che chiude la torre non si vede. */

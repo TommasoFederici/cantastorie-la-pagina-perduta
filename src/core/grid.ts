@@ -10,7 +10,7 @@ export const DELTA: Record<Direction, Cell> = {
 
 export type TileKind = 'ground' | 'path' | 'tallGrass' | 'tree' | 'wall' | 'canal' | 'bridge' | 'floor' | 'sign'
   | 'palisade' | 'barrier' | 'lockedDoor' | 'tent' | 'fire' | 'crates' | 'planks' | 'cauldron' | 'shelf' | 'bed' | 'block'
-  | 'well' | 'gate' | 'vat' | 'cloth' | 'grave' | 'fruitTree' | 'bramble' | 'water' | 'bridgeAcross' | 'wheel'
+  | 'well' | 'gate' | 'vat' | 'cloth' | 'grave' | 'doubleGrave' | 'fruitTree' | 'bramble' | 'water' | 'bridgeAcross' | 'wheel'
   | 'keep' | 'tile' | 'planter' | 'hoard' | 'dragon';
 
 const SYMBOLS: Record<string, TileKind> = {
@@ -18,7 +18,7 @@ const SYMBOLS: Record<string, TileKind> = {
   '~': 'canal', '=': 'bridge', _: 'floor', '!': 'sign', 
   '|': 'palisade', '/': 'barrier', D: 'lockedDoor', t: 'tent', f: 'fire', b: 'crates', p: 'planks',
   k: 'cauldron', h: 'shelf', e: 'bed', '%': 'block',
-  w: 'well', G: 'gate', v: 'vat', c: 'cloth', g: 'grave', o: 'fruitTree', '*': 'bramble', '^': 'water', '-': 'bridgeAcross', W: 'wheel',
+  w: 'well', G: 'gate', v: 'vat', c: 'cloth', g: 'grave', d: 'doubleGrave', o: 'fruitTree', '*': 'bramble', '^': 'water', '-': 'bridgeAcross', W: 'wheel',
   V: 'keep', ':': 'tile', P: 'planter', m: 'hoard', B: 'dragon',
 };
 const WALKABLE: ReadonlySet<TileKind> = new Set(['ground', 'path', 'tallGrass', 'bridge', 'bridgeAcross', 'floor', 'planks', 'tile']);

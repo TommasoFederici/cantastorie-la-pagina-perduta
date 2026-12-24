@@ -119,6 +119,7 @@ describe('villaggio', () => {
     const row = cellsOf('vat').map(cellOf).filter(({ x, y }) => y === LEDGER_VAT.y && x > 75).sort((a, b) => a.x - b.x);
     expect(row[2]).toEqual(LEDGER_VAT);
     expect(new Grid(WORLD_MAP).at(WELL)).toBe('well');
+    expect(cellsOf('doubleGrave'), 'una sola lapide doppia, di due caselle').toEqual(['5,2', '6,2']);
   });
   it('ogni scorciatoia unisce due luoghi già raggiungibili e si taglia dal lato giusto', () => {
     expect(SHORTCUTS.flatMap(({ cells }) => cells.map(key)).sort()).toEqual(cellsOf('bramble'));

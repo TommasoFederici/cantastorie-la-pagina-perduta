@@ -5,7 +5,7 @@ import { BOSS_IDS, BOSSES, LEDGER_HINT, LEDGER_LINES, type BossFates } from '../
 import type { Line } from '../src/data/dialogues';
 import { DRAGON_LINES, ENDINGS } from '../src/data/finale';
 import { HEROES } from '../src/data/heroes';
-import { GATE_LINES, GATE_OPENING, GATE_WAITING, WELL_NOTE } from '../src/data/village';
+import { BORGIA_GRAVE, GATE_LINES, GATE_OPENING, GATE_WAITING, WELL_NOTE } from '../src/data/village';
 
 const at = (bosses: BossFates, ledger = false): Session => ({ ...createSession('axel'), bosses, ledger });
 const spared = (count: number): BossFates => Object.fromEntries(BOSS_IDS.map((id, i) => [id, i < count ? 'spared' : 'banished']));
@@ -42,7 +42,7 @@ describe('finali', () => {
 });
 
 describe('testi di capi e finali', () => {
-  const speakers = new Set(['', 'Cartello', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', 'Graele', ...HEROES.map(({ name }) => name)]);
+  const speakers = new Set(['', 'Cartello', 'Lapide', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', 'Graele', ...HEROES.map(({ name }) => name)]);
   const check = (name: string, lines: readonly Line[]) => {
     expect(lines.length, name).toBeGreaterThan(0);
     for (const [who, text] of lines) {
@@ -61,7 +61,7 @@ describe('testi di capi e finali', () => {
   });
   it('drago, registro e Porta di Pietra', () => {
     for (const [name, lines] of Object.entries(DRAGON_LINES)) check(name, lines);
-    for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2), WELL_NOTE]) check('registro e porta', lines);
+    for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2), WELL_NOTE, BORGIA_GRAVE]) check('registro e porta', lines);
     for (const { id } of HEROES) { check(`porta ${id}`, GATE_LINES[id]); check(`apertura ${id}`, GATE_OPENING[id]); }
   });
   it('ogni finale ha titolo, racconto e una battuta diversa per ogni eroe', () => {

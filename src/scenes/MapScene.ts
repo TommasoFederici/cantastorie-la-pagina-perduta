@@ -16,12 +16,13 @@ import type { SavedGame } from '../core/save';
 import { lineOfSight } from '../core/sight';
 import type { Barrier, CultistPost, Prison } from '../data/camp';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, DRAGON_LEVEL, LEDGER_HINT, LEDGER_LINES, LEDGER_VAT, sealCount, type BossFate, type BossId } from '../data/bosses';
+import { asRead, GRAVE_REMARKS, readingRemark, SIGN_REMARKS } from '../data/reading';
 import { creaturesIn, type FoeId } from '../data/creatures';
 import { RESCUES, type Line } from '../data/dialogues';
 import { DRAGON_LINES, type EndingId } from '../data/finale';
 import { passiveLine, RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
-import { EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, WELL, WELL_NOTE, type Loot, type Shortcut } from '../data/village';
+import { BORGIA_GRAVE, EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, WELL, WELL_NOTE, type Loot, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
@@ -283,7 +284,8 @@ export class MapScene extends Phaser.Scene {
   }
 
   private async talk(lines: readonly Line[]): Promise<void> {
-    for (const [speaker, text] of lines) {
+    for (const line of lines) {
+      const [speaker, text] = asRead(this.session.party[0]!.id, line);
       showDialog(speaker, text);
       controls.flush();
       await new Promise<void>((next) => { this.advance = next; });
@@ -651,7 +653,8 @@ export class MapScene extends Phaser.Scene {
   /** Cose che si guardano e basta. */
   private describe(target: Cell, key: string): readonly Line[] | undefined {
     const sign = SIGNS[key];
-    if (sign) return [['Cartello', sign]];
+    const readers = this.session.party.map(({ id }) => id);
+    if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
     switch (this.grid.at(target)) {
       case 'cauldron': return [['', 'Bolle. Meglio non chiedere.']];
       case 'well': return [['', 'Il pozzo è profondo. Dal fondo qualcuno chiede se è già venerdì.']];
@@ -659,7 +662,8 @@ export class MapScene extends Phaser.Scene {
       case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
       case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
       case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
-      case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!]];
+      case 'doubleGrave': return BORGIA_GRAVE;
+      case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
       // Nel campo le casse sono solo arredo.
       case 'crates': return target.y < VILLAGE_MAP.length ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
       default: return undefined;
