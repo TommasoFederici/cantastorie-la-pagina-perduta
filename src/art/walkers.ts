@@ -32,6 +32,19 @@ const HORN = '#7a6c92';
 const MOUTH = '#43202c';
 const LINEN = '#ece6ee';
 
+// Graele: gli stessi colori dello sprite di battaglia.
+const ASHEN: Ramp = ['#a9aeb6', '#dde2d6', '#f4f6ee'];
+const PLUM: Ramp = ['#2c213d', '#4d3b67', '#735a94'];
+/** Capelli lunghi con la rosa. `band` è ciò che cinge la fronte: rovi o capelli. */
+function graeleHead(band: 't' | 'h'): Pick<Look, 'front' | 'side' | 'back'> {
+  const rows = (...lines: string[]): Head => ['..............', '..............', ...lines.map((line) => line.replaceAll('t', band))];
+  return {
+    front: rows('....hhhhhh....', '...hiihhhhH...', '..tttttttxxt..', '.hhhsssssxxHH.', '.hihssssssHHH.', '.hihsbssbsHH..', '.hhhsessesHHH.', '.hihssssSSHHH.', '..hhhsiiSHHH..', '.hhh..sS..HHH.', '.hih......HHH.', '..hh.......HH.'),
+    side: rows('.....hhhhh....', '....hiihhhH...', '...tttttxxtH..', '...ssshhxxhHH.', '...ssssshhhHH.', '...sbsshihhHH.', '..ssessshhhHHH', '...ssssShihHH.', '...issSShhhHH.', '....sSS.hihHHH', '........hhhHH.', '.........hhHH.'),
+    back: rows('....hhhhhh....', '...hiihhhhH...', '..txxttttttt..', '.hhxxhhhhhHHH.', '.hihhhhihhHHH.', '.hihhihihhHH..', '.hhhhihhhhHHH.', '.hihhihhihHHH.', '..hhhhhhihHH..', '.hhihhihhhHHH.', '.hihhihhhhHHH.', '..hhh.hhhhHH..', '...h...hh.H...'),
+  };
+}
+
 /** Asta impugnata: davanti a destra, di spalle a sinistra, di profilo davanti al corpo. */
 const poleX = (view: View): number => (view === 'front' ? 14 : view === 'back' ? 1 : 2);
 
@@ -181,22 +194,16 @@ const LOOKS: Record<WalkerId, Look> = {
     },
   },
   gramigna: {
-    skin: PALE, hair: ['#15101f', '#2a2138', '#4a3e5c'], outfit: ['#15101f', '#2a2138', '#4a3e5c'], trim: '#6f8a3a', detail: '#d0405a', robe: true,
-    front: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..txttxttxtt..', '..hwwwwwwwwH..', '..hwSSSSSSwH..', '..hwsesseswH..', '..hwsesseswH..', '..hwssmmsSwH..', '..hhwssSSwHH..', '..hh.wwww.HH..', '.hhh......HHH.', '.tx........xt.'],
-    side: ['..............', '..............', '.....hhhhh....', '....hiihhhH...', '...txttxttxt..', '...wwwwhhhhH..', '...SSSwwhhhH..', '...seswwhhHH..', '..ssesswhhHHH.', '...mssSwhhHHH.', '....sSwwhhhHH.', '.....wwhhhhHH.', '........hhhHH.', '........xttxt.'],
-    back: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..ttxttxttxt..', '..hihhhhhhHH..', '..hihhhhhhHH..', '..hihhhihhHH..', '..hhhhhihhHH..', '..hhhhhihhHH..', '..hihhhhhhHH..', '..hihhhhhHHH..', '.hhihhhhhHHHH.', '.txttxttxttxt.'],
-    gear: (p, view, y) => { // falce: la lama fa un arco sopra il velo
+    skin: ASHEN, hair: PLUM, outfit: ['#24392f', '#3b6147', '#558561'], trim: '#90a941', detail: '#d8343e', eye: '#4cc42c', robe: true, ...graeleHead('t'),
+    gear: (p, view, y) => { // falce: la lama fa un arco sopra la testa, col filo verso il basso
       const x = poleX(view); const at = (n: number) => (view === 'front' ? x - n : x + n);
-      p.rect(STICK, x, y - 8, 1, 20);
-      p.line(STEEL[0], [[at(0), y - 8], [at(9), y - 8], [at(11), y - 7]]).line(STEEL[1], [[at(1), y - 9], [at(9), y - 9], [at(11), y - 8], [at(12), y - 7], [at(12), y - 5]]);
+      p.rect('#8a5638', x, y - 9, 1, 21).dot('#5f3a28', x, y - 7).dot('#5f3a28', x, y + 3);
+      p.line('#8d90a0', [[at(1), y - 9], [at(9), y - 9], [at(12), y - 7]]).line('#e4e9e2', [[at(1), y - 8], [at(9), y - 8], [at(11), y - 7], [at(12), y - 6], [at(12), y - 5]]);
     },
   },
-  // Suor Gramigna senza rovi né falce.
+  // Graele libera, senza rovi né falce: resta la rosa.
   graele: {
-    skin: PALE, hair: ['#2b3a5c', '#456088', '#7391b5'], outfit: ['#2b3a5c', '#456088', '#7391b5'], trim: '#d9a441', robe: true,
-    front: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hwwwwwwwwH..', '..hwSSSSSSwH..', '..hwsesseswH..', '..hwsesseswH..', '..hwssmmsSwH..', '..hhwssSSwHH..', '..hh.wwww.HH..', '.hhh......HHH.', '.hh........HH.'],
-    side: ['..............', '..............', '.....hhhhh....', '....hiihhhH...', '...hihhhhhhH..', '...wwwwhhhhH..', '...SSSwwhhhH..', '...seswwhhHH..', '..ssesswhhHHH.', '...mssSwhhHHH.', '....sSwwhhhHH.', '.....wwhhhhHH.', '........hhhHH.', '........hhHHH.'],
-    back: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hihhhhhhHH..', '..hihhhhhhHH..', '..hihhhihhHH..', '..hhhhhihhHH..', '..hhhhhihhHH..', '..hihhhhhhHH..', '..hihhhhhHHH..', '.hhihhhhhHHHH.', '.hhhhhhhhHHHH.'],
+    skin: ASHEN, hair: PLUM, outfit: ['#4b4752', '#77737c', '#9d999f'], trim: '#c0b7a4', detail: '#d8343e', eye: '#3f8fdc', robe: true, ...graeleHead('h'),
     gear: () => {},
   },
 };
@@ -274,7 +281,12 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
     else if (side) p.rect('#f0cf5a', 6, y, 1, 6).dot('#a8702c', 6, y + 2).dot('#a8702c', 6, y + 4);
     else p.rect('#f0cf5a', 5, y, 6, 1);
   }
-  if (look === LOOKS.gramigna) for (let x = bx - 1; x < bx + bw + 1; x += 3) p.dot(look.detail!, x, 20).dot(look.trim, x + 1, 19); // orlo di rovi
+  if (look === LOOKS.gramigna || look === LOOKS.graele) { // il cappotto aperto sull'abito viola
+    const [dark, mid, light] = PLUM;
+    if (view === 'front') p.rect(mid, 6, y + 1, 4, 19 - y).rect(dark, 9, y + 2, 1, 18 - y).rect(light, 6, y + 2, 2, 2).rect(ol, 5, y + 2, 1, 18 - y);
+    else if (side) p.rect(mid, bx, y + 2, 1, 18 - y).rect(dark, bx, waist, 1, 3);
+  }
+  if (look === LOOKS.gramigna) for (let x = bx - 2; x < bx + bw + 2; x += 3) p.dot('#eed08f', x, 20).dot(look.trim, x + 1, 19); // orlo di rovi
   if (look.belt) p.rect(look.belt, bx, y + 6, bw, 1);
   if (look === LOOKS.novizio && view === 'front') p.rect(look.trim, 7, y + 2, 2, 2);
   const front = view === 'front'; const back = view === 'back';
@@ -289,6 +301,10 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
     p.rect(om, 2 + slim, y + 1, 2, 5 - a).rect(ol, 2 + slim, y + 1, 1, 3).rect(sm, 2 + slim, y + 6 - a, 2, 1);
     p.rect(od, 12 - slim, y + 1, 2, 5 - b).rect(back ? sm : sd, 12 - slim, y + 6 - b, 2, 1);
     if (look.cuffs) p.rect(look.cuffs, 2 + slim, y + 5, 2, 1).rect(look.cuffs, 12 - slim, y + 5, 2, 1);
+  }
+  if (look === LOOKS.gramigna) { // rovi attorno alle maniche
+    if (side) p.dot(look.trim, 7 - swing, y + 2).dot(look.trim, 8 - swing * 2, y + 3).dot(look.trim, 7 - swing * 2, y + 4);
+    else for (const [x, w] of [[2, 1], [13, -1]] as const) p.dot(look.trim, x, y + 2).dot(look.trim, x + w, y + 3).dot(look.trim, x, y + 4);
   }
   if (look === LOOKS.sigrid) { // braccia nude con i segni bianchi, bracciali di cuoio
     if (side) { const ax = 7 - swing * 2; p.rect(sm, 7 - swing, y + 1, 2, 2).rect(sm, ax, y + 2, 2, 2).rect(sd, ax + 2, y + 2, 1, 1).rect(look.trim, ax, y + 3, 2, 1).rect(om, ax, y + 4, 2, 1); }

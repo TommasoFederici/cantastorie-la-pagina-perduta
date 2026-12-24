@@ -27,7 +27,7 @@ export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame)
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
     party: session.party.map(({ id, level, xp, hp, fatigue, armed, status }) => ({ id, level, xp, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
-    bosses: session.bosses, ledger: session.ledger, boon: session.boon,
+    bosses: session.bosses, ledger: session.ledger, boon: session.boon, line: session.line,
     defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
   });
 }
@@ -84,13 +84,16 @@ export function decodeSave(text: string): SavedGame | undefined {
     const captives = list(data.captives).map(heroId);
     const everyone = new Set([...party.map(({ id }) => id), ...captives]);
     if (everyone.size !== HEROES.length || party.length + captives.length !== HEROES.length || !party.some(({ hp }) => hp > 0)) return undefined;
+    // Solo se chi guida è a terra. Deve contenere gli stessi eroi della squadra.
+    const line = data.line === undefined ? undefined : list(data.line).map(heroId);
+    if (line && (line.length !== party.length || party.some(({ id }) => !line.includes(id)))) return undefined;
     const bag = object(data.bag); const items = object(bag.items);
     // Mancano nei salvataggi più vecchi.
     const brews = bag.brews === undefined ? undefined : counts(bag.brews);
     return {
       session: {
         party, captives, metOrtica: data.metOrtica === true,
-        bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true, ...(data.boon !== undefined && { boon: heroId(data.boon) }),
+        bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true, ...(data.boon !== undefined && { boon: heroId(data.boon) }), ...(line && { line }),
         bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number>,
           ...(brews && { brews: Object.fromEntries(BREW_IDS.filter((id) => brews[id]).map((id) => [id, brews[id]!])) }) },
         defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),

@@ -13,7 +13,7 @@ import { arm, MAX_LEVEL, xpToNext } from '../core/heroState';
 import { advanceParty } from '../core/party';
 import { STAKES, wager, WELL_CHEAT } from '../core/pastimes';
 import { createRng, type Rng } from '../core/rng';
-import { createSession, freeCaptive, type Session } from '../core/session';
+import { createSession, freeCaptive, regroup, type Session } from '../core/session';
 import { approachBonus, approachRefusal, tryApproach, type Approach, type Check } from '../core/finale';
 import type { SavedGame } from '../core/save';
 import { lineOfSight } from '../core/sight';
@@ -48,7 +48,7 @@ const doorId = (id: BossId): string => `porta-${id}`;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
 
-interface Member { sprite: Phaser.GameObjects.Image; from: Cell; to: Cell; facing: Direction }
+interface Member { id: HeroId; sprite: Phaser.GameObjects.Image; from: Cell; to: Cell; facing: Direction }
 interface Guard { post: CultistPost; cell: Cell; sprite: Phaser.GameObjects.Image; sleep: Phaser.GameObjects.Image | undefined }
 interface Chief { id: BossId; sprite: Phaser.GameObjects.Image }
 interface Relic { id: HeroId; cell: Cell; sprite: Phaser.GameObjects.Image }
@@ -96,6 +96,8 @@ export class MapScene extends Phaser.Scene {
     this.rng = createRng(Date.now());
     this.encounters = new EncounterTracker(this.rng);
     this.session = 'save' in data ? data.save.session : createSession(data.leader);
+    // Salvataggi di prima che il capogruppo a terra lasciasse il posto.
+    regroup(this.session);
     this.menu = new ChoiceMenu();
     this.progress = undefined;
     this.stepCount = 0;
@@ -214,7 +216,18 @@ export class MapScene extends Phaser.Scene {
   }
 
   private addMember(id: HeroId, cell: Cell): void {
-    this.members.push({ sprite: this.add.image(0, 0, heroTexture('walk', this.session.party.find((hero) => hero.id === id)!)).setOrigin(0.5, 1), from: cell, to: cell, facing: 'down' });
+    this.members.push({ id, sprite: this.add.image(0, 0, heroTexture('walk', this.session.party.find((hero) => hero.id === id)!)).setOrigin(0.5, 1), from: cell, to: cell, facing: 'down' });
+  }
+
+  /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */
+  private regroup(): void {
+    regroup(this.session);
+    const places = this.members.map(({ from, to, facing }) => ({ from, to, facing }));
+    this.members = this.session.party.map(({ id }, index) => ({ ...this.members.find((member) => member.id === id)!, ...places[index]! }));
+  }
+  private restoreAll(): void {
+    this.session.party.forEach(restore);
+    this.regroup();
   }
 
   // --- Movimento ---
@@ -315,16 +328,18 @@ export class MapScene extends Phaser.Scene {
       // Va in campo il primo ancora in piedi, come in battaglia.
       await closeOn(this, entrance, { hero: this.session.party.find((hero) => hero.hp > 0)!, foe }, sprite.x, sprite.y - 8);
     }
-    return new Promise((done) => {
+    const result = await new Promise<Phase>((done) => {
       this.battleOver = done;
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla.
       this.scene.run(isBoss(foe) ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? entrance : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
     });
+    this.regroup();
+    return result;
   }
 
   private async defeat(): Promise<void> {
-    this.session.party.forEach(restore);
+    this.restoreAll();
     this.teleport(this.respawn);
     if (this.session.metOrtica) await this.talk([['Nonna Ortica', 'Di nuovo. Vi ho ricuciti. Le macchie sul tappeto restano vostre.']]);
     else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
@@ -416,7 +431,7 @@ export class MapScene extends Phaser.Scene {
     this.captives = this.captives.filter((other) => other !== captive);
     freeCaptive(this.session, captive.id);
     this.addMember(captive.id, captive.prison.cell);
-    this.session.party.forEach(restore);
+    this.restoreAll();
     this.respawn = captive.prison.respawn;
     const count = this.session.party.length;
     await this.talk([
@@ -452,7 +467,7 @@ export class MapScene extends Phaser.Scene {
         ['Nonna Ortica', 'Quando cadrete, vi riporteranno qui. Ho detto quando.'],
       ]);
     } else await this.talk([['Nonna Ortica', 'Ancora vivi. Bene. Fermi, che brucia.']]);
-    this.session.party.forEach(restore);
+    this.restoreAll();
     await this.talk([['', this.save() ? 'Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata.' : 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
     const { bag } = this.session;
     for (;;) {
@@ -697,7 +712,7 @@ export class MapScene extends Phaser.Scene {
   /** Riposo, e una volta per eroe una veglia. */
   private async rest(target: Cell): Promise<void> {
     const { party, opened } = this.session;
-    party.forEach(restore);
+    this.restoreAll();
     await this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica.']]);
     const spot = `falo-${target.x},${target.y}`;
     const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));

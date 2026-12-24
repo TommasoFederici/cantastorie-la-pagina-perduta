@@ -5,7 +5,10 @@ import { createHero, type HeroState } from './heroState';
 
 /** Tutto ciò che resta tra una battaglia e l'altra. */
 export interface Session {
+  /** Il primo guida il gruppo. */
   party: HeroState[];
+  /** La fila di partenza, solo finché chi guida è a terra e un altro ne fa le veci: vedi `regroup`. */
+  line?: HeroId[];
   bag: Bag;
   /** Prigionieri nell'ordine in cui si incontrano; quelli liberati passano in `party`. */
   captives: HeroId[];
@@ -39,9 +42,27 @@ export const createSession = (leader: HeroId): Session => ({
 /** Il compagno si unisce in fondo alla fila, al livello di chi guida. */
 export function freeCaptive(session: Session, id: HeroId): HeroState {
   session.captives = session.captives.filter((captive) => captive !== id);
-  const leader = session.party[0]!;
+  // Il livello è quello dell'eroe scelto, anche se per ora guida un altro.
+  const leader = session.party.find((hero) => hero.id === session.line?.[0]) ?? session.party[0]!;
   const hero = createHero(id, leader.level);
   hero.xp = leader.xp;
   session.party.push(hero);
   return hero;
+}
+
+/**
+ * Chi guida ed è a terra passa in fondo, e guida il successivo ancora in piedi. Quando si rialza, la fila torna quella di partenza.
+ * Va chiamata dopo ogni battaglia e ogni riposo. Con tutti a terra non cambia nulla.
+ */
+export function regroup(session: Session): void {
+  const { party } = session;
+  if (party.every(({ hp }) => hp <= 0)) return;
+  const line = session.line ?? party.map(({ id }) => id);
+  // Chi si è unito nel frattempo sta in coda.
+  const order = [...line, ...party.map(({ id }) => id).filter((id) => !line.includes(id))];
+  const place = new Map(order.map((id, index) => [id, index]));
+  party.sort((a, b) => place.get(a.id)! - place.get(b.id)!);
+  if (party[0]!.hp > 0) { delete session.line; return; }
+  session.line = order;
+  while (party[0]!.hp <= 0) party.push(party.shift()!);
 }

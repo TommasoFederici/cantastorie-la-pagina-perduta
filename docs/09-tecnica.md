@@ -122,6 +122,7 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 | Borsa | Monete, oggetti e pozioni rare |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, serrature bloccate e porte sfondate, casse e scaffali frugati, rune lette, chiavi rubate, veglie fatte, incontro con Nonna Ortica |
 | Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |
+| Fila di partenza (`line`) | Solo finché chi guida è a terra. Facoltativa |
 | Veglia (`boon`) | Chi ha vegliato, finché non si combatte. Facoltativo: i salvataggi senza restano validi |
 | Registro (`ledger`) | Se è stato trovato |
 | Posizione | Casella, direzione, punto di risveglio, data |

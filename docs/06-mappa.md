@@ -186,7 +186,7 @@ Ogni eroe ha un oggetto personale da recuperare, che lo potenzia: gli effetti so
 
 ## Gruppo
 
-- L'eroe scelto all'inizio è sempre in testa.
+- L'eroe scelto all'inizio è in testa. Se va KO, a fine battaglia passa in fondo e guida il successivo ancora in piedi. Appena si rialza torna in testa, e la fila è quella di prima.
 - Gli altri seguono in fila, nell'ordine di liberazione, ripercorrendo i suoi passi.
 - I compagni non bloccano mai il passaggio. In spazi stretti e porte si sovrappongono.
-- Un eroe KO resta in fila, con lo sprite chino.
+- Un compagno KO resta al suo posto in fila, con lo sprite chino.
