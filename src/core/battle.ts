@@ -1,3 +1,4 @@
+import { GRAELE_WAKES } from '../data/bosses';
 import type { Enemy, Remark } from '../data/creatures';
 import { clearFieldEffects, effectiveness, type Dice, type Essence, type Fighter, type Move, type Passive, type StatusKind } from './fighter';
 import { gainXp, type HeroState } from './heroState';
@@ -475,6 +476,10 @@ export class Battle {
       this.enemy.rooted = false;
       const crit = outcome === 'crit';
       this.announce('enemy', crit ? 'Rovi Spezzati' : 'Rovi in Fiamme', `${crit ? 'Il colpo spezza i rovi' : 'I rovi prendono fuoco'}: ${target.name} non si cura più.${this.enemy.bloomed ? '' : ' Per ora.'}`);
+      if (!this.enemy.bloomed) for (const [who, text] of GRAELE_WAKES) {
+        if (who !== 'Graele' && !this.party.some((hero) => hero.name === who && hero.hp > 0)) break;
+        this.say(`${who}: «${text}»`);
+      }
     }
     if (move.steals && !this.stolen) this.steal(user);
     if (target.hp <= 0) return;

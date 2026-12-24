@@ -5,7 +5,7 @@ import { BOSS_IDS, BOSSES, LEDGER_HINT, LEDGER_LINES, type BossFates } from '../
 import type { Line } from '../src/data/dialogues';
 import { DRAGON_LINES, ENDINGS } from '../src/data/finale';
 import { HEROES } from '../src/data/heroes';
-import { GATE_LINES, GATE_OPENING, GATE_WAITING } from '../src/data/village';
+import { GATE_LINES, GATE_OPENING, GATE_WAITING, WELL_NOTE } from '../src/data/village';
 
 const at = (bosses: BossFates, ledger = false): Session => ({ ...createSession('axel'), bosses, ledger });
 const spared = (count: number): BossFates => Object.fromEntries(BOSS_IDS.map((id, i) => [id, i < count ? 'spared' : 'banished']));
@@ -42,7 +42,7 @@ describe('finali', () => {
 });
 
 describe('testi di capi e finali', () => {
-  const speakers = new Set(['', 'Cartello', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', ...HEROES.map(({ name }) => name)]);
+  const speakers = new Set(['', 'Cartello', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', 'Graele', ...HEROES.map(({ name }) => name)]);
   const check = (name: string, lines: readonly Line[]) => {
     expect(lines.length, name).toBeGreaterThan(0);
     for (const [who, text] of lines) {
@@ -54,13 +54,14 @@ describe('testi di capi e finali', () => {
     for (const id of BOSS_IDS) {
       const boss = BOSSES[id];
       for (const part of ['doorLines', 'before', 'again', 'beaten', 'spared', 'banished', 'later'] as const) check(`${id}.${part}`, boss[part]);
+      if (boss.laterWithLedger) check(`${id}.laterWithLedger`, boss.laterWithLedger);
       for (const text of [boss.seal, boss.fate.spared, boss.fate.banished]) expect(text.trim(), id).not.toBe('');
     }
     expect(new Set(BOSS_IDS.map((id) => BOSSES[id].seal)).size).toBe(3);
   });
   it('drago, registro e Porta di Pietra', () => {
     for (const [name, lines] of Object.entries(DRAGON_LINES)) check(name, lines);
-    for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2)]) check('registro e porta', lines);
+    for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2), WELL_NOTE]) check('registro e porta', lines);
     for (const { id } of HEROES) { check(`porta ${id}`, GATE_LINES[id]); check(`apertura ${id}`, GATE_OPENING[id]); }
   });
   it('ogni finale ha titolo, racconto e una battuta diversa per ogni eroe', () => {

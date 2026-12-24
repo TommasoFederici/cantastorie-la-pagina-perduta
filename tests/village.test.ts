@@ -3,7 +3,7 @@ import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from
 import { createRng } from '../src/core/rng';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import type { FoeId } from '../src/data/creatures';
-import { DRAGON, GATE, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS } from '../src/data/village';
+import { DRAGON, GATE, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
 import { plain, winRate } from './simulator';
@@ -118,6 +118,7 @@ describe('villaggio', () => {
   it('il registro è nel terzo tino della fila, vicino al cartello', () => {
     const row = cellsOf('vat').map(cellOf).filter(({ x, y }) => y === LEDGER_VAT.y && x > 75).sort((a, b) => a.x - b.x);
     expect(row[2]).toEqual(LEDGER_VAT);
+    expect(new Grid(WORLD_MAP).at(WELL)).toBe('well');
   });
   it('ogni scorciatoia unisce due luoghi già raggiungibili e si taglia dal lato giusto', () => {
     expect(SHORTCUTS.flatMap(({ cells }) => cells.map(key)).sort()).toEqual(cellsOf('bramble'));

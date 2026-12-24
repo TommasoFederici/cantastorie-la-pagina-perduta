@@ -9,7 +9,7 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
              |                        |
              |                =PORTA DI PIETRA=
              |                        |
-   [Frutteto Storto]---[Piazza del Pozzo]---[Tintorie]
+   [Frutteto Storto]---[Piazza del Pozzo]---[Filanda]
                               |                |
           [Casa di Nonna Ortica]       [Mulino Sommerso]
                               |                |
@@ -25,12 +25,12 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Casa di Nonna Ortica | - | Nessuno | Cure, negozio, ritorno dopo la sconfitta |
 | Piazza del Pozzo | 3-4 | Cultisti, incontri misti | Snodo centrale, cartelli |
 | Frutteto Storto | 4-5 | Arbusti, ragni | Arco di Perin (Ludo) |
-| Tintorie | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
+| Filanda | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
 | Mulino Sommerso | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
 | Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
 | Torre di Bandecus | 10-12 | Tutti | Bandecus |
 
-Nel villaggio si entra in 9 rovine: 4 in Piazza, 2 nel Frutteto, 2 alle Tintorie e il mulino. Si aggiungono le tre stanze dei capi. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
+Nel villaggio si entra in 9 rovine: 4 in Piazza, 2 nel Frutteto, 2 alla Filanda e il mulino. Si aggiungono le tre stanze dei capi. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
 
 ## Scorciatoie
 
@@ -50,17 +50,17 @@ Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I
 
 | Sigillo | Capo | Zona |
 |---|---|---|
-| Goccia | Madama Cocciniglia | Tintorie |
+| Goccia | Madama Cocciniglia | Filanda |
 | Ruota | Broumotto | Mulino Sommerso |
 | Radice | Suor Gramigna | Cimitero a Terrazze |
 
 Il livello di ogni capo dipende dai sigilli già ottenuti: **6** con nessuno, **8** con uno, **10** con due. Così ogni ordine funziona.
 
-Ogni capo ha una stanza nella sua zona: sartoria alle Tintorie, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
+Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
 
 ## Registro delle offerte
 
-È in fondo al terzo tino delle Tintorie, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare Broumotto. Serve per ingannare Bandecus.
+È in fondo al terzo tino della Filanda, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare Broumotto. Serve per ingannare Bandecus.
 
 ## Torre di Bandecus
 
@@ -90,7 +90,7 @@ Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto 
 | Zona | Guardie |
 |---|---|
 | Piazza del Pozzo | 3, una davanti alla Porta di Pietra |
-| Tintorie | 3 |
+| Filanda | 3 |
 | Mulino Sommerso | 3 |
 
 Frutteto, Cimitero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).

@@ -141,6 +141,20 @@ describe('capi', () => {
     for (let i = 0; i < 6; i += 1) expect(texts(use())).not.toMatch(/rifioriscono|recupera/);
     expect(battle.view().enemy).toMatchObject({ note: 'Rovi spezzati', look: 'spoglia' });
   });
+  it('alla prima rottura dei rovi Graele si sveglia; chi è a terra non risponde', () => {
+    const woken = (ids: HeroId[], down: HeroId[] = []) => {
+      const { enemy, party, use } = duel('gramigna', 6, ids, { hero: HIT });
+      enemy.maxHp = 9000; enemy.hp = 9000;
+      for (const hero of party) if (down.includes(hero.id)) hero.hp = 0;
+      return { enemy, text: texts(use('Vortice di Brace')), use };
+    };
+    expect(woken(['axel', 'ludo']).text).toMatch(/Graele: «Axel\?».*Axel: «Graele, tutto ok\?».*Ludo: «Tutto ok\? Davvero\?»/s);
+    expect(woken(['axel', 'ludo'], ['ludo']).text).not.toContain('Davvero');
+    // La seconda rottura è definitiva: niente scenetta.
+    const { enemy, use } = woken(['axel', 'ludo']);
+    enemy.rooted = enemy.bloomed = true;
+    expect(texts(use('Vortice di Brace'))).not.toContain('Graele: «');
+  });
   it('con i rovi spezzati sopra metà PF aspetta la metà esatta superata', () => {
     const { enemy, use } = duel('gramigna', 6, ['axel']);
     enemy.maxHp = 1000; enemy.rooted = false; enemy.hp = 500;

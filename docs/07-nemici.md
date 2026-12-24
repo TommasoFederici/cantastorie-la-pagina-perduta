@@ -104,9 +104,9 @@ Apre con il Sermone, poi lo alterna con la **Bastonata**, 1d6. Il Sermone spaven
 | Piazza del Pozzo | Novizio | 3 |
 | Piazza del Pozzo | Balestriere | 4 |
 | Porta di Pietra | Zelota | 4 |
-| Tintorie | Avvelenatrice | 5 |
-| Tintorie | Balestriere | 5 |
-| Tintorie | Zelota | 6 |
+| Filanda | Avvelenatrice | 5 |
+| Filanda | Balestriere | 5 |
+| Filanda | Zelota | 6 |
 | Mulino Sommerso | Balestriere | 6 |
 | Mulino Sommerso | Zelota | 6 |
 | Mulino Sommerso | Avvelenatrice | 7 |

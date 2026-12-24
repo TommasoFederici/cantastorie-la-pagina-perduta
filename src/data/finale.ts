@@ -70,7 +70,7 @@ export const ENDINGS: Record<EndingId, Ending> = {
       'Sul calendario di Nonna Ortica c\'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».',
     ],
     last: {
-      axel: '«Una promessa è una promessa. Porterò io i biscotti.»',
+      axel: '«Una promessa è una promessa. Porterò io i biscotti. Graele si è offerta di aiutarmi. Ho risposto "buonasera".»',
       esau: '«Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla torre.»',
       sigrid: '«Lo abbiamo convinto a parole. Non raccontatelo in giro.»',
       ludo: '«Parlate voi.»',

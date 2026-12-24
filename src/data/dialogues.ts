@@ -16,9 +16,9 @@ export const RESCUES: Record<HeroId, Partial<Record<HeroId, readonly Line[]>>> =
       ['Axel', 'Con piacere. Fai strada.'],
     ],
     ludo: [
-      ['Axel', 'Ludo, il tuo tempismo è impeccabile. Grazie.'],
-      ['Ludo', 'Mh. Prego.'],
-      ['Axel', 'Eloquente come sempre. In marcia.'],
+      ['Axel', 'Ludo, sei stato bravissimo!'],
+      ['Ludo', 'Grazie, me lo dice sempre anche Graele!'],
+      ['Axel', 'Cosa? Come? Smettila!'],
     ],
   },
   esau: {
@@ -64,7 +64,7 @@ export const RESCUES: Record<HeroId, Partial<Record<HeroId, readonly Line[]>>> =
       ['Axel', 'Ludo! Che gioia rivederti sano e salvo.'],
       ['Ludo', 'Grazie.'],
       ['Axel', 'Tutto qui?'],
-      ['Ludo', 'Grazie mille.'],
+      ['Ludo', 'Grazie mille?'],
     ],
     esau: [
       ['Ludo', 'Grazie.'],

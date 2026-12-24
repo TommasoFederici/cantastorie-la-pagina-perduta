@@ -20,7 +20,7 @@ export const ZONES: readonly Zone[] = [
   { id: 'cimitero', name: 'Cimitero a Terrazze', area: [0, 0, 31, 21], levels: [7, 8], encounters: { arbusti: 50, nonMorti: 40 } },
   { id: 'frutteto', name: 'Frutteto Storto', area: [0, 22, 30, 49], levels: [4, 5], encounters: { arbusti: 80, ragni: 20 } },
   { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 11, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
-  { id: 'tintorie', name: 'Tintorie', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
+  { id: 'tintorie', name: 'Filanda', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
   { id: 'mulino', name: 'Mulino Sommerso', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
   { id: 'torre', name: 'Torre di Bandecus', area: [31, 0, 66, 10], levels: [10, 12], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
 ];

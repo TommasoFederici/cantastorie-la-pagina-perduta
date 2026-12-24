@@ -72,7 +72,7 @@ La Congrega li confisca nell'imboscata. Fino al recupero ogni eroe usa le mosse 
 | Oggetto | Dove si trova | Chi lo custodisce |
 |---|---|---|
 | Arco di Perin | Frutteto Storto, angolo a sud-ovest | Ragno gigante, livello 5 |
-| Bastone magico | Tintorie, capannone a ovest | Uno Zelota all'ingresso |
+| Bastone magico | Filanda, capannone a ovest | Uno Zelota all'ingresso |
 | Teschio delle maledizioni | Mulino Sommerso, dentro il mulino | Un'Avvelenatrice nella stanza |
 | Artiglio | Cimitero a Terrazze, terrazza più alta | Becchino Smemorato, livello 7 |
 

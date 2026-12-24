@@ -21,7 +21,7 @@ import { RESCUES, type Line } from '../data/dialogues';
 import { DRAGON_LINES, type EndingId } from '../data/finale';
 import { passiveLine, RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
-import { EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, type Loot, type Shortcut } from '../data/village';
+import { EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, WELL, WELL_NOTE, type Loot, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
@@ -36,6 +36,9 @@ const FLEE_GRACE_STEPS = 6;
 const PRICES: Record<ItemId, number> = { infuso: 8, miele: 12 };
 const CELLAR = 'cantina';
 const STONE_GATE = 'porta-di-pietra';
+/** Biglietto già letto, salvato insieme ai passaggi aperti. */
+const NOTE = 'biglietto-graele';
+const NOTE_DISTANCE = 6;
 const doorId = (id: BossId): string => `porta-${id}`;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
@@ -121,7 +124,7 @@ export class MapScene extends Phaser.Scene {
     });
     this.relics = HEROES.filter(({ id }) => !this.session.party.some((hero) => hero.id === id && hero.armed))
       .map(({ id }) => ({ id, cell: RELIC_SPOTS[id].cell, sprite: placeImage(this, `relic-${id}`, RELIC_SPOTS[id].cell) }));
-    this.chiefs = BOSS_IDS.filter((id) => this.session.bosses[id] !== 'banished').map((id) => ({ id, sprite: placeImage(this, `walk-${id}`, BOSSES[id].cell, walkerFrame('down', 0)) }));
+    this.chiefs = BOSS_IDS.filter((id) => BOSSES[id].freed || this.session.bosses[id] !== 'banished').map((id) => ({ id, sprite: placeImage(this, `walk-${(this.session.bosses[id] && BOSSES[id].freed) ?? id}`, BOSSES[id].cell, walkerFrame('down', 0)) }));
     this.props.setGate(this.session.bosses, this.session.opened.has(STONE_GATE));
     this.lantern = this.add.image(0, 0, 'lantern').setDepth(1000);
     this.cameras.main.setBounds(0, 0, this.grid.width * TILE, this.grid.height * TILE);
@@ -240,8 +243,19 @@ export class MapScene extends Phaser.Scene {
       const path = lineOfSight(guard.cell, guard.post.facing, at, (cell) => this.isFree(cell));
       if (path) { void this.script(() => this.spotted(guard, path)); return; }
     }
+    if (this.canReadNote(at)) {
+      this.session.opened.add(NOTE);
+      void this.script(() => this.talk(WELL_NOTE));
+      return;
+    }
     const found = this.encounters.step(this.grid.at(at) === 'tallGrass' && !!zoneAt(at)?.encounters, zoneAt(at)?.encounters);
     if (found) void this.script(() => this.ambush(found));
+  }
+
+  /** Il biglietto di Graele, finché ha senso cercarla. */
+  private canReadNote({ x, y }: Cell): boolean {
+    return Math.max(Math.abs(x - WELL.x), Math.abs(y - WELL.y)) <= NOTE_DISTANCE && this.session.party.length === HEROES.length
+      && !this.session.bosses.gramigna && !this.session.opened.has(NOTE);
   }
 
   private enterZone(): void {
@@ -488,7 +502,7 @@ export class MapScene extends Phaser.Scene {
     const { bosses, ledger } = this.session;
     const name = BOSS_FOES[id].name;
     sprite.setFrame(walkerFrame(directionBetween(boss.cell, this.members[0]!.to) ?? 'down', 0));
-    if (bosses[id]) { await this.talk(boss.later); return; }
+    if (bosses[id]) { await this.talk((ledger && boss.laterWithLedger) || boss.later); return; }
     await this.talk(this.met.has(id) ? boss.again : boss.before);
     this.met.add(id);
     const level = bossLevel(bosses);
@@ -499,6 +513,7 @@ export class MapScene extends Phaser.Scene {
     if (!ready) return;
     if (await this.fight(id, level) !== 'won') { await this.defeat(); return; }
 
+    if (boss.freed) sprite.setTexture(`walk-${boss.freed}`, sprite.frame.name);
     await this.talk(boss.beaten);
     if (id === 'broumotto') await this.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
     const seal = placeImage(this, `seal-${id}`, boss.cell, 0, 5);
@@ -507,13 +522,13 @@ export class MapScene extends Phaser.Scene {
     await this.tween(seal, { alpha: 0 }, 300);
     seal.destroy();
     const fate = (await this.menu.ask<BossFate>([
-      { label: 'Risparmia', detail: `${name} resta a Rovoscuro. Bandecus potrebbe tenerne conto.`, value: 'spared' },
-      { label: 'Caccia', detail: `${name} lascia Rovoscuro per sempre.`, value: 'banished' },
+      { ...(boss.choice?.spared ?? { label: 'Risparmia', detail: `${name} resta a Rovoscuro. Bandecus potrebbe tenerne conto.` }), value: 'spared' },
+      { ...(boss.choice?.banished ?? { label: 'Caccia', detail: `${name} lascia Rovoscuro per sempre.` }), value: 'banished' },
     ], false))!;
     bosses[id] = fate;
     this.props.setGate(bosses, false);
     await this.talk(boss[fate]);
-    if (fate === 'banished') {
+    if (fate === 'banished' && !boss.freed) {
       this.chiefs = this.chiefs.filter((other) => other !== chief);
       await this.tween(sprite, { alpha: 0 }, 400);
       sprite.destroy();

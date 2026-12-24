@@ -39,6 +39,12 @@ export interface Boss {
   spared: readonly Line[]; banished: readonly Line[];
   /** Se resta al suo posto e gli si parla di nuovo. */
   later: readonly Line[];
+  /** Lo stesso, ma con il registro delle offerte nello zaino. */
+  laterWithLedger?: readonly Line[];
+  /** Chi era posseduto: dopo la vittoria torna sé stesso e resta sempre, qualunque sia la scelta. */
+  freed?: 'graele';
+  /** La scelta dopo la vittoria, se non riguarda il capo. */
+  choice?: Record<BossFate, { label: string; detail: string }>;
   fate: Record<BossFate, string>;
 }
 
@@ -61,6 +67,12 @@ export const BOSSES: Record<BossId, Boss> = {
     spared: [['Ludo', 'Ho il mantello strappato.'], ['Madama Cocciniglia', 'Lo so. Soffro da quando siete entrati.'], ['Ludo', 'Quanto viene?'], ['Madama Cocciniglia', '...Lei paga?']],
     banished: [['Axel', 'La ringrazio per il sigillo. La strada è quella.'], ['Madama Cocciniglia', 'Vado. Ma il conto resta aperto.']],
     later: [['Madama Cocciniglia', 'Il mantello è pronto. No, non lo tocchi: lo rovina.']],
+    laterWithLedger: [
+      ['Esau', 'Nel registro le quaranta tuniche risultano pagate.'],
+      ['Madama Cocciniglia', 'Pagate. E dov\'era, questo registro?'],
+      ['Esau', 'Nel terzo tino. A pochi passi da qui.'],
+      ['Madama Cocciniglia', '...Mi passi le forbici.'],
+    ],
     fate: { spared: 'Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.', banished: 'Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.' },
   },
   broumotto: {
@@ -75,7 +87,7 @@ export const BOSSES: Record<BossId, Boss> = {
     beaten: [
       ['Broumotto', 'Alt. Basta così.'],
       ['', 'Sfila dal mozzo una piccola ruota di pietra.'],
-      ['Broumotto', 'Trent\'anni che lo spiego: prima si ascolta l\'ordine. Voi lo avete fatto.'],
+      ['Broumotto', 'Sono anni che lo spiego: prima si ascolta l\'ordine. Voi lo avete fatto.'],
     ],
     spared: [['Sigrid', 'Il villaggio non ha più guardie.'], ['Broumotto', 'Il villaggio non ne ha mai avute. Aveva me.'], ['Sigrid', 'Appunto.']],
     banished: [['Broumotto', 'Ordine ricevuto.'], ['', 'Esce a schiena dritta. I novizi lo salutano con la mano sbagliata.']],
@@ -84,27 +96,47 @@ export const BOSSES: Record<BossId, Boss> = {
   },
   gramigna: {
     seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, cell: { x: 17, y: 1 },
-    doorLines: [['', 'Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.'], ['', 'La porta si apre da sola. I cardini sono oliati con cura.']],
+    doorLines: [
+      ['', 'Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.'],
+      ['Axel', 'È Graele.'],
+      ['Sigrid', 'La riconosci dal canto?'],
+      ['Axel', 'La riconoscerebbe chiunque.'],
+      ['Ludo', 'No.'],
+      ['', 'La porta si apre da sola. Sui cardini crescono rovi.'],
+    ],
     before: [
       ['', 'Suor Gramigna finisce la strofa. Solo dopo si volta.'],
-      ['Suor Gramigna', 'Avete camminato su duecento morti per venire a dirmi che ho torto.'],
-      ['Esau', 'Centottantasei. Ho contato le lapidi.'],
-      ['Suor Gramigna', 'Centottantasei. Grazie. È importante che qualcuno li conti.'],
-      ['Suor Gramigna', 'Rovoscuro deve marcire fino in fondo. Solo allora rifiorisce. Voi siete arrivati troppo presto.'],
+      ['Axel', 'Graele! Stai... sei... buonasera.'],
+      ['Suor Gramigna', 'Graele dorme. Io sono ciò che le è cresciuto addosso.'],
+      ['Suor Gramigna', 'Lei sa cosa non le dici, Axel.'],
+      ['Axel', 'Potremmo combattere, per favore?'],
     ],
     again: [['Suor Gramigna', 'Vi siete rialzati. Anche voi, dunque, avete radici.']],
     beaten: [
-      ['Suor Gramigna', 'Le radici si seccano. Ho fatto tutto ciò che voleva.'],
-      ['Axel', 'Perdoni la domanda, signora. Bandecus glielo ha mai chiesto?'],
-      ['Suor Gramigna', '...No. Non mi ha mai rivolto la parola.'],
-      ['', 'Apre la mano. Dentro c\'è una radice di pietra, ancora tiepida.'],
+      ['', 'I rovi cadono. Graele apre gli occhi, e poi la mano: dentro c\'è una radice di pietra, ancora tiepida.'],
+      ['Graele', 'Ero venuta a cantare per loro. Duecento morti, e mi sono addormentata.'],
+      ['Esau', 'Centottantasei. Ho contato le lapidi.'],
+      ['Graele', 'Centottantasei. Grazie. È importante che qualcuno li conti.'],
+      ['Axel', 'Graele, devo dirti una cosa. Io ti... ecco, io... ti volevo dire che... hai una foglia tra i capelli.'],
+      ['Graele', 'Grazie, Axel.'],
+      ['Ludo', 'Rimarrai vergine a vita.'],
+      ['Esau', 'Si dice illibato.'],
+      ['', 'A terra un ultimo rovo si muove ancora.'],
     ],
-    spared: [['Sigrid', 'Là fuori ci sono morti da rimettere a letto. Qualcuno deve farlo.'], ['Suor Gramigna', 'Conosco i loro nomi. Tutti.'], ['Esau', 'Allora sei la persona più adatta.']],
-    banished: [['Suor Gramigna', 'Andrò dove nessuno ha ancora pregato. Qualcosa fiorirà.'], ['', 'Se ne va senza voltarsi. Il canto si sente ancora per un pezzo.']],
-    later: [['Suor Gramigna', 'Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.']],
-    fate: { spared: 'Suor Gramigna cura il cimitero. I morti restano sdraiati: nessuno osa contraddirla.', banished: 'Di Suor Gramigna non si sa più nulla. In una valle a nord, però, d\'inverno fioriscono i rovi.' },
+    freed: 'graele',
+    choice: {
+      spared: { label: 'Risparmia il rovo', detail: 'Graele lo ripianta al cimitero. Bandecus potrebbe tenerne conto.' },
+      banished: { label: 'Brucia il rovo', detail: 'Ci pensa Axel. Dei rovi non resta nulla.' },
+    },
+    spared: [['Graele', 'Lasciatelo a me. Piantato bene, terrà i morti a letto.'], ['Sigrid', 'E se ci riprova?'], ['Graele', 'Adesso so potare.']],
+    banished: [['Axel', 'Con permesso.'], ['', 'Il rovo brucia in un istante. Axel continua ancora per un po\'.'], ['Graele', 'Axel. È cenere.'], ['Axel', 'Volevo essere accurato.']],
+    later: [['Graele', 'Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.'], ['Graele', 'Anch\'io, Axel.'], ['Axel', 'Una dote ammirevole. Buonasera.']],
+    fate: { spared: 'I rovi tengono i morti a letto e Graele li pota ogni mattina. Axel passa spesso a controllare. I rovi, dice.', banished: 'Graele veglia i morti senza bisogno di rovi. Axel le regge la lanterna. Prima o poi dirà qualcosa.' },
   },
 };
+
+/** La prima volta che i rovi si spezzano Graele torna in sé per un attimo. Gli eroi a terra non parlano. */
+export const GRAELE_WAKES: readonly Line[] = [['Graele', 'Axel?'], ['Axel', 'Graele, tutto ok?'], ['Ludo', 'Tutto ok? Davvero?']];
 
 /** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
 export const LEDGER_VAT: Cell = { x: 81, y: 14 };
@@ -117,6 +149,6 @@ export const LEDGER_LINES: readonly Line[] = [
 ];
 /** Cosa dice Broumotto dopo la sconfitta, prima e dopo aver trovato il registro. */
 export const LEDGER_HINT: Record<'missing' | 'found', readonly Line[]> = {
-  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino delle Tintorie. Io non ho detto niente.'], ['Ludo', 'Mh.']],
+  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.'], ['Ludo', 'Mh.']],
   found: [['Broumotto', 'Il registro delle offerte lo avete voi? Bene. Fatene buon uso.']],
 };

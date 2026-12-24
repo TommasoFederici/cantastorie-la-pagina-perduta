@@ -130,9 +130,9 @@ Dopo:
 > **Axel:** Ne sono lieto. Vuoi un momento?
 > **Esau:** No. Vorrei raccontarvi le sue maledizioni. Sono quattordici.
 > **Sigrid:** Quanto ci vuole?
-> **Esau:** Undici minuti.
-> **Sigrid:** Allora comincia. Camminiamo e ascoltiamo.
-> **Esau:** Bene. La prima riguarda un notaio.
+> **Esau:** Undici minuti e trentatré secondi.
+> **Sigrid:** Allora stai zitto.
+> **Ludo:** Grazie Sigrid.
 
 ### Artiglio
 
@@ -162,7 +162,7 @@ Dopo:
 > **Esau:** Quindi servono i tre sigilli, tutti. Con due non si apre.
 
 **Sigrid**
-> **Sigrid:** Spostatevi. Ci penso io.
+> **Sigrid:** Spostatevi, la butto giù. Ci penso io.
 > *La porta non si muove. Sigrid sostiene di averla vista esitare.*
 
 **Ludo**
@@ -176,9 +176,9 @@ Dopo:
 
 **Da approvare.** Sostituiscono le versioni della tappa 4, con la porta sbarrata.
 
-**Mastro Indaco**
-> **Cartello:** MASTRO INDACO. Non disturbare: sto cercando il verde giusto.
-> *Da dentro, un mescolio nervoso. La porta è socchiusa: la maniglia è ancora fresca di tinta.*
+**Madama Cocciniglia**
+> **Cartello:** SARTORIA COCCINIGLIA. Non si fa credito. Non più.
+> *Da dentro, uno scatto di forbici. La porta è accostata: dalla fessura esce un filo verde.*
 
 **Broumotto**
 > **Cartello:** CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.
@@ -186,7 +186,21 @@ Dopo:
 
 **Suor Gramigna**
 > *Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.*
-> *La porta si apre da sola. I cardini sono oliati con cura.*
+> **Axel:** È Graele.
+> **Sigrid:** La riconosci dal canto?
+> **Axel:** La riconoscerebbe chiunque.
+> **Ludo:** No.
+> *La porta si apre da sola. Sui cardini crescono rovi.*
+
+## Graele, il biglietto in Piazza
+
+**Da approvare.** Compare una volta sola, quando il gruppo al completo si avvicina al pozzo e Suor Gramigna non è ancora stata battuta.
+
+> *Al pozzo è appeso un biglietto: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».*
+> **Esau:** L'inchiostro è sbiadito. La cena era settimane fa.
+> **Axel:** Dovremmo cercarla. Per puro interesse generale.
+> **Ludo:** Generale.
+> **Axel:** Generale, Ludo.
 
 ## Guardie del villaggio
 
@@ -206,19 +220,19 @@ Dopo:
 **Zelota, Porta di Pietra**
 > **Zelota:** NESSUNO APRE LA PORTA SENZA I SIGILLI! Nemmeno noi. Ci abbiamo provato.
 >
-> **Zelota:** comunque i sigilli li hanno i capi. non vi ho detto niente.
+> **Zelota:** comunque i sigilli li hanno i capi. Io non vi ho detto niente.
 
-**Avvelenatrice, Tintorie**
-> **Avvelenatrice:** Questa fiala è veleno, questa è tinta verde. Le ho riconosciute quasi sempre.
+**Avvelenatrice, Filanda**
+> **Avvelenatrice:** Questa fiala è veleno, questa è tinta verde. Le riconosco... quasi sempre.
 >
 > **Avvelenatrice:** Ecco perché il bucato moriva.
 
-**Balestriere, Tintorie**
-> **Balestriere:** Mastro Indaco ha tinto anche i dardi. Adesso non li trovo più nell'erba.
+**Balestriere, Filanda**
+> **Balestriere:** Ho deciso di tingere i dardi per dargli un tocco personale. Adesso non li trovo più nell'erba.
 >
 > **Balestriere:** Se ne vedete uno verde, è mio.
 
-**Zelota, Tintorie**
+**Zelota, Filanda**
 > **Zelota:** IL BASTONE NEL CAPANNONE NON È IMPORTANTE! NON GUARDATELO!
 >
 > **Zelota:** forse un po' importante lo era.
@@ -265,7 +279,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > *La porta si apre un istante prima che la tocchi. Sigrid ne prende il merito.*
 
 **Ludo**
-> **Ludo:** Tre chiavi.
+> **Ludo:** Tre chiavi, stavolta i miei arnesi non servivano.
 > **Ludo:** Così sì.
 
 **Per tutti, dopo** (da approvare: la cupola magica)
@@ -276,44 +290,48 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Da approvare.** In corsivo la voce narrante.
 
-### Mastro Indaco
+### Madama Cocciniglia
 
 **Prima**
-> **Mastro Indaco:** Fermi sulla soglia! Fate ombra al colore.
-> **Mastro Indaco:** Ammirate. Verde Bandecus. Il suo verde, identico.
-> **Esau:** I draghi verdi sono più scuri. Questo è verde pisello.
-> **Mastro Indaco:** ...Pisello. Diciassette tentativi, e lui dice pisello.
+> **Madama Cocciniglia:** Pulitevi i piedi. Siete qui per pagare?
+> **Sigrid:** No.
+> **Madama Cocciniglia:** Quaranta tuniche, e nessuno è mai qui per pagare.
 
 **Di nuovo, dopo una sconfitta**
-> **Mastro Indaco:** Di nuovo voi. Facciamo in fretta, prima che mi asciughi.
+> **Madama Cocciniglia:** Ancora voi. E ancora con quegli orli.
 
 **Inizio battaglia**
-> *Cola verde da ogni parte. Lo considera un successo.*
+> *Vi prende le misure con lo sguardo. Scuote la testa.*
 
 **Dopo**
-> **Mastro Indaco:** Basta! Mi state facendo colare.
-> *Dal grembiule gli scivola una goccia di pietra blu.*
-> **Mastro Indaco:** Diciassette verdi. Lui non ne ha guardato nemmeno uno.
+> **Madama Cocciniglia:** Basta così. Mi si scuce tutto.
+> *Si sfila dal collo una goccia di pietra blu.*
+> **Madama Cocciniglia:** Lo tenevo in pegno. Vale meno di una manica.
 
-**Risparmiato**
-> **Ludo:** Blu.
-> **Mastro Indaco:** Come, scusi?
-> **Ludo:** Ti chiami Indaco. Fai il blu.
-> **Mastro Indaco:** ...Non ci avevo mai pensato.
+**Risparmiata**
+> **Ludo:** Ho il mantello strappato.
+> **Madama Cocciniglia:** Lo so. Soffro da quando siete entrati.
+> **Ludo:** Quanto viene?
+> **Madama Cocciniglia:** ...Lei paga?
 
-**Cacciato**
-> **Axel:** La ringrazio per il sigillo. La strada è quella, e non passa più di qui.
-> **Mastro Indaco:** Me ne vado. Ma il diciassettesimo era quasi giusto.
-> *Se ne va lasciando impronte verdi fino al canale.*
+**Cacciata**
+> **Axel:** La ringrazio per il sigillo. La strada è quella.
+> **Madama Cocciniglia:** Vado. Ma il conto resta aperto.
 
-**Più tardi, se risparmiato**
-> **Mastro Indaco:** Sto provando il blu. Per ora viene verde.
+**Più tardi, se risparmiata**
+> **Madama Cocciniglia:** Il mantello è pronto. No, non lo tocchi: lo rovina.
 
-**Nel finale, se risparmiato**
-> *Mastro Indaco ha riaperto le Tintorie. Fa solo il blu, e gli viene benissimo.*
+**Più tardi, se risparmiata e con il registro** (nuovo)
+> **Esau:** Nel registro le quaranta tuniche risultano pagate.
+> **Madama Cocciniglia:** Pagate. E dov'era, questo registro?
+> **Esau:** Nel terzo tino. A pochi passi da qui.
+> **Madama Cocciniglia:** ...Mi passi le forbici.
 
-**Nel finale, se cacciato**
-> *Mastro Indaco vende tinte in un porto lontano. Le navi verdi sono opera sua. Affondano per la vergogna.*
+**Nel finale, se risparmiata**
+> *Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.*
+
+**Nel finale, se cacciata**
+> *Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.*
 
 ### Broumotto
 
@@ -331,10 +349,10 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Dopo**
 > **Broumotto:** Alt. Basta così.
 > *Sfila dal mozzo una piccola ruota di pietra.*
-> **Broumotto:** Trent'anni che lo spiego: prima si ascolta l'ordine. Voi lo avete fatto.
+> **Broumotto:** Sono anni che lo spiego: prima si ascolta l'ordine. Voi lo avete fatto.
 
 **Indizio, se il registro non è ancora stato trovato**
-> **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino delle Tintorie. Io non ho detto niente.
+> **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.
 > **Ludo:** Mh.
 
 **Indizio, se il registro c'è già**
@@ -360,12 +378,14 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 ### Suor Gramigna
 
+È Sorella Graele, posseduta dai rovi. Finché i rovi sono vivi parla **Suor Gramigna**, quando si spezzano parla **Graele**.
+
 **Prima**
 > *Suor Gramigna finisce la strofa. Solo dopo si volta.*
-> **Suor Gramigna:** Avete camminato su duecento morti per venire a dirmi che ho torto.
-> **Esau:** Centottantasei. Ho contato le lapidi.
-> **Suor Gramigna:** Centottantasei. Grazie. È importante che qualcuno li conti.
-> **Suor Gramigna:** Rovoscuro deve marcire fino in fondo. Solo allora rifiorisce. Voi siete arrivati troppo presto.
+> **Axel:** Graele! Stai... sei... buonasera.
+> **Suor Gramigna:** Graele dorme. Io sono ciò che le è cresciuto addosso.
+> **Suor Gramigna:** Lei sa cosa non le dici, Axel.
+> **Axel:** Potremmo combattere, per favore?
 
 **Di nuovo, dopo una sconfitta**
 > **Suor Gramigna:** Vi siete rialzati. Anche voi, dunque, avete radici.
@@ -373,37 +393,54 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Inizio battaglia**
 > *I rovi le si stringono addosso e richiudono ogni ferita.*
 
+**In battaglia, i rovi si spezzano la prima volta** (gli eroi a terra non parlano)
+> **Graele:** Axel?
+> **Axel:** Graele, tutto ok?
+> **Ludo:** Tutto ok? Davvero?
+
 **Dopo**
-> **Suor Gramigna:** Le radici si seccano. Ho fatto tutto ciò che voleva.
-> **Axel:** Perdoni la domanda, signora. Bandecus glielo ha mai chiesto?
-> **Suor Gramigna:** ...No. Non mi ha mai rivolto la parola.
-> *Apre la mano. Dentro c'è una radice di pietra, ancora tiepida.*
+> *I rovi cadono. Graele apre gli occhi, e poi la mano: dentro c'è una radice di pietra, ancora tiepida.*
+> **Graele:** Ero venuta a cantare per loro. Duecento morti, e mi sono addormentata.
+> **Esau:** Centottantasei. Ho contato le lapidi.
+> **Graele:** Centottantasei. Grazie. È importante che qualcuno li conti.
+> **Axel:** Graele, devo dirti una cosa. Io ti... ecco, io... ti volevo dire che... hai una foglia tra i capelli.
+> **Graele:** Grazie, Axel.
+> **Ludo:** Rimarrai vergine a vita.
+> **Esau:** Si dice illibato.
+> *A terra un ultimo rovo si muove ancora.*
+
+La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 **Risparmiato**
-> **Sigrid:** Là fuori ci sono morti da rimettere a letto. Qualcuno deve farlo.
-> **Suor Gramigna:** Conosco i loro nomi. Tutti.
-> **Esau:** Allora sei la persona più adatta.
+> **Graele:** Lasciatelo a me. Piantato bene, terrà i morti a letto.
+> **Sigrid:** E se ci riprova?
+> **Graele:** Adesso so potare.
 
 **Cacciato**
-> **Suor Gramigna:** Andrò dove nessuno ha ancora pregato. Qualcosa fiorirà.
-> *Se ne va senza voltarsi. Il canto si sente ancora per un pezzo.*
+> **Axel:** Con permesso.
+> *Il rovo brucia in un istante. Axel continua ancora per un po'.*
+> **Graele:** Axel. È cenere.
+> **Axel:** Volevo essere accurato.
 
-**Più tardi, se risparmiato**
-> **Suor Gramigna:** Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.
+**Più tardi, in entrambi i casi** (Graele resta nella cripta)
+> **Graele:** Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.
+> **Graele:** Anch'io, Axel.
+> **Axel:** Una dote ammirevole. Buonasera.
 
 **Nel finale, se risparmiato**
-> *Suor Gramigna cura il cimitero. I morti restano sdraiati: nessuno osa contraddirla.*
+> *I rovi tengono i morti a letto e Graele li pota ogni mattina. Axel passa spesso a controllare. I rovi, dice.*
 
 **Nel finale, se cacciato**
-> *Di Suor Gramigna non si sa più nulla. In una valle a nord, però, d'inverno fioriscono i rovi.*
+> *Graele veglia i morti senza bisogno di rovi. Axel le regge la lanterna. Prima o poi dirà qualcosa.*
 
 ## Registro delle offerte
 
-**Da approvare.** Nel terzo tino delle Tintorie.
+**Da approvare.** Nel terzo tino della Filanda.
 
 > *Il terzo tino è meno profondo degli altri. Sul fondo c'è un pacco di tela cerata, legato con molta cura.*
 > *Ottieni: Registro delle offerte.*
 > **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
+> **Esau:** «Tuniche, quaranta: pagate.» In verde.
 > **Ludo:** C'è molto verde.
 
 ## Bandecus
@@ -569,7 +606,7 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 > *Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.*
 > *Sul calendario di Nonna Ortica c'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».*
 
-> **Axel:** «Una promessa è una promessa. Porterò io i biscotti.»
+> **Axel:** «Una promessa è una promessa. Porterò io i biscotti. Graele si è offerta di aiutarmi. Ho risposto "buonasera".»
 > **Esau:** «Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla torre.»
 > **Sigrid:** «Lo abbiamo convinto a parole. Non raccontatelo in giro.»
 > **Ludo:** «Parlate voi.»

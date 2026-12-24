@@ -5,7 +5,7 @@ import type { CultistId } from '../data/cultists';
 import type { HeroId } from '../data/heroes';
 import { addTexture, INK, Pix, type Ramp } from './pixels';
 
-export type WalkerId = HeroId | CultistId | BossId | 'ortica';
+export type WalkerId = HeroId | CultistId | BossId | 'ortica' | 'graele';
 type View = 'front' | 'side' | 'back';
 /**
  * Testa disegnata a caratteri, 14 colonne per riga (la tela ne ha 16, col contorno).
@@ -190,6 +190,14 @@ const LOOKS: Record<WalkerId, Look> = {
       p.rect(STICK, x, y - 8, 1, 20);
       p.line(STEEL[0], [[at(0), y - 8], [at(9), y - 8], [at(11), y - 7]]).line(STEEL[1], [[at(1), y - 9], [at(9), y - 9], [at(11), y - 8], [at(12), y - 7], [at(12), y - 5]]);
     },
+  },
+  // Suor Gramigna senza rovi né falce.
+  graele: {
+    skin: PALE, hair: ['#2b3a5c', '#456088', '#7391b5'], outfit: ['#2b3a5c', '#456088', '#7391b5'], trim: '#d9a441', robe: true,
+    front: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hwwwwwwwwH..', '..hwSSSSSSwH..', '..hwsesseswH..', '..hwsesseswH..', '..hwssmmsSwH..', '..hhwssSSwHH..', '..hh.wwww.HH..', '.hhh......HHH.', '.hh........HH.'],
+    side: ['..............', '..............', '.....hhhhh....', '....hiihhhH...', '...hihhhhhhH..', '...wwwwhhhhH..', '...SSSwwhhhH..', '...seswwhhHH..', '..ssesswhhHHH.', '...mssSwhhHHH.', '....sSwwhhhHH.', '.....wwhhhhHH.', '........hhhHH.', '........hhHHH.'],
+    back: ['..............', '..............', '....hhhhhh....', '...hiihhhhH...', '..hiihhhhhhH..', '..hihhhhhhHH..', '..hihhhhhhHH..', '..hihhhihhHH..', '..hhhhhihhHH..', '..hhhhhihhHH..', '..hihhhhhhHH..', '..hihhhhhHHH..', '.hhihhhhhHHHH.', '.hhhhhhhhHHHH.'],
+    gear: () => {},
   },
 };
 

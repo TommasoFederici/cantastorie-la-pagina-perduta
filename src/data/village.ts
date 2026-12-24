@@ -85,12 +85,12 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
     after: [['Balestriere', 'Se il pozzo scappa, la colpa è vostra.']] },
   { id: 'porta-zelota', foe: 'zelota', cell: { x: 49, y: 15 }, facing: 'left', level: 4,
     before: [['Zelota', 'NESSUNO APRE LA PORTA SENZA I SIGILLI! Nemmeno noi. Ci abbiamo provato.']],
-    after: [['Zelota', 'comunque i sigilli li hanno i capi. non vi ho detto niente.']] },
+    after: [['Zelota', 'comunque i sigilli li hanno i capi. Io non vi ho detto niente.']] },
   { id: 'tintorie-avvelenatrice', foe: 'avvelenatrice', cell: { x: 78, y: 24 }, facing: 'left', level: 5,
-    before: [['Avvelenatrice', 'Questa fiala è veleno, questa è tinta verde. Le ho riconosciute quasi sempre.']],
+    before: [['Avvelenatrice', 'Questa fiala è veleno, questa è tinta verde. Le riconosco... quasi sempre.']],
     after: [['Avvelenatrice', 'Ecco perché il bucato moriva.']] },
   { id: 'tintorie-balestriere', foe: 'balestriere', cell: { x: 73, y: 15 }, facing: 'down', level: 5,
-    before: [['Balestriere', 'Madama Cocciniglia mi ha tinto anche i dardi. Adesso non li trovo più nell\'erba.']],
+    before: [['Balestriere', 'Ho deciso di tingere i dardi per dargli un tocco personale. Adesso non li trovo più nell\'erba.']],
     after: [['Balestriere', 'Se ne vedete uno verde, è mio.']] },
   { id: 'tintorie-zelota', foe: 'zelota', cell: { x: 75, y: 11 }, facing: 'left', level: 6,
     before: [['Zelota', 'IL BASTONE NEL CAPANNONE NON È IMPORTANTE! NON GUARDATELO!']],
@@ -117,8 +117,8 @@ export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
       ['Esau', 'La brace in cima non si è mai spenta. È un buon bastone.']] },
   esau: { cell: { x: 78, y: 38 }, before: [],
     found: [['Esau', "È lui. Ventidue denti, una crepa sopra l'occhio sinistro, nessun danno nuovo."], ['Axel', 'Ne sono lieto. Vuoi un momento?'],
-      ['Esau', 'No. Vorrei raccontarvi le sue maledizioni. Sono quattordici.'], ['Sigrid', 'Quanto ci vuole?'], ['Esau', 'Undici minuti.'],
-      ['Sigrid', 'Allora comincia. Camminiamo e ascoltiamo.'], ['Esau', 'Bene. La prima riguarda un notaio.']] },
+      ['Esau', 'No. Vorrei raccontarvi le sue maledizioni. Sono quattordici.'], ['Sigrid', 'Quanto ci vuole?'], ['Esau', 'Undici minuti e trentatré secondi.'],
+      ['Sigrid', 'Allora stai zitto.'], ['Ludo', 'Grazie Sigrid.']] },
   sigrid: { cell: { x: 28, y: 4 }, guardian: { foe: 'becchino', level: 7 },
     before: [['Becchino Smemorato', "Questa spada è morta. L'ho sepolta io. Oppure era un ombrello."]],
     found: [['Sigrid', 'Eccoti.'], ['Axel', 'Ti era mancata?'], ['Sigrid', 'Io ero mancata a lei.'],
@@ -134,8 +134,8 @@ export const LOOT: Readonly<Record<string, Loot>> = {
   '63,33': { coins: 15, text: 'Monete cucite in un cuscino. Dormivano scomodi, ma ricchi.' },
   '24,39': { items: { infuso: 2 }, text: 'Due infusi tra le mele marce. Hanno un retrogusto di mela marcia.' },
   '4,25': { coins: 18, text: 'Un salvadanaio a forma di drago. Romperlo dà una certa soddisfazione.' },
-  '75,6': { items: { infuso: 1, miele: 1 }, text: 'La merenda dei tintori. Non è verde: quindi è avanzata.' },
-  '92,15': { coins: 24, text: 'Le paghe dei tintori, mai ritirate. Una busta dice «scusate».' },
+  '75,6': { items: { infuso: 1, miele: 1 }, text: 'La merenda dei filatori. Non è verde: quindi è avanzata.' },
+  '92,15': { coins: 24, text: 'Le paghe dei filatori, mai ritirate. Una busta dice «scusate».' },
   '88,28': { items: { miele: 2 }, text: 'Qualcuno ha nascosto del miele nell\'erba alta e poi ha avuto troppa paura di tornare.' },
   '83,37': { coins: 30, items: { miele: 1 }, text: 'Offerte per Bandecus, voce «varie». Nessuno se ne accorgerà. Succede spesso.' },
   '34,2': { items: { infuso: 2, miele: 1 }, text: 'Le provviste di un giardiniere. Il biglietto dice «torno appena la pianta mi lascia».' },
@@ -147,7 +147,7 @@ export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
   '46,44': 'PIAZZA DEL POZZO. Pericolo: tre spaventi su dieci. Il mercato del giovedì è sospeso, come il giovedì.',
   '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Goccia, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
   '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
-  '66,27': 'TINTORIE. Pericolo: cinque macchie su dieci. I capi lasciati oltre trenta giorni si sono alzati e sono usciti.',
+  '66,27': 'FILANDA. Pericolo: cinque macchie su dieci. I capi lasciati oltre trenta giorni si sono alzati e sono usciti.',
   '79,31': 'MULINO SOMMERSO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. Il nuoto non era previsto.',
   '82,46': 'PONTILE. Correre è vietato, scivolare è gratis.',
   '82,13': 'TINO 1: verde. TINO 2: verde. TINO 3: verde, ma con rammarico.',
@@ -166,9 +166,19 @@ export const EPITAPHS: readonly string[] = [
 export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   axel: [['Axel', 'Buonasera. Vorremmo entrare.'], ['', 'La porta non risponde.'], ['Axel', 'Valeva la pena chiedere.']],
   esau: [['Esau', 'Tre incavi, larghi nove centimetri. Le forme sono una goccia, una ruota e una radice.'], ['Esau', 'Quindi servono i tre sigilli, tutti. Con due non si apre.']],
-  sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
+  sigrid: [['Sigrid', 'Spostatevi, la butto giù. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
   ludo: [['Ludo', 'Niente serratura.'], ['Ludo', 'Peccato.']],
 };
+
+/** Il biglietto di Graele al pozzo: lo si legge una volta sola, avvicinandosi. */
+export const WELL: Cell = { x: 47, y: 29 };
+export const WELL_NOTE: readonly Line[] = [
+  ['', 'Al pozzo è appeso un biglietto: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».'],
+  ['Esau', 'L\'inchiostro è sbiadito. La cena era settimane fa.'],
+  ['Axel', 'Dovremmo cercarla. Per puro interesse generale.'],
+  ['Ludo', 'Generale.'],
+  ['Axel', 'Generale, Ludo.'],
+];
 
 /** Dopo le battute dell'eroe, senza sigilli: la cupola magica che chiude la torre non si vede. */
 export const DOME_HINT: Line = ['', 'Oltre la porta, un corvo vola verso la torre e si ferma a mezz\'aria, contro niente. Ci riprova. Niente è molto solido.'];
@@ -185,5 +195,5 @@ export const GATE_OPENING: Record<HeroId, readonly Line[]> = {
   axel: [['Axel', 'Buonasera. Siamo di nuovo noi.'], ['', 'Questa volta la porta risponde.']],
   esau: [['Esau', 'Goccia, ruota, radice. Tre su tre.'], ['Esau', 'Adesso si apre. Farà rumore: vi avviso.']],
   sigrid: [['Sigrid', 'Spostatevi. Ci penso io.'], ['', 'La porta si apre un istante prima che la tocchi. Sigrid ne prende il merito.']],
-  ludo: [['Ludo', 'Tre chiavi.'], ['Ludo', 'Così sì.']],
+  ludo: [['Ludo', 'Tre chiavi, stavolta i miei arnesi non servivano.'], ['Ludo', 'Così sì.']],
 };
