@@ -4,11 +4,17 @@ installSkin();
 const box = document.querySelector<HTMLElement>('#dialog')!;
 const title = document.querySelector<HTMLElement>('#dialog-title')!;
 const text = document.querySelector<HTMLElement>('#dialog-text')!;
+const detail = document.querySelector<HTMLElement>('#dialog-note')!;
 
-export function showDialog(heading: string, body: string): void {
+/** `note`: una riga a parte sotto il testo, «Nome: descrizione», con il nome in rosso. */
+export function showDialog(heading: string, body: string, note = ''): void {
   title.textContent = heading;
   title.hidden = !heading;
   text.textContent = body;
+  const name = document.createElement('b');
+  name.textContent = note.slice(0, note.indexOf(':') + 1);
+  detail.replaceChildren(name, note.slice(name.textContent.length));
+  detail.hidden = !note;
   box.hidden = false;
 }
 export function hideDialog(): void { box.hidden = true; }

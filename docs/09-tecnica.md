@@ -41,7 +41,7 @@ src/
   input/     tastiera e tocco tradotti nelle stesse azioni
   art/       sprite, terreno e oggetti disegnati da codice
     bossArt.ts   capi e Bandecus
-    uiArt.ts     pergamene, assi, ceralacca, dado, barre, candela, emblemi
+    uiArt.ts     pergamene, assi, ceralacca, dado, barre, emblemi
     backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
   fx/        animazioni delle mosse, un file per eroe più i nemici; entrance.ts è il sipario di ingresso in battaglia
     stage.ts     ciò che una mossa può fare in scena: disegni, movimenti, attese

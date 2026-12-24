@@ -183,17 +183,6 @@ const SYMBOLS: Record<SymbolKind, readonly [rows: readonly string[], colors: Rec
 export const SYMBOL_KINDS = Object.keys(SYMBOLS) as SymbolKind[];
 export const symbol = (kind: SymbolKind): Pix => place(sketch(...SYMBOLS[kind]), 13, 13, 1, 1).outline();
 
-/** Candela accesa accanto all'eroe scelto: 16 × 32. `tick` fa tremare la fiamma. */
-export function candle(tick: number): Pix {
-  const p = new Pix(16, 32);
-  // Bugia di ferro, con il manico.
-  p.rect(IRON[1], 1, 28, 13, 2).rect(IRON[2], 1, 28, 12, 1).rect(IRON[1], 4, 30, 7, 1).rect(IRON[0], 4, 27, 8, 1).rect(IRON[1], 13, 26, 2, 1).dot(IRON[1], 14, 27);
-  p.rect('#ece0c4', 5, 9, 6, 18).rect('#b8a584', 10, 9, 1, 18).rect('#fffaf0', 6, 10, 1, 16).rect('#ece0c4', 4, 10, 1, 2).dot('#fffaf0', 4, 11).dot('#b8a584', 11, 10);
-  p.dot(INK, 7, 8).dot(INK, 7, 7);
-  const sway = [0, 0, 1, 0, -1, 0][tick % 6]!;
-  p.rect('#e0702f', 6, 4, 4, 3).rect('#e0702f', 7, 2, 2, 2).dot('#e0702f', 7 + (sway > 0 ? 1 : 0), 1).rect('#f2a541', 7, 4, 2, 3).dot('#f2a541', 7 + (sway < 0 ? 0 : 1), 3).rect('#fff3bf', 7, 6, 2, 1);
-  return p.outline();
-}
 
 export type DieLook = 'spin' | 'tumble' | 'hit' | 'crit' | 'miss' | 'fumble';
 // Dalla faccia più in ombra a quella verso la luce.
