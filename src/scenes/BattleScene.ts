@@ -81,9 +81,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    controls.take('menu');
     this.spin?.();
     this.menu.update();
+    controls.take('menu');
     this.auras.hero.update(delta);
     this.auras.enemy.update(delta);
     if (this.pause) {

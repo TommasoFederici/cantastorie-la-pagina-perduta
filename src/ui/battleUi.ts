@@ -158,7 +158,7 @@ export class BattleHud extends Die {
   private readonly enemy: ReturnType<typeof card>;
   private readonly spare = el('span', 'spare');
   private readonly dice = el('div', 'dice');
-  /** Il conto del danno, sotto i suoi dadi. */
+  /** Il conto del danno, accanto ai suoi dadi. */
   private readonly tally = el('div', 'sum');
   private readonly cast = el('div', 'cast');
   private readonly timer: number;
@@ -326,8 +326,10 @@ export class ChoiceMenu {
       const next = this.index + { left: -1, right: 1, up: -2, down: 2 }[direction];
       if (next >= 0 && next < this.options.length) { this.index = next; this.refresh(); }
     }
+    // Dentro un menu anche Esc, e il pulsante Menu del telefono, tornano indietro.
+    const cancel = controls.take('cancel'); const escape = controls.take('menu');
     if (controls.take('confirm')) this.confirm();
-    else if (controls.take('cancel') && this.canCancel) this.close(undefined);
+    else if ((cancel || escape) && this.canCancel) this.close(undefined);
   }
   destroy(): void { this.finish = undefined; menu.hidden = true; menu.replaceChildren(); }
 

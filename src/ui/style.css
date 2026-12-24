@@ -89,20 +89,21 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   display: grid; place-items: center; padding-top: calc(var(--u) * 2); background: 0 0 / 100% 100%; color: var(--ink); font: 400 calc(var(--u) * 16) / 1 var(--show);
 }
 .d20.off { visibility: hidden; } .d20.fumble { color: var(--bone); }
-/* In battaglia i dadi stanno ai piedi di chi attacca, centrati su di lui (64 pixel dal bordo). Il d20 con il suo conto sotto; poi, con il totale, sale alle sue spalle, sopra i compagni, e lascia il posto ai dadi danno. */
+/* In battaglia i dadi stanno ai piedi di chi attacca, centrati su di lui (64 pixel dal bordo). Il conto sta di fianco, verso il centro: sotto lo coprirebbe la pergamena del testo. Poi il d20, con il totale, sale alle sue spalle, sopra i compagni, e lascia il posto ai dadi danno. */
 .cast { position: absolute; top: calc(var(--u) * 113); left: 0; width: 100%; }
-.throw { position: absolute; width: calc(var(--u) * 120); display: flex; flex-direction: column; align-items: center; } .throw.harm { top: calc(var(--u) * 9); }
+.throw { position: absolute; width: calc(var(--u) * 120); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } .throw > * { grid-area: 1 / 2 / 2 / 3; }
 .cast.hero .throw { left: calc(var(--u) * 4); --in: 1; } .cast.enemy .throw { right: calc(var(--u) * 4); --in: -1; }
 .cast .d20 { position: static; flex: none; width: calc(var(--u) * 36); height: calc(var(--u) * 36); margin: 0; padding-top: var(--u); font-size: max(var(--t) * 16, round(down, var(--u) * 14, var(--t) * 16)); }
 .cast .d20.total { width: calc(var(--u) * 28); height: calc(var(--u) * 28); font-size: calc(var(--t) * 16); transform: translate(calc(var(--u) * -42 * var(--in)), calc(var(--u) * -60)); transition: transform .3s ease-out; }
 .cast .d20.off, .dice:empty, .spare:empty { display: none; }
-.cast .sum { position: static; transform: none; margin-top: calc(var(--u) * -3); animation: tally .1s .3s both; }
-.cast .sum.gone { transform: translateY(calc(var(--u) * -20)) scale(.2); opacity: 0; animation: none; transition: transform .28s ease-in, opacity .1s .18s; } .harm .sum { margin-top: 0; }
+.cast .sum { position: static; transform: none; margin: 0 var(--u); animation: tally .1s .3s both; }
+.cast .sum.gone { transform: translateX(calc(var(--u) * -34 * var(--in))) scale(.2); opacity: 0; animation: none; transition: transform .28s ease-in, opacity .1s .18s; }
+.cast.hero .sum { grid-column: 3 / 4; justify-self: start; } .cast.enemy .sum { grid-column: 1 / 2; justify-self: end; }
 @keyframes tally { from { opacity: 0; } }
 .dice { max-width: calc(var(--u) * 72); height: calc(var(--u) * 24); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; }
 .dice span, .spare { width: calc(var(--u) * 18); height: calc(var(--u) * 18); display: grid; place-items: center; background: 0 0 / 100% 100%; color: var(--ink); font: 400 calc(var(--t) * 16) / 1 var(--show); }
 .dice.tiny span { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
-.spare { position: absolute; top: calc(var(--u) * 9); left: calc(var(--u) * 24); background-image: var(--art-die-small-miss); opacity: .85; }
+.spare { position: absolute; top: calc(var(--u) * 9); right: 100%; background-image: var(--art-die-small-miss); opacity: .85; } .cast.enemy .spare { right: auto; left: 100%; }
 .roomy .dice span, .roomy .spare { font-size: 16px; }
 .pop {
   position: absolute; top: calc(var(--u) * 46); transform: translateX(-50%); color: var(--bone); font: 400 calc(var(--u) * 16) / 1 var(--show); animation: pop .9s steps(9) both;
@@ -166,8 +167,9 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   #pad { --key: 44px; grid-column: 1; grid-row: 1; margin: 6px; }
   #buttons { --seal: 60px; grid-column: 3; grid-row: 1; margin: 6px; gap: 8px; }
 }
-/* Poco spazio in altezza: "Indietro" sale accanto alle scelte. */
+/* Poco spazio in altezza: "Indietro" sale accanto alle scelte e i dadi si alzano, perché la pergamena copre più campo. */
 @media (max-height: 480px) {
+  .cast { top: calc(var(--u) * 103); }
   #menu .grid { grid-column: 1; }
   #menu button.back { grid-area: 1 / 2; height: 100%; max-height: 60px; margin-left: calc(var(--t) * 2); }
   #menu .detail { grid-column: 1 / -1; }

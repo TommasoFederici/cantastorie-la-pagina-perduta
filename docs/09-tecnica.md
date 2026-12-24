@@ -108,7 +108,7 @@ Il movimento è a caselle. Si conserva la lista delle ultime posizioni dell'eroe
 | Muoversi | Frecce o WASD | Croce direzionale |
 | Conferma, interagisci | Z o Invio | A |
 | Annulla, corri | X o Shift | B |
-| Menu | Esc | Pulsante menu |
+| Menu; dentro un menu, torna indietro | Esc | Pulsante menu |
 
 Su telefono si gioca in orizzontale o in verticale; in verticale i controlli stanno sotto lo schermo di gioco.
 

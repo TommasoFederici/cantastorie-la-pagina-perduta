@@ -19,7 +19,7 @@ npm run dev
 
 `npm test` esegue i test, `npm run build` crea il sito statico in `dist/`.
 
-Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo. Su telefono compaiono i controlli a schermo.
+Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu. Su telefono compaiono i controlli a schermo.
 
 Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
 

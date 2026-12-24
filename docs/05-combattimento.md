@@ -63,9 +63,9 @@ Furia e Pelle Dura riducono tutti i danni, anche veleno, fiamme e Soffio. Si app
 
 1. **Annuncio:** chi usa la mossa fa un passo avanti.
 2. **Lancio:** il d20 rotola ai suoi piedi, a sinistra per l'eroe e a destra per il nemico.
-3. **Conto:** il d20 resta fermo. Sotto compare "15 + 7 = 22", poi l'esito.
-4. **Totale:** se colpisce, il conto sale nel dado, che ora porta il 22, si rimpicciolisce e sale alle spalle di chi attacca.
-5. **Dadi danno:** rotolano dove prima c'era il d20, con il loro conto sotto.
+3. **Conto:** il d20 resta fermo. Accanto, verso il centro del campo, compare "15 + 7 = 22", poi l'esito.
+4. **Totale:** se colpisce, il conto entra nel dado, che ora porta il 22, si rimpicciolisce e sale alle spalle di chi attacca.
+5. **Dadi danno:** rotolano dove prima c'era il d20, con il loro conto accanto. Sotto i dadi non si scrive nulla: lì arriva la pergamena del testo.
 6. **Mossa:** la sua animazione, che finisce nel momento del contatto. Se manca, il bersaglio si scansa.
 7. **Impatto:** lampo e contraccolpo sul bersaglio, "−22" sopra di lui e barra dei PF che cala, tutto insieme. Se la mossa afferra (Mano dall'Altrove, Morsa di Radici, Abbraccio di Rovi) il bersaglio non arretra: trema nella presa. Sul critico il numero è dorato e lo schermo trema. A zero PF cade.
 
