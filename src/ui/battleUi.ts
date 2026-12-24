@@ -11,7 +11,7 @@ const hud = document.querySelector<HTMLElement>('#hud')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
 const EFFECT_LABEL: Record<EffectKind, string> = {
   avvelenato: 'Avvelenato', inFiamme: 'In fiamme', spaventato: 'Spaventato', avvinghiato: 'Avvinghiato', nascosto: 'Nascosto',
-  furia: 'Furia', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato',
+  furia: 'Furia', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato', guardia: 'In guardia', pozione: 'Pozione rara',
 };
 
 const ESSENCE_LABEL: Record<Essence, string> = {
@@ -60,14 +60,16 @@ function card(side: 'hero' | 'enemy') {
   const status = el('div', 'status');
   box.append(name, life, effort);
   root.append(box, status);
-  let left = 1; let shown: number | undefined;
+  let left = 1; let shown: number | undefined; let who = '';
   const draw = () => paint(level, lifeBar(shown ?? left));
   return {
     root,
     /** `passive`: la passiva che ha appena fatto effetto. */
     update(f: FighterView | EnemyView, passive?: Passive) {
       left = Math.max(0, f.hp / f.maxHp);
-      if (shown === undefined || calm.matches) shown = left;
+      // In gruppo la scheda passa da un combattente all'altro: la barra non deve scorrere da uno all'altro.
+      if (shown === undefined || calm.matches || who !== f.id + f.name) shown = left;
+      who = f.id + f.name;
       draw();
       // I nomi lunghi rinunciano alle parentesi, o il livello esce dal riquadro.
       name.textContent = f.name.length > 16 ? `${f.name} lv.\u00a0${f.level}` : `${f.name} (lv.\u00a0${f.level})`;
@@ -160,6 +162,8 @@ export class BattleHud extends Die {
   private readonly tally = el('div', 'sum');
   private readonly cast = el('div', 'cast');
   private readonly timer: number;
+  private readonly line = el('ol', 'order');
+  private lined = '';
 
   constructor() {
     const hero = card('hero'); const enemy = card('enemy');
@@ -168,7 +172,8 @@ export class BattleHud extends Die {
     hit.append(this.spare, this.die, this.sum);
     harm.append(this.dice, this.tally);
     this.cast.append(hit, harm);
-    hud.append(this.cast);
+    hud.append(this.cast, this.line);
+    this.line.setAttribute('aria-label', 'Ordine dei turni');
     this.hero = hero;
     this.enemy = enemy;
     this.timer = window.setInterval(() => { hero.ease(); enemy.ease(); }, 80);
@@ -178,6 +183,25 @@ export class BattleHud extends Die {
 
   /** Le schede sbiadiscono quando una mossa riempie la scena. */
   aside(on: boolean): void { for (const { root } of [this.hero, this.enemy]) root.classList.toggle('aside', on); }
+
+  /** Chi agisce adesso, per primo, e chi viene dopo. */
+  order(faces: readonly Face[]): void {
+    const key = faces.map(({ name, side, next }) => `${name}${side}${next}`).join();
+    if (key === this.lined) return;
+    this.lined = key;
+    this.line.replaceChildren(...faces.map(({ name, side, next, art, x, y }) => {
+      const node = el('li', `${side}${next ? ' next' : ''}`);
+      node.setAttribute('aria-label', name);
+      const canvas = bar('');
+      canvas.width = canvas.height = FACE;
+      canvas.getContext('2d')!.drawImage(art, x, y, FACE, FACE, 0, 0, FACE, FACE);
+      node.append(canvas);
+      return node;
+    }));
+  }
+
+  /** Durante un duello, tra le schede, c'è posto solo per i primi tre. */
+  brief(on: boolean): void { this.line.classList.toggle('brief', on); }
 
   /** Mette i dadi ai piedi di chi attacca. */
   castFrom(side: Side): void { this.cast.className = `cast ${side}`; }
@@ -212,10 +236,11 @@ export class BattleHud extends Die {
     const plain = `${total(rolls)} ${signed(power)}`;
     this.tally.textContent = `${factor === 1 ? plain : `(${plain}) × ${factor.toLocaleString('it-IT', { maximumFractionDigits: 2 })}`} = ${amount}`;
   }
-  /** Il danno sale sopra chi è colpito. `x` in pixel del gioco. */
-  pop(amount: number, x: number, crit: boolean): void {
+  /** Il danno sale sopra chi è colpito. `x` in pixel del gioco, `drop` quanto è più in basso del duello. */
+  pop(amount: number, x: number, crit: boolean, drop = 0): void {
     const node = el('div', `pop${crit ? ' crit' : ''}`, `−${amount}`);
     node.style.left = `calc(var(--u) * ${x})`;
+    if (drop) node.style.top = `calc(var(--u) * ${46 + drop})`;
     node.addEventListener('animationend', () => node.remove());
     hud.append(node);
   }
@@ -235,10 +260,14 @@ export class BattleHud extends Die {
   }
 }
 
+/** Un ritratto nell'ordine dei turni: `x` e `y` dicono dov'è il viso nel disegno. `next`: agisce nel giro dopo. */
+export interface Face { name: string; side: Side; next: boolean; art: CanvasImageSource; x: number; y: number }
+const FACE = 20;
+
 export interface Option<T> {
   label: string; detail: string; value: T; disabled?: string | undefined;
   /** Riga sotto al nome di una mossa: essenza, dadi e costo, e se conviene contro questo nemico. */
-  tag?: { essence: Essence; text: string; edge: 'forte' | 'debole' | undefined };
+  tag?: { essence?: Essence | undefined; text: string; edge: 'forte' | 'debole' | undefined };
 }
 
 /** Menu a due colonne: frecce e A/B, oppure tocco diretto. */
@@ -246,14 +275,17 @@ export class ChoiceMenu {
   private finish: ((index: number | undefined) => void) | undefined;
   private options: Option<unknown>[] = [];
   private canCancel = false;
+  private look: ((value: unknown) => void) | undefined;
   private index = 0;
   private details: HTMLElement[] = [];
   private buttons: HTMLElement[] = [];
 
-  ask<T>(options: Option<T>[], canCancel: boolean): Promise<T | undefined> {
+  /** `look`: chiamata a ogni scelta evidenziata. `start`: da quale si parte. */
+  ask<T>(options: Option<T>[], canCancel: boolean, look?: (value: T) => void, start = 0): Promise<T | undefined> {
+    this.look = look as ((value: unknown) => void) | undefined;
     this.options = options;
     this.canCancel = canCancel;
-    this.index = Math.max(0, options.findIndex((option) => !option.disabled));
+    this.index = options[start] && !options[start].disabled ? start : Math.max(0, options.findIndex((option) => !option.disabled));
     // Le descrizioni stanno tutte nello stesso posto, una sola visibile: così il menu non cambia altezza e i tasti non scappano.
     this.details = options.map((option) => el('span', '', option.disabled ? `${option.disabled} ${option.detail}` : option.detail));
     const detail = el('p', 'detail');
@@ -263,7 +295,7 @@ export class ChoiceMenu {
       if (option.tag) {
         const { essence, text, edge } = option.tag;
         const line = el('small', '');
-        line.append(mark(`essence-${essence}`, text), ...(edge ? [el('em', edge, edge === 'forte' ? 'Forte' : 'Debole')] : []));
+        line.append(essence ? mark(`essence-${essence}`, text) : el('span', '', text), ...(edge ? [el('em', edge, edge === 'forte' ? 'Forte' : 'Debole')] : []));
         button.append(line);
       }
       button.tabIndex = -1;
@@ -302,6 +334,7 @@ export class ChoiceMenu {
   private refresh(): void {
     this.buttons.forEach((button, i) => button.classList.toggle('on', i === this.index));
     this.details.forEach((detail, i) => detail.classList.toggle('on', i === this.index));
+    this.look?.(this.options[this.index]!.value);
   }
   private confirm(): void { if (!this.options[this.index]!.disabled) this.close(this.index); }
   private close(chosen: number | undefined): void {

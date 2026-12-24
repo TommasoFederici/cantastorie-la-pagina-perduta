@@ -239,7 +239,7 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 | Capo | Arma | Essenza | Meccanica |
 |---|---|---|---|
 | Madama Cocciniglia | Forbici da sarta | Miasma, poi cambia | Ogni 3 turni cambia abito, e con l'abito l'essenza |
-| Broumotto | Bastone di comando e sedia da carica | Ossa | Tre ordini gridati in anticipo: Scudo, Carica, Riposo |
+| Broumotto | Bastone di comando e sedia da carica | Ossa | Tre ordini gridati in anticipo: Guardia, Carica, Riposo |
 | Suor Gramigna | Falce e rovi | Rovo | Si cura a fine turno finché il fuoco o un critico non spezzano i rovi. Sotto metà PF rifioriscono una volta |
 
 | Capo | Livello | PF | Mira | Potere | Difesa | Velocità | Dado |
@@ -255,7 +255,7 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 | | 10 | 216 | +6 | 5 | 13 | 4 | 3d8 |
 
 - **Madama Cocciniglia** segue sempre lo stesso ciclo: tunica della Congrega (Miasma), abito di rose (Rovo), corsetto d'osso (Ossa), poi da capo. Cambiano sia la difesa sia i suoi attacchi. Il riquadro dice quale essenza arriva e tra quanti turni.
-- **Broumotto** ripete sempre tre ordini, uno per turno, e grida il prossimo a fine turno. **Scudo:** due novizi gli portano la porta del mulino ed escono, Difesa +4, attacca con il Bastone di Comando. **Carica:** danni doppi. **Riposo:** non attacca e ha Difesa -2. Se è bloccato durante la Carica, la perde.
+- **Broumotto** ripete sempre tre ordini, uno per turno, e grida il prossimo a fine turno. **Guardia:** si mette il bastone davanti, Difesa +4, attacca con il Bastone di Comando. **Carica:** danni doppi. **Riposo:** fuma la pipa, non attacca e ha Difesa -2. Se è bloccato durante la Carica, la perde.
 - **Suor Gramigna** recupera 4, 5 o 6 PF a turno. Il fuoco di Axel o un critico spezzano i rovi. **Rifiorisce:** una volta per battaglia, sotto metà PF e con i rovi spezzati, canta invece di attaccare e i rovi ricrescono. La seconda volta che si spezzano è definitiva. A volte usa Abbraccio di Rovi, 1d6, che avvinghia.
 
 ## Bandecus

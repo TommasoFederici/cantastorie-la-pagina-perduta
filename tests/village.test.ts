@@ -3,7 +3,7 @@ import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from
 import { createRng } from '../src/core/rng';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import type { FoeId } from '../src/data/creatures';
-import { DRAGON, GATE, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
+import { DRAGON, GATE, GATEWAY, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
 import { plain, winRate } from './simulator';
@@ -16,12 +16,13 @@ const relics = Object.entries(RELIC_SPOTS);
 const doors = BOSS_IDS.map((id) => BOSSES[id].door);
 const inTower = (cell: Cell) => zoneAt(cell)?.id === 'torre';
 
-/** Il mondo con prologo finito: tronchi e cantina aperti, rovi chiusi. A richiesta, anche le stanze dei capi e la Porta di Pietra. */
-function openWorld({ bosses = false, gate = false } = {}): Grid {
+/** Il mondo con prologo finito: tronchi e cantina aperti, rovi chiusi. A richiesta, anche le stanze dei capi e la Porta di Pietra; oppure con le case chiuse. */
+function openWorld({ bosses = false, gate = false, houses = true } = {}): Grid {
   const grid = new Grid(WORLD_MAP);
   for (const { xs, y } of BARRIERS) for (const x of xs) grid.set({ x, y }, 'path');
   grid.set(CELLAR_DOOR, 'floor');
   if (bosses) for (const door of doors) grid.set(door, 'floor');
+  if (houses) for (const { door } of HOUSES) grid.set(door, 'floor');
   if (gate) for (const cell of GATEWAY) grid.set(cell, 'path');
   return grid;
 }
@@ -61,7 +62,7 @@ describe('villaggio', () => {
     for (const { id } of ZONES) expect(visited.has(id), id).toBe(id !== 'torre');
   });
   it('si raggiungono oggetti personali, casse, cartelli, porte dei capi e Nonna Ortica', () => {
-    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, LEDGER_VAT, ...doors, ...[LOOT, SIGNS].flatMap((table) => Object.keys(table).map(cellOf)).filter((cell) => !inTower(cell))];
+    const goals = [...relics.map(([, spot]) => spot.cell), ORTICA, LEDGER_VAT, ...doors, ...cellsOf('fire', true).map(cellOf).filter((cell) => !inTower(cell)), ...[LOOT, RUNES, SHELVES, SIGNS].flatMap((table) => Object.keys(table).map(cellOf)).filter((cell) => !inTower(cell))];
     for (const goal of goals) expect(near(seen, goal), key(goal)).toBe(true);
     expect(seen.has(key(ORTICA_DOOR))).toBe(true);
   });
@@ -136,8 +137,28 @@ describe('villaggio', () => {
   it('cartelli, casse e porte dei capi coincidono con la mappa', () => {
     const grid = new Grid(WORLD_MAP);
     expect(Object.keys(SIGNS).sort()).toEqual(cellsOf('sign'));
-    expect(doors.map(key).sort()).toEqual(cellsOf('lockedDoor', true));
+    expect([...doors, ...HOUSES.map(({ door }) => door)].map(key).sort()).toEqual(cellsOf('lockedDoor', true));
+    expect(Object.keys(RUNES).sort()).toEqual(cellsOf('rune'));
+    expect(cellsOf('fire', true)).toHaveLength(4);
+    for (const k of Object.keys(SHELVES)) expect(grid.at(cellOf(k)), k).toBe('shelf');
     for (const k of Object.keys(LOOT)) expect(grid.at(cellOf(k)), k).toBe('crates');
+  });
+  it('ogni guardia si raggiunge da un lato in cui non guarda', () => {
+    const now = reach(openWorld(), new Set([...fixed, ...POSTS.map((post) => key(post.cell))]));
+    for (const { id, cell, facing } of VILLAGE_POSTS) expect(DIRS.some((d) => d !== facing && now.has(key(neighbour(cell, d)))), id).toBe(true);
+  });
+  it('le case chiuse nascondono solo la loro cassa, e la chiave sta fuori', () => {
+    const shut = openWorld({ houses: false });
+    const outside = reach(shut, fixed);
+    expect(new Set(HOUSES.map(({ keeper }) => keeper)).size).toBe(HOUSES.length);
+    for (const { id, door, crate, keeper } of HOUSES) {
+      expect(near(outside, cellOf(crate)), id).toBe(false);
+      expect(near(outside, door), id).toBe(true);
+      expect(near(outside, POSTS.find((post) => post.id === keeper)!.cell), keeper).toBe(true);
+      expect(zoneAt(door)!.encounters, id).toBeDefined();
+    }
+    // Niente di necessario resta dentro.
+    for (const goal of [...relics.map(([, spot]) => spot.cell), LEDGER_VAT, ...doors]) expect(near(outside, goal), key(goal)).toBe(true);
   });
   it('guardie: nomi unici, caselle libere e nessuna sovrapposizione', () => {
     const grid = openWorld();

@@ -1,0 +1,35 @@
+import type { BossId } from './bosses';
+import { createFoe, type Enemy, type FoeId } from './creatures';
+
+/** `hp` e `power` correggono i numeri comuni: i gregari cadono in uno o due colpi. */
+interface Follower { foe: FoeId; name?: string; hp: number; power: number }
+interface Gang { followers: readonly Follower[]; /** PF del capo rispetto allo scontro da solo. */ bossHp: number;
+  /** Potere in più per livello: in gruppo il capo agisce una volta ogni quattro degli eroi. */ bossPower: number }
+
+/** Livelli in meno rispetto al capo. */
+const BEHIND = 2;
+/** In gruppo i turni sono meno: gli abiti cambiano più in fretta. */
+const GROUP_DRESS_EVERY = 2;
+
+// Numeri fissati col simulatore in tests/skirmish.test.ts.
+export const GANGS: Record<BossId, Gang> = {
+  cocciniglia: { bossHp: 1.1, bossPower: 0.9, followers: [{ foe: 'zelota', hp: 0.6, power: 1 }, { foe: 'balestriere', hp: 0.7, power: 1 }, { foe: 'avvelenatrice', hp: 0.7, power: 1 }] },
+  broumotto: { bossHp: 1.1, bossPower: 1.1, followers: ['Primo Novizio', 'Secondo Novizio', 'Terzo Novizio'].map((name) => ({ foe: 'novizio' as const, name, hp: 0.6, power: 1 })) },
+  gramigna: { bossHp: 1.15, bossPower: 1.1, followers: [{ foe: 'radicante', hp: 0.6, power: 2 }, { foe: 'sporone', hp: 0.7, power: 1 }, { foe: 'spinello', hp: 0.6, power: 2 }] },
+};
+
+/** Il capo e i suoi tre gregari, il capo per primo. */
+export function createGang(id: BossId, level: number): Enemy[] {
+  const gang = GANGS[id];
+  const boss = createFoe(id, level);
+  boss.maxHp = boss.hp = Math.round(boss.maxHp * gang.bossHp);
+  boss.power += Math.round(level * gang.bossPower);
+  boss.dressEvery = GROUP_DRESS_EVERY;
+  return [boss, ...gang.followers.map(({ foe, name, hp, power }) => {
+    const follower = createFoe(foe, level - BEHIND);
+    follower.maxHp = follower.hp = Math.round(follower.maxHp * hp);
+    follower.power += power;
+    if (name) follower.name = name;
+    return follower;
+  })];
+}

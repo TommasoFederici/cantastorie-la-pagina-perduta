@@ -1,0 +1,258 @@
+import type { Enemy } from '../data/creatures';
+import { Battle, defenseOf, enemyView, ITEMS, applyItem, orderOf, rootsHeal, viewOf, type Bag, type BattleEvent, type GroupAction, type ORDERS, type Seat, type View } from './battle';
+import { clearFieldEffects, effectiveness, type Essence, type Fighter, type Move } from './fighter';
+import type { HeroState } from './heroState';
+import type { Rng } from './rng';
+
+/** Numeri degli scontri di gruppo, tarati in tests/skirmish.test.ts. */
+const GUARD = 2;
+/** Chi è avvinghiato non ha un cambio da perdere: è più facile da colpire. */
+const HELD = -2;
+/** PF in più che ogni pianta viva dà ai rovi di Suor Gramigna. */
+const PLANT_HEAL = 2;
+const CHARGE = 1.5;
+const INITIATIVE = 6;
+
+const to = (name: string): string => `a${name.startsWith('A') ? 'd' : ''} ${name}`;
+
+/**
+ * Scontro di gruppo: tutti in campo, uno alla volta secondo l'iniziativa. Ogni azione resta un duello:
+ * `active` e `enemy` indicano l'eroe e il nemico coinvolti in quel momento, il resto lo fa `Battle`.
+ * Il primo dei nemici è il capo: caduto lui, gli altri scappano.
+ */
+export class Skirmish extends Battle {
+  /** Ordine dei turni, uguale per tutto lo scontro. */
+  readonly order: readonly Seat[];
+  /** Chi manca in questo giro. Il primo sta agendo. */
+  private queue: Seat[] = [];
+  private round = 0;
+  private begun = false;
+  private readonly guarding = new Set<string>();
+  /** Mosse che aspettano la fine del giro, per eroe. */
+  private readonly waiting = new Map<number, GroupAction & { type: 'move' }>();
+  /** Chi è già caduto e annunciato. */
+  private readonly down = new Set<Fighter>();
+
+  constructor(party: HeroState[], readonly foes: readonly Enemy[], bag: Bag, rng: Rng, penalty = 0.1) {
+    super(party, foes[0]!, bag, rng, penalty);
+    for (const hero of party) if (hero.hp <= 0) this.down.add(hero);
+    this.order = [
+      ...party.flatMap((hero, index) => (hero.hp > 0 ? [{ side: 'hero' as const, index, speed: hero.speed }] : [])),
+      ...foes.map((foe, index) => ({ side: 'enemy' as const, index, speed: foe.speed })),
+    ].map(({ side, index, speed }) => ({ side, index, score: speed + this.d(INITIATIVE), tie: this.d(20) }))
+      .sort((a, b) => b.score - a.score || b.tie - a.tie).map(({ side, index }) => ({ side, index }));
+  }
+
+  get boss(): Enemy { return this.foes[0]!; }
+  /** Gregari ancora in piedi. */
+  get followers(): Enemy[] { return this.foes.slice(1).filter(({ hp }) => hp > 0); }
+
+  override view(): View {
+    // `Battle` può chiederla prima che questa classe sia pronta.
+    const defense = (foe: Enemy) => (this.counted ? this.defenseFor(foe) : undefined);
+    const heroes = this.party.map((hero) => {
+      const view = { ...viewOf(hero), targeted: this.aimedAt(hero), guarding: this.guarding.has(hero.id) };
+      if (view.guarding) view.effects.push({ kind: 'guardia' });
+      return view;
+    });
+    const foes = this.foes.map((foe) => {
+      const view = enemyView(foe, defense(foe));
+      if (this.alone(foe)) return { ...view, note: 'Guardia: è solo' };
+      const aim = orderOf(foe)?.name === 'Carica' && this.party.find(({ id }) => id === foe.aiming);
+      return aim ? { ...view, note: `Carica: punta ${aim.name}` } : view;
+    });
+    const foe = this.foes.indexOf(this.enemy);
+    return { hero: heroes[this.active]!, enemy: foes[foe]!, active: this.active, group: { heroes, foes, foe, round: this.round, queue: [...this.queue] } };
+  }
+  private aimedAt(hero: HeroState): boolean { return !hero.hidden && this.foes.some((foe) => foe.hp > 0 && foe.aiming === hero.id); }
+  /** Broumotto ordina la guardia, ma non c'è più nessuno. */
+  private alone(foe: Enemy): boolean { return orderOf(foe)?.name === 'Guardia' && !this.followers.length; }
+
+  /** Tira l'iniziativa e gioca chi viene prima del primo eroe. */
+  start(): BattleEvent[] {
+    if (this.begun) throw new Error('Già iniziato');
+    this.begun = true;
+    this.events = [];
+    this.say(`Iniziativa! Comincia: ${this.nameOf(this.order[0]!)}.`);
+    this.advance();
+    return this.events;
+  }
+  private nameOf({ side, index }: Seat): string { return (side === 'hero' ? this.party : this.foes)[index]!.name; }
+
+  /** Motivo per cui l'azione non si può fare, oppure undefined. Senza bersaglio vale per la mossa in sé. */
+  refusalInGroup(action: GroupAction | { type: 'move'; index: number }): string | undefined {
+    if (!this.begun || this.phase !== 'choose') return 'Non ora.';
+    if (action.type === 'guard') return this.hero.status?.kind === 'avvinghiato' ? 'Avvinghiato: niente difesa.' : undefined;
+    if (action.type === 'brew') return super.refusal(action);
+    if (action.type === 'item') {
+      if (!((this.party[action.target]?.hp ?? 0) > 0)) return 'Non è in piedi.';
+      return super.refusal(action);
+    }
+    const refusal = super.refusal(action);
+    if (refusal || !('target' in action) || !this.hero.moves[action.index]!.dice) return refusal;
+    return (this.foes[action.target]?.hp ?? 0) > 0 ? undefined : 'È già a terra.';
+  }
+
+  /** Turno dell'eroe di turno, poi tutti gli altri fino al prossimo eroe. */
+  actInGroup(action: GroupAction): BattleEvent[] {
+    const refusal = this.refusalInGroup(action);
+    if (refusal) throw new Error(refusal);
+    this.events = [];
+    if (action.type === 'brew') { this.drink(action.brew); return this.events; }
+    const hero = this.hero;
+    if (action.type === 'move' && hero.moves[action.index]!.actsLast && this.queue.length > 1) {
+      this.say(`${hero.name} prende la rincorsa.`);
+      this.waiting.set(this.active, action);
+      this.queue.push(this.queue[0]!);
+      this.queue.shift();
+      this.play();
+      return this.events;
+    }
+    if (action.type === 'move') this.attack(action);
+    else if (action.type === 'item') {
+      const ally = this.party[action.target]!;
+      applyItem(this.bag, action.item, ally);
+      this.say(`${hero.name} ${ally === hero ? 'usa' : 'dà'} ${ITEMS[action.item].name}${ally === hero ? '' : ` ${to(ally.name)}`}. ${ITEMS[action.item].note}`);
+    } else {
+      this.guarding.add(hero.id);
+      hero.fatigue = Math.max(0, hero.fatigue - 1);
+      this.say(`${hero.name} si mette in guardia e riprende fiato.`);
+    }
+    this.closeHeroTurn();
+    this.advance();
+    return this.events;
+  }
+
+  private attack({ index, target }: GroupAction & { type: 'move' }): void {
+    const move = this.hero.moves[index]!;
+    this.felledClose = false;
+    // Il bersaglio può essere caduto mentre si prendeva la rincorsa.
+    this.enemy = this.foes[target]?.hp ? this.foes[target]! : this.boss;
+    const outcome = this.useMove('hero', move);
+    if (move.splash && (outcome === 'hit' || outcome === 'crit')) this.scatter(move);
+  }
+  /** Ciò che di una mossa arriva agli altri nemici. */
+  private scatter(move: Move): void {
+    const main = this.enemy;
+    for (const foe of this.foes) if (foe !== main && foe.hp > 0) {
+      this.enemy = foe;
+      this.hurt('enemy', this.sum(move.splash!) * effectiveness(move.essence, foe.essence), 'Le braci arrivano anche qui.');
+    }
+    this.enemy = main;
+  }
+
+  private closeHeroTurn(): void {
+    this.struck.delete(this.hero.id);
+    if (this.hero.hp > 0) this.upkeep('hero');
+    // Contano i turni di Esau, chiunque abbia davanti.
+    if (this.boss.hp > 0) this.study();
+    this.sweep();
+  }
+
+  /** Passa la mano finché non tocca a un eroe o lo scontro finisce. */
+  private advance(): void {
+    this.queue.shift();
+    this.play();
+  }
+  private play(): void {
+    while (this.phase === 'choose') {
+      this.queue = this.queue.filter(({ side, index }) => (side === 'hero' ? this.party : this.foes)[index]!.hp > 0);
+      if (!this.queue.length) { this.round += 1; this.queue = this.order.filter(({ side, index }) => (side === 'hero' ? this.party : this.foes)[index]!.hp > 0); }
+      const { side, index } = this.queue[0]!;
+      if (side === 'enemy') this.foeTurn(this.foes[index]!);
+      else {
+        this.active = index;
+        this.enemy = this.boss;
+        const pending = this.waiting.get(index);
+        if (!pending) { this.guarding.delete(this.hero.id); return; }
+        this.waiting.delete(index);
+        this.attack(pending);
+        this.closeHeroTurn();
+      }
+      this.queue.shift();
+    }
+  }
+
+  private foeTurn(foe: Enemy): void {
+    this.enemy = foe;
+    this.felledClose = false;
+    this.active = this.party.indexOf(this.choose(foe));
+    this.enemyTurn();
+    if (foe.trait === 'orders') foe.aiming = undefined;
+    // Prima si vede chi è caduto, poi il capo pensa al turno dopo.
+    this.sweep();
+    if (this.phase !== 'choose') return;
+    if (foe.hp > 0) this.upkeep('enemy');
+    if (foe.hp > 0) this.bossRound();
+    this.sweep();
+  }
+  /** Chi è nascosto si salva finché c'è qualcun altro. Il Balestriere segue la mira, il Radicante chi ha già preso. */
+  private choose(foe: Enemy): HeroState {
+    const standing = this.party.filter(({ hp }) => hp > 0);
+    const seen = standing.filter(({ hidden }) => !hidden);
+    const pool = seen.length ? seen : standing;
+    return pool.find(({ id }) => id === foe.aiming) ?? (foe.drain && pool.find(({ status }) => status?.kind === 'avvinghiato')) ?? pool[Math.floor(this.rng() * pool.length)]!;
+  }
+
+  protected override bossRound(): void {
+    const worn = this.enemy.essence;
+    super.bossRound();
+    // Chi sta per essere travolto lo sa, e ha un turno per nascondersi o difendersi.
+    if (orderOf(this.enemy)?.name === 'Carica') {
+      const target = this.choose(this.enemy);
+      this.enemy.aiming = target.id;
+      this.say(`Punta ${target.name}.`);
+    }
+    if (this.enemy.trait === 'dress' && this.enemy.essence !== worn && this.followers.length) {
+      dressUp(this.followers, this.enemy.essence!);
+      this.say('Un punto qui, uno là: anche i clienti cambiano abito.');
+    }
+  }
+  protected override get charge(): number { return CHARGE; }
+  protected override defenseFor(f: Fighter | Enemy): number {
+    const alone = 'trait' in f && this.alone(f) ? orderOf(f)!.defense : 0;
+    return defenseOf(f) - alone + (this.guarding.has(f.id) ? GUARD : 0) + (!('trait' in f) && f.status?.kind === 'avvinghiato' ? HELD : 0);
+  }
+  protected override healing(enemy: Enemy): number { return rootsHeal(enemy.level) + PLANT_HEAL * this.followers.length; }
+  protected override shoutOf(order: (typeof ORDERS)[number]): string {
+    if (order.name !== 'Guardia') return order.shout;
+    return this.followers.length ? '«In guardia!» I novizi si mettono davanti a Broumotto.' : '«In guardia!» Non risponde nessuno.';
+  }
+  protected override reveal(): string { return `${this.hero.name} ha contato: ora la Difesa di ogni nemico è in vista.`; }
+
+  /** Chi è caduto in questo turno, da una parte e dall'altra, e se lo scontro è finito. */
+  private sweep(): void {
+    const { active, enemy } = this;
+    for (const foe of this.foes) if (foe.hp <= 0 && foe !== this.boss && !this.down.has(foe)) {
+      this.down.add(foe);
+      this.enemy = foe;
+      this.say(`${foe.name} è al tappeto!`);
+      this.burst();
+    }
+    this.enemy = enemy;
+    this.party.forEach((hero, index) => {
+      if (hero.hp > 0 || this.down.has(hero)) return;
+      this.down.add(hero);
+      this.active = index;
+      this.guarding.delete(hero.id);
+      this.waiting.delete(index);
+      this.knockOut();
+    });
+    this.active = active;
+    if (this.boss.hp <= 0) {
+      this.enemy = this.boss;
+      if (this.followers.length) this.emit({ type: 'text', rout: true, text: this.followers.length > 1 ? 'Senza un capo, gli altri scappano.' : `Senza un capo, ${this.followers[0]!.name} scappa.` });
+      for (const hero of this.party) clearFieldEffects(hero);
+      this.win();
+    } else if (this.party.every(({ hp }) => hp <= 0)) this.defeat();
+  }
+}
+
+/** I clienti della sarta prendono l'essenza dell'abito, in attacco e in difesa. */
+export function dressUp(followers: readonly Enemy[], essence: Essence): void {
+  for (const follower of followers) {
+    follower.essence = essence;
+    follower.moves = follower.moves.map((move) => ({ ...move, essence }));
+    if (follower.special) follower.special = { ...follower.special, essence };
+  }
+}

@@ -8,7 +8,14 @@ import numpy as np
 from PIL import Image
 
 SIZE, COLORS, OUT = 64, 24, 'src/art/imported.ts'
+GRIDS = (64, 96, 128)
 CODES = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+
+def pitch(a):
+    """Quanti quadretti ha davvero il disegno per lato: a volte arriva piu' fitto di 64."""
+    edges = np.abs(np.diff(a, axis=1)).sum(2).sum(0); wave = np.abs(np.fft.rfft(edges - edges.mean()))
+    return max(GRIDS, key=lambda n: wave[n])
 
 
 def read(path):
@@ -17,16 +24,36 @@ def read(path):
     if image.width != image.height or image.width < SIZE * 4:
         raise SystemExit(f'{path}: serve un\'immagine quadrata, larga almeno {SIZE * 4} pixel')
     back = Image.new('RGBA', image.size, (255, 0, 255, 255)); back.alpha_composite(image)
-    a = np.asarray(back.convert('RGB')).astype(float); cell = a.shape[0] / SIZE
+    a = np.asarray(back.convert('RGB')).astype(float); n = pitch(a); cell = a.shape[0] / n
     cut = lambda i: slice(int((i + 0.2) * cell), int((i + 0.8) * cell))
-    colors = np.zeros((SIZE, SIZE, 3)); solid = np.zeros((SIZE, SIZE), bool)
-    for y in range(SIZE):
-        for x in range(SIZE):
+    colors = np.zeros((n, n, 3)); solid = np.zeros((n, n), bool)
+    for y in range(n):
+        for x in range(n):
             px = a[cut(y), cut(x)].reshape(-1, 3)
-            back_px = (px[:, 0] > 170) & (px[:, 2] > 170) & (px[:, 1] < 110)
+            # Solo il magenta acceso e' fondo: un viola come i capelli dell'Avvelenatrice resta.
+            back_px = (px[:, 0] > 205) & (px[:, 2] > 205) & (px[:, 1] < 80)
             solid[y, x] = back_px.mean() < 0.5
             if solid[y, x]: colors[y, x] = np.median(px[~back_px], axis=0)
-    return colors, solid
+    # Aloni e fumo sfumati sul fondo: rosa che toccano il fondo. I viola del disegno sono chiusi dal contorno e restano.
+    low = np.minimum(colors[..., 0], colors[..., 2]); pink = solid & (low > 160) & (low - colors[..., 1] > 35)
+    while True:
+        out = np.pad(~solid, 1, constant_values=True)
+        edge = pink & solid & (out[:-2, 1:-1] | out[2:, 1:-1] | out[1:-1, :-2] | out[1:-1, 2:])
+        if not edge.any(): break
+        solid &= ~edge
+    return (colors, solid) if n == SIZE else shrink(colors, solid, n)
+
+
+def shrink(colors, solid, n):
+    """Da n a 64 quadretti: vince il colore che copre piu' spazio, cosi' i contorni restano netti."""
+    out = np.zeros((SIZE, SIZE, 3)); full = np.zeros((SIZE, SIZE), bool); k = n / SIZE
+    part = lambda i: [(j, min(j + 1, (i + 1) * k) - max(j, i * k)) for j in range(int(i * k), int(np.ceil((i + 1) * k)))]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            cells = [(colors[v, u], h * w) for v, h in part(y) for u, w in part(x) if solid[v, u]]
+            full[y, x] = sum(w for _, w in cells) >= k * k / 2
+            if full[y, x]: out[y, x] = min((c for c, _ in cells), key=lambda c: sum(w * np.abs(c - d).sum() for d, w in cells))
+    return out, full
 
 
 def reduce(px):

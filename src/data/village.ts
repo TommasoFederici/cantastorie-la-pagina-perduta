@@ -1,12 +1,14 @@
 import type { Cell, Direction } from '../core/grid';
 import type { ItemId } from '../core/battle';
 import type { CultistPost } from './camp';
+import type { BrewId } from '../core/brews';
 import type { Line } from './dialogues';
 import type { HeroId } from './heroes';
 
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
 // * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
+// r pietra runica
 // Torre di Bandecus: V muro della torre  : lastre  P aiuola  m offerte ammucchiate  B Bandecus
 export const VILLAGE_MAP: readonly string[] = [
   'TTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -22,14 +24,14 @@ export const VILLAGE_MAP: readonly string[] = [
   'TT########################,,###TTVVVVVVVVV.....,,.....VVVVVVVVVTTTTT..###_###.......,....""""TTT',
   'TT..."".g""......g."g""g..,,...##############GGGGGG################T....,,,,........,....."""TTT',
   'TT."g""""""g".,,,,,,,,,,,,,,...##############GGGGGG################T.""..,,,,,,,,,,,,.....""..TT',
-  'TT.."".""."...,,..g""".""".""..TTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
+  'TT.."".""."...,,..g"""."""."".rTTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
   'TT############,,###############T.........T....!,,......T..........TTTv...,,..v.v.v.v...#######TT',
   'TTT..."g".""..,,.""""g"".""g.,,,*,#######..""..,,.......########..TTT....,,............#h___b#TT',
   'TTT"g"""""g"".,,."g"""""g"""....*.#bh__h#."""..,,.......#____hb#..TT.....,,..ccc.ccc...#_____#TT',
-  'TTTT".TT""""TT,,TT."TTTT."."TT..*.#______."""".,,.."."..#______#..TT.v...,,............#v____#TT',
-  'TTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTT..#_____#."""".,,..""""._______#..TT.....,,..v.v.v.v...###_###TT',
+  'TTTT".TT""""TT,,TT."TTTT."."TT..*.#_____#."""".,,.."."..#______#..TT.v...,,............#v____#TT',
+  'TTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTT..#_____#."""".,,..""""._______#..TT.....,,..v.v.v.v...###D###TT',
   '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T..#____b#..""".,,.""""".#______#..TT.....,,...............,..TTT',
-  '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T..###_###."""".,,.""""".#b____b#..TT.ccc.,,...............,...TT',
+  '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T..###D###."""".,,.""""".#b____b#..TT.ccc.,,...............,...TT',
   '~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~T.....,.....""..,,.""""".###_####..TT.....,,,,,,,,,,,,,,,,,,...TT',
   'TTTTTTTTTTTTTT,,TTTTTTTTTTTT~~~TT."".,......"..,,..""".....,......TTT""".,,.........."..."""".TT',
   'TTTT......TT.!,,TT..""""TT.T~~~TT."".,.........,,..""".."".,..."..TTT"""",,.."""..."""""""""""TT',
@@ -37,16 +39,16 @@ export const VILLAGE_MAP: readonly string[] = [
   'TTT#b____#....,,."""""""""TT~~~TT.""",....,,,,,,,,,,,,.""".,."""""TT""""",,.""""..""""""""""""TT',
   'TTT#_____#....,,."""""""""TT~~~TT.""",...,,,,,,,,,,,,,,."".,."""""TTT""".,,..."..."""""""""""TTT',
   'TTT#____b#.o..,,.o""o"""""TT~~~TT."".,...,,,,,,,,,,,,,,....,..".".!TT....,,........""""""""""TTT',
-  'TT.###_###....,,.."""."."".T~~~T.!...,...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..."""b""".TTT',
-  'TT............,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...........TTT',
-  'TT..o..o..o..o,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,,,,,,,,,.........TTTT..TTTTTT..TT,,........TT..TT',
-  'TT."""."""""..,,...........T~~~TTT.......,,,,,,,,,,,,,,..........TTTTTTTTTTTTTT!,,TTTTTTTTTTTTTT',
+  'TT.###D###....,,.."""."."".T~~~T.!...,...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..."""b""".TTT',
+  'TT.r..........,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...f.......TTT',
+  'TT..o..o..o..o,,,,,,,,,,,,,,---,,,,,,,,,,,,,,,,,,,,,,,,.......r.TTTT..TTTTTT..TT,,........TT..TT',
+  'TT."""."""""..,,...........T~~~TTT...f...,,,,,,,,,,,,,,..........TTTTTTTTTTTTTT!,,TTTTTTTTTTTTTT',
   'TTT"""""""""".,,.""""""""..T~~~TT........,,,,,,,,,,,,,,..########.TTTTTTTTTTTTTT,,TTTTTTTTTTTTTT',
   'TTT"""""o"""".,,"o""o""o""oT~~~TT.#######.,,,,,,,,,,,,...#h____b#.TTTTTT....TT..,,."""""."""..TT',
   'TT""""""""""..,,."""""""""TT~~~TT.#b_h__#..."".,,..""""..#______#TTT,,,,,,,,,,,,,,."""""""""".TT',
   'TT."""""""""..,,""""""""""TT~~~TT.______#.."""",,."""""".#______#TTT,,."""""""....."."."""""..TT',
-  'TTT"o."o""o".o,,o""o""o".o.T~~~T..#_____#.""""",,."""""".#______#TTT,,..."".#########........TTT',
-  'TTT....,,,,,,,,,...........T~~~T..###_###..."..,,.."."...###_####TTT,,..^^^^#__hh__b#^######.TTT',
+  'TTT"o."o""o".o,,o""o""o".o.T~~~T..#_____#.""""",,."""""".#______#TTT,,..."".#########.....r..TTT',
+  'TTT....,,,,,,,,,.....f.....T~~~T..###_###..."..,,.."."...###D####TTT,,..^^^^#__hh__b#^######.TTT',
   'TTT....,,,,,,,,,,#########.T~~~T.....,,,,,,,,,,,,,,,,,,,,,,,,.....TT,,.^^^^^#_______#^#____#^.TT',
   'TTT..o.,o..o..o..#hh____b#.T~~~T...............,,.................TT,,.^^^^^#_______#^#____#^.TT',
   'TT...".,...""..".#_______#.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^#_____b_#^#____#^TTT',
@@ -128,18 +130,62 @@ export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
 /** Casse da frugare, una volta sola. */
 export interface Loot { coins?: number; items?: Partial<Record<ItemId, number>>; text: string }
 export const LOOT: Readonly<Record<string, Loot>> = {
-  '35,16': { items: { infuso: 1 }, text: 'Sotto i sacchi c\'è un infuso. Scaduto, ma le ortiche non lo sanno.' },
+  '35,16': { items: { infuso: 2 }, text: 'Sotto i sacchi ci sono degli infusi. Scaduti, ma le ortiche non lo sanno.' },
   '62,16': { coins: 12, text: 'Il fondo cassa del mercato. Il mercato non farà obiezioni.' },
   '35,34': { items: { miele: 1 }, text: 'Un vasetto di miele. Le api hanno lasciato un reclamo scritto.' },
-  '63,33': { coins: 15, text: 'Monete cucite in un cuscino. Dormivano scomodi, ma ricchi.' },
+  '63,33': { coins: 15, items: { miele: 1 }, text: 'Monete cucite in un cuscino. Dormivano scomodi, ma ricchi.' },
   '24,39': { items: { infuso: 2 }, text: 'Due infusi tra le mele marce. Hanno un retrogusto di mela marcia.' },
-  '4,25': { coins: 18, text: 'Un salvadanaio a forma di drago. Romperlo dà una certa soddisfazione.' },
+  '4,25': { coins: 18, items: { infuso: 1 }, text: 'Un salvadanaio a forma di drago. Romperlo dà una certa soddisfazione.' },
   '75,6': { items: { infuso: 1, miele: 1 }, text: 'La merenda dei filatori. Non è verde: quindi è avanzata.' },
-  '92,15': { coins: 24, text: 'Le paghe dei filatori, mai ritirate. Una busta dice «scusate».' },
+  '92,15': { coins: 24, items: { miele: 1 }, text: 'Le paghe dei filatori, mai ritirate. Una busta dice «scusate».' },
   '88,28': { items: { miele: 2 }, text: 'Qualcuno ha nascosto del miele nell\'erba alta e poi ha avuto troppa paura di tornare.' },
   '83,37': { coins: 30, items: { miele: 1 }, text: 'Offerte per Bandecus, voce «varie». Nessuno se ne accorgerà. Succede spesso.' },
   '34,2': { items: { infuso: 2, miele: 1 }, text: 'Le provviste di un giardiniere. Il biglietto dice «torno appena la pianta mi lascia».' },
   '61,2': { items: { infuso: 1, miele: 2 }, text: 'Offerte respinte. Un cartellino di pugno del drago: «Miele. Di nuovo.»' },
+};
+
+/** Scaffali delle case da frugare come le casse, uno per edificio. */
+export const SHELVES: Readonly<Record<string, Loot>> = {
+  '39,16': { coins: 8, text: 'Dietro i barattoli vuoti c\'è un barattolo meno vuoto.' },
+  '61,16': { items: { infuso: 1 }, text: 'Un infuso, tra due libri sulla pazienza.' },
+  '37,34': { coins: 10, text: 'Un libro cavo, pieno di monete. Il titolo è «Non aprire».' },
+  '58,33': { items: { miele: 1 }, text: 'Miele, etichettato «colla». Il trucco ha funzionato fino a oggi.' },
+  '18,39': { coins: 12, text: 'Il ricavato dell\'ultimo raccolto. Le mele chiedono la loro parte.' },
+  '71,6': { items: { miele: 1 }, text: 'Un vasetto nascosto dietro i rocchetti. Qualcuno lo ha anche ricamato.' },
+  '88,15': { coins: 14, text: 'Il registro delle mance. Le mance ci sono ancora, il registro no.' },
+  '79,37': { items: { infuso: 1 }, text: 'Un infuso all\'asciutto. È l\'unica cosa asciutta del mulino.' },
+};
+
+/** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Non contengono nulla di necessario. */
+export interface LockedHouse {
+  id: string; name: string; door: Cell; target: number;
+  /** `CultistPost.id` di chi ha la chiave. */
+  keeper: string;
+  /** Cassa che ci sta dentro, in `LOOT`. */
+  crate: string; note: string;
+}
+export const HOUSES: readonly LockedHouse[] = [
+  { id: 'casa-mercante', name: 'casa del mercante', door: { x: 37, y: 20 }, target: 13, keeper: 'piazza-balestriere', crate: '35,16', note: 'Chiusa. Un biglietto: «La chiave ce l\'ha il balestriere del pozzo. Non è un invito».' },
+  { id: 'casa-cuscini', name: 'casa dei cuscini', door: { x: 60, y: 37 }, target: 13, keeper: 'piazza-novizio', crate: '63,33', note: 'Chiusa. Un biglietto: «Chiave al novizio della piazza. Ricordargli che ce l\'ha».' },
+  { id: 'casa-frutteto', name: 'casa del frutteto', door: { x: 6, y: 28 }, target: 14, keeper: 'porta-zelota', crate: '4,25', note: 'Chiusa. Un biglietto: «LA CHIAVE È DALLO ZELOTA DELLA PORTA DI PIETRA». Si sente fin da qui.' },
+  { id: 'casa-filatori', name: 'casa dei filatori', door: { x: 90, y: 18 }, target: 15, keeper: 'tintorie-avvelenatrice', crate: '92,15', note: 'Chiusa. Un biglietto: «Chiave all\'avvelenatrice della Filanda. Lavarsi le mani, dopo».' },
+];
+
+/** Pietre runiche: le decifra Axel, una prova sola per pietra. */
+export interface Rune { target: number; coins?: number; brew?: BrewId; read: readonly Line[]; missed: readonly Line[] }
+export const RUNES: Readonly<Record<string, Rune>> = {
+  '62,30': { target: 13, coins: 15,
+    read: [['Axel', 'Dice: «Scava qui». Una pietra di rara cortesia.'], ['Ludo', 'Hanno scritto dove. Dilettanti.']],
+    missed: [['', 'La runa scoppia in una vampata, all\'altezza della faccia.'], ['Ludo', 'Stai meglio.'], ['Axel', 'Ti ringrazio. Non sento niente dall\'orecchio destro.']] },
+  '3,29': { target: 13, coins: 20,
+    read: [['Axel', '«Chi riposa sotto questo albero paghi venti monete». Le hanno pagate tutti.'], ['Esau', 'L\'albero non c\'è più. Quindi le monete sono in anticipo.']],
+    missed: [['', 'La runa sputa scintille, poi si spegne con un sospiro.'], ['Sigrid', 'L\'hai offesa.'], ['Ludo', 'Fa questo effetto alle signore.']] },
+  '30,13': { target: 15, brew: 'sorso',
+    read: [['Axel', '«Bevi quando non resta altro». Sotto la pietra c\'è una fiaschetta.'], ['Ludo', 'Un consiglio da cimitero.']],
+    missed: [['', 'La runa scoppia. Una lapide vicina si volta dall\'altra parte.'], ['Esau', 'L\'accento era sulla seconda runa, non sulla prima.'], ['Axel', 'Ti sono grato. Per la prossima.']] },
+  '90,36': { target: 15, brew: 'potenziante',
+    read: [['Axel', '«Forza a chi sa leggere». Che pensiero elegante.'], ['Sigrid', 'Ne avevo già.']],
+    missed: [['', 'La runa scoppia, e gli stivali di Axel fumano.'], ['Ludo', 'Il mago del fuoco si è scottato.'], ['Axel', 'Stregone, prego.'], ['Ludo', 'Stregone cotto.']] },
 };
 
 export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {

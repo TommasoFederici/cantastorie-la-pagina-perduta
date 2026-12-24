@@ -18,14 +18,20 @@ src/
   core/      regole pure, senza Phaser: battaglia, dadi, livelli
     save.ts    salvataggio: da partita a testo e ritorno, con controllo dei dati
     finale.ts  condizioni e prove di d20 per trattare e ingannare
+    checks.ts  prove sulla mappa: porte chiuse, casse, scaffali, rune, guardie alle spalle
+    pastimes.ts dadi col pozzo
+    brews.ts   pozioni rare
   data/      eroi, mosse, creature, dialoghi
     camp.ts    prologo, in coordinate proprie
-    village.ts villaggio: mappa, guardie, oggetti, casse, cartelli, scorciatoie
+    village.ts villaggio: mappa, guardie, oggetti, casse, scaffali, rune, case chiuse, cartelli, scorciatoie
     world.ts   unisce villaggio e prologo in una sola mappa
     zones.ts   zone con livelli e incontri
     bosses.ts  capi e Bandecus: numeri, stanze, sigilli, dialoghi, registro
+    gangs.ts   gregari dei tre capi
+    campfire.ts veglie al falò: scene e vantaggi
+    reading.ts cartelli e lapidi letti da Sigrid
     finale.ts  dialoghi con Bandecus e testi dei finali
-  scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, EndingScene
+  scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene (i tre capi, in gruppo), EndingScene
     MapProps.ts arredi della mappa: in scena solo quelli vicini
   storage.ts legge e scrive il salvataggio in localStorage
   ui/        riquadri, barre di PF e Fatica, d20, controlli a schermo
@@ -43,6 +49,7 @@ src/
 tools/       anteprima dei disegni e delle mosse
 tests/       test di core e controlli sui dati
   simulator.ts battaglie automatiche e crescita del gruppo, usato dai test
+  groupSimulator.ts lo stesso per gli scontri di gruppo
 ```
 
 **Regola principale:** `core/` non importa Phaser. Le battaglie si possono così testare e simulare senza grafica.
@@ -70,7 +77,7 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 
 `node tools/export-sprites.mjs [cartella]` salva nemici ed eroi, un PNG ciascuno, ingranditi su fondo magenta (di base in `img/nemici/` e `img/eroi/`). Gli eroi ci sono anche con l'oggetto personale.
 
-`python tools/import-sprites.py [cartelle]` fa il percorso inverso (di base da `img/nemici_nuovi/`): legge immagini quadrate su fondo magenta, chiamate come il personaggio, e riscrive `src/art/imported.ts`. Va lanciato con tutte le cartelle insieme, perché il file viene rifatto da capo. Serve Python con Pillow e numpy. Per ora il gioco usa solo le creature importate. Serve come riferimento per ridisegnarli con altri strumenti.
+`python tools/import-sprites.py [cartelle]` fa il percorso inverso (di base da `img/nemici_nuovi/`): legge immagini quadrate su fondo magenta, chiamate come il personaggio, e riscrive `src/art/imported.ts`. Va lanciato con tutte le cartelle insieme, perché il file viene rifatto da capo. Serve Python con Pillow e numpy. Le varianti si chiamano `personaggio-variante` (`broumotto-riposo`, `gramigna-spoglia`). Se il disegno è più fitto di 64 quadretti per lato (96 o 128) lo riduce. Il gioco usa le immagini importate per creature, cultisti e capi: manca solo Bandecus. Gli scarti stanno in `img/nemici_nuovi/scartati/`, che non viene letta. Serve come riferimento per ridisegnarli con altri strumenti.
 
 | Voce | Cosa esporta |
 |---|---|
@@ -112,9 +119,10 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 | Si salva | Dettagli |
 |---|---|
 | Eroi | Livello, esperienza, PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
-| Borsa | Monete e oggetti |
-| Progressi | Prigionieri, guardie sconfitte, passaggi aperti, casse frugate, incontro con Nonna Ortica |
+| Borsa | Monete, oggetti e pozioni rare |
+| Progressi | Prigionieri, guardie sconfitte, passaggi aperti, serrature bloccate e porte sfondate, casse e scaffali frugati, rune lette, chiavi rubate, veglie fatte, incontro con Nonna Ortica |
 | Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |
+| Veglia (`boon`) | Chi ha vegliato, finché non si combatte. Facoltativo: i salvataggi senza restano validi |
 | Registro (`ledger`) | Se è stato trovato |
 | Posizione | Casella, direzione, punto di risveglio, data |
 

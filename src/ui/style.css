@@ -113,6 +113,12 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   border: calc(var(--u) * 3) solid transparent; border-image: var(--art-slip) 3 fill repeat;
 }
 
+/* Ordine dei turni, tra le due schede. Il primo è chi agisce adesso. */
+.order { position: absolute; top: calc(var(--u) * 2); left: 50%; transform: translateX(-50%); display: flex; gap: var(--h); margin: 0; padding: 0; list-style: none; } .order:empty { display: none; }
+.order li { border: var(--h) solid #5f86c4; outline: var(--h) solid #140e20; background: #2a2038; } .order li.enemy { border-color: #b8404a; background: #33202c; }
+.order canvas { display: block; width: calc(var(--h) * 20); height: calc(var(--h) * 20); image-rendering: pixelated; } .order .enemy canvas { transform: scaleX(-1); }
+.order li:first-child { border-color: #fbc96a; transform: translateY(calc(var(--h) * 3)); } .order .next { opacity: .5; } .order.brief li:nth-child(n + 4) { display: none; }
+
 /* Menu: un'asse di quercia con le scelte incise */
 #menu { display: grid; grid-template-columns: 1fr auto; align-items: center; border: calc(var(--u) * 4) solid transparent; border-image: var(--art-plank) 6 fill / calc(var(--u) * 6) repeat; }
 #menu .grid { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1); }

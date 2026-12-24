@@ -175,6 +175,8 @@ const SYMBOLS: Record<SymbolKind, readonly [rows: readonly string[], colors: Rec
   difesa: [['bbbbb.bbbbb', 'bLLLb.bMMMb', 'bLMMMb.bMMb', 'bLMMb.bMMMb', 'bLMMMb.bMMb', 'bLMMb.bMMMb', '.bMMMb.bMb.', '.bMMb.bMMb.', '..bMMb.bb..', '...bb.bb...', '....b.b....'], { b: '#2f4470', M: '#6f8fc8', L: '#c0d4f4' }],
   mira: [['.....r.....', '...rrrrr...', '..r..r..r..', '.r...r...r.', '.r.......r.', 'rrrr.R.rrrr', '.r.......r.', '.r...r...r.', '..r..r..r..', '...rrrrr...', '.....r.....'], { r: '#b8322f', R: '#e8503a' }],
   bloccato: [['...sssss...', '..ss...ss..', '..s.....s..', '..s.....s..', '.ggggggggg.', '.gLLLLLLLd.', '.gLLkkkLLd.', '.gLLLkLLLd.', '.gLLLkLLLd.', '.gLLLLLLLd.', '.ddddddddd.'], { s: '#7a7488', g: '#e0a63c', L: '#c8882c', d: '#7a4a1c', k: '#2a1a26' }],
+  guardia: [['.ggggggggg.', 'gLLLLgMMMMg', 'gLLLLgMMMMg', 'gLLLLgMMMMg', 'gggggggggGg', 'gMMMMgDDDDg', 'gMMMMgDDDDg', '.gMMMgDDDg.', '..gMMgDDg..', '...gMgDg...', '....ggg....'], { g: '#e0a63c', G: '#e0a63c', L: '#c0d4f4', M: '#6f8fc8', D: '#3f5a94' }],
+  pozione: [['...kkkkk...', '....www....', '....www....', '....www....', '...wwLww...', '..wwLwwww..', '.wGGGGGGGw.', '.wGLGGGYGw.', '.wGGGYGGGw.', '..wGGGGGw..', '...wwwww...'], { k: '#8a5a2c', w: '#a8c4d8', L: '#eef8ff', G: '#4fae5a', Y: '#d8f08a' }],
   nota: [['....rrr....', '...rRRRr...', '...rRRRr...', '...rRRRr...', '...rRRRr...', '....rRr....', '....rRr....', '.....r.....', '....rrr....', '...rRRRr...', '....rrr....'], { r: '#8a1c24', R: '#d8402f' }],
   passiva: [['.....g.....', '.....g.....', '....gYg....', '....gYg....', 'ggggYYYgggg', '.gYYYWYYYg.', '..gYYYYYg..', '..gYYYYYg..', '.gYYYgYYYg.', '.gYgg.ggYg.', '.gg.....gg.'], { g: '#a86a1c', Y: '#f0b83c', W: '#fff3bf' }],
 };

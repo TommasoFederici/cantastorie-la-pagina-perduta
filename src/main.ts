@@ -4,6 +4,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { EndingScene } from './scenes/EndingScene';
 import { HeroSelectScene } from './scenes/HeroSelectScene';
 import { MapScene } from './scenes/MapScene';
+import { SkirmishScene } from './scenes/SkirmishScene';
 import { TitleScene } from './scenes/TitleScene';
 
 const WIDTH = 240;
@@ -19,7 +20,7 @@ const game = new Phaser.Game({
   backgroundColor: '#1b1430',
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
-  scene: [TitleScene, HeroSelectScene, MapScene, BattleScene, EndingScene],
+  scene: [TitleScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene, EndingScene],
 });
 
 /**

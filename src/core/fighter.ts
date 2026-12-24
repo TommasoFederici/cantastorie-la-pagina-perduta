@@ -1,3 +1,5 @@
+import type { BrewId } from './brews';
+
 export type Essence = 'brace' | 'acciaio' | 'astro' | 'ombra' | 'rovo' | 'ossa' | 'miasma';
 export type StatusKind = 'avvelenato' | 'inFiamme' | 'spaventato' | 'avvinghiato';
 /** Dono di un eroe, sempre attivo. Effetti in core/battle.ts. */
@@ -50,6 +52,8 @@ export interface Move {
   /** Cura chi la usa di metà del danno fatto. */
   drains?: boolean;
   hides?: boolean;
+  /** Solo in gruppo: danno agli altri nemici quando colpisce. */
+  splash?: Dice;
   steals?: boolean;
   /** Dadi in più, sempre. */
   bonusDice?: Dice;
@@ -74,6 +78,8 @@ export interface Fighter {
   /** `turns` conta gli attacchi. */
   powerDown: { amount: number; turns: number } | undefined;
   defenseDown: { amount: number; turns: number } | undefined;
+  /** Pozione rara bevuta in questa battaglia: resta anche fuori dal campo. */
+  brew?: { id: BrewId; spent: boolean } | undefined;
 }
 
 const STRONG: Partial<Record<Essence, Essence>> = {
@@ -100,6 +106,7 @@ export function clearFieldEffects(fighter: Fighter): void {
 
 export function restore(fighter: Fighter): void {
   clearFieldEffects(fighter);
+  fighter.brew = undefined;
   fighter.status = undefined;
   fighter.hp = fighter.maxHp;
   fighter.fatigue = 0;

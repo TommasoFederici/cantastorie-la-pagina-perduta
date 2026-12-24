@@ -73,6 +73,89 @@ Una torre di pietra con due ali invase dalle piante, a nord della Porta di Pietr
 | Ala est | Erba alta, aiuole, una cassa in fondo |
 | Tana, a nord | Bandecus sulle offerte. Nessun incontro |
 
+## Prove
+
+**d20 + bonus ≥ difficoltà.** 20 riesce sempre, 1 fallisce sempre. Tira chi è portato e aggiunge la sua Mira. Se è KO tira il primo in piedi, senza bonus. I tiri sono casuali, anche dopo aver ricaricato.
+
+Il giocatore vede il bonus, il totale ("12 + 7 = 19") e l'esito. Le difficoltà e le conseguenze di un fallimento qui sotto le sa solo il master: il gioco non le mostra.
+
+| Prova | Chi | Difficoltà |
+|---|---|---|
+| Scassinare | Ludo | Quella della casa |
+| Abbattere | Sigrid | Quella della casa |
+| Investigare | Esau | 10 |
+| Decifrare una runa | Axel | Quella della pietra |
+| Agguato e borseggio | Ludo | 9 + livello della guardia |
+
+### Case chiuse
+
+Non contengono nulla di necessario. La guardia sconfitta lascia la chiave.
+
+| Casa | Difficoltà | Chi ha la chiave |
+|---|---|---|
+| Del mercante, Piazza a nord-ovest | 13 | Balestriere del pozzo |
+| Dei cuscini, Piazza a sud-est | 13 | Novizio della piazza |
+| Del frutteto, a nord-ovest del Frutteto | 14 | Zelota della Porta di Pietra |
+| Dei filatori, Filanda a est | 15 | Avvelenatrice della Filanda |
+
+| Modo | Se riesce | Se fallisce |
+|---|---|---|
+| Chiave | Si apre sempre | - |
+| Scassinare | Si apre | La serratura si blocca per sempre: restano chiave e forza |
+| Abbattere | Si apre, ma si rompe un oggetto della cassa | Chi spinge perde 1d4 PF, mai l'ultimo, e arriva un nemico della zona. Si può riprovare |
+
+### Frugare
+
+Vale per le dodici casse e per otto scaffali, uno per edificio. Una volta sola, comunque vada.
+
+| Tiro | Risultato |
+|---|---|
+| 1 naturale | Un ragno gigante, oppure una trappola: 1d8 PF, mai l'ultimo |
+| Prova fallita | Da 2 a 5 monete |
+| Prova riuscita | Il bottino del posto |
+| 19-20 naturale | Il bottino e una pozione rara a caso |
+
+Le pozioni rare sono in [05-combattimento](05-combattimento.md#pozioni-rare).
+
+### Rune
+
+Quattro pietre incise, un solo tentativo ciascuna. Se riesce, chi è in piedi azzera la Fatica e il gruppo riceve il dono; con 20 naturale c'è sempre una pozione rara. Se fallisce la runa scoppia: 1d8 PF a chi legge, mai l'ultimo.
+
+| Pietra | Difficoltà | Dono |
+|---|---|---|
+| Piazza del Pozzo, a est | 13 | 15 monete |
+| Frutteto, a ovest | 13 | 20 monete |
+| Cimitero, a est | 15 | Ultimo Sorso |
+| Mulino, a est | 15 | Pozione Potenziante |
+
+### Guardie alle spalle
+
+Se si parla a una guardia da un lato in cui non guarda, e Ludo è in piedi, oltre ad affrontarla si può provare altro. Non vale per la guardia che dorme nel prologo.
+
+| Prova | Se riesce | Se fallisce |
+|---|---|---|
+| Agguato | Si combatte, e la guardia salta il primo turno | Si combatte normalmente |
+| Borseggio | La chiave della casa che custodisce, se è ancora chiusa; altrimenti da 3 a 8 monete. Una volta per guardia, che resta al suo posto | Si combatte normalmente |
+
+## Falò
+
+Quattro nel villaggio: Piazza, Frutteto, Filanda e cortile della torre. Riposare recupera i PF e azzera la Fatica, sempre. In più, con il gruppo al completo, a ogni falò si può scegliere **una veglia**: una per falò e una per eroe. Il vantaggio vale per la battaglia dopo, comunque finisca, e si salva. Non se ne possono tenere due.
+
+| Eroe | Vantaggio |
+|---|---|
+| Esau | La Difesa dei nemici è già svelata |
+| Sigrid | Tutto il gruppo ha +1 a colpire e +1 ai danni |
+| Ludo | La vittoria dà il doppio delle monete |
+| Axel | Il nemico comincia in fiamme; in gruppo, il capo |
+
+## Dadi col pozzo
+
+Si scommettono 5, 10 o 20 monete, un d20 a testa. Vince il più alto: il gruppo guadagna il doppio della posta, oppure la perde. Il pari è del pozzo. Una volta su tre, quando perderebbe, il pozzo bara e dichiara 21. In media il giocatore ci rimette circa il 5% della posta.
+
+## Sigrid davanti ai cartelli
+
+Se guida Sigrid, ogni cartello o lapide è un tiro nascosto. Solo con 20 naturale si vede il dado: una parola del testo è quella vera, le altre restano SIGRID. Nessuno le crede.
+
 ## Incontri
 
 **Erba alta.** A ogni passo c'è il 10% di probabilità di incontro, mai nei 4 passi dopo una battaglia.

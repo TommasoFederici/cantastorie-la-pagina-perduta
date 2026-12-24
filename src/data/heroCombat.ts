@@ -27,7 +27,7 @@ export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   ] },
   axel: { essence: 'brace', passive: 'sangueCaldo', hp: 22, aim: 5, power: 5, defense: 11, speed: 6, maxFatigue: 8, moves: [
     { name: 'Dardo Infuocato', cost: 0, dice: [1, 8], essence: 'brace', note: 'Forte contro Rovo.' },
-    { name: 'Vortice di Brace', cost: 2, dice: [2, 6], essence: 'brace', inflicts: 'inFiamme', note: 'Incendia per 3 turni.' },
+    { name: 'Vortice di Brace', cost: 2, dice: [2, 6], essence: 'brace', inflicts: 'inFiamme', splash: [1, 6], note: 'Incendia per 3 turni.' },
     { name: 'Urlo Rovente', cost: 2, dice: [1, 8], essence: 'brace', sureHit: true, defenseDown: 2, note: 'Colpisce sempre. -2 Difesa per 3 turni.' },
     { name: 'Sangue di Drago', cost: 5, dice: [4, 8], essence: 'brace', bonusVsBurning: [2, 8], fumbleDice: [1, 8], note: '+2d8 se è in fiamme. Con un 1 si ferisce.' },
   ] },

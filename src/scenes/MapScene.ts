@@ -4,25 +4,29 @@ import { closeOn, plain, type Entrance } from '../fx/entrance';
 import { KO_FRAME, walkerFrame } from '../art/walkers';
 import { createGround, TILE } from '../art/world';
 import { applyItem, ITEMS, type ItemId, type Phase } from '../core/battle';
+import { BREW_IDS, BREWS, type BrewId } from '../core/brews';
+import { attempt, breakOne, bruise, decipher, doer, emptied, hasKey, jam, jammed, openLock, pickPocket, search, stealthTarget, wasForced, type Skill } from '../core/checks';
 import { EncounterTracker, type EncounterGroup } from '../core/encounters';
 import { restore } from '../core/fighter';
 import { directionBetween, Grid, neighbour, type Cell, type Direction } from '../core/grid';
 import { arm, MAX_LEVEL, xpToNext } from '../core/heroState';
 import { advanceParty } from '../core/party';
+import { STAKES, wager, WELL_CHEAT } from '../core/pastimes';
 import { createRng, type Rng } from '../core/rng';
 import { createSession, freeCaptive, type Session } from '../core/session';
-import { approachBonus, approachRefusal, approachTarget, tryApproach, type Approach } from '../core/finale';
+import { approachBonus, approachRefusal, tryApproach, type Approach, type Check } from '../core/finale';
 import type { SavedGame } from '../core/save';
 import { lineOfSight } from '../core/sight';
 import type { Barrier, CultistPost, Prison } from '../data/camp';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, DRAGON_LEVEL, LEDGER_HINT, LEDGER_LINES, LEDGER_VAT, sealCount, type BossFate, type BossId } from '../data/bosses';
-import { asRead, GRAVE_REMARKS, readingRemark, SIGN_REMARKS } from '../data/reading';
+import { VIGILS } from '../data/campfire';
+import { asRead, GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../data/reading';
 import { creaturesIn, type FoeId } from '../data/creatures';
 import { RESCUES, type Line } from '../data/dialogues';
 import { DRAGON_LINES, type EndingId } from '../data/finale';
 import { passiveLine, RELICS } from '../data/heroCombat';
 import { HEROES, type HeroId } from '../data/heroes';
-import { BORGIA_GRAVE, EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LOOT, RELIC_SPOTS, SHORTCUTS, VILLAGE_MAP, WELL, WELL_NOTE, type Loot, type Shortcut } from '../data/village';
+import { BORGIA_GRAVE, EPITAPHS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, VILLAGE_MAP, WELL, WELL_NOTE, type LockedHouse, type Loot, type Rune, type Shortcut } from '../data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../data/world';
 import { zoneAt } from '../data/zones';
 import { controls } from '../input/controls';
@@ -52,6 +56,9 @@ interface Captive { id: HeroId; prison: Prison; parts: Phaser.GameObjects.Image[
 
 const same = (a: Cell, b: Cell): boolean => a.x === b.x && a.y === b.y;
 const nameOf = (id: HeroId): string => HEROES.find((hero) => hero.id === id)!.name;
+
+/** I tre capi si affrontano in gruppo. */
+const isBoss = (foe: FoeId): boolean => BOSS_IDS.some((id) => id === foe);
 
 export class MapScene extends Phaser.Scene {
   private grid!: Grid;
@@ -104,10 +111,13 @@ export class MapScene extends Phaser.Scene {
     controls.flush();
 
     // Terreno e arredi nascono dalla mappa intatta, poi si toglie ciò che il gruppo ha già aperto.
+    // Case frugate quando non erano ancora chiuse.
+    for (const { id, crate } of HOUSES) if (this.session.looted.has(crate)) this.session.opened.add(id);
     createGround(this, 'ground', this.grid);
     this.add.image(0, 0, 'ground').setOrigin(0);
     this.props = new MapProps(this, this.grid);
     for (const { id, cells } of this.passages()) if (this.session.opened.has(id)) this.openCells(cells);
+    for (const key of Object.keys(RUNES)) if (this.session.looted.has(key)) this.dim(key);
     const at = save && this.grid.isWalkable(save.at) ? save.at : this.respawn;
     for (const { id } of this.session.party) this.addMember(id, at);
     if (save) this.members[0]!.facing = save.facing;
@@ -192,6 +202,7 @@ export class MapScene extends Phaser.Scene {
       ...SHORTCUTS,
       { id: CELLAR, cells: [CELLAR_DOOR] },
       ...BOSS_IDS.map((id) => ({ id: doorId(id), cells: [BOSSES[id].door] })),
+      ...HOUSES.map(({ id, door }) => ({ id, cells: [door] })),
       { id: STONE_GATE, cells: GATEWAY },
     ];
   }
@@ -293,7 +304,10 @@ export class MapScene extends Phaser.Scene {
     hideDialog();
   }
 
-  private async fight(foe: FoeId, level: number, { hint, entrance = foe === 'bandecus' || BOSS_IDS.some((id) => id === foe) ? 'boss' : 'duel' }: { hint?: string | undefined; entrance?: Entrance } = {}): Promise<Phase> {
+  private async fight(foe: FoeId, level: number, { hint, entrance = foe === 'bandecus' || isBoss(foe) ? 'boss' : 'duel', surprise }: { hint?: string | undefined; entrance?: Entrance; surprise?: boolean } = {}): Promise<Phase> {
+    // Il vantaggio del falò vale per una battaglia sola, comunque finisca.
+    const { boon } = this.session;
+    delete this.session.boon;
     hidePlace();
     const moving = !plain();
     if (moving) {
@@ -305,7 +319,7 @@ export class MapScene extends Phaser.Scene {
       this.battleOver = done;
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla.
-      this.scene.run('Battle', { session: this.session, foe, level, rng: this.rng, hint, entrance: moving ? entrance : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
+      this.scene.run(isBoss(foe) ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? entrance : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
     });
   }
 
@@ -316,11 +330,11 @@ export class MapScene extends Phaser.Scene {
     else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
   }
 
-  private async ambush(group: EncounterGroup): Promise<void> {
+  private async ambush(group: EncounterGroup, entrance: Entrance = 'grass'): Promise<void> {
     const ids = creaturesIn(group);
     const [min, max] = zoneAt(this.members[0]!.to)!.levels;
     const level = min + Math.floor(this.rng() * (max - min + 1));
-    if (await this.fight(ids[Math.floor(this.rng() * ids.length)]!, level, { entrance: 'grass' }) === 'lost') await this.defeat();
+    if (await this.fight(ids[Math.floor(this.rng() * ids.length)]!, level, { entrance }) === 'lost') await this.defeat();
   }
 
   private async spotted(guard: Guard, path: readonly Cell[]): Promise<void> {
@@ -337,15 +351,43 @@ export class MapScene extends Phaser.Scene {
     await this.challenge(guard);
   }
 
-  private async challenge(guard: Guard): Promise<void> {
+  /** Chi non le sta davanti può provare altro, se c'è Ludo. */
+  private async approach(guard: Guard): Promise<void> {
+    const { post } = guard;
+    const { party } = this.session;
+    const seen = same(neighbour(guard.cell, post.facing), this.members[0]!.to);
+    if (seen || post.asleep || !party.some(({ id, hp }) => id === 'ludo' && hp > 0)) { await this.challenge(guard); return; }
+    const detail = `Ludo: d20 + ${doer(party, 'sorprendere').bonus}.`;
+    const chosen = await this.menu.ask<'affronta' | 'sorprendere' | 'borseggiare'>([
+      { label: 'Agguato', detail: `Coglierlo di sorpresa. ${detail}`, value: 'sorprendere' },
+      { label: 'Borseggia', detail: `Vedere cos'ha in tasca. ${detail}`, value: 'borseggiare', disabled: emptied(this.session, post.id) ? 'Tasche vuote.' : undefined },
+      { label: 'Affronta', detail: 'Un colpetto sulla spalla, e via.', value: 'affronta' },
+    ], true);
+    if (!chosen) return;
+    if (chosen === 'affronta') { await this.challenge(guard); return; }
+    const success = await this.showRoll(attempt(party, chosen, stealthTarget(post.level), this.rng));
+    if (!success) {
+      await this.talk([['', chosen === 'sorprendere' ? 'Un rametto. C\'è sempre un rametto.' : 'La tasca era già occupata: c\'era la sua mano.']]);
+      await this.challenge(guard);
+    } else if (chosen === 'sorprendere') {
+      await this.talk([['', 'Ludo gli è alle spalle. Non se n\'è accorto nessuno, lui compreso.']]);
+      await this.challenge(guard, true);
+    } else {
+      const house = HOUSES.find(({ id, keeper }) => keeper === post.id && !this.session.opened.has(id));
+      const coins = pickPocket(this.session, post.id, house?.id, this.rng);
+      await this.talk([['', coins ? `Ludo sfila ${coins} monete.` : `Ludo sfila una chiave: ${house!.name}.`], ['Ludo', 'Mi ha pure sorriso.']]);
+    }
+  }
+
+  private async challenge(guard: Guard, surprise = false): Promise<void> {
     const { post } = guard;
     const leader = this.members[0]!;
     guard.sleep?.destroy();
     guard.sleep = undefined;
-    guard.sprite.setFrame(walkerFrame(directionBetween(guard.cell, leader.to) ?? post.facing, 0));
+    if (!surprise) guard.sprite.setFrame(walkerFrame(directionBetween(guard.cell, leader.to) ?? post.facing, 0));
     leader.facing = directionBetween(leader.to, guard.cell) ?? leader.facing;
-    await this.talk(post.before);
-    const result = await this.fight(post.foe, post.level, { hint: post.hint });
+    if (!surprise) await this.talk(post.before);
+    const result = await this.fight(post.foe, post.level, { hint: post.hint, surprise });
     if (result !== 'won') {
       guard.cell = post.cell;
       guard.sprite.setPosition((post.cell.x + 0.5) * TILE, (post.cell.y + 1) * TILE).setDepth(1 + post.cell.y).setFrame(walkerFrame(post.facing, 0));
@@ -353,11 +395,13 @@ export class MapScene extends Phaser.Scene {
       if (result === 'lost') await this.defeat();
       return;
     }
+    const house = HOUSES.find((other) => other.keeper === post.id && !this.session.opened.has(other.id) && !hasKey(this.session, other));
     this.session.defeated.add(post.id);
     await this.talk(post.after);
     this.guards = this.guards.filter((other) => other !== guard);
     await this.tween(guard.sprite, { alpha: 0 }, 400);
     guard.sprite.destroy();
+    if (house) await this.talk([['', `Ottieni la chiave: ${house.name}.`]]);
     if (post.id === 'balestriere') await this.talk([['', 'Ottieni la chiave della cantina.']]);
   }
 
@@ -450,10 +494,11 @@ export class MapScene extends Phaser.Scene {
         continue;
       }
       const hero = party[chosen]!;
-      const item = await this.menu.ask((Object.keys(ITEMS) as ItemId[]).map((id) => ({
+      const rare: Option<ItemId | BrewId>[] = BREW_IDS.filter((id) => bag.brews?.[id]).map((id) => ({ label: `${BREWS[id].name} ×${bag.brews![id]}`, detail: BREWS[id].note, value: id, disabled: 'Si beve in battaglia.' }));
+      const item = await this.menu.ask([...(Object.keys(ITEMS) as ItemId[]).map((id) => ({
         label: `${ITEMS[id].name} ×${bag.items[id]}`, detail: `${ITEMS[id].note} Per ${hero.name}.`, value: id, disabled: bag.items[id] > 0 ? undefined : 'Finito.',
-      })), true);
-      if (item) applyItem(bag, item, hero);
+      })), ...rare], true);
+      if (item && item in ITEMS) applyItem(bag, item as ItemId, hero);
     }
   }
 
@@ -567,7 +612,7 @@ export class MapScene extends Phaser.Scene {
     await this.talk(this.met.has('bandecus') ? DRAGON_LINES.again : DRAGON_LINES.before);
     this.met.add('bandecus');
     const attempt = (approach: Approach, what: string) => ({
-      detail: `${what} Prova: d20 + ${approachBonus(approach, this.session)} contro ${approachTarget(approach)}. Se fallisce, si combatte.`, value: approach,
+      detail: `${what} Prova: d20 + ${approachBonus(approach, this.session)}. Se fallisce, si combatte.`, value: approach,
       disabled: approachRefusal(approach, this.session),
     });
     const chosen = await this.menu.ask<EndingId | 'leave'>([
@@ -591,35 +636,147 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** Prova di d20 davanti a tutti. */
-  private async roll(approach: Approach): Promise<boolean> {
-    const check = tryApproach(approach, this.session, this.rng);
+  private async roll(approach: Approach): Promise<boolean> { return this.showRoll(tryApproach(approach, this.session, this.rng)); }
+  private async showRoll(check: Check, text = check.success ? 'La prova riesce!' : 'La prova fallisce.'): Promise<boolean> {
     const die = new Die();
     this.die = die;
     await this.pause(900);
     this.die = undefined;
-    die.land({ ...check, outcome: check.success ? check.die === 20 ? 'crit' : 'hit' : check.die === 1 ? 'fumble' : 'miss' });
-    await this.talk([['', check.success ? 'La prova riesce!' : 'La prova fallisce.']]);
+    // La difficoltà la sa solo il master: si vedono il totale e l'esito.
+    die.land({ ...check, target: undefined, outcome: check.success ? check.die === 20 ? 'crit' : 'hit' : check.die === 1 ? 'fumble' : 'miss' });
+    await this.talk([['', text]]);
     die.destroy();
     return check.success;
   }
 
   private end(ending: EndingId): void { this.scene.start('Ending', { ending, session: this.session }); }
 
+  /** Cassa o scaffale: una volta sola, comunque vada. */
   private async search(key: string, loot: Loot): Promise<void> {
     if (this.session.looted.has(key)) { await this.talk([['', 'Già frugata. Resta la polvere, che lasciate per educazione.']]); return; }
-    this.session.looted.add(key);
-    const { bag } = this.session;
-    const gains: string[] = [];
-    if (loot.coins) { bag.coins += loot.coins; gains.push(`${loot.coins} monete`); }
-    for (const [item, count] of Object.entries(loot.items ?? {}) as [ItemId, number][]) { bag.items[item] += count; gains.push(`${ITEMS[item].name} ×${count}`); }
-    await this.talk([['', loot.text], ['', `Ottieni: ${gains.join(', ')}.`]]);
+    const { hero, bonus } = doer(this.session.party, 'investigare');
+    await this.talk([['', `${hero.name} fruga. Prova: d20 + ${bonus}.`]]);
+    const smashed = HOUSES.some(({ id, crate }) => crate === key && wasForced(this.session, id));
+    const { check, result, gains } = search(this.session, key, smashed ? breakOne(loot) : loot, this.rng);
+    await this.showRoll(check, { ragno: 'Qualcosa si muove, e ha più gambe di voi.', trappola: 'Clic. Non è un bel clic.', poco: 'La prova fallisce.', bottino: 'La prova riesce!', raro: 'Colpo di fortuna!' }[result]);
+    if (result === 'ragno') {
+      const [min] = zoneAt(this.members[0]!.to)!.levels;
+      if (await this.fight('ragno', min) === 'lost') await this.defeat();
+      return;
+    }
+    if (result === 'trappola') { await this.talk([['', `Una trappola per topi, taglia unica. ${hero.name} perde ${bruise(hero, this.rng, 'trap')} PF.`]]); return; }
+    const found = [...(gains.coins ? [`${gains.coins} monete`] : []), ...(Object.entries(gains.items) as [ItemId, number][]).filter(([, count]) => count > 0).map(([item, count]) => `${ITEMS[item].name} ×${count}`)];
+    const lines: Line[] = [['', result === 'poco' ? 'Solo spiccioli. Il resto, se c\'era, è rimasto ben nascosto.' : loot.text]];
+    if (smashed && result !== 'poco') lines.push(['', 'Qualcosa si è rotto quando la porta è caduta. Nessuno guarda Sigrid.']);
+    if (found.length) lines.push(['', `Ottieni: ${found.join(', ')}.`]);
+    if (gains.brew) lines.push(['', BREWS[gains.brew].found], ['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
+    await this.talk(lines);
+  }
+
+  /** Una runa già toccata non brilla più. */
+  private dim(key: string): void {
+    const [x, y] = key.split(',').map(Number);
+    this.props.at({ x: x!, y: y! })?.setTint(0x6a6a88);
+  }
+  private async readRune(key: string, rune: Rune): Promise<void> {
+    if (this.session.looted.has(key)) { await this.talk([['', 'La runa è spenta. La pietra ha detto tutto quello che aveva da dire.']]); return; }
+    const { hero, bonus } = doer(this.session.party, 'decifrare');
+    await this.talk([['', `Una pietra incisa, tiepida. ${hero.name} prova a leggerla. Prova: d20 + ${bonus}.`]]);
+    const { check, gains } = decipher(this.session, key, rune, this.rng);
+    await this.showRoll(check);
+    this.dim(key);
+    // Le battute sono di Axel: se è a terra resta solo il narratore.
+    const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => !who));
+    if (!check.success) { await this.talk([...mine(rune.missed), ['', `${hero.name} perde ${bruise(hero, this.rng, 'rune')} PF.`]]); return; }
+    const lines: Line[] = [...mine(rune.read), ['', 'Un calore gentile passa da uno all\'altro: la Fatica svanisce.']];
+    if (gains.coins) lines.push(['', `Ottieni: ${gains.coins} monete.`]);
+    if (gains.brew) lines.push(['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
+    await this.talk(lines);
+  }
+
+  /** Riposo, e una volta per eroe una veglia. */
+  private async rest(target: Cell): Promise<void> {
+    const { party, opened } = this.session;
+    party.forEach(restore);
+    await this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica.']]);
+    const spot = `falo-${target.x},${target.y}`;
+    const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));
+    if (party.length < HEROES.length || opened.has(spot) || this.session.boon || !awake.length) return;
+    const chosen = await this.menu.ask<HeroId>(awake.map(({ id }) => ({ label: VIGILS[id].label, detail: VIGILS[id].detail, value: id })), true);
+    if (!chosen) return;
+    opened.add(spot).add(`veglia-${chosen}`);
+    this.session.boon = chosen;
+    await this.talk([...VIGILS[chosen].lines, ['', VIGILS[chosen].boon]]);
+  }
+
+  /** Il pozzo scommette. Male, ma volentieri. */
+  private async gamble(): Promise<void> {
+    const { bag, party } = this.session;
+    await this.talk([['', 'Il pozzo è profondo. Dal fondo sale una voce, e un rumore di dadi.'], ['Il pozzo', 'Un tiro a testa, vince il più alto. Pago il doppio. A pari vinco io: è casa mia.']]);
+    for (;;) {
+      const stake = await this.menu.ask<number>([
+        ...STAKES.map((value) => ({ label: `${value} monete`, detail: `Monete: ${bag.coins}.`, value, disabled: bag.coins < value ? 'Monete insufficienti.' : undefined })),
+        { label: 'Lascia stare', detail: 'Il pozzo ha tutto il tempo.', value: 0 },
+      ], true);
+      if (!stake) return;
+      const { mine, his, won } = wager(bag, stake, this.rng);
+      await this.showRoll({ die: mine, bonus: 0, target: 0, success: true }, `Il vostro dado: ${mine}.`);
+      const lines: Line[] = [['Il pozzo', his === WELL_CHEAT ? 'Ventuno.' : `Io ${his}.`]];
+      if (his === WELL_CHEAT) {
+        if (party.some(({ id }) => id === 'esau')) lines.push(['Esau', 'Un dado a venti facce non fa ventuno.']);
+        lines.push(['Il pozzo', 'Volete scendere a controllare?']);
+      }
+      lines.push(['', won ? `Dal buio volano fuori ${stake * 2} monete. Una è bagnata.` : `${stake} monete cadono nel pozzo. Il tonfo arriva dopo un po'.`]);
+      await this.talk(lines);
+    }
+  }
+
+  /** Cartelli e lapidi. Se guida Sigrid, ogni tanto una parola è quella giusta. */
+  private async readWriting(lines: readonly Line[]): Promise<void> {
+    const [[speaker, text]] = lines as [Line];
+    const ids = this.session.party.map(({ id }) => id);
+    const lucky = ids[0] === 'sigrid' && this.rng() >= 0.95 ? luckyWord(text, this.rng()) : undefined;
+    if (!lucky) { await this.talk(lines); return; }
+    await this.showRoll({ die: 20, bonus: 0, target: 0, success: true }, 'Sigrid si concentra.');
+    await this.talk([[`${speaker}, secondo Sigrid`, lucky.text], ...luckyRemark(lucky.word, ids)]);
+  }
+
+  /** Casa chiusa: chiave, arnesi o spalla. */
+  private async tryDoor(house: LockedHouse): Promise<void> {
+    const { id, name, door, target, note } = house;
+    const key = hasKey(this.session, house);
+    await this.talk([['', key ? `Chiusa. Avete la chiave: ${name}.` : note]]);
+    const way = (skill: Skill) => { const { hero, bonus } = doer(this.session.party, skill); return `${hero.name}: d20 + ${bonus}.`; };
+    const chosen = await this.menu.ask<'chiave' | Skill>([
+      { label: 'Chiave', detail: 'Si apre e basta.', value: 'chiave', disabled: key ? undefined : 'Non ce l\'avete.' },
+      { label: 'Scassina', detail: way('scassinare'), value: 'scassinare', disabled: jammed(this.session, id) ? 'Serratura bloccata.' : undefined },
+      { label: 'Abbatti', detail: `${way('abbattere')} Farà rumore.`, value: 'abbattere' },
+    ], true);
+    if (!chosen) return;
+    if (chosen !== 'chiave') {
+      const check = attempt(this.session.party, chosen, target, this.rng);
+      if (!await this.showRoll(check)) {
+        if (chosen === 'scassinare') { jam(this.session, id); await this.talk([['', 'Qualcosa si spezza nella serratura. Restano la chiave, o le maniere forti.']]); return; }
+        const lost = bruise(check.hero, this.rng, 'door');
+        await this.talk([['', `La porta regge. ${check.hero.name}${lost ? ` perde ${lost} PF e` : ''} sostiene che stia per cedere.`], ['', 'Il rumore, intanto, ha attirato qualcuno.']]);
+        const groups = Object.keys(zoneAt(this.members[0]!.to)!.encounters!).filter((group) => group !== 'ragni') as EncounterGroup[];
+        await this.ambush(groups[Math.floor(this.rng() * groups.length)]!, 'duel');
+        return;
+      }
+    }
+    const forced = chosen === 'abbattere';
+    if (forced) this.cameras.main.shake(200, 0.01);
+    await this.tween(this.props.at(door)!, { alpha: 0 }, forced ? 120 : 300);
+    this.openCells([door]);
+    openLock(this.session, id, forced);
+    await this.talk([['', chosen === 'chiave' ? 'La chiave gira. La porta è aperta.' : forced ? 'La porta cade. Dentro, qualcosa di fragile smette di esserlo.' : 'Uno scatto, e la porta si apre. Senza un graffio.']]);
   }
 
   private interact(): void {
     const leader = this.members[0]!;
     const target = neighbour(leader.to, leader.facing);
     const guard = this.guards.find((other) => same(other.cell, target));
-    if (guard) { void this.script(() => this.challenge(guard)); return; }
+    if (guard) { void this.script(() => this.approach(guard)); return; }
     const captive = this.captives.find((other) => same(other.prison.cell, target));
     if (captive) { void this.script(() => this.rescue(captive)); return; }
     const chief = this.chiefs.find(({ id }) => same(BOSSES[id].cell, target));
@@ -635,19 +792,20 @@ export class MapScene extends Phaser.Scene {
     if (same(target, CELLAR_DOOR) && kind === 'lockedDoor') { void this.script(() => this.openCellar()); return; }
     const bossDoor = kind === 'lockedDoor' ? BOSS_IDS.find((id) => same(BOSSES[id].door, target)) : undefined;
     if (bossDoor) { void this.script(() => this.openBossDoor(bossDoor)); return; }
+    const house = kind === 'lockedDoor' ? HOUSES.find(({ door }) => same(door, target)) : undefined;
+    if (house) { void this.script(() => this.tryDoor(house)); return; }
     if (kind === 'gate') { void this.script(() => this.approachGate()); return; }
     if (kind === 'dragon') { void this.script(() => this.meetDragon()); return; }
     if (same(target, LEDGER_VAT) && !this.session.ledger) { void this.script(() => this.takeLedger()); return; }
-    if (kind === 'fire') {
-      this.session.party.forEach(restore);
-      void this.script(() => this.talk([['', 'Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica.']]));
-      return;
-    }
+    if (kind === 'fire') { void this.script(() => this.rest(target)); return; }
+    if (kind === 'well') { void this.script(() => this.gamble()); return; }
     const key = `${target.x},${target.y}`;
-    const loot = LOOT[key];
+    const loot = LOOT[key] ?? SHELVES[key];
     if (loot) { void this.script(() => this.search(key, loot)); return; }
+    const rune = RUNES[key];
+    if (rune) { void this.script(() => this.readRune(key, rune)); return; }
     const lines = this.describe(target, key);
-    if (lines) void this.script(() => this.talk(lines));
+    if (lines) void this.script(() => (kind === 'sign' || kind === 'grave' ? this.readWriting(lines) : this.talk(lines)));
   }
 
   /** Cose che si guardano e basta. */
@@ -657,13 +815,13 @@ export class MapScene extends Phaser.Scene {
     if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
     switch (this.grid.at(target)) {
       case 'cauldron': return [['', 'Bolle. Meglio non chiedere.']];
-      case 'well': return [['', 'Il pozzo è profondo. Dal fondo qualcuno chiede se è già venerdì.']];
       case 'vat': return [['', 'Tinta verde, da tuniche. Sul bordo, a gesso: quaranta. Sotto, più grande: DA PAGARE.']];
       case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
       case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
       case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
       case 'doubleGrave': return BORGIA_GRAVE;
       case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
+      case 'shelf': return target.y < VILLAGE_MAP.length ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
       // Nel campo le casse sono solo arredo.
       case 'crates': return target.y < VILLAGE_MAP.length ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
       default: return undefined;

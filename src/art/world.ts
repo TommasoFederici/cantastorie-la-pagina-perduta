@@ -376,7 +376,7 @@ export function drawGround(grid: Grid): Pix {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
     if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
     else if (kind === 'tent') tint(p, night, 0.45, cx + 10, cy - 1, 19, 6, outside);
-    else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'doubleGrave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
+    else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'rune' || kind === 'doubleGrave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
     else if (kind === 'palisade') for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     else if (kind === 'wall' && grid.at({ x, y: y + 1 }) !== 'wall' && !indoor.has(id(x, y + 1))) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) { const c = p.get(x * 16 + a, y * 16 + 16 + b); if (c) p.dot(mix(c, night, 0.4), x * 16 + a, y * 16 + 16 + b); }
     if (kind === 'keep') { // ombra del muro, e una lama di luce verde sotto le feritoie
@@ -411,7 +411,7 @@ export function createGround(scene: Phaser.Scene, key: string, grid: Grid): void
 /** Oggetti in piedi: ancorati alla base della casella, in ordine di profondità. */
 export const PROPS: Partial<Record<TileKind, { key: string; dx?: number; frames?: number }>> = {
   vat: { key: 'vat', frames: 3 }, cloth: { key: 'cloth', frames: 3 }, grave: { key: 'grave', frames: 4 }, fruitTree: { key: 'fruit-tree', frames: 2 },
-  bramble: { key: 'bramble' }, wheel: { key: 'wheel' }, planter: { key: 'planter', frames: 3 }, hoard: { key: 'hoard', frames: 3 },
+  rune: { key: 'rune' }, bramble: { key: 'bramble' }, wheel: { key: 'wheel' }, planter: { key: 'planter', frames: 3 }, hoard: { key: 'hoard', frames: 3 },
   tree: { key: 'tree', frames: 3 }, tallGrass: { key: 'grass', frames: 3 }, sign: { key: 'sign' }, palisade: { key: 'palisade' }, barrier: { key: 'barrier' },
   tent: { key: 'tent', dx: 8 }, fire: { key: 'fire', frames: 2 }, crates: { key: 'crates' }, cauldron: { key: 'cauldron' }, shelf: { key: 'shelf' }, bed: { key: 'bed' }, lockedDoor: { key: 'door' },
 };
@@ -567,6 +567,10 @@ export function drawProps(): Record<string, Pix[]> {
   };
   out.cloth = [cloth(['#33603a', '#5a9048', '#90c060'], 1), cloth(['#22585a', '#3f8a80', '#7cc8b0'], 0), cloth(['#5a6428', '#8f9a3c', '#ccd070'], -1)];
   const stone: Ramp = ['#4f495f', '#7d778f', '#a8a2ba'];
+  // Menhir inciso: la runa è brace viva, come quelle attorno all'occhio di Axel.
+  const rune = new Pix(16, 26).poly(stone[1], [[2, 24], [3, 8], [6, 2], [11, 3], [13, 9], [14, 24]]).line(stone[2], [[3, 23], [4, 8], [6, 3]]).line(stone[2], [[6, 2], [10, 3]]).line(stone[0], [[12, 9], [13, 23]], 2);
+  rune.rect('#6f9a4c', 2, 22, 5, 2).rect('#8fc45c', 3, 21, 2, 1).outline().line('#f07a2c', [[8, 7], [8, 18]]).line('#f07a2c', [[8, 7], [11, 10]]).line('#f07a2c', [[8, 12], [11, 9]]).line('#f07a2c', [[8, 14], [5, 17]]).dot('#fbe9a0', 8, 7).dot('#fbe9a0', 8, 12).dot('#fbe9a0', 11, 9);
+  out.rune = [rune];
   const grave = (kind: number): Pix => {
     const p = new Pix(16, 20);
     if (kind === 0) p.rect(stone[1], 3, 6, 10, 12).ellipse(stone[1], 7.5, 6, 5, 4).line(stone[2], [[4, 6], [4, 16]]).line(stone[2], [[5, 3], [8, 2]]).rect(stone[0], 11, 6, 2, 12).rect(stone[0], 5, 8, 5, 1).rect(stone[0], 5, 10, 4, 1);

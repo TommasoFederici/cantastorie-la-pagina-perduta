@@ -1,5 +1,5 @@
 import type { CreatureId } from '../data/creatures';
-import { IMPORTED } from './imported';
+import { withImported } from './withImported';
 import { INK, noise, Pix, type Point } from './pixels';
 
 /** Toni dallo scuro al chiaro. */
@@ -319,7 +319,4 @@ export const DRAWN_CREATURES: Record<CreatureId, () => Pix> = {
 };
 
 /** Gli sprite importati prendono il posto di quelli da codice. */
-export const CREATURE_ART = Object.fromEntries(Object.entries(DRAWN_CREATURES).map(([id, draw]) => {
-  const image = IMPORTED[id];
-  return [id, image ? () => Pix.of(image) : draw];
-})) as Record<CreatureId, () => Pix>;
+export const CREATURE_ART = withImported(DRAWN_CREATURES);

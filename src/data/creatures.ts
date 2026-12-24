@@ -85,6 +85,8 @@ export interface Enemy extends Fighter {
   thorns: number;
   /** Turni già giocati: Madama Cocciniglia cambia abito ogni tre, Broumotto cambia ordine a ognuno. */
   rounds: number;
+  /** Turni tra un cambio d'abito e l'altro. */
+  dressEvery: number;
   /** Suor Gramigna si cura finché i rovi sono vivi. */
   rooted: boolean;
   /** Suor Gramigna li ha già fatti ricrescere: succede una volta sola. */
@@ -94,6 +96,8 @@ export interface Enemy extends Fighter {
   remarks: Partial<Record<Remark, string>>;
   /** Impietrito da Quello Dietro di Me: salta il prossimo turno. */
   stunned: boolean;
+  /** Preso alle spalle: salta il primo turno. */
+  surprised?: boolean;
 }
 
 export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...BOSS_FOES };
@@ -114,7 +118,7 @@ export function createFoe(id: FoeId, level: number): Enemy {
     skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
     recall: c.recall ? { ...attack, name: c.recall, bonusDice: [1, 8] } : undefined, remembering: false,
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
-    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, rooted: c.trait === 'roots', bloomed: false, offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
+    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
     status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
   };
 }

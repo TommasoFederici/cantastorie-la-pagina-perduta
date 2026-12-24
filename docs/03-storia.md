@@ -57,7 +57,7 @@ La storia passa dal biglietto in Piazza, dalla porta della cripta, dallo scontro
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo. Con Suor Gramigna la scelta riguarda l'ultimo rovo, da ripiantare o bruciare: Graele si salva comunque. Il rovo conta come un capo.
 Il registro è in fondo al terzo tino della Filanda. Segna come pagate le quaranta tuniche: qualcuno si è tenuto i soldi di Madama Cocciniglia. Broumotto, una volta sconfitto, dice dove cercarlo: i furti non li sopporta.
 
-Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte. Come in battaglia, 20 riesce sempre e 1 fallisce sempre.
+Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte. Come in battaglia, 20 riesce sempre e 1 fallisce sempre. Il numero da raggiungere non si mostra.
 
 | Prova | Bonus | Da raggiungere | Riesce |
 |---|---|---|---|

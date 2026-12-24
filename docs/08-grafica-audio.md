@@ -46,7 +46,7 @@ Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, 
 
 Fatti nella tappa 5:
 
-- 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Madama Cocciniglia e le pose Scudo e Riposo di Broumotto e Suor Gramigna con i rovi spezzati. Graele libera, senza rovi né falce, solo sulla mappa
+- 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Madama Cocciniglia e la posa Riposo di Broumotto e Suor Gramigna con i rovi spezzati. Graele libera, senza rovi né falce, solo sulla mappa
 - Bandecus in battaglia, annoiato e offeso, e sulla mappa con il respiro
 - Torre di Bandecus: muri con feritoie, lastricato, aiuole, offerte, e il suo sfondo di battaglia. Ha sostituito la Serra Grande
 - Porta di Pietra: 8 combinazioni di incavi e la versione aperta
@@ -59,7 +59,7 @@ Fatti con la revisione del combattimento: dadi danno, animazioni di tutte le mos
 
 Manca l'audio.
 
-Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature: sono ridisegnate con Gemini a partire dai nostri sprite e convertite in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature, i 5 cultisti e i 3 capi con le loro varianti in battaglia: sono ridisegnati con Gemini a partire dai nostri sprite e convertiti in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

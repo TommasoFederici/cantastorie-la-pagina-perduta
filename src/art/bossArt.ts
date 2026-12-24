@@ -1,4 +1,5 @@
 import { INK, Pix, type Point } from './pixels';
+import { withImported } from './withImported';
 
 /** Toni dallo scuro al chiaro. */
 type Tones = readonly string[];
@@ -169,29 +170,8 @@ const COAT: Tones = ['#140e12', '#261b1c', '#3b2b28', '#58433a'];
 const GREEN: Tones = ['#24493a', '#356a4c', '#5a9466', '#86bd7c'];
 const OAK: Tones = ['#4a2f28', '#7a5038', '#a67648', '#cc9c62'];
 
-/** La vecchia porta del mulino: assi, traverse di ferro, fascia verde. */
-function door(p: Pix, x: number, y: number): void {
-  part(p, (l) => cloth(l, OAK, [[x, y + 4], [x + 10, y], [x + 20, y + 4], [x + 20, y + 33], [x + 10, y + 38], [x, y + 33]]));
-  for (const dx of [5, 10, 15]) p.line(OAK[0]!, [[x + dx, y + (dx === 10 ? 1 : 3)], [x + dx, y + (dx === 10 ? 37 : 35)]]);
-  p.poly(GREEN[1]!, [[x + 1, y + 16], [x + 20, y + 16], [x + 20, y + 22], [x + 1, y + 22]]).rect(GREEN[2]!, x + 1, y + 16, 19, 2).ellipse('#b4e050', x + 10, y + 19, 2, 2);
-  for (const dy of [8, 29]) { p.rect(IRON[1]!, x + 1, y + dy, 19, 3).rect(IRON[2]!, x + 1, y + dy, 19, 1); for (const dx of [2, 10, 17]) p.dot(IRON[3]!, x + dx, y + dy + 1); }
-}
-export function drawDoor(): Pix { const p = new Pix(24, 42); door(p, 2, 2); return p; }
-/** Novizio con le braccia tese in avanti, per portare qualcosa in due. */
-export function drawRecruit(): Pix {
-  const p = new Pix(30, 40);
-  const robe: Tones = ['#1b352c', '#2f5744', '#4d7c58', '#6f9c6c'];
-  part(p, (l) => { for (const x of [9, 15]) l.rect('#5c3f3c', x, 35, 5, 3).rect('#33222c', x, 37, 6, 1); });
-  part(p, (l) => cloth(l, robe, [[8, 17], [18, 17], [20, 36], [6, 36]], 0.2));
-  part(p, (l) => { orb(l, robe, 13, 11, 7, 8); l.poly(robe[1]!, [[7, 7], [12, 1], [15, 4]]); });
-  p.ellipse(INK, 16, 12, 3.6, 4.4).ellipse('#d8a98c', 16.4, 13, 2.6, 3).rect(INK, 15, 12, 1, 2).rect(INK, 18, 12, 1, 2).rect('#a9775f', 16, 15, 2, 1);
-  part(p, (l) => tube(l, robe, [[13, 21, 2.8], [23, 24, 2.4]]));
-  part(p, (l) => l.rect('#d8a98c', 24, 22, 4, 4).rect('#a9775f', 24, 25, 4, 1));
-  return p;
-}
-
-/** Senza ordini di difesa o riposo è pronto a caricare. Il centro della tela è il suo posto in campo. */
-function broumotto(look?: 'scudo' | 'riposo'): Pix {
+/** `riposo`: con la tazza al posto del bastone. Il centro della tela è il suo posto in campo. */
+function broumotto(look?: 'riposo'): Pix {
   const p = new Pix(104, 64);
   const skin: Tones = ['#8f5a50', '#c98a72', '#e8b698', '#f8d8bc'];
   const beard: Tones = ['#8f8aa0', '#c4bfd0', '#e6e2ec', '#ffffff'];
@@ -244,7 +224,7 @@ function broumotto(look?: 'scudo' | 'riposo'): Pix {
   part(p, (l) => l.poly(COAT[2]!, [[42, 6], [45, 1], [58, 0], [63, 4], [60, 7], [43, 8]]).poly(COAT[3]!, [[46, 2], [57, 1], [59, 3], [46, 4]]).rect(GREEN[2]!, 43, 5, 18, 2));
   part(p, (l) => l.poly('#1f1a2c', [[52, 7], [62, 5], [67, 7], [57, 9]]).line('#756a88', [[55, 7], [62, 6]]));
   p.ellipse('#b4e050', 55, 3.5, 1.6, 1.6);
-  // Braccio davanti: il bastone di comando, la tazza o lo scudo.
+  // Braccio davanti: il bastone di comando o la tazza.
   const cuff = (x: number, y: number): void => { p.line(GREEN[1]!, [[x, y - 3], [x + 2, y + 2]]).line(GREEN[2]!, [[x + 1, y - 3], [x + 3, y + 2]]); };
   if (look === 'riposo') {
     part(p, (l) => tube(l, OAK, [[60, 40, 1.4], [84, 34, 1.4]]));
@@ -258,7 +238,6 @@ function broumotto(look?: 'scudo' | 'riposo'): Pix {
     part(p, (l) => tube(l, COAT, curve([[56, 26, 4.6], [62, 34, 4.2], [68, 29, 3.4]]))); cuff(65, 31);
     part(p, (l) => orb(l, skin, 69.5, 26.5, 3.2, 3)); p.line(skin[0]!, [[68, 27], [71, 28]]);
   }
-  if (look === 'scudo') door(p, 64, 20);
   // Tela stretta, stesso centro.
   const out = new Pix(68, 64); p.each((c, x, y) => out.dot(c, x - 18, y));
   return out;
@@ -462,12 +441,14 @@ function bandecus(look?: 'offeso'): Pix {
 
 // ---------------------------------------------------------------- Esportazioni
 
-export const BOSS_ART: {
+export const DRAWN_BOSSES: {
   cocciniglia: (look?: 'rovo' | 'ossa') => Pix;
-  broumotto: (look?: 'scudo' | 'riposo') => Pix;
+  broumotto: (look?: 'riposo') => Pix;
   gramigna: (look?: 'spoglia') => Pix;
   bandecus: (look?: 'offeso') => Pix;
 } = { cocciniglia, broumotto, gramigna, bandecus };
+/** Gli sprite importati prendono il posto di quelli da codice, variante per variante. */
+export const BOSS_ART = withImported(DRAWN_BOSSES);
 
 /** Bandecus nella tana, visto di fronte mentre legge: due fotogrammi di respiro. */
 export function drawMapDragon(): Pix[] { return [mapDragon(0), mapDragon(1)]; }

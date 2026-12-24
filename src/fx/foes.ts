@@ -1,6 +1,5 @@
-import { drawDoor, drawRecruit } from '../art/bossArt';
 import { Pix, type Point } from '../art/pixels';
-import { DEPTH, GROUND, type FxPack, type MoveFx, type PutOptions, type Stage } from './stage';
+import { GROUND, type FxPack, type MoveFx, type PutOptions, type Stage } from './stage';
 
 const WHITE = '#ffffff';
 /** Verdi del miasma, dal più scuro. */
@@ -306,36 +305,15 @@ const whistled = (then: (s: Stage) => Promise<void>): MoveFx => ({ async play(s)
   await s.wait(260);
   await then(s);
 } });
-/** Due novizi portano la porta in due, uno all'indietro, la piantano davanti a lui e scappano. */
-const shieldUp: MoveFx = { async play(s) {
-  const shielded = s.user.texture.key; const x = s.user.x;
-  s.user.setTexture('fight-broumotto');
-  await whistled(async () => {
-    const away = x - s.way * 112; const spot = x + s.way * 22;
-    const wood = s.put('foes-door', away, GROUND - 29);
-    const crew = [20, -20].map((dx) => s.put('foes-recruit', away + s.way * dx, GROUND - 20));
-    crew[0]!.toggleFlipX(); // il primo cammina all'indietro
-    /** Corsa a saltelli. */
-    const trot = async (who: typeof crew, goals: number[], hops: number, ms: number): Promise<void> => {
-      const from = who.map(({ x: left, y }) => ({ x: left, y }));
-      for (let hop = 1; hop <= hops; hop += 1) {
-        await Promise.all(who.map((one, i) => {
-          const { x: start, y } = from[i]!;
-          void s.move(one, { y: y - 3 }, ms / 2).then(() => s.move(one, { y }, ms / 2 - 4));
-          return s.move(one, { x: start + ((goals[i]! - start) * hop) / hops }, ms);
-        }));
-      }
-    };
-    await trot([wood, ...crew], [spot, spot + s.way * 20, spot - s.way * 20], 6, 90);
-    await s.move(wood, { y: GROUND - 25 }, 70, 'Quad.easeIn');
-    for (const dx of [-8, 8]) flash(s, 'foes-dust', spot + dx, GROUND - 5, [0, 1, 2], 80, { still: true });
-    s.user.setTexture(shielded); wood.setVisible(false);
-    await s.wait(140);
-    crew[1]!.toggleFlipX();
-    for (const one of crew) one.setDepth(DEPTH.back);
-    await trot(crew, [away, away - s.way * 30], 6, 80);
-  }).play(s);
-} };
+/** Si raddrizza sulla sedia e il pomo del bastone luccica. */
+const guard: MoveFx = whistled(async (s) => {
+  await s.move(s.user, { scaleY: 0.95 }, 90, 'Quad.easeOut');
+  const glint = s.put('foes-star', s.user.x + s.way * 27, GROUND - 56, { frame: 2, still: true }).setScale(0.8);
+  void s.move(s.user, { scaleY: 1 }, 130, 'Back.easeOut');
+  await s.move(glint, { scaleX: 0.15, scaleY: 0.15, angle: 90 }, 260);
+  glint.setVisible(false);
+  await s.wait(120);
+});
 /** I tralci saltano via a pezzi; col fuoco i pezzi bruciano. */
 const breakVines = (frame: 0 | 1): MoveFx => ({ async play(s) {
   const x = s.user.x;
@@ -393,9 +371,13 @@ const charge: MoveFx = { async play(s) {
   scatter(s, 'foes-rubble', x, y + 8);
   await s.wait(30);
 } };
-/** Un sorso, con calma. */
+/** Due boccate di pipa, con calma. */
 const rest: MoveFx = { async play(s) {
-  for (let i = 0; i < 2; i += 1) { await s.move(s.user, { angle: -5 * s.way }, 200, 'Sine.easeInOut'); await s.wait(140); await s.move(s.user, { angle: 0 }, 180, 'Sine.easeInOut'); }
+  for (let i = 0; i < 2; i += 1) {
+    const smoke = s.put('foes-dust', s.user.x + s.way * 19, GROUND - 46, { still: true }).setScale(0.4);
+    void s.move(smoke, { y: GROUND - 70, scaleX: 0.7, scaleY: 0.7, alpha: 0 }, 620, 'Sine.easeOut');
+    await s.move(s.user, { angle: -5 * s.way }, 200, 'Sine.easeInOut'); await s.wait(140); await s.move(s.user, { angle: 0 }, 180, 'Sine.easeInOut');
+  }
 } };
 
 /** Lo Spinello si chiude a palla, rotola addosso al bersaglio e rimbalza indietro. */
@@ -704,8 +686,6 @@ export const foes: FxPack = {
     'foes-scraps': scraps,
     'foes-curtain': curtain,
     'foes-whistle': whistle,
-    'foes-recruit': (): Pix[] => [drawRecruit()],
-    'foes-door': (): Pix[] => [drawDoor()],
     // Pezzi di rovo: spezzati e in fiamme.
     'foes-twig': (): Pix[] => [[MOSS, LEAF, LIME], ['#8c3a24', '#e8803a', '#f6d674']].map(([dark, mid, light]) => new Pix(12, 9).line(dark!, [[2, 6], [5, 5], [9, 2]]).line(mid!, [[2, 5], [5, 4], [9, 1]]).dot(light!, 5, 3).dot(light!, 8, 4).outline()),
     'foes-petal': (): Pix[] => [new Pix(6, 6).rect('#b23a50', 1, 2, 3, 2).rect('#e0607a', 2, 1, 2, 1).outline()],
@@ -749,7 +729,7 @@ export const foes: FxPack = {
     'Bastone di Comando': bonk({ gap: 48, dy: -10, lean: 14 }),
     Carica: charge,
     Riposo: rest,
-    'Ordine: Scudo': shieldUp,
+    'Ordine: Guardia': guard,
     'Rovi Spezzati': breakVines(0),
     'Rovi in Fiamme': breakVines(1),
     Rifiorisce: rebloom,

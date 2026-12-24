@@ -1,6 +1,7 @@
 import { BOSS_IDS, type BossFates, type BossId } from '../data/bosses';
 import { HEROES, type HeroId } from '../data/heroes';
 import { ITEMS, type ItemId } from './battle';
+import { BREW_IDS } from './brews';
 import type { Cell, Direction } from './grid';
 import { createHero, MAX_LEVEL, xpToNext, type HeroState } from './heroState';
 import type { Session } from './session';
@@ -26,7 +27,7 @@ export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame)
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
     party: session.party.map(({ id, level, xp, hp, fatigue, armed, status }) => ({ id, level, xp, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
-    bosses: session.bosses, ledger: session.ledger,
+    bosses: session.bosses, ledger: session.ledger, boon: session.boon,
     defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
   });
 }
@@ -39,6 +40,7 @@ const whole = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): numb
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min) throw new BadSave();
   return Math.min(value, max);
 };
+const counts = (value: unknown): Record<string, number> => Object.fromEntries(Object.entries(object(value)).map(([key, count]) => [key, whole(count, 0)]));
 const strings = (value: unknown): Set<string> => new Set(list(value).map((entry) => { if (typeof entry !== 'string') throw new BadSave(); return entry; }));
 const heroId = (value: unknown): HeroId => { const hero = HEROES.find(({ id }) => id === value); if (!hero) throw new BadSave(); return hero.id; };
 const cell = (value: unknown): Cell => { const { x, y } = object(value); return { x: whole(x, 0), y: whole(y, 0) }; };
@@ -83,11 +85,14 @@ export function decodeSave(text: string): SavedGame | undefined {
     const everyone = new Set([...party.map(({ id }) => id), ...captives]);
     if (everyone.size !== HEROES.length || party.length + captives.length !== HEROES.length || !party.some(({ hp }) => hp > 0)) return undefined;
     const bag = object(data.bag); const items = object(bag.items);
+    // Mancano nei salvataggi più vecchi.
+    const brews = bag.brews === undefined ? undefined : counts(bag.brews);
     return {
       session: {
         party, captives, metOrtica: data.metOrtica === true,
-        bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true,
-        bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number> },
+        bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true, ...(data.boon !== undefined && { boon: heroId(data.boon) }),
+        bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number>,
+          ...(brews && { brews: Object.fromEntries(BREW_IDS.filter((id) => brews[id]).map((id) => [id, brews[id]!])) }) },
         defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),
       },
       at: cell(data.at), facing: direction(data.facing), respawn: cell(data.respawn), savedAt: whole(data.savedAt, 0),

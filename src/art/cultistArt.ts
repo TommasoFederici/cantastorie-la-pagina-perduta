@@ -1,6 +1,7 @@
 import type { CultistId } from '../data/cultists';
 import { INK, Pix, type Point, type Ramp } from './pixels';
 import { ROBE, SKIN, STEEL, WOOD } from './shared';
+import { withImported } from './withImported';
 
 // Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
 // Ogni figura è una pila di strati con il proprio contorno, così braccia e armi si staccano dalla veste.
@@ -40,7 +41,7 @@ const grip = (p: Pix, x: number, y: number) => layer(p, (t) => stamp(t, x, y, FA
 const emblem = (p: Pix, x: number, y: number, [d, g, l]: Ramp = SAP) => stamp(p, x, y, { g, l, d, k: INK },
   ['..lgg..', '.lgkgg.', 'lggkggd', 'ggkkkgd', 'ggkkkgd', '.ggkgd.', '..ddd..']);
 
-export const CULTIST_ART: Record<CultistId, () => Pix> = {
+export const DRAWN_CULTISTS: Record<CultistId, () => Pix> = {
   novizio: () => {
     const p = new Pix(64, 64);
     // Veste troppo lunga, che si ammucchia a terra.
@@ -219,3 +220,6 @@ function head(p: Pix, rows: readonly string[], x: number, y: number, hair: Ramp,
 function locks(p: Pix, hair: Ramp): void {
   on(p, hair, (s) => s.line(hair[1], [[20, 12], [19, 32], [15, 45]], 4).line(hair[2], [[18, 20], [18, 32], [14, 43]]).line(hair[1], [[26, 20], [24, 36], [20, 47]], 2));
 }
+
+/** Gli sprite importati prendono il posto di quelli da codice. */
+export const CULTIST_ART = withImported(DRAWN_CULTISTS);

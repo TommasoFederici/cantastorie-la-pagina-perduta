@@ -72,16 +72,16 @@ describe('capi', () => {
   it('Broumotto ripete tre ordini, li grida in anticipo e li esegue sempre', () => {
     const { battle, enemy, use } = duel('broumotto', 6, ['sigrid'], { enemy: HIT });
     const base = enemy.defense;
-    const orders = ['Scudo', 'Carica', 'Riposo'];
+    const orders = ['Guardia', 'Carica', 'Riposo'];
     for (let turn = 0; turn < 6; turn += 1) {
       const now = ORDERS[turn % 3]!;
-      expect([now.name, battle.view().enemy.note, battle.view().enemy.look]).toEqual([orders[turn % 3], now.note, ['scudo', undefined, 'riposo'][turn % 3]]);
+      expect([now.name, battle.view().enemy.note, battle.view().enemy.look]).toEqual([orders[turn % 3], now.note, [undefined, undefined, 'riposo'][turn % 3]]);
       const events = use();
       const roll = events.find((e) => e.type === 'roll' && e.side === 'hero');
       expect(roll, now.name).toMatchObject({ target: base + [4, 0, -2][turn % 3]! });
       const attacks = events.filter((e) => e.type === 'damage' && e.side === 'hero' && e.roll);
       expect(attacks.map((e) => e.type === 'damage' && e.roll!.factor), now.name).toEqual([[1], [2], []][turn % 3]);
-      expect(texts(events)).toContain(['Bastone di Comando', 'usa Carica!', 'beve un sorso'][turn % 3]);
+      expect(texts(events)).toContain(['Bastone di Comando', 'usa Carica!', 'tira una boccata'][turn % 3]);
       expect(events.at(-1)).toMatchObject({ move: `Ordine: ${orders[(turn + 1) % 3]}`, view: { enemy: { note: ORDERS[(turn + 1) % 3]!.note } } });
     }
   });

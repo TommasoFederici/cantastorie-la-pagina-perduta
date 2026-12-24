@@ -10,6 +10,24 @@ export const sigridReads = (text: string): string => text.replace(/[\p{L}\p{N}]+
 /** Cartelli e lapidi come li legge chi guida il gruppo. */
 export const asRead = (leader: HeroId, [speaker, text]: Line): Line => [speaker, leader === 'sigrid' && WRITTEN.has(speaker) ? sigridReads(text) : text];
 
+/** Un 20 naturale: una parola è quella vera, tutto il resto è SIGRID. `pick`, da 0 a 1, sceglie quale. */
+export function luckyWord(text: string, pick: number): { word: string; text: string } | undefined {
+  const words = [...text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)].filter(([word]) => word.length > 3);
+  const lucky = words[Math.floor(pick * words.length)];
+  if (!lucky) return undefined;
+  const [word] = lucky;
+  return { word, text: `${sigridReads(text.slice(0, lucky.index))}${word}${sigridReads(text.slice(lucky.index + word.length))}` };
+}
+/** Nessuno le crede. */
+export function luckyRemark(word: string, party: readonly HeroId[]): readonly Line[] {
+  const lines: Line[] = [['Sigrid', `Qui c'è scritto «${word}».`]];
+  if (party.includes('esau')) lines.push(['Esau', 'È giusto. Le altre parole no.']);
+  if (party.includes('axel')) lines.push(['Axel', 'Sigrid, ma allora...']);
+  if (party.includes('ludo')) lines.push(['Ludo', 'Ha tirato a indovinare.']);
+  lines.push(['Sigrid', party.length > 1 ? 'Ve l\'avevo detto che so leggere.' : 'Lo sapevo.']);
+  return lines;
+}
+
 /** `with`: il compagno che deve essere già nel gruppo. */
 interface Remark { with?: HeroId; lines: readonly Line[] }
 export const SIGN_REMARKS: readonly Remark[] = [

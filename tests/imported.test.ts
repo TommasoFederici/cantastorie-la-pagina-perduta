@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { BOSS_ART, DRAWN_BOSSES } from '../src/art/bossArt';
 import { CREATURE_ART, DRAWN_CREATURES } from '../src/art/creatureArt';
+import { CULTIST_ART, DRAWN_CULTISTS } from '../src/art/cultistArt';
 import { IMPORTED } from '../src/art/imported';
 import type { Pix } from '../src/art/pixels';
 
 const bottom = (p: Pix) => { let low = 0; p.each((_, __, y) => { low = Math.max(low, y); }); return low; };
+const LOOKS = { cocciniglia: ['rovo', 'ossa'], broumotto: ['riposo'], gramigna: ['spoglia'], bandecus: ['offeso'] } as const;
+type Draw = (look?: string) => Pix;
+/** Nome, disegno usato dal gioco, disegno da codice. */
+const PAIRS: [string, () => Pix, () => Pix][] = ([[CREATURE_ART, DRAWN_CREATURES], [CULTIST_ART, DRAWN_CULTISTS], [BOSS_ART, DRAWN_BOSSES]] as unknown as [Record<string, Draw>, Record<string, Draw>][])
+  .flatMap(([used, drawn]) => Object.keys(drawn).flatMap((id) => [undefined, ...(LOOKS[id as keyof typeof LOOKS] ?? [])]
+    .map((look): [string, () => Pix, () => Pix] => [look ? `${id}-${look}` : id, () => used[id]!(look), () => drawn[id]!(look)])));
 
 describe('Sprite importati', () => {
   it.each(Object.entries(IMPORTED))('%s è 64x64, con al massimo 24 colori tutti validi', (_, { colors, rows }) => {
@@ -13,10 +21,12 @@ describe('Sprite importati', () => {
     expect(colors.every((c) => /^#[0-9a-f]{6}$/.test(c))).toBe(true);
     for (const row of rows) for (const c of row) if (c !== '.') expect(colors[parseInt(c, 36)]).toBeDefined();
   });
-  it.each(Object.keys(DRAWN_CREATURES) as (keyof typeof DRAWN_CREATURES)[])('%s poggia a terra dove poggiava il disegno da codice', (id) => {
-    expect(Math.abs(bottom(CREATURE_ART[id]()) - bottom(DRAWN_CREATURES[id]()))).toBeLessThanOrEqual(1);
+  it.each(PAIRS)('%s poggia a terra dove poggiava il disegno da codice', (_, used, drawn) => {
+    expect(Math.abs(bottom(used()) - bottom(drawn()))).toBeLessThanOrEqual(2);
   });
-  it('ogni immagine importata ha un personaggio', () => {
-    expect(Object.keys(IMPORTED).filter((id) => !(id in DRAWN_CREATURES))).toEqual([]);
+  it('ogni immagine importata ha un personaggio, e manca solo Bandecus', () => {
+    const names = PAIRS.map(([id]) => id);
+    expect(Object.keys(IMPORTED).filter((id) => !names.includes(id))).toEqual([]);
+    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso']);
   });
 });

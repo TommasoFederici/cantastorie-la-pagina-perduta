@@ -22,21 +22,24 @@ export class Auras {
   private readonly shown = new Map<string, Image>();
   private clock = 0;
   private id = '';
-  /** `web`: chi lo avvinghia usa una ragnatela, non radici. */
-  constructor(private readonly scene: Phaser.Scene, private readonly body: Image, private readonly way: 1 | -1, private readonly web = false) {}
+  /** `web`: chi lo avvinghia usa una ragnatela, non radici. `at`: posto nello schieramento, se non è quello del duello. */
+  constructor(private readonly scene: Phaser.Scene, private readonly body: Image, private readonly way: 1 | -1, private readonly web = false, private readonly at?: { x: number; y: number; depth: number }) {}
+
+  /** Toglie tutto: il combattente è uscito dallo schieramento. */
+  clear(): void { for (const image of this.shown.values()) image.destroy(); this.shown.clear(); }
 
   sync(view: FighterView): void {
     const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.hidden && 'hidden'].filter((key) => !!key) as string[];
     for (const [key, image] of this.shown) if (!on.includes(key)) {
       this.shown.delete(key);
       // Chi esce o si nasconde lascia cadere il mirino.
-      if (key === 'targeted' && (view.id !== this.id || view.hidden)) this.scene.tweens.add({ targets: image, y: GROUND - 6, angle: 70, alpha: 0, duration: 420, ease: 'Quad.easeIn', onComplete: () => image.destroy() });
+      if (key === 'targeted' && (view.id !== this.id || view.hidden)) this.scene.tweens.add({ targets: image, y: (this.at?.y ?? GROUND) - 6, angle: 70, alpha: 0, duration: 420, ease: 'Quad.easeIn', onComplete: () => image.destroy() });
       else image.destroy();
     }
     this.id = view.id;
     for (const key of on) if (!this.shown.has(key)) {
       const { sheet, y, back } = AURAS[key]!;
-      this.shown.set(key, this.scene.add.image(0, y, `fx-${sheet}`).setDepth(back ? DEPTH.back : DEPTH.fighter + 1).setFlipX(this.way < 0));
+      this.shown.set(key, this.scene.add.image(0, y - GROUND + (this.at?.y ?? GROUND), `fx-${sheet}`).setDepth(this.at ? this.at.depth + (back ? -0.001 : 0.001) : back ? DEPTH.back : DEPTH.fighter + 1).setFlipX(this.way < 0));
     }
     this.update(0);
   }
@@ -44,7 +47,7 @@ export class Auras {
     this.clock += delta;
     for (const [key, image] of this.shown) {
       const { ahead, ms, fixed } = AURAS[key]!;
-      image.x = Math.round((fixed ? HOME[this.way > 0 ? 'hero' : 'enemy'] : this.body.x) + ahead * this.way);
+      image.x = Math.round((fixed ? this.at?.x ?? HOME[this.way > 0 ? 'hero' : 'enemy'] : this.body.x) + ahead * this.way);
       if (ms) image.setFrame(Math.floor(this.clock / ms) % (image.texture.frameTotal - 1));
     }
   }

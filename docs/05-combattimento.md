@@ -129,6 +129,46 @@ Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro 
 
 Il cambio si risolve prima del Soffio, quindi il turno di preavviso basta. Anche Dietro il Muretto arriva in tempo: Ludo è più veloce di Bandecus.
 
+## Scontri di gruppo
+
+I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/gangs.ts`. Schermo in `src/scenes/SkirmishScene.ts`. Bandecus resta da solo.
+
+**Turni.** All'inizio ognuno tira 1d6 + Velocità; a parità decide un d20. L'ordine resta lo stesso per tutto lo scontro. Ogni azione è un duello tra un eroe e un nemico, con le regole di sempre. Stati e durate scattano alla fine del turno di chi li ha.
+
+**Azioni.** Mossa e bersaglio, Oggetto (anche a un compagno in piedi) o **Difendi**: +2 Difesa fino al proprio turno dopo e -1 Fatica. Niente Cambio e niente Fuga.
+
+| Cosa | In gruppo |
+|---|---|
+| Spallata del Menhir | Sigrid prende la rincorsa e colpisce a fine giro. Conta se è stata colpita dal suo ultimo turno |
+| Vortice di Brace | Se colpisce, gli altri nemici perdono 1d6, con l'essenza ma senza Potere. Prende fuoco solo il bersaglio |
+| Nascosto | I nemici scelgono un altro, finché c'è |
+| Avvinghiato | Non può difendersi e ha -2 Difesa |
+| Ho Contato | Dopo due turni di Esau si vede la Difesa di tutti i nemici |
+
+I nemici scelgono a caso tra chi vedono. Il Balestriere segue chi ha preso di mira, il Radicante chi è avvinghiato.
+
+**Schermo.** Le squadre sono schierate su due file, il capo davanti, ognuno con la sua barra dei PF. In alto i ritratti dicono chi agisce adesso e chi viene dopo; quelli sbiaditi sono del giro seguente. Una freccia indica chi sceglie e il bersaglio. Durante un'azione i due escono dalla fila e combattono come sempre, con le loro schede; gli altri vanno in ombra e restano solo i primi tre ritratti. Le braci e chi cade fuori dal duello si vedono sul campo intero. I turni dei gregari scorrono più in fretta.
+
+**Gregari.** Due livelli sotto al capo, con il 60-70% dei PF comuni.
+
+| Capo | Gregari | Cosa cambia |
+|---|---|---|
+| Suor Gramigna | Radicante, Sporone, Spinello | Ogni pianta viva aggiunge 2 PF alla cura dei rovi |
+| Broumotto | Tre Novizi | La Guardia dà Difesa solo con almeno un novizio in piedi. Quando grida Carica dice chi punta; i danni sono ×1,5 invece che doppi |
+| Madama Cocciniglia | Zelota, Balestriere, Avvelenatrice | Cambia abito ogni 2 giri e veste anche loro, che prendono la sua essenza |
+
+Il capo ha il 10-15% di PF in più e circa 1 Potere in più per livello. Caduto lui, gli altri scappano. Esperienza e monete sono quelle del capo.
+
+Vittorie su 1000 scontri a pari livello, ai livelli 6 / 8 / 10, e giri in media. "Attento" ha tre infusi:
+
+| Capo | Solo sul capo | Prima i deboli | Con oggetti, prima i deboli | Con oggetti, attento | Giri |
+|---|---|---|---|---|---|
+| Cocciniglia | 85 / 70 / 73% | 96 / 83 / 88% | 99 / 93 / 98% | 100 / 100 / 96% | 6-7 |
+| Broumotto | 93 / 84 / 91% | 100 / 98 / 98% | 100 / 99 / 100% | 100 / 100 / 100% | 6-7 |
+| Gramigna | 88 / 83 / 64% | 97 / 92 / 85% | 100 / 98 / 98% | 100 / 100 / 99% | 6-8 |
+
+I giri sono quelli con gli oggetti, prima i deboli.
+
 ## Fatica
 
 Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il massimo dell'eroe non si può usare. Le mosse base costano 0, quindi si può sempre agire. Se il nemico aggiunge Fatica nello stesso turno, prima che l'eroe agisca, la mossa scelta parte lo stesso e la Fatica si ferma al massimo.
@@ -140,6 +180,17 @@ Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il m
 | Guaritrice, falò, compagno liberato | Torna a 0 |
 
 Fuori da questi casi resta da una battaglia all'altra.
+
+## Pozioni rare
+
+Si trovano frugando con 19-20 sul d20, non si comprano. Si bevono in battaglia dal menu Oggetto **senza spendere il turno**, una a testa per battaglia. L'effetto resta anche dopo un cambio.
+
+| Pozione | Effetto |
+|---|---|
+| Pozione Potenziante | +1 a colpire e +1 ai danni. Come per gli oggetti personali, il danno si somma al Potere |
+| Pozione di Corteccia | +2 Difesa |
+| Fumo in Bottiglia | Nascosto subito |
+| Ultimo Sorso | La prima volta che si va KO si resta a 1 PF |
 
 ## Esperienza
 

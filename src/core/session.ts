@@ -20,6 +20,8 @@ export interface Session {
   bosses: BossFates;
   /** Il registro delle offerte. */
   ledger: boolean;
+  /** Chi ha vegliato all'ultimo falò: il suo vantaggio vale per la prossima battaglia. */
+  boon?: HeroId;
 }
 
 export const createSession = (leader: HeroId): Session => ({
