@@ -56,8 +56,10 @@ function card(side: 'hero' | 'enemy') {
   life.append(level, points);
   const effort = el('div', 'effort');
   const notches = bar('notches');
+  const box = el('div', 'box');
   const status = el('div', 'status');
-  root.append(name, life, effort, status);
+  box.append(name, life, effort);
+  root.append(box, status);
   let left = 1; let shown: number | undefined;
   const draw = () => paint(level, lifeBar(shown ?? left));
   return {
@@ -67,11 +69,12 @@ function card(side: 'hero' | 'enemy') {
       left = Math.max(0, f.hp / f.maxHp);
       if (shown === undefined || calm.matches) shown = left;
       draw();
-      name.textContent = `${f.name} (lv.\u00a0${f.level})`;
+      // I nomi lunghi rinunciano alle parentesi, o il livello esce dal riquadro.
+      name.textContent = f.name.length > 16 ? `${f.name} lv.\u00a0${f.level}` : `${f.name} (lv.\u00a0${f.level})`;
       points.textContent = `PF ${f.hp}/${f.maxHp}`;
       const foe = 'note' in f ? f : undefined;
       if (foe) effort.replaceChildren(
-        ...(foe.essence ? [mark(`essence-${foe.essence}`, ESSENCE_LABEL[foe.essence], `Essenza ${ESSENCE_LABEL[foe.essence]}`)] : []),
+        foe.essence ? mark(`essence-${foe.essence}`, ESSENCE_LABEL[foe.essence], `Essenza ${ESSENCE_LABEL[foe.essence]}`) : el('span', '', 'Nessuna essenza'),
         ...(foe.defense === undefined ? [] : [el('span', '', `Difesa ${foe.defense}`)]),
       );
       else {
@@ -80,10 +83,13 @@ function card(side: 'hero' | 'enemy') {
         effort.replaceChildren(el('span', '', 'Fatica'), notches);
         effort.setAttribute('aria-label', `Fatica ${fatigue} su ${maxFatigue}`);
       }
+      // Le condizioni sono simboli, con i turni rimasti; per esteso le legge solo chi ascolta. Avvisi dei capi e passive restano scritti.
       status.replaceChildren(
+        ...f.effects.map(({ kind, amount, left }) => {
+          const full = `${EFFECT_LABEL[kind]}${amount ? ` ${amount > 0 ? '+' : '−'}${Math.abs(amount)}` : ''}${left ? `, ancora ${left}` : ''}`;
+          return mark(`status-${kind}`, left ? String(left) : '', full);
+        }),
         ...(foe?.note ? [mark('status-nota', foe.note)] : []),
-        ...f.effects.map(({ kind, amount, left }) => mark(`status-${kind}`,
-          `${EFFECT_LABEL[kind]}${amount ? ` ${amount > 0 ? '+' : '−'}${Math.abs(amount)}` : ''}${left ? ` · ${left}` : ''}`)),
         ...(passive ? [mark('status-passiva', PASSIVES[passive].name)] : []),
       );
     },

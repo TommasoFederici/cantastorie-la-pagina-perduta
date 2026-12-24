@@ -522,8 +522,8 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 
 | Dove | Testo |
 |---|---|
-| Scheda | *Nome* (lv. *N*) · PF *N*/*N* · Fatica |
-| Effetti nella scheda | Avvelenato, In fiamme, Spaventato, Avvinghiato, Nascosto, Furia, Potere, Difesa, Prende la mira, Bloccato |
+| Scheda | *Nome* (lv. *N*) · PF *N*/*N* · Fatica · Nessuna essenza |
+| Condizioni, solo per i lettori di schermo | Avvelenato, In fiamme, Spaventato, Avvinghiato, Nascosto, Furia, Potere, Difesa, Prende la mira, Bloccato |
 | Menu delle mosse | Gratis · Fatica +*N* · Forte · Debole |
 
 ### Descrizioni delle mosse

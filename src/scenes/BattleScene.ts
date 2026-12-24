@@ -11,10 +11,11 @@ import { Auras } from '../fx/auras';
 import { MOVE_FX } from '../fx';
 import { DEPTH, GROUND, HOME, Stage, type Result } from '../fx/stage';
 import { controls } from '../input/controls';
+import { openOn, type Entrance } from '../fx/entrance';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
-export interface BattleData { session: Session; foe: FoeId; level: number; rng: Rng; penalty: number; hint?: string | undefined }
+export interface BattleData { session: Session; foe: FoeId; level: number; rng: Rng; penalty: number; hint?: string | undefined; entrance?: Entrance | undefined }
 /** Chi usa una mossa fa un passo avanti; lo scatto serve alle mosse senza un'animazione propria. */
 const STEP = 10;
 const LUNGE = 22;
@@ -67,7 +68,7 @@ export class BattleScene extends Phaser.Scene {
     this.showHeroes(this.battle.active);
     controls.flush();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.hud.destroy(); this.menu.destroy(); hideDialog(); });
-    void this.run(foe.intro, data.hint);
+    void this.enter(data.entrance).then(() => this.run(foe.intro, data.hint));
   }
 
   override update(_time: number, delta: number): void {
@@ -87,6 +88,15 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private wait(ms: number): Promise<void> { return new Promise((done) => { this.pause = { left: ms, done }; }); }
+
+  /** Si apre il sipario chiuso sulla mappa; le schede arrivano alla fine. */
+  private async enter(entrance: Entrance | undefined): Promise<void> {
+    if (!entrance) return;
+    this.hud.aside(true);
+    await openOn(this, entrance, this.hero, this.enemy);
+    this.hud.aside(false);
+    controls.flush();
+  }
 
   private async run(intro: string, hint?: string): Promise<void> {
     showDialog(`${this.battle.enemy.name}, livello ${this.battle.enemy.level}`, intro);
@@ -279,7 +289,11 @@ export class BattleScene extends Phaser.Scene {
     this.blinks[side] = this.tweens.add({ targets: sprite, alpha: { from: 1, to: 0.2 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => { if (down) this.fall(side); else this.settle(side); } });
     if (roll && !down) {
       this.walks[side]?.stop();
-      this.walks[side] = this.tweens.add({ targets: sprite, x: HOME[side] + (side === 'hero' ? -1 : 1) * (roll.crit ? 12 : 7), duration: 60, hold: 60, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.move(side, 0, 60) });
+      const back = side === 'hero' ? -1 : 1;
+      const held = this.current && this.current.side !== side && MOVE_FX[this.current.move]?.holds;
+      this.walks[side] = this.tweens.add({ targets: sprite, onComplete: () => this.move(side, 0, 60), ...(held
+        ? { x: { from: HOME[side] - 2, to: HOME[side] + 2 }, duration: 35, yoyo: true, repeat: roll.crit ? 5 : 3 }
+        : { x: HOME[side] + back * (roll.crit ? 12 : 7), duration: 60, hold: 60, yoyo: true, ease: 'Quad.easeOut' }) });
     }
     this.hud.pop(amount, HOME[side], roll?.crit ?? false);
     if (roll?.crit) this.cameras.main.shake(200, 0.012);

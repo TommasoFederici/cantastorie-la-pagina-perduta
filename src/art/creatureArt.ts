@@ -1,4 +1,5 @@
 import type { CreatureId } from '../data/creatures';
+import { IMPORTED } from './imported';
 import { INK, noise, Pix, type Point } from './pixels';
 
 /** Toni dallo scuro al chiaro. */
@@ -56,8 +57,6 @@ function part(p: Pix, draw: (layer: Pix) => void): void {
   draw(layer);
   layer.outline().each((c, x, y) => p.dot(c, x, y));
 }
-/** Goccia appesa. */
-function drip(p: Pix, body: string, shine: string, x: number, y: number): void { p.rect(body, x, y, 1, 3).rect(body, x - 1, y + 1, 2, 2).dot(shine, x - 1, y + 1); }
 
 /** Occhio squadrato con angoli smussati, bordo scuro e pupilla. */
 function eye(p: Pix, white: string, x: number, y: number, w: number, h: number, px: number, py: number): void {
@@ -65,31 +64,30 @@ function eye(p: Pix, white: string, x: number, y: number, w: number, h: number, 
 }
 
 // Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
-export const CREATURE_ART: Record<CreatureId, () => Pix> = {
+/** I disegni fatti da codice: di riserva, e base per rifarli fuori con tools/export-sprites.mjs. */
+export const DRAWN_CREATURES: Record<CreatureId, () => Pix> = {
   spinello() {
     const p = new Pix(64, 64);
+    const feet: Tones = BARK.slice(1); const red = '#c8402f';
     // Zampette in corsa.
-    part(p, (l) => { tube(l, BARK, [[27, 50, 2.4], [23, 56, 2], [17, 57, 2.2]]); tube(l, BARK, [[38, 50, 2.4], [42, 56, 2], [42, 59, 1.8], [47, 59, 1.8]]); });
-    // Spine pettinate all'indietro dalla fretta.
-    part(p, (l) => {
-      for (const [x, y, tx, ty] of [[44, 29, 47, 20], [37, 27, 35, 14], [28, 28, 21, 15], [22, 33, 10, 23], [19, 39, 5, 35], [20, 45, 7, 46], [24, 50, 13, 53], [47, 34, 55, 28], [48, 46, 55, 49]] as const) {
-        tube(l, ['#76803f', '#b9b965', '#eee9a8'], [[x, y, 3.2], [(x + tx) / 2, (y + ty) / 2, 2], [tx, ty, 0.7]]);
-      }
-    });
+    part(p, (l) => { tube(l, feet, [[27, 50, 2.6], [23, 56, 2.2], [17, 57, 2.4]]); tube(l, feet, [[38, 50, 2.6], [42, 56, 2.2], [42, 59, 2], [47, 59, 2]]); });
+    // Spuntoni: pochi, corti e larghi alla base.
+    const horn: Tones = ['#76803f', '#b9b965', '#eee9a8'];
+    for (const [x, y, tx, ty] of [[47, 32, 54, 25], [39, 27, 42, 18], [29, 27, 26, 18], [21, 32, 13, 26], [18, 41, 9, 41], [22, 49, 14, 54]] as const) part(p, (l) => tube(l, horn, [[x, y, 4.6], [tx, ty, 0.9]]));
     part(p, (l) => orb(l, LEAVES, 33, 40, 16, 14, 0.12));
-    for (const [x, y] of [[23, 34], [31, 30], [20, 42], [27, 48], [39, 50], [28, 40]] as const) {
+    for (const [x, y] of [[23, 34], [31, 30], [20, 42], [27, 49], [39, 51], [27, 41], [40, 30]] as const) {
       p.line(LEAVES[3]!, [[x - 3, y], [x, y - 2], [x + 2, y - 1]]).line(LEAVES[0]!, [[x - 2, y + 2], [x + 1, y + 2], [x + 3, y]]);
     }
-    // Broncio: occhioni di traverso, guancia gonfia.
-    eye(p, '#f7cf6a', 31, 37, 7, 7, 35, 39); eye(p, '#f7cf6a', 42, 37, 6, 7, 45, 39);
-    p.dot('#fff6d8', 35, 39).dot('#fff6d8', 45, 39);
-    p.poly(LEAVES[1]!, [[29, 33], [39, 37], [39, 40], [29, 37]]).poly(LEAVES[1]!, [[49, 34], [41, 37], [41, 40], [49, 37]]);
-    p.line(INK, [[29, 36], [39, 40]], 2).line(INK, [[41, 40], [48, 37]], 2);
-    p.line(INK, [[36, 49], [38, 47], [42, 46], [45, 48]]).line(LEAVES[3]!, [[38, 49], [42, 48]]);
-    // Un braccino sul fianco.
-    part(p, (l) => tube(l, BARK, [[24, 43, 1.8], [17, 47, 1.6], [24, 51, 1.8]]));
-    // Bacca e foglioline.
-    part(p, (l) => { tube(l, LEAVES, [[33, 27, 2], [40, 24, 2.2], [45, 25, 0.8]]); orb(l, ['#7a2338', '#c23e50', '#f0909a'], 31, 24, 4, 4); });
+    // Due spuntoni anche sul dorso.
+    for (const [x, y] of [[23, 40], [32, 31]] as const) part(p, (l) => tube(l, horn, [[x, y, 2.8], [x - 3, y - 5, 0.8]]));
+    // Occhi arrossati, a mezz'asta.
+    for (const [x, w, px] of [[30, 8, 35], [42, 7, 46]] as const) {
+      eye(p, '#f4b8a8', x, 35, w, 8, px, 39);
+      p.rect(red, x, 42, w, 1).dot(red, x, 40).dot(red, x + 1, 41).dot(red, x + w - 1, 40);
+      p.rect(LEAVES[2]!, x, 35, w, 3).rect(LEAVES[3]!, x, 35, w - 2, 1).rect(INK, x, 38, w, 1);
+    }
+    // Mezzo sorriso.
+    p.line(INK, [[35, 47], [38, 49], [43, 49], [47, 46]]).dot(INK, 48, 45).line(LEAVES[3]!, [[38, 51], [43, 51]]);
     return p;
   },
   radicante() {
@@ -125,81 +123,128 @@ export const CREATURE_ART: Record<CreatureId, () => Pix> = {
   },
   sporone() {
     const p = new Pix(64, 64);
-    const hide: Tones = ['#4a3358', '#775379', '#a98098', '#d9b6b4']; const puff: Tones = ['#5d7a34', '#9cbe48', '#e2f08c'];
-    const feet: Tones = [hide[0]!, BARK[2]!, BARK[3]!];
-    part(p, (l) => { tube(l, feet, [[24, 53, 3], [21, 59, 2.4], [26, 60, 1.8]]); tube(l, feet, [[41, 53, 3], [42, 59, 2.4], [47, 60, 1.8]]); });
-    // Camini delle spore, tappati a fatica.
-    part(p, (l) => { tube(l, hide, [[20, 22, 5], [15, 11, 3.4]]); tube(l, hide, [[34, 18, 5], [35, 6, 3.6]]); tube(l, hide, [[48, 23, 4], [54, 14, 2.8]]); });
-    part(p, (l) => { orb(l, puff, 14, 9, 4, 3); orb(l, puff, 35, 5, 4, 3); orb(l, puff, 55, 12, 3, 3); });
-    part(p, (l) => orb(l, hide, 32, 35, 24, 20, 0.1));
-    for (const [x, y, r] of [[18, 27, 3], [24, 20, 2.4], [13, 37, 2.4], [21, 37, 2], [39, 18, 1.8], [8, 33, 1.4]] as const) { p.ellipse(hide[0]!, x + 0.5, y + 0.5, r + 0.6, r + 0.4); orb(p, puff, x, y, r, r - 0.4); }
-    // Gonna di foglie.
-    part(p, (l) => { for (const [x, y] of [[12, 48], [51, 48], [18, 51], [46, 51], [25, 53], [39, 53], [32, 54]] as const) orb(l, LEAVES, x, y, 5.5, 4.4, 0.2); });
-    for (const x of [16, 23, 30, 37, 44]) p.line(LEAVES[0]!, [[x, 48], [x + 1, 51], [x, 54]]);
-    // Guance piene, bocca serrata, occhi che implorano.
-    part(p, (l) => orb(l, hide, 29, 41, 7, 6)); part(p, (l) => orb(l, hide, 49, 41, 6, 6));
-    p.rect('#e58f8f', 26, 40, 5, 2).rect('#e58f8f', 48, 40, 4, 2);
-    p.rect(INK, 36, 40, 7, 4).rect(hide[2]!, 37, 40, 5, 1).rect(hide[1]!, 37, 43, 5, 1).rect(hide[0]!, 39, 40, 1, 1);
-    p.ellipse(INK, 33, 30, 4.6, 5).ellipse(INK, 45, 30, 4.2, 5).ellipse('#f3ecd6', 33, 30, 3.4, 4).ellipse('#f3ecd6', 45, 30, 3, 4);
-    p.rect(INK, 34, 29, 2, 3).rect(INK, 46, 29, 2, 3).line(hide[0]!, [[28, 25], [34, 22]], 2).line(hide[0]!, [[44, 22], [49, 25]], 2);
-    for (const [x, y, s] of [[5, 17, 2], [24, 8, 2], [46, 6, 2], [59, 27, 2], [4, 30, 1], [44, 11, 1], [60, 6, 1], [26, 3, 1]] as const) p.rect(s > 1 ? puff[2]! : puff[1]!, x, y, s, s);
-    return p;
-  },
-  tintore() {
-    const p = new Pix(64, 64);
-    const pale: Tones = ['#66647c', '#9896aa', '#c3c2cd', '#e6e4e6']; const dye: Tones = ['#1f3372', '#3459ad', '#5d90dc'];
-    const rag: Tones = ['#3a3648', '#59546a', '#7f7a8e'];
-    // Braccio dietro, molle, con la mano gocciolante.
-    part(p, (l) => { tube(l, rag, [[23, 27, 4], [16, 34, 3.4]]); tube(l, pale, [[16, 34, 2.4], [13, 42, 2.4]]); tube(l, dye, [[13, 42, 2.8], [12, 48, 3.2], [10, 54, 1.2]]); tube(l, dye, [[13, 48, 2], [15, 54, 1.2]]); });
-    // Gambe magre.
-    part(p, (l) => { tube(l, rag, [[27, 44, 4], [24, 52, 3]]); tube(l, pale, [[24, 53, 2.2], [23, 58, 2.2], [28, 59, 2]]); });
-    part(p, (l) => { tube(l, rag, [[35, 44, 4], [38, 52, 3]]); tube(l, pale, [[38, 53, 2.2], [38, 58, 2.2], [44, 59, 2]]); });
-    part(p, (l) => cloth(l, rag, [[22, 24], [34, 21], [43, 26], [41, 46], [38, 50], [35, 46], [31, 51], [27, 47], [22, 50]], 0.25));
-    // Grembiule con le macchie di una carriera.
-    part(p, (l) => cloth(l, [pale[1]!, '#c2baa4', '#e8e1ca'], [[30, 25], [40, 26], [44, 48], [36, 51], [28, 48]]));
-    p.ellipse('#a83e78', 34, 34, 3.4, 2.6).rect('#a83e78', 33, 36, 1, 4).ellipse('#dca437', 39, 41, 3, 2.4).rect('#dca437', 40, 43, 1, 3).ellipse(dye[1]!, 32, 44, 2.6, 2.4).rect(dye[1]!, 37, 29, 2, 2).dot('#a83e78', 37, 37).dot('#dca437', 35, 46);
-    // Testa china in avanti.
-    part(p, (l) => { tube(l, pale, [[34, 24, 3], [38, 18, 3]]); orb(l, pale, 39, 14, 8, 9); orb(l, pale, 42, 21, 5, 4); });
-    // Occhi spenti sotto palpebre pesanti, naso lungo, bocca storta.
-    eye(p, pale[3]!, 35, 13, 5, 5, 38, 15); eye(p, pale[3]!, 43, 13, 3, 5, 44, 15);
-    p.rect(dye[2]!, 38, 15, 2, 2).rect(dye[2]!, 44, 15, 2, 2).rect(pale[1]!, 35, 12, 5, 3).rect(pale[1]!, 43, 12, 3, 3).rect(INK, 34, 14, 7, 1).rect(INK, 42, 14, 5, 1);
-    p.rect(pale[3]!, 40, 16, 2, 4).rect(pale[0]!, 40, 20, 3, 1).ellipse(INK, 41, 23.4, 3.4, 1.8).rect(pale[3]!, 39, 22, 1, 1).rect(pale[3]!, 42, 22, 1, 2);
-    // Capelli fradici di tinta.
-    part(p, (l) => { for (const pts of [[[38, 5, 2.4], [31, 9, 2.6], [29, 17, 1.8], [30, 25, 0.8]], [[36, 5, 2.2], [27, 10, 1.8], [25, 20, 0.8]], [[38, 5, 2.4], [44, 6, 1.8], [48, 11, 0.8]], [[36, 5, 2], [33, 2, 0.8]]] as const) tube(l, [dye[0]!, '#35467c', dye[2]!], pts); });
-    // Manata in arrivo.
+    const cap: Tones = ['#3d2350', '#6b3a72', '#9c5a94', '#d391b8']; const flesh: Tones = ['#5e5470', '#948aa0', '#cbbfc0', '#f0e6d2'];
+    const spore: Tones = ['#5d7a34', '#9cbe48', '#e2f08c'];
+    // Braccio e gamba dietro.
+    part(p, (l) => { tube(l, flesh.slice(0, 3), [[26, 35, 2.4], [15, 38, 2], [9, 33, 1.8]]); for (const [x, y] of [[3, 30], [5, 26], [10, 26]] as const) tube(l, flesh.slice(0, 3), [[9, 33, 1.6], [x, y, 0.7]]); });
+    part(p, (l) => tube(l, flesh.slice(0, 3), [[27, 47, 3.4], [19, 51, 2.6], [14, 57, 2], [9, 58, 1.6]]));
+    // Gamba davanti, piegata nello slancio.
+    part(p, (l) => tube(l, flesh, [[34, 47, 3.6], [43, 49, 2.8], [42, 58, 2.2], [49, 59, 1.7]]));
+    // Gambo magro, inclinato in avanti.
+    part(p, (l) => tube(l, flesh, [[30, 48, 6], [32, 40, 5.4], [36, 30, 8.5], [37, 25, 9]], 0.14));
+    // Volto: occhi accesi nell'ombra del cappello, ghigno storto.
+    for (let y = 24; y < 35; y += 1) for (let x = 24; x < 50; x += 1) if (p.get(x, y) && p.get(x, y) !== INK) p.dot(flesh[0]!, x, y);
+    p.poly(GLOW, [[30, 29], [37, 32], [37, 35], [31, 34]]).poly(GLOW, [[46, 29], [40, 32], [40, 35], [45, 34]]);
+    p.rect(INK, 34, 32, 2, 2).rect(INK, 42, 32, 2, 2);
+    p.poly(INK, [[30, 36], [37, 37], [45, 35], [43, 40], [37, 42], [32, 40]]);
+    for (const x of [33, 36, 39, 42]) p.rect(flesh[3]!, x, 37, 1, 2);
+    p.rect(flesh[3]!, 35, 40, 1, 1).rect(flesh[3]!, 39, 40, 1, 1);
+    // Cappello: lamelle sotto, cupola storta sopra.
     part(p, (l) => {
-      tube(l, rag, [[30, 28, 4], [38, 33, 3.6]]); tube(l, pale, [[39, 33, 2.6], [46, 34, 2.4]]); tube(l, dye, [[46, 34, 2.8], [53, 31, 3.8]]);
-      for (const [x, y] of [[53, 22], [58, 23], [60, 28], [59, 34]] as const) tube(l, dye, [[54, 31, 2], [x, y, 1.4]]);
+      l.ellipse(cap[0]!, 35, 24, 24, 5);
+      for (let k = -5; k <= 5; k += 1) l.line(k % 2 ? spore[0]! : cap[1]!, [[35 + k * 2.4, 22], [35 + k * 4.2, 28 - Math.abs(k) * 0.5]]);
     });
-    drip(p, dye[1]!, dye[2]!, 11, 57); drip(p, dye[1]!, dye[2]!, 52, 38); drip(p, dye[1]!, dye[2]!, 55, 45);
+    part(p, (l) => {
+      const dome = new Pix(64, 64); orb(dome, cap, 34, 24, 27, 21, 0.1);
+      dome.each((c, x, y) => { if (y <= 23 + Math.round(((x - 34) / 27) ** 2 * 3)) l.dot(c, x, y); });
+    });
+    // Sacche di spore pronte a scoppiare.
+    for (const [x, y, r] of [[22, 15, 4], [36, 9, 3.4], [48, 17, 3.6], [34, 19, 2], [12, 21, 2.2]] as const) part(p, (l) => orb(l, spore, x, y, r, r));
+    // Braccio davanti, artigli aperti.
+    part(p, (l) => {
+      tube(l, flesh, [[36, 42, 2.8], [46, 44, 2.3], [53, 39, 2.2]]);
+      for (const [x, y] of [[54, 31], [60, 33], [61, 40], [57, 45]] as const) tube(l, flesh, [[53, 39, 1.9], [x, y, 0.7]]);
+    });
+    // Spore nell'aria.
+    for (const [x, y] of [[5, 15], [8, 9], [53, 7], [58, 12], [60, 22]] as const) p.rect(spore[2]!, x, y, 2, 2);
+    for (const [x, y] of [[3, 20], [50, 3], [62, 17]] as const) p.dot(spore[1]!, x, y);
     return p;
   },
-  mugnaio() {
+  minatore() {
     const p = new Pix(64, 64);
-    const skin: Tones = ['#38545c', '#5f8583', '#8fb3a2', '#c6dcc0']; const shirt: Tones = ['#2c3340', '#46505c', '#66737a'];
-    const linen: Tones = [shirt[2]!, '#b3ae9b', '#ddd7c0', '#f7f3e2']; const sack: Tones = ['#584838', '#8a7252', '#b89c70']; const wet = '#5b94c8'; const shine = linen[3]!;
-    // Pozza personale.
-    p.ellipse(skin[0]!, 32, 59, 27, 3).line(wet, [[10, 58], [20, 57]]).line(wet, [[46, 60], [55, 59]]);
-    // Sacco fradicio sulla spalla.
-    part(p, (l) => { orb(l, sack, 13, 26, 11, 13, 0.14); tube(l, sack, [[19, 15, 4], [24, 11, 2.4]]); });
-    p.line(sack[0]!, [[6, 22], [10, 25], [9, 32]]).line(sack[0]!, [[13, 29], [18, 34]]);
-    part(p, (l) => { tube(l, shirt, [[24, 48, 5], [23, 55, 4]]); tube(l, sack, [[22, 57, 3.4], [28, 58, 2.6]]); });
-    part(p, (l) => { tube(l, shirt, [[41, 48, 5], [42, 55, 4]]); tube(l, sack, [[42, 57, 3.4], [48, 58, 2.6]]); });
-    part(p, (l) => { orb(l, shirt, 33, 38, 18, 16); orb(l, shirt, 33, 28, 13, 8); });
-    part(p, (l) => cloth(l, linen, [[31, 27], [43, 27], [50, 36], [51, 45], [47, 53], [30, 54], [25, 45], [27, 34]], 0.16));
-    p.line(linen[1]!, [[31, 44], [46, 44]]).line(linen[0]!, [[31, 45], [32, 50], [44, 50], [46, 45]]).ellipse('#6b8b48', 40, 33, 2.6, 1.8).dot('#6b8b48', 43, 35).dot('#6b8b48', 37, 36);
-    // Testa larga, doppio mento, aria di rimprovero.
-    part(p, (l) => { orb(l, skin, 38, 23, 10, 6); orb(l, skin, 38, 15, 9, 9); });
-    eye(p, linen[3]!, 35, 13, 5, 5, 38, 14); eye(p, linen[3]!, 43, 13, 4, 5, 45, 14);
-    p.rect(skin[1]!, 35, 12, 5, 2).rect(skin[1]!, 43, 12, 4, 2).line(INK, [[33, 11], [40, 14]]).line(INK, [[42, 14], [47, 11]]);
-    p.rect(skin[3]!, 40, 17, 3, 3).rect(skin[0]!, 40, 20, 4, 1).rect(skin[1]!, 43, 19, 1, 1).line(INK, [[36, 24], [38, 22], [43, 22], [46, 24]]).line(skin[0]!, [[32, 26], [39, 28], [45, 26]]);
-    // Berretto floscio e un'alga che non se n'è accorta.
-    part(p, (l) => { tube(l, linen, [[38, 6, 4.5], [30, 6, 4.5], [25, 13, 3]]); tube(l, linen, [[31, 9, 2.2], [46, 8, 2.2]]); });
-    p.line('#6b8b48', [[32, 5], [30, 10], [31, 15], [29, 20]], 2).dot(skin[0]!, 30, 12).dot(skin[0]!, 30, 17);
-    // Un braccio regge il sacco, l'altro sul fianco.
-    part(p, (l) => { tube(l, shirt, [[24, 28, 5], [20, 33, 4]]); tube(l, skin, [[20, 33, 3.2], [17, 25, 3], [21, 17, 3.2]]); });
-    part(p, (l) => { tube(l, shirt, [[45, 30, 5], [53, 35, 4]]); tube(l, skin, [[54, 36, 3.2], [55, 42, 3], [48, 45, 3.2]]); });
-    for (const [x, y] of [[7, 42], [15, 44], [57, 50], [20, 39], [34, 55]] as const) drip(p, wet, shine, x, y);
+    const skin: Tones = ['#4c5f52', '#7f9878', '#bccb9f']; const beard: Tones = ['#6e2a2a', '#a8482e', '#d9783f'];
+    const hide = BARK.slice(0, 3); const steel: Tones = ['#4f5a74', '#8390ab', '#cfdcf0'];
+    const coat: Tones = [BARK[0]!, steel[0]!, steel[1]!];
+    // Braccio dietro, pugno chiuso.
+    part(p, (l) => tube(l, coat, [[18, 37, 4.4], [11, 43, 3.8], [12, 48, 3]]));
+    part(p, (l) => orb(l, skin, 13, 51, 3.8, 3.6));
+    // Gambe corte e stivaloni.
+    for (const x of [21, 34]) { part(p, (l) => tube(l, steel.slice(0, 2), [[x + 1, 50, 4.6], [x, 56, 4]])); part(p, (l) => tube(l, hide, [[x - 1, 57, 3.6], [x + 5, 58, 3.2]])); }
+    // Busto a botte, cintura.
+    part(p, (l) => orb(l, coat, 28, 43, 14, 12, 0.1));
+    // Cappotto strappato: sotto ci sono le costole.
+    p.poly(INK, [[14, 40], [21, 38], [23, 48], [17, 49]]); for (const y of [41, 44, 47]) p.line(skin[2]!, [[16, y], [22, y - 1]]);
+    p.line(INK, [[16, 50], [22, 53], [34, 53], [41, 50]], 3).rect('#f2a541', 27, 51, 4, 4).rect(INK, 28, 52, 2, 2);
+    // Testa.
+    part(p, (l) => { orb(l, skin, 21, 28, 3, 4); orb(l, skin, 31, 27, 11, 10); });
+    // Barba lunga, a ciocche, sporca di polvere.
+    part(p, (l) => {
+      for (const [x, y, tx, ty] of [[23, 35, 20, 45], [27, 37, 25, 50], [35, 37, 36, 49], [38, 35, 40, 43], [31, 38, 31, 53]] as const) tube(l, beard, [[x, y, 4.2], [(x + tx) / 2, (y + ty) / 2, 4], [tx, ty, 0.9]]);
+    });
+    for (const [x, y] of [[25, 41], [30, 43], [34, 40], [33, 47], [22, 39], [37, 39]] as const) p.line(beard[0]!, [[x, y], [x, y + 4]]);
+    for (const [x, y] of [[27, 43], [35, 45]] as const) p.dot(skin[2]!, x, y).dot(skin[2]!, x + 1, y + 1);
+    // Orbite vuote con un lume in fondo, naso rosicchiato, denti.
+    p.ellipse(INK, 28, 26, 3.6, 3.4).ellipse(INK, 37, 26, 3.2, 3.4).rect(GLOW, 28, 25, 3, 3).rect(GLOW, 37, 25, 2, 3);
+    p.poly(INK, [[32, 28], [34, 28], [35, 31], [31, 31]]);
+    p.rect(INK, 26, 33, 12, 4); for (const x of [27, 29, 32, 34, 36]) p.rect(skin[2]!, x, 33, 1, 2); p.rect(skin[2]!, 30, 36).rect(skin[2]!, 35, 36);
+    // Elmetto ammaccato con la candela accesa.
+    part(p, (l) => {
+      const dome = new Pix(64, 64); orb(dome, steel, 31, 21, 12, 11);
+      dome.each((c, x, y) => { if (y <= 19) l.dot(c, x, y); });
+      l.rect(steel[1]!, 18, 19, 27, 2).rect(steel[2]!, 20, 19, 12, 1).rect(steel[0]!, 18, 21, 27, 1);
+    });
+    p.line(steel[0]!, [[24, 13], [26, 15], [25, 17]]);
+    part(p, (l) => l.rect(skin[2]!, 33, 7, 4, 4).rect(skin[1]!, 36, 8, 1, 3));
+    part(p, (l) => l.poly('#f2a541', [[35, 0], [38, 4], [36, 7], [34, 7], [32, 4]]).rect('#fbe9a0', 34, 4, 2, 3));
+    // Piccone alzato.
+    part(p, (l) => tube(l, hide, [[42, 50, 1.9], [54, 16, 1.9]]));
+    part(p, (l) => tube(l, steel, [[43, 18, 0.8], [47, 13, 2.2], [54, 12, 3], [60, 17, 2.2], [63, 25, 0.8]]));
+    // Braccio davanti che lo stringe.
+    part(p, (l) => tube(l, coat, [[40, 41, 4], [47, 44, 3.4], [48, 41, 3]]));
+    part(p, (l) => orb(l, skin, 47, 38, 3.8, 3.6));
+    p.line(skin[0]!, [[46, 37], [49, 38]]).line(skin[0]!, [[46, 39], [48, 40]]);
+    return p;
+  },
+  panettiere() {
+    const p = new Pix(64, 64);
+    const skin: Tones = ['#4d6f70', '#7fa79a', '#c0d8c0']; const linen: Tones = ['#8f8a94', '#d9d2c2', '#f7f2e2'];
+    const crust: Tones = ['#7a4a2c', '#b97a3e', '#e3ad62', '#f5d595']; const [mold, scarf] = ['#6f9a3a', '#a8324a'];
+    // Braccio dietro, mano sul fianco.
+    part(p, (l) => tube(l, linen, [[17, 35, 4.6], [8, 42, 4], [13, 49, 3.2]]));
+    part(p, (l) => orb(l, skin, 15, 50, 3.4, 3));
+    // Gambe corte, zoccoli.
+    for (const x of [21, 35]) { part(p, (l) => tube(l, skin, [[x, 52, 4], [x, 56, 3.4]])); part(p, (l) => tube(l, [BARK[0]!, crust[0]!], [[x - 2, 58, 3], [x + 4, 58, 2.8]])); }
+    // Pancione, giacca a doppio petto.
+    part(p, (l) => orb(l, linen, 28, 43, 17, 13));
+    for (const y of [38, 43, 48]) p.rect(linen[0]!, 25, y, 2, 2).rect(linen[0]!, 35, y, 2, 2);
+    p.line(linen[0]!, [[31, 35], [32, 45], [31, 54]]);
+    // Strappo sul fianco: costole.
+    p.poly(INK, [[13, 40], [19, 37], [24, 41], [23, 50], [17, 52], [13, 47]]); for (const y of [40, 44, 48]) p.line(skin[2]!, [[14, y + 1], [18, y], [22, y + 1]], 2).line(skin[1]!, [[15, y + 2], [21, y + 2]]);
+    // Muffa e farina.
+    for (const [x, y] of [[38, 51], [40, 50], [39, 52], [27, 52], [28, 53]] as const) p.rect(mold, x, y, 2, 1);
+    // Testa, fazzoletto.
+    part(p, (l) => { orb(l, skin, 21, 27, 3, 4); orb(l, skin, 31, 25, 11, 10); });
+    part(p, (l) => l.poly(scarf, [[21, 33], [41, 33], [38, 37], [33, 37], [36, 42], [31, 40], [29, 37], [23, 37]]));
+    // Orbite scavate, naso a patata, baffi a manubrio, denti scoperti.
+    p.ellipse(INK, 27, 22, 3.4, 3).ellipse(INK, 37, 22, 3, 3).rect(GLOW, 27, 22, 3, 2).rect(GLOW, 37, 22, 2, 2);
+    p.line(skin[0]!, [[23, 19], [30, 20]], 2).line(skin[0]!, [[34, 20], [40, 19]], 2);
+    p.rect(INK, 27, 30, 11, 4); for (const x of [28, 30, 32, 34, 36]) p.rect(linen[2]!, x, 31, 1, 2);
+    part(p, (l) => { tube(l, [BARK[0]!, crust[0]!], [[33, 28, 2.4], [26, 30, 2], [21, 26, 0.8]]); tube(l, [BARK[0]!, crust[0]!], [[33, 28, 2.4], [40, 30, 2], [45, 26, 0.8]]); });
+    part(p, (l) => orb(l, skin, 33, 26, 3, 2.6));
+    // Cappello alto, afflosciato da un lato.
+    part(p, (l) => { for (const [x, y, r] of [[36, 8, 6], [29, 6, 6], [22, 9, 6.5], [16, 13, 4.5]] as const) orb(l, linen, x, y, r, r); l.rect(linen[1]!, 21, 12, 21, 5).rect(linen[2]!, 21, 12, 12, 5).rect(linen[0]!, 21, 16, 21, 1); });
+    for (const x of [25, 30, 35]) p.rect(linen[0]!, x, 9, 1, 3);
+    for (const [x, y] of [[15, 14], [17, 15], [14, 12]] as const) p.rect(mold, x, y, 2, 1);
+    // Filone raffermo, lungo come una clava, con i tagli e la muffa.
+    part(p, (l) => tube(l, crust, [[45, 50, 3.4], [50, 36, 4.8], [56, 18, 5], [59, 8, 3.2]]));
+    for (const [x, y] of [[49, 33], [51, 26], [54, 19], [56, 12]] as const) p.line(crust[3]!, [[x - 1, y - 2], [x + 4, y + 1]], 2).line(crust[0]!, [[x - 1, y], [x + 4, y + 3]]);
+    for (const [x, y] of [[56, 24], [57, 25], [51, 39], [58, 15]] as const) p.rect(mold, x, y, 2, 2);
+    // Braccio davanti.
+    part(p, (l) => tube(l, linen, [[40, 37, 4.6], [47, 46, 4]]));
+    part(p, (l) => orb(l, skin, 48, 43, 4, 3.8));
+    p.line(skin[0]!, [[47, 42], [50, 43]]).line(skin[0]!, [[47, 44], [50, 45]]);
+    // Briciole.
+    for (const [x, y] of [[53, 47], [57, 52], [50, 56]] as const) p.rect(crust[2]!, x, y, 2, 1);
     return p;
   },
   becchino() {
@@ -245,23 +290,25 @@ export const CREATURE_ART: Record<CreatureId, () => Pix> = {
     };
     legs(far, [
       [[34, 38], [22, 34], [14, 41], [12, 55]], [[37, 40], [32, 42], [30, 48], [30, 56]],
-      [[45, 38], [51, 38], [54, 45], [53, 56]], [[46, 34], [50, 22], [55, 15], [61, 7]],
+      [[45, 38], [51, 38], [54, 45], [53, 56]], [[46, 34], [50, 19], [57, 14], [62, 27]],
     ], 2);
     // Addome peloso.
     part(p, (l) => {
       for (let i = 0; i < 26; i += 1) { const a = (i / 26) * Math.PI * 2; const r = 17 + noise(i, 3) * 2; l.line(fur[i > 12 && i < 22 ? 2 : 0]!, [[19 + Math.cos(a) * 13, 22 + Math.sin(a) * 12], [Math.max(2, 19 + Math.cos(a) * r), 22 + Math.sin(a) * (r - 1.5)]]); }
       orb(l, fur, 19, 22, 15.5, 14.5, 0.16);
     });
-    // Segno verde: un sigillo storto.
-    p.ellipse('#4f7a32', 19, 21, 7, 7).ellipse(fur[1]!, 19, 21, 4.6, 4.6).line(GLOW, [[13, 19], [15, 16], [18, 15]], 2).line('#9cc84a', [[19, 11], [18, 21], [22, 24], [20, 31]], 2);
+    // Sul dorso, una macchia a forma di teschio.
+    p.ellipse('#4f7a32', 19, 20, 7.6, 6.8).rect('#4f7a32', 15, 25, 9, 5).ellipse('#9cc84a', 18.6, 19.6, 6.6, 5.8).rect('#9cc84a', 15, 24, 8, 4).ellipse(GLOW, 16.5, 16.5, 3, 2);
+    p.ellipse(INK, 16, 21, 2, 2.2).ellipse(INK, 22, 21, 2, 2.2).rect(INK, 19, 24, 1, 2); for (const x of [17, 19, 21]) p.rect(INK, x, 27, 1, 2);
     legs(fur, [
       [[35, 41], [19, 41], [9, 43], [4, 60]], [[37, 43], [26, 46], [21, 51], [20, 60]],
       [[43, 43], [44, 48], [42, 54], [42, 60]], [[46, 40], [56, 37], [60, 44], [61, 60]],
     ], 2.5);
     part(p, (l) => { orb(l, fur, 42, 34, 11, 10, 0.16); for (const [x, y] of [[34, 26], [37, 23], [41, 22], [45, 23]] as const) l.line(fur[2]!, [[x, y], [x + 1, y + 4]]); });
     // Zanne e otto occhi, tutti su di te.
-    part(p, (l) => { tube(l, fur, [[43, 43, 2.8], [44, 46, 2]]); tube(l, fur, [[50, 42, 2.6], [51, 45, 2]]); });
-    part(p, (l) => { tube(l, BONES.slice(1), [[44, 48, 1.6], [46, 53, 0.8]]); tube(l, BONES.slice(1), [[51, 47, 1.6], [51, 52, 0.8]]); });
+    part(p, (l) => { tube(l, fur, [[43, 42, 3.6], [44, 46, 3]]); tube(l, fur, [[51, 41, 3.4], [52, 45, 2.8]]); });
+    part(p, (l) => { tube(l, BONES.slice(1), [[44, 48, 2.4], [45, 53, 1.8], [48, 57, 0.7]]); tube(l, BONES.slice(1), [[53, 47, 2.3], [54, 52, 1.7], [51, 56, 0.7]]); });
+    p.rect(GLOW, 48, 59, 2, 2).dot(GLOW, 48, 58);
     const red = '#d23c3c'; const spark = '#ffc2ae';
     for (const [x, y] of [[36, 28], [41, 26], [46, 26], [50, 29], [34, 33], [35, 39]] as const) p.rect(INK, x - 1, y, 5, 3).rect(INK, x, y - 1, 3, 5).rect(red, x, y, 3, 3).dot(spark, x, y).dot('#7c1c2c', x + 2, y + 2);
     for (const [x, y, w] of [[39, 32, 6], [47, 32, 5]] as const) eye(p, red, x, y, w, 6, x + w - 3, y + 2);
@@ -270,3 +317,9 @@ export const CREATURE_ART: Record<CreatureId, () => Pix> = {
     return p;
   },
 };
+
+/** Gli sprite importati prendono il posto di quelli da codice. */
+export const CREATURE_ART = Object.fromEntries(Object.entries(DRAWN_CREATURES).map(([id, draw]) => {
+  const image = IMPORTED[id];
+  return [id, image ? () => Pix.of(image) : draw];
+})) as Record<CreatureId, () => Pix>;

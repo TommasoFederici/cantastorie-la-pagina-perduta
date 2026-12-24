@@ -43,8 +43,16 @@ export interface Move {
   defenseDown?: number;
   /** Durata di `defenseDown`, 3 turni se assente. */
   defenseDownTurns?: number;
+  /** Chi la usa tocca il bersaglio: le spine pungono. */
+  contact?: boolean;
+  /** Fatica in più a chi viene colpito. */
+  tires?: number;
+  /** Cura chi la usa di metà del danno fatto. */
+  drains?: boolean;
   hides?: boolean;
   steals?: boolean;
+  /** Dadi in più, sempre. */
+  bonusDice?: Dice;
   /** Dadi in più contro un bersaglio avvinghiato. */
   bonusVsGrappled?: Dice;
 }

@@ -52,14 +52,14 @@ Fatti nella tappa 5:
 - Porta di Pietra: 8 combinazioni di incavi e la versione aperta
 - 3 sigilli
 - 3 immagini dei finali
-- Interfaccia medievale: pergamena per i testi, quercia per i menu, riquadri di battaglia con angoli d'ottone o di ferro, ceralacca per stati e pulsanti, d20 d'osso, emblemi delle essenze
+- Interfaccia medievale: pergamena per i testi, quercia per i menu, riquadri di battaglia con angoli d'ottone o di ferro, ceralacca per i pulsanti, simboli per le condizioni, d20 d'osso, emblemi delle essenze
 - Due caratteri originali con gli accenti: uno tondo per i testi, uno gotico per titoli e nomi
 
-Fatti con la revisione del combattimento: dadi danno, animazioni di tutte le mosse di eroi e nemici, stati visibili addosso.
+Fatti con la revisione del combattimento: dadi danno, animazioni di tutte le mosse di eroi e nemici, stati visibili addosso, transizioni di ingresso in battaglia.
 
 Manca l'audio.
 
-Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature: sono ridisegnate con Gemini a partire dai nostri sprite e convertite in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

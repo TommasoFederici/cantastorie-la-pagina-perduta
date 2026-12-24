@@ -70,7 +70,7 @@ const LIFE: readonly [number, Ramp][] = [
   [0.75, ['#3f6a24', '#6fa83a', '#a8d468']], [0.5, ['#6f7424', '#a8a83a', '#dcd86a']], [0.35, ['#94631c', '#dc9c34', '#fbd482']],
   [0.2, ['#8f3f1c', '#d9682c', '#f7a35c']], [0, ['#6a1a24', '#b8322f', '#ea6a50']],
 ];
-export const BAR = 116;
+export const BAR = 125;
 export function lifeBar(life: number): Pix {
   const h = 13;
   const p = new Pix(BAR, h).rect(INK, 1, 0, BAR - 2, h).rect(INK, 0, 1, BAR, h - 2).rect('#3a2a38', 1, 1, BAR - 2, h - 2).rect('#2c1d2b', 1, 1, BAR - 2, 2);
@@ -162,19 +162,25 @@ function place(source: Pix, w: number, h: number, dx: number, dy: number): Pix {
   return p;
 }
 
-export type SealKind = EffectKind | 'nota' | 'passiva';
-const STATUS_WAX: Record<SealKind, Ramp> = {
-  avvelenato: ['#3c5a24', '#7fb03a', '#c3e07a'], inFiamme: ['#8f3524', '#e0702f', '#fbc96a'], spaventato: ['#3a2458', '#7a50a8', '#b898dc'],
-  avvinghiato: ['#22382d', '#3f6640', '#6f9a4c'], nascosto: STONE, nota: WAX,
-  furia: ['#3f6f9a', '#9fd0f0', '#ffffff'], fervore: ['#5a1420', '#a82a38', '#e0705f'], potere: ['#4a2f4a', '#8a5a72', '#c8a0b0'], difesa: ['#2f3a50', '#5b6e90', '#a8bcd8'],
-  mira: ['#5a4a1c', '#a8923a', '#ead77a'], bloccato: ['#241a38', '#4a3a6a', '#8a78b0'], passiva: ['#8a5a1c', '#e0a63c', '#fbe9a0'],
+/** Simboli delle condizioni, sotto al riquadro: 11 × 11 più il contorno. `nota` è l'avviso di un capo, `passiva` la passiva che scatta. */
+export type SymbolKind = EffectKind | 'nota' | 'passiva';
+const SYMBOLS: Record<SymbolKind, readonly [rows: readonly string[], colors: Record<string, string>]> = {
+  avvelenato: [['.....p.....', '.....p.....', '....pMp....', '....pMp....', '...pMMMp...', '..pMLMMMp..', '..MLMMMMp..', '..MLMMMMp..', '..MMMMMpp..', '...MMMpp...', '....ppp....'], { p: '#5a2f86', M: '#9a56d0', L: '#e2bcff' }],
+  inFiamme: [['.....r.....', '....rr.....', '....rOr..r.', '.r..rOOr.r.', '.rr.rOOrrr.', '.rOrOOOOOr.', 'rOOOOYYOOr.', 'rOOYYYYOOr.', 'rOOYWWYYOr.', '.rOYWWYOr..', '..rrOOrr...'], { r: '#b8362f', O: '#f07a2c', Y: '#fbc94a', W: '#fff3bf' }],
+  spaventato: [['...wwwww...', '..wwwwwww..', '.wwwwwwwww.', '.wkkwwwkkw.', '.wkkwwwkkw.', '.wwwwwwwww.', '.wwwkkkwws.', '.wwwkkkwws.', '.wwwkkkwws.', '.wwwwwwsss.', '.ws.wss.ss.'], { w: '#d8d0ee', k: '#3a2458', s: '#9a86c4' }],
+  avvinghiato: [['..gg...g...', '.gLLg.gLg..', '.g..gg.g...', '....gLg....', '..ggg.gg...', '.gL.....g..', '.g..ggg.Lg.', '.gL.g.L..g.', '..g..g..gg.', '..ggg..gLg.', '....gggg...'], { g: '#3f7a3a', L: '#8fc45c' }],
+  nascosto: [['.........k.', '........kk.', '...wwwwkk..', '.wwwwwkkww.', 'wwwbbkkbwww', 'wwwbkkbbwww', '.wwkkbbwww.', '..kkwwwww..', '.kk........', 'kk.........', 'k..........'], { w: '#e4dcc8', b: '#3f5a8a', k: '#a02c2c' }],
+  furia: [['.....r.....', '..r..R..r..', '..Rr.R.rR..', '...RRRRR...', '.rRRYYYRRr.', 'rRRRYWYRRRr', '.rRRYYYRRr.', '...RRRRR...', '..Rr.R.rR..', '..r..R..r..', '.....r.....'], { r: '#8a1c24', R: '#d8402f', Y: '#fbc94a', W: '#fff3bf' }],
+  fervore: [['.....R.....', '....RRR....', '...RRRRR...', '..RRRRRRR..', '.RRRRRRRRR.', '...rRRRr...', '...rRRRr...', '...rRRRr...', '...rRRRr...', '...rRRRr...', '...rrrrr...'], { R: '#d8402f', r: '#8a1c24' }],
+  potere: [['ss.......bb', 'sLs......bb', '.sLs.....bb', '..sLs....bb', '...sLs.b.bb', '....sLsbbbb', '..h..sLsbb.', '..hh.sshh..', '...hhhh....', '..ghh.hh...', '.gg........'], { s: '#6f7488', L: '#e4e8f4', h: '#b8862c', g: '#6a4322', b: '#4a6fc0' }],
+  difesa: [['bbbbb.bbbbb', 'bLLLb.bMMMb', 'bLMMMb.bMMb', 'bLMMb.bMMMb', 'bLMMMb.bMMb', 'bLMMb.bMMMb', '.bMMMb.bMb.', '.bMMb.bMMb.', '..bMMb.bb..', '...bb.bb...', '....b.b....'], { b: '#2f4470', M: '#6f8fc8', L: '#c0d4f4' }],
+  mira: [['.....r.....', '...rrrrr...', '..r..r..r..', '.r...r...r.', '.r.......r.', 'rrrr.R.rrrr', '.r.......r.', '.r...r...r.', '..r..r..r..', '...rrrrr...', '.....r.....'], { r: '#b8322f', R: '#e8503a' }],
+  bloccato: [['...sssss...', '..ss...ss..', '..s.....s..', '..s.....s..', '.ggggggggg.', '.gLLLLLLLd.', '.gLLkkkLLd.', '.gLLLkLLLd.', '.gLLLkLLLd.', '.gLLLLLLLd.', '.ddddddddd.'], { s: '#7a7488', g: '#e0a63c', L: '#c8882c', d: '#7a4a1c', k: '#2a1a26' }],
+  nota: [['....rrr....', '...rRRRr...', '...rRRRr...', '...rRRRr...', '...rRRRr...', '....rRr....', '....rRr....', '.....r.....', '....rrr....', '...rRRRr...', '....rrr....'], { r: '#8a1c24', R: '#d8402f' }],
+  passiva: [['.....g.....', '.....g.....', '....gYg....', '....gYg....', 'ggggYYYgggg', '.gYYYWYYYg.', '..gYYYYYg..', '..gYYYYYg..', '.gYYYgYYYg.', '.gYgg.ggYg.', '.gg.....gg.'], { g: '#a86a1c', Y: '#f0b83c', W: '#fff3bf' }],
 };
-/** Goccia di ceralacca: lo stato di chi combatte. */
-export const SEALS = Object.keys(STATUS_WAX) as SealKind[];
-export function statusSeal(kind: SealKind): Pix {
-  const [dark, mid, light] = STATUS_WAX[kind];
-  return place(sketch(['..mmm.d..', '.mLLmmmd.', 'mLmmmmdmd', 'mLmddmmmd', 'mmmdLmmd.', 'mmmmLmmmd', '.mmmmmmdd', 'dmdmmmdd.', '..ddddd..'], { d: dark, m: mid, L: light }), 11, 11, 1, 1).outline();
-}
+export const SYMBOL_KINDS = Object.keys(SYMBOLS) as SymbolKind[];
+export const symbol = (kind: SymbolKind): Pix => place(sketch(...SYMBOLS[kind]), 13, 13, 1, 1).outline();
 
 /** Candela accesa accanto all'eroe scelto: 16 × 32. `tick` fa tremare la fiamma. */
 export function candle(tick: number): Pix {

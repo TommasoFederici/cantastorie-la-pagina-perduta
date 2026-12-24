@@ -42,6 +42,7 @@ Dadi in più, che sul critico raddoppiano come gli altri:
 | Spallata del Menhir, se Sigrid è stata colpita nel turno | +1d8 |
 | Sangue di Drago contro un nemico in fiamme | +2d8 |
 | Morso del Ragno gigante contro chi è avvinghiato | +1d6 |
+| Badilata Memorabile, il turno dopo che il Becchino ha dimenticato | +1d8 |
 
 ## Passive e riduzioni
 
@@ -65,7 +66,7 @@ Furia e Pelle Dura riducono tutti i danni, anche veleno, fiamme e Soffio. Si app
 4. **Totale:** se colpisce, il conto sale nel dado, che ora porta il 22, si rimpicciolisce e sale alle spalle di chi attacca.
 5. **Dadi danno:** rotolano dove prima c'era il d20, con il loro conto sotto.
 6. **Mossa:** la sua animazione, che finisce nel momento del contatto. Se manca, il bersaglio si scansa.
-7. **Impatto:** lampo e contraccolpo sul bersaglio, "−22" sopra di lui e barra dei PF che cala, tutto insieme. Sul critico il numero è dorato e lo schermo trema. A zero PF cade.
+7. **Impatto:** lampo e contraccolpo sul bersaglio, "−22" sopra di lui e barra dei PF che cala, tutto insieme. Se la mossa afferra (Mano dall'Altrove, Morsa di Radici, Abbraccio di Rovi) il bersaglio non arretra: trema nella presa. Sul critico il numero è dorato e lo schermo trema. A zero PF cade.
 
 Un attacco a segno dura da 5 a 6 secondi, le mosse più forti fino a 7: ogni numero deve restare fermo il tempo di leggerlo. Con A si salta al passo successivo o si accelera l'animazione.
 
@@ -129,7 +130,7 @@ Il cambio si risolve prima del Soffio, quindi il turno di preavviso basta. Anche
 
 ## Fatica
 
-Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il massimo dell'eroe non si può usare. Le mosse base costano 0, quindi si può sempre agire.
+Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il massimo dell'eroe non si può usare. Le mosse base costano 0, quindi si può sempre agire. Se il nemico aggiunge Fatica nello stesso turno, prima che l'eroe agisca, la mossa scelta parte lo stesso e la Fatica si ferma al massimo.
 
 | Quando | Fatica |
 |---|---|
@@ -201,11 +202,39 @@ Partita di fila con gli oggetti ritrovati, due incontri nell'erba per zona e nes
 - Esperienza per salire portata a livello × 40: con × 20 chi combatteva sempre in prima fila arrivava al livello 10 prima dei capi.
 - Esperienza dei capi piena per tutta la squadra e portata a livello × 60: prima il gruppo arrivava a Bandecus tra i livelli 8 e 9 e vinceva di rado.
 
+## Ingresso in battaglia
+
+Dalla vista dall'alto l'inquadratura stringe sul gruppo, fino a tre volte, mentre la transizione copre il quadro. Il campo di battaglia si apre ravvicinato e si assesta.
+
+| Scontro | Transizione | Durata |
+|---|---|---|
+| Creatura nell'erba alta | Volano foglie, file d'erba entrano una da destra e una da sinistra e coprono il quadro. Proseguono fuori dall'altro lato e la creatura salta fuori | circa 2 s |
+| Adepto o guardiano di un oggetto | Due metà arrivano dai lati con eroe e nemico e si scontrano. Poi si aprono e i due sono già al loro posto | circa 1,7 s |
+| Capo o Bandecus | Come sopra, ma prima la terra trema e si fa buio. Il lato del capo è viola e verde | circa 2,7 s |
+
+Le schede compaiono alla fine. Chi ha chiesto al sistema meno movimento passa subito alla battaglia.
+
 ## Cosa si legge sullo schermo
 
-**Schede.** In alto nome e livello, "Sigrid (lv. 9)". Sotto, la barra con i PF scritti dentro: verde sopra il 75%, poi verde oliva, ambra sotto il 50%, arancio sotto il 35%, rossa sotto il 20%. La Fatica ha una tacca per punto, accese quelle spese: 2/9 sono due tacche blu su nove. Il nemico non ha Fatica: al suo posto c'è l'essenza.
+**Schede.** Hanno misura fissa, uguale per eroi e nemici. In alto nome e livello, "Sigrid (lv. 9)". I nomi oltre 16 lettere perdono le parentesi, per starci. Sotto, la barra con i PF scritti dentro: verde sopra il 75%, poi verde oliva, ambra sotto il 50%, arancio sotto il 35%, rossa sotto il 20%. La Fatica ha una tacca per punto, accese quelle spese: 2/9 sono due tacche blu su nove. Il nemico non ha Fatica: al suo posto c'è l'essenza, o "Nessuna essenza".
 
-Ogni effetto ha un sigillo, un nome e, se finisce da solo, i turni o gli attacchi rimasti: "Difesa −2 · 3". Compaiono stati, paura, Nascosto, Furia, Potere e Difesa cambiati, il Balestriere che prende la mira, chi è bloccato. Quando una passiva fa effetto, il suo sigillo d'oro appare nella scheda dell'eroe fino al messaggio dopo.
+**Condizioni.** Stanno sotto al riquadro come simboli. Il numero accanto dice i turni o gli attacchi rimasti, se finiscono da sole.
+
+| Simbolo | Condizione |
+|---|---|
+| Goccia viola | Avvelenato |
+| Fiamma | In fiamme |
+| Fantasma | Spaventato |
+| Rovi | Avvinghiato |
+| Occhio barrato | Nascosto |
+| Scoppio rosso | Furia |
+| Freccia rossa in su | Potere aumentato |
+| Spada con freccia in giù | Potere calato |
+| Scudo spezzato | Difesa calata |
+| Mirino | Prende la mira |
+| Lucchetto | Bloccato |
+
+Gli avvisi dei capi ("In conto: +12 danni") restano scritti, con un punto esclamativo. Quando una passiva fa effetto, il suo nome appare lì con una stella d'oro fino al messaggio dopo.
 
 **Menu delle mosse.** Sotto al nome: emblema dell'essenza, dadi e Fatica ("Gratis" se non costa). "Forte" o "Debole" compare solo se l'essenza conta contro il nemico in campo.
 
@@ -228,5 +257,21 @@ Vittorie su 1000 scontri a pari livello, con le regole e i PF attuali:
 
 - "Gioco attento" ora usa anche le combinazioni nuove, quindi non si confronta alla pari con la tabella della tappa 5.
 - Partita di fila con gli oggetti: primo tentativo riuscito nel 99% dei casi al primo capo, 91-98% al secondo, 90-95% al terzo, 95% contro Bandecus. I livelli non cambiano.
-- Eroe da solo contro le creature: Ludo e Sigrid guadagnano di più. Al livello 6 Ludo batte il Ragno gigante nel 61% dei casi, prima 42%.
+- Eroe da solo contro le creature, prima della revisione dei mostri: Ludo e Sigrid guadagnano di più. Al livello 6 Ludo batte il Ragno gigante nel 61% dei casi, prima 42%.
 - Le mosse sono provate in `tests/moves.test.ts`.
+
+## Revisione delle creature
+
+Un eroe da solo, a pari livello, con la mossa più forte. Percentuale di vittorie ai livelli 3 / 6 / 10:
+
+| Creatura | Ruolo | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|---|
+| Spinello | Tank | 99 / 94 / 96% | 89 / 88 / 62% | 98 / 97 / 93% | 100 / 100 / 100% |
+| Radicante | Tank | 100 / 98 / 98% | 98 / 97 / 76% | 100 / 100 / 99% | 100 / 100 / 100% |
+| Sporone | Attaccante | 94 / 92 / 96% | 100 / 100 / 100% | 80 / 78 / 85% | 98 / 99 / 97% |
+| Minatore Sepolto | Attaccante | 93 / 92 / 97% | 99 / 100 / 99% | 100 / 100 / 100% | 79 / 89 / 78% |
+| Panettiere Secco | Tank | 99 / 95 / 95% | 100 / 100 / 99% | 100 / 100 / 100% | 90 / 87 / 60% |
+| Becchino Smemorato | Attaccante | 93 / 93 / 98% | 98 / 99 / 99% | 100 / 100 / 100% | 87 / 88 / 83% |
+| Ragno gigante | Attaccante | 84 / 84 / 94% | 100 / 100 / 100% | 61 / 57 / 69% | 92 / 96 / 92% |
+
+Un gruppo di quattro senza cure vince di fila in media 12,3 battaglie al livello 3, 10,5 al 6 e 8,8 al 10. Prima della revisione erano 10,8, 9,4 e 8,2.

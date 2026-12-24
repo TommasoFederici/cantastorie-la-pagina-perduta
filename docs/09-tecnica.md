@@ -37,7 +37,7 @@ src/
     bossArt.ts   capi e Bandecus
     uiArt.ts     pergamene, assi, ceralacca, dado, barre, candela, emblemi
     backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
-  fx/        animazioni delle mosse, un file per eroe più i nemici
+  fx/        animazioni delle mosse, un file per eroe più i nemici; entrance.ts è il sipario di ingresso in battaglia
     stage.ts     ciò che una mossa può fare in scena: disegni, movimenti, attese
     status.ts    disegni degli stati; auras.ts li tiene addosso ai combattenti
 tools/       anteprima dei disegni e delle mosse
@@ -67,6 +67,10 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 ## Anteprima dei disegni
 
 `node tools/preview-art.mjs <voce> <file.png> [scala]`. I file vanno salvati fuori dal repo.
+
+`node tools/export-sprites.mjs [cartella]` salva nemici ed eroi, un PNG ciascuno, ingranditi su fondo magenta (di base in `img/nemici/` e `img/eroi/`). Gli eroi ci sono anche con l'oggetto personale.
+
+`python tools/import-sprites.py [cartelle]` fa il percorso inverso (di base da `img/nemici_nuovi/`): legge immagini quadrate su fondo magenta, chiamate come il personaggio, e riscrive `src/art/imported.ts`. Va lanciato con tutte le cartelle insieme, perché il file viene rifatto da capo. Serve Python con Pillow e numpy. Per ora il gioco usa solo le creature importate. Serve come riferimento per ridisegnarli con altri strumenti.
 
 | Voce | Cosa esporta |
 |---|---|

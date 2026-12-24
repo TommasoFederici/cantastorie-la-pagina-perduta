@@ -10,8 +10,9 @@ export type Result = 'hit' | 'crit' | 'half' | 'miss' | 'fumble' | 'support';
  * Animazione di una mossa. Finisce nel momento del contatto: subito dopo arrivano lampo, numero e contraccolpo.
  * Ciò che resta in scena (scie, fumo) può continuare senza essere atteso: il palco lo toglie da solo.
  * Con `fumble` viene chiamata solo se la mossa ha `fumbles`. Con `tall` riempie la scena fino in alto: le schede si fanno da parte.
+ * Con `holds` afferra il bersaglio: colpito, trema dov'è invece di arretrare.
  */
-export interface MoveFx { play(stage: Stage): Promise<void>; fumbles?: boolean; tall?: boolean }
+export interface MoveFx { play(stage: Stage): Promise<void>; fumbles?: boolean; tall?: boolean; holds?: boolean }
 /** Un gruppo di mosse: i disegni, un elenco di fotogrammi ciascuno, e le animazioni per nome della mossa. */
 export interface FxPack { sheets: Record<string, () => Pix[]>; moves: Record<string, MoveFx> }
 

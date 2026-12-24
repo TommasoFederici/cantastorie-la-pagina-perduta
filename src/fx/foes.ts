@@ -58,6 +58,19 @@ function jaws(): Pix[] {
   top.each((c, x, y) => bottom.dot(c, x, 19 - y));
   return [top, bottom];
 }
+/** Lo Spinello chiuso a palla: quattro fotogrammi, un quarto di passo tra una spina e l'altra. */
+const roller = (): Pix[] => [0, 1, 2, 3].map((i) => {
+  const p = new Pix(48, 48); const [spines, turn] = [7, (i / 4) * (Math.PI * 2 / 7)];
+  for (let k = 0; k < spines; k += 1) {
+    const a = (k / spines) * Math.PI * 2 + turn; const [c, n] = [Math.cos(a), Math.sin(a)];
+    const at = (d: number, side = 0): Point => [24 + c * d - n * side, 24 + n * d + c * side];
+    p.poly('#b9b965', [at(11, -5), at(21, -1), at(21, 1), at(11, 5)]).line('#eee9a8', [at(13, -1), at(18, -0.5)], 2);
+  }
+  p.ellipse('#1f3530', 24, 24, 14, 14).ball(['#335a3c', '#568444', '#8fb452'], 24, 24, 13, 13);
+  for (let k = 0; k < 5; k += 1) { const a = (k / 5) * Math.PI * 2 + turn; const [x, y] = [24 + Math.cos(a) * 8, 24 + Math.sin(a) * 8]; p.line('#1f3530', [[x - 2, y], [x, y + 1], [x + 2, y]]); }
+  return p.outline();
+});
+const rubble = (): Pix[] => [new Pix(8, 8).poly('#8d88a8', [[1, 3], [4, 1], [7, 4], [5, 7], [2, 6]]).dot('#d8d4e8', 3, 3).dot('#d8d4e8', 4, 2).outline()];
 const bolt = (): Pix[] => [new Pix(22, 9).rect('#80594a', 3, 4, 14, 1).rect('#a87c5e', 3, 3, 14, 1).poly('#cfdcf0', [[15, 1], [21, 4], [15, 8]]).poly('#8fbf5c', [[1, 1], [7, 4], [1, 7]]).outline()];
 const trail = (): Pix[] => [new Pix(46, 5).rect('#8fbf5c', 0, 2, 18, 1).rect('#d2ee6a', 14, 2, 18, 1).rect(WHITE, 28, 1, 18, 3)];
 
@@ -176,11 +189,13 @@ const claw = (sheet: string, { gap = 40, step = 0, dy = 0 } = {}): MoveFx => ({ 
 } });
 
 /** Scatto e botta: stella, polvere e, se serve, gocce o fogli. */
-const bonk = ({ gap = 40, bits = '', dy = 0 } = {}): MoveFx => ({ async play(s) {
+const bonk = ({ gap = 40, bits = '', dy = 0, lean = 0 } = {}): MoveFx => ({ async play(s) {
   // Il colpo cade dall'alto: piccolo caricamento e scatto.
   await s.move(s.user, { x: s.user.x - s.way * 6, y: s.user.y - 8 }, 90, 'Quad.easeOut');
   void s.move(s.user, { y: GROUND }, 120, 'Quad.easeIn');
   await lunge(s, gap, 120);
+  // Chi ha un'arma lunga ci si piega sopra.
+  if (lean) void s.move(s.user, { angle: lean * s.way }, 70, 'Quad.easeIn').then(() => s.wait(260)).then(() => s.move(s.user, { angle: 0 }, 140));
   if (missed(s)) { flash(s, 'foes-dust', reach(s), GROUND - 8, [0, 1, 2], 80, { still: true }); return; }
   const x = s.to.x - s.way * 6; const y = s.to.y + dy;
   const hit = s.put('foes-star', x, y, { still: true });
@@ -191,6 +206,57 @@ const bonk = ({ gap = 40, bits = '', dy = 0 } = {}): MoveFx => ({ async play(s) 
   if (bits) scatter(s, bits, x, y);
   await s.wait(20);
 } });
+
+/** Lo Spinello si chiude a palla, rotola addosso al bersaglio e rimbalza indietro. */
+const roll: MoveFx = { async play(s) {
+  const start = s.user.x; const y = GROUND - 19;
+  await s.move(s.user, { scaleY: 0.7, scaleX: 1.15 }, 110, 'Quad.easeOut');
+  s.user.setAlpha(0);
+  const ball = s.put('foes-roller', start, y, { still: true });
+  // Gira nel verso in cui rotola: all'indietro i fotogrammi vanno al contrario.
+  const spin = async (turns: number, ms: number, way: number): Promise<void> => {
+    for (let i = 0; i < turns; i += 1) await s.frames(ball, [(((i * way) % 4) + 4) % 4], ms);
+  };
+  // Prende la rincorsa sul posto.
+  void s.move(ball, { x: start - s.way * 8 }, 200, 'Quad.easeOut');
+  void s.wait(60).then(() => flash(s, 'foes-dust', start - s.way * 18, GROUND - 6, [0, 1, 2], 70, { still: true }));
+  await spin(5, 40, s.way);
+  const end = missed(s) ? s.to.x - s.way * 34 : s.to.x - s.way * 16;
+  void spin(9, 30, s.way);
+  await s.move(ball, { x: end }, 270, 'Quad.easeIn');
+  if (!missed(s)) {
+    const hit = s.put('foes-star', s.to.x - s.way * 4, y - 4, { still: true });
+    if (s.result === 'crit') hit.setScale(1.3);
+    void s.frames(hit, [0, 1, 2], 60, false);
+  }
+  flash(s, 'foes-dust', end, GROUND - 6, [0, 1, 2], 80, { still: true });
+  // Torna al suo posto rimbalzando, poi si riapre.
+  const back = async (): Promise<void> => {
+    void spin(9, 40, -s.way);
+    void s.move(ball, { y: y - 16 }, 170, 'Quad.easeOut').then(() => s.move(ball, { y }, 170, 'Quad.easeIn'));
+    await s.move(ball, { x: start }, 340);
+    ball.setVisible(false);
+    s.user.setScale(1).setAlpha(1);
+  };
+  void back();
+  await s.wait(20);
+} };
+
+/** Salta e cala il piccone piegandosi in avanti: arco d'acciaio, scintille e sassi. */
+const pick: MoveFx = { async play(s) {
+  await s.move(s.user, { x: s.user.x - s.way * 6, angle: -14 * s.way }, 130, 'Quad.easeOut');
+  void s.move(s.user, { y: GROUND - 18 }, 120, 'Quad.easeOut').then(() => s.move(s.user, { y: GROUND }, 90, 'Quad.easeIn'));
+  await lunge(s, 48, 190);
+  void s.move(s.user, { angle: 24 * s.way }, 80, 'Quad.easeIn').then(() => s.wait(260)).then(() => s.move(s.user, { angle: 0 }, 140));
+  void s.frames(s.put('foes-sickle', reach(s), s.to.y - 2), [0, 1, 1, 2], 50, false);
+  await s.wait(80);
+  if (missed(s)) { flash(s, 'foes-dust', reach(s), GROUND - 8, [0, 1, 2], 80, { still: true }); scatter(s, 'foes-rubble', reach(s), GROUND - 8); return; }
+  const hit = s.put('foes-star', s.to.x - s.way * 2, s.to.y + 4, { still: true });
+  if (s.result === 'crit') hit.setScale(1.3);
+  void s.frames(hit, [0, 1, 2], 60, false);
+  scatter(s, 'foes-rubble', s.to.x - s.way * 4, s.to.y + 6);
+  await s.wait(20);
+} };
 
 const bite: MoveFx = { async play(s) {
   await lunge(s, 46, 150);
@@ -275,6 +341,26 @@ const roots = (sheet: string): MoveFx => ({ async play(s) {
   await s.wait(60);
 } });
 
+/** Le radici che già stringono il bersaglio si gonfiano e bevono: dopo il contatto le gocce tornano a chi attacca. */
+const sip: MoveFx = { async play(s) {
+  const x = s.to.x;
+  const wrap = s.put('foes-roots', x, GROUND - 24, { frame: 1 });
+  flash(s, 'foes-dust', x, GROUND - 4, [0, 1], 80, { still: true });
+  await s.wait(120);
+  if (missed(s)) { await s.move(wrap, { y: GROUND - 8, alpha: 0 }, 220); return; }
+  wrap.setFrame(2);
+  for (const size of [0.84, 1, 0.8]) await s.move(wrap, { scaleX: size }, 110, 'Sine.easeInOut');
+  for (let i = 0; i < 8; i += 1) void s.wait(i * 55).then(async () => {
+    const bead = s.put('foes-sap', x - s.way * 6, s.to.y + (i % 4) * 7 - 8, { still: true });
+    const top = 44 + (i % 3) * 9;
+    void s.move(bead, { y: top }, 190, 'Quad.easeOut').then(() => s.move(bead, { y: s.from.y + 4 }, 190, 'Quad.easeIn'));
+    await s.move(bead, { x: s.from.x + s.way * 8 }, 380);
+    bead.setVisible(false);
+  });
+  void s.wait(420).then(() => s.move(wrap, { alpha: 0 }, 140));
+  await s.wait(30);
+} };
+
 const silk: MoveFx = { async play(s) {
   const end = missed(s) ? s.to.x + s.way * 90 : s.to.x;
   const yarn = s.put('foes-ball', s.from.x + s.way * 24, s.from.y + 6);
@@ -329,17 +415,18 @@ const breath: MoveFx = { async play(s) {
 
 export const foes: FxPack = {
   sheets: {
-    'foes-scratch': cuts(3, 34, 2, '#c23a4a', 3),
     'foes-knife': cuts(1, 34, 2.4, '#8fd0f8', 2),
     'foes-sickle': cuts(1, 40, 3.6, '#7f93b8', 9),
     'foes-scythe': cuts(1, 60, 5.5, '#7f93b8', 14),
     'foes-talons': cuts(3, 56, 3.6, '#c23a4a', 6),
     'foes-star': star,
     'foes-dust': puffs('#6f6a80', '#9a94a8', '#cfc9da'),
-    'foes-water': drop('#2a5f96', '#5aa8e0', '#d8f0ff'),
+    'foes-crumbs': (): Pix[] => [new Pix(8, 8).poly('#b97a3e', [[1, 3], [4, 1], [7, 4], [4, 7]]).dot('#f5d595', 3, 3).dot('#e3ad62', 4, 3).outline()],
     'foes-paint': drop(MOSS, LIME, PALE),
     'foes-paper': sheetOfPaper,
     'foes-jaws': jaws,
+    'foes-rubble': rubble,
+    'foes-roller': roller,
     'foes-bolt': bolt,
     'foes-trail': trail,
     'foes-whip': whip,
@@ -348,21 +435,23 @@ export const foes: FxPack = {
     'foes-shards': shards,
     'foes-roots': vines('#4a2f28', '#80594a', '#b08a68'),
     'foes-brambles': vines(MOSS, LEAF, LIME, '#efe6cf'),
+    'foes-sap': (): Pix[] => [new Pix(9, 9).ball([LEAF, LIME, PALE], 4, 4, 3, 3).outline()],
     'foes-ball': ball,
     'foes-web': web,
     'foes-words': words,
     'foes-miasma': miasma,
   },
   moves: {
-    Graffio: claw('foes-scratch', { gap: 38 }),
+    Rotolata: roll,
     Falcetto: claw('foes-sickle'),
     Coltellino: claw('foes-knife', { gap: 34 }),
     Falce: claw('foes-scythe', { gap: 48, dy: -2 }),
     'Zampata Svogliata': claw('foes-talons', { step: 14 }),
     'Artigliata Offesa': claw('foes-talons', { step: 20 }),
-    'Manata Scolorita': bonk(),
-    'Sacco Fradicio': bonk({ bits: 'foes-water' }),
-    Badilata: bonk({ gap: 44, dy: -6 }),
+    Picconata: pick,
+    'Filone Raffermo': bonk({ gap: 48, bits: 'foes-crumbs', dy: -6, lean: 24 }),
+    Badilata: bonk({ gap: 48, dy: -6, lean: 20 }),
+    'Badilata Memorabile': bonk({ gap: 48, dy: -6, lean: 28, bits: 'foes-paper' }),
     'Mazza Chiodata': bonk({ dy: -4 }),
     Bastonata: bonk({ gap: 44 }),
     'Registro di Ferro': bonk({ bits: 'foes-paper' }),
@@ -371,10 +460,11 @@ export const foes: FxPack = {
     Dardo: dart(false),
     'Dardo Mirato': dart(true),
     Frustata: lash,
+    'Sorso di Linfa': { ...sip, holds: true },
     Sbuffo: spores,
     'Fiala Torbida': vial,
-    'Morsa di Radici': roots('foes-roots'),
-    'Abbraccio di Rovi': roots('foes-brambles'),
+    'Morsa di Radici': { ...roots('foes-roots'), holds: true },
+    'Abbraccio di Rovi': { ...roots('foes-brambles'), holds: true },
     'Tela Vischiosa': silk,
     Sermone: sermon,
     'Soffio di Miasma': breath,

@@ -14,16 +14,16 @@ export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
     { name: 'Quello Dietro di Me', cost: 4, dice: [3, 8], essence: 'ombra', inflicts: 'spaventato', petrifies: true, note: 'Spaventa. Chi ha già paura salta un turno.' },
   ] },
   sigrid: { essence: 'astro', passive: 'pelleDura', hp: 34, aim: 4, power: 4, defense: 11, speed: 3, maxFatigue: 6, moves: [
-    { name: 'Pugno di Pietra', cost: 0, dice: [1, 8], essence: 'astro', note: 'Forte contro Miasma.' },
+    { name: 'Pugno di Pietra', cost: 0, dice: [1, 8], essence: 'astro', contact: true, note: 'Forte contro Miasma.' },
     { name: 'Grido alle Stelle', cost: 2, essence: 'astro', fury: 4, note: 'Furia per 3 turni: +4 Potere, meno danni subiti.' },
-    { name: 'Spallata del Menhir', cost: 2, dice: [2, 8], essence: 'astro', actsLast: true, bonusIfHurt: [1, 8], note: 'Agisce per ultima. +1d8 se è stata colpita.' },
+    { name: 'Spallata del Menhir', cost: 2, dice: [2, 8], essence: 'astro', contact: true, actsLast: true, bonusIfHurt: [1, 8], note: 'Agisce per ultima. +1d8 se è stata colpita.' },
     { name: 'Il Sangue Chiama', cost: 4, dice: [3, 10], essence: 'astro', hitBonus: -2, halfOnMiss: true, note: '-2 a colpire, ma se manca fa metà danni.' },
   ] },
   ludo: { essence: 'acciaio', passive: 'contropiede', hp: 24, aim: 6, power: 3, defense: 13, speed: 8, maxFatigue: 6, moves: [
-    { name: 'Lama Curva', cost: 0, dice: [1, 6], essence: 'acciaio', critFrom: 19, note: 'Critico con 19-20.' },
+    { name: 'Lama Curva', cost: 0, dice: [1, 6], essence: 'acciaio', contact: true, critFrom: 19, note: 'Critico con 19-20.' },
     { name: 'Dietro il Muretto', cost: 2, essence: 'acciaio', hides: true, note: 'Nascosto: -5 al nemico, poi Attacco Furtivo.' },
-    { name: 'Tasche Altrui', cost: 1, dice: [1, 6], essence: 'acciaio', steals: true, powerDown: 2, note: 'Ruba una volta. -2 Potere al nemico.' },
-    { name: 'Colpo Basso', cost: 3, dice: [2, 10], essence: 'acciaio', critFromHidden: 18, note: 'Critico con 18-20 se nascosto.' },
+    { name: 'Tasche Altrui', cost: 1, dice: [1, 6], essence: 'acciaio', contact: true, steals: true, powerDown: 2, note: 'Ruba una volta. -2 Potere al nemico.' },
+    { name: 'Colpo Basso', cost: 3, dice: [2, 10], essence: 'acciaio', contact: true, critFromHidden: 18, note: 'Critico con 18-20 se nascosto.' },
   ] },
   axel: { essence: 'brace', passive: 'sangueCaldo', hp: 22, aim: 5, power: 5, defense: 11, speed: 6, maxFatigue: 8, moves: [
     { name: 'Dardo Infuocato', cost: 0, dice: [1, 8], essence: 'brace', note: 'Forte contro Rovo.' },
@@ -47,7 +47,7 @@ export const passiveLine = (id: HeroId): string => { const { name, note } = PASS
 export interface Relic { name: string; aim: number; power?: number; effect: string; improve: (move: Move) => Move }
 export const RELICS: Record<HeroId, Relic> = {
   ludo: { name: 'Arco di Perin', aim: 1, power: 1, effect: '+1 Mira, +1 danno. Lama Curva diventa Freccia dal Nulla.',
-    improve: (move) => (move.name === 'Lama Curva' ? { ...move, name: 'Freccia dal Nulla', dice: [1, 8] } : move) },
+    improve: (move) => (move.name === 'Lama Curva' ? { ...move, name: 'Freccia dal Nulla', dice: [1, 8], contact: false } : move) },
   axel: { name: 'Bastone magico', aim: 1, effect: '+1 Mira. Le mosse da 2 o più Fatica costano 1 in meno.',
     improve: (move) => (move.cost >= 2 ? { ...move, cost: move.cost - 1 } : move) },
   esau: { name: 'Teschio delle maledizioni', aim: 1, effect: '+1 Mira. La paura dura di più e Sussurro Viola toglie 1 Difesa.',

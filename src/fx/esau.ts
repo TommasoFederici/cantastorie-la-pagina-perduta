@@ -129,7 +129,7 @@ export const esau: FxPack = {
       for (let i = 0; i < count; i += 1) void word(s, i);
       await s.wait(310);
     } },
-    "Mano dall'Altrove": { async play(s) {
+    "Mano dall'Altrove": { holds: true, async play(s) {
       void s.shade(0.4, 180);
       const x = s.to.x - s.way * (s.result === 'miss' ? 30 : 2);
       const hole = s.put('esau-rift', x, GROUND - 1);

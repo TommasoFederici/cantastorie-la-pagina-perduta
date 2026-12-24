@@ -110,7 +110,7 @@ function enemyView(e: Enemy, counted: boolean): EnemyView {
   const note = {
     dye: left === 1 ? 'Si ritinge a fine turno' : `Si ritinge tra ${left} turni`, bill: e.bill ? `In conto: +${e.bill} danni` : '',
     roots: e.rooted ? 'I rovi la curano' : 'Rovi spezzati', dragon: e.inhaling ? 'Trattiene il fiato' : '',
-  }[e.trait as string] ?? '';
+  }[e.trait as string] ?? (e.remembering ? 'Sta per ricordarsi' : '');
   const look = e.trait === 'dye' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : undefined;
   const view = viewOf(e);
   if (e.aiming) view.effects.push({ kind: 'mira' });
@@ -131,6 +131,8 @@ export class Battle {
   private heroHurt = false;
   private toughened = false;
   private studied = 0;
+  /** Il colpo che ha abbattuto il nemico era a contatto. */
+  private felledClose = false;
 
   constructor(readonly party: HeroState[], readonly enemy: Enemy, readonly bag: Bag, private readonly rng: Rng,
     /** Quota di monete persa in caso di sconfitta. */
@@ -230,8 +232,18 @@ export class Battle {
   private enemyTurn(): void {
     if (this.enemy.hp <= 0 || this.hero.hp <= 0) return;
     if (this.enemy.stunned) { this.enemy.stunned = false; this.say(`${this.enemy.name} non osa muoversi.`); return; }
-    if (this.rng() < this.enemy.skipChance) { this.say(`${this.enemy.name} dimentica cosa stava facendo.`); return; }
     const enemy = this.enemy;
+    if (enemy.remembering) {
+      enemy.remembering = false;
+      this.say(`${enemy.name} si ricorda di te.`);
+      this.useMove('enemy', enemy.recall!);
+      return;
+    }
+    if (this.rng() < enemy.skipChance) {
+      enemy.remembering = !!enemy.recall;
+      this.say(`${enemy.name} dimentica cosa stava facendo.`);
+      return;
+    }
     const attack = enemy.moves[0]!;
     if (enemy.lostThread) { enemy.lostThread = false; this.say(`${enemy.name} ha perso il filo. Sfoglia le pagine.`); return; }
     if (enemy.aiming) {
@@ -248,7 +260,8 @@ export class Battle {
     if (enemy.trait === 'dragon' && this.dragonTurn()) return;
     const special = enemy.special;
     const useSpecial = special && !(special.inflicts === 'spaventato' ? this.hero.scared : this.hero.status) && this.rng() < 0.4;
-    const outcome = this.useMove('enemy', useSpecial ? special : attack);
+    const held = this.hero.status?.kind === 'avvinghiato';
+    const outcome = this.useMove('enemy', useSpecial ? special : (held && enemy.drain) || attack);
     if (useSpecial && enemy.trait === 'sermon' && (outcome === 'miss' || outcome === 'fumble')) enemy.lostThread = true;
   }
 
@@ -309,7 +322,8 @@ export class Battle {
     const other: Side = side === 'hero' ? 'enemy' : 'hero';
     const target = this.fighter(other);
     if (user.hp <= 0 || target.hp <= 0) return undefined;
-    user.fatigue += move.cost;
+    // Chi è stato stancato in questo turno usa lo stesso la mossa scelta, ma non supera il massimo.
+    user.fatigue = Math.min(user.maxFatigue, user.fatigue + move.cost);
     this.announce(side, move.name);
 
     if (!move.dice) {
@@ -331,7 +345,7 @@ export class Battle {
     const hit = outcome === 'hit' || outcome === 'crit';
     let dealt = 0;
     if (hit || (outcome === 'miss' && move.halfOnMiss)) {
-      const dice = [move.dice, sneaky && SNEAK, target.status?.kind === 'avvinghiato' && move.bonusVsGrappled,
+      const dice = [move.dice, sneaky && SNEAK, move.bonusDice, target.status?.kind === 'avvinghiato' && move.bonusVsGrappled,
         target.status?.kind === 'inFiamme' && move.bonusVsBurning, this.heroHurt && move.bonusIfHurt].filter((d) => !!d);
       const rolls = Array.from({ length: outcome === 'crit' ? 2 : 1 }, () => dice.flatMap((d) => this.throwDice(d))).flat();
       const factor = effectiveness(move.essence, target.essence);
@@ -343,6 +357,13 @@ export class Battle {
       const ignites = hit && user.passive === 'sangueCaldo' && (move.sureHit ? rolls[0]!.value === 8 : die >= 19);
       const inflicts = move.inflicts ?? (ignites ? 'inFiamme' : undefined);
       if (hit) this.aftermath(user, target, outcome, move, inflicts, wasScared);
+      if (move.contact && target === this.enemy && target.hp <= 0) this.felledClose = true;
+      // Chi lo abbatte non si punge.
+      if (hit && move.contact && target === this.enemy && target.hp > 0 && this.enemy.thorns) this.hurt(side, this.enemy.thorns, 'Le spine pungono.');
+    }
+    if (move.drains && dealt) {
+      const healed = Math.min(user.maxHp - user.hp, Math.ceil(dealt / 2));
+      if (healed > 0) { user.hp += healed; this.say(`${user.name} beve la linfa e recupera ${healed} PF.`); }
     }
     // Dopo il colpo: tra il d20 e i dadi danno non si parla.
     if (side === 'hero' && target.hp > 0 && (outcome === 'crit' || outcome === 'fumble')) this.remark(outcome);
@@ -381,6 +402,10 @@ export class Battle {
     if (move.steals && !this.stolen) this.steal(user);
     if (target.hp <= 0) return;
     this.lowerDefense(target, move);
+    if (move.tires && target.fatigue < target.maxFatigue) {
+      target.fatigue = Math.min(target.maxFatigue, target.fatigue + move.tires);
+      this.say(`Resta sullo stomaco: ${target.name} ha ${move.tires} Fatica in più.`);
+    }
     if (move.powerDown) {
       if (!target.powerDown) this.say(`${target.name}: il Potere cala.`);
       target.powerDown = { amount: move.powerDown, turns: 2 };
@@ -508,8 +533,8 @@ export class Battle {
     this.phase = 'won';
     this.say(`${this.enemy.name} è al tappeto!`);
     if (this.enemy.poisonOnDeath && this.hero.hp > 0) {
-      this.say('Scoppia in una nuvola di spore.');
-      this.inflict(this.hero, 'avvelenato');
+      this.say(this.felledClose ? 'Scoppia in una nuvola di spore.' : 'Scoppia in una nuvola di spore. Per fortuna, lontano.');
+      if (this.felledClose) this.inflict(this.hero, 'avvelenato');
     }
     const { lesson } = this.enemy;
     const xp = this.enemy.level * 10 * (lesson ?? this.enemy.reward);

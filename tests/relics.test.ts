@@ -10,7 +10,7 @@ const rolls = (events: BattleEvent[], side: Side) => events.filter((e): e is Ext
 const move = (hero: HeroState, name: string) => { const index = hero.moves.findIndex((m) => m.name === name); if (index < 0) throw new Error(name); return { type: 'move' as const, index }; };
 /** Battaglia lunga con tiri medi: d20 sempre 11, nessuno va KO. */
 function duel(party: HeroState[]): Battle {
-  const enemy = createFoe('mugnaio', 6);
+  const enemy = createFoe('zelota', 6);
   for (const f of [enemy, ...party]) { f.maxHp = 9999; f.hp = 9999; }
   return new Battle(party, enemy, bag(), () => 0.5);
 }

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { heroTexture } from '../art/fighters';
+import { closeOn, plain, type Entrance } from '../fx/entrance';
 import { KO_FRAME, walkerFrame } from '../art/walkers';
 import { createGround, TILE } from '../art/world';
 import { applyItem, ITEMS, type ItemId, type Phase } from '../core/battle';
@@ -276,13 +277,19 @@ export class MapScene extends Phaser.Scene {
     hideDialog();
   }
 
-  private fight(foe: FoeId, level: number, hint?: string): Promise<Phase> {
+  private async fight(foe: FoeId, level: number, { hint, entrance = foe === 'bandecus' || BOSS_IDS.some((id) => id === foe) ? 'boss' : 'duel' }: { hint?: string | undefined; entrance?: Entrance } = {}): Promise<Phase> {
+    hidePlace();
+    const moving = !plain();
+    if (moving) {
+      const { sprite } = this.members[0]!;
+      // Va in campo il primo ancora in piedi, come in battaglia.
+      await closeOn(this, entrance, { hero: this.session.party.find((hero) => hero.hp > 0)!, foe }, sprite.x, sprite.y - 8);
+    }
     return new Promise((done) => {
       this.battleOver = done;
-      hidePlace();
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla.
-      this.scene.run('Battle', { session: this.session, foe, level, rng: this.rng, hint, penalty: this.session.metOrtica ? 0.1 : 0 });
+      this.scene.run('Battle', { session: this.session, foe, level, rng: this.rng, hint, entrance: moving ? entrance : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
     });
   }
 
@@ -297,7 +304,7 @@ export class MapScene extends Phaser.Scene {
     const ids = creaturesIn(group);
     const [min, max] = zoneAt(this.members[0]!.to)!.levels;
     const level = min + Math.floor(this.rng() * (max - min + 1));
-    if (await this.fight(ids[Math.floor(this.rng() * ids.length)]!, level) === 'lost') await this.defeat();
+    if (await this.fight(ids[Math.floor(this.rng() * ids.length)]!, level, { entrance: 'grass' }) === 'lost') await this.defeat();
   }
 
   private async spotted(guard: Guard, path: readonly Cell[]): Promise<void> {
@@ -322,7 +329,7 @@ export class MapScene extends Phaser.Scene {
     guard.sprite.setFrame(walkerFrame(directionBetween(guard.cell, leader.to) ?? post.facing, 0));
     leader.facing = directionBetween(leader.to, guard.cell) ?? leader.facing;
     await this.talk(post.before);
-    const result = await this.fight(post.foe, post.level, post.hint);
+    const result = await this.fight(post.foe, post.level, { hint: post.hint });
     if (result !== 'won') {
       guard.cell = post.cell;
       guard.sprite.setPosition((post.cell.x + 0.5) * TILE, (post.cell.y + 1) * TILE).setDepth(1 + post.cell.y).setFrame(walkerFrame(post.facing, 0));

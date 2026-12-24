@@ -1,5 +1,5 @@
 import type { Pix } from '../art/pixels';
-import { bookmark, bramble, cardFrame, chain, damageDie, die, emblem, fadedParchment, groove, manicule, parchment, plank, ribbon, SEALS, slip, statusSeal, stoneKey, wall, waxButton, type DieLook } from '../art/uiArt';
+import { bookmark, bramble, cardFrame, chain, damageDie, die, emblem, fadedParchment, groove, manicule, parchment, plank, ribbon, slip, stoneKey, symbol, SYMBOL_KINDS, wall, waxButton, type DieLook } from '../art/uiArt';
 import { installFonts } from './font';
 
 const colors = new Map<string, number>();
@@ -31,7 +31,7 @@ function installArt(): void {
   for (const look of ['spin', 'tumble', 'hit', 'crit', 'miss', 'fumble'] satisfies DieLook[]) { art[`die-${look}`] = die(look); art[`die-small-${look}`] = die(look, 36); art[`die-total-${look}`] = die(look, 28); }
   for (const sides of [4, 6, 8, 10] as const) { art[`d${sides}`] = damageDie(sides, false); art[`d${sides}-crit`] = damageDie(sides, true); art[`d${sides}-tiny`] = damageDie(sides, false, 12); art[`d${sides}-crit-tiny`] = damageDie(sides, true, 12); }
   for (const essence of ['brace', 'acciaio', 'astro', 'ombra', 'rovo', 'ossa', 'miasma'] as const) art[`essence-${essence}`] = emblem(essence);
-  for (const kind of SEALS) art[`status-${kind}`] = statusSeal(kind);
+  for (const kind of SYMBOL_KINDS) art[`status-${kind}`] = symbol(kind);
   for (const [name, pix] of Object.entries(art)) set(`--art-${name}`, toUrl(pix));
 }
 
@@ -50,8 +50,8 @@ function measure(stage: HTMLElement, frame: HTMLElement): void {
   stage.classList.toggle('roomy', roomy);
   set('--u', `${unit}px`);
   set('--t', `${crisp(unit * 0.42, 1.5)}px`);
-  // Fuori dal quadro due schede (130 pixel l'una) stanno affiancate.
-  set('--h', `${roomy ? Math.max(1, Math.floor(Math.min(1.5, (width / 2 - unit * 3) / 130) * dpr) / dpr) : crisp(unit * 0.5, 1)}px`);
+  // Fuori dal quadro due schede (137 pixel l'una) stanno affiancate.
+  set('--h', `${roomy ? Math.max(1, Math.floor(Math.min(1.5, (width / 2 - unit * 3) / 137) * dpr) / dpr) : crisp(unit * 0.5, 1)}px`);
 }
 
 let installed = false;

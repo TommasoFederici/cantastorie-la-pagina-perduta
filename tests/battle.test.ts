@@ -16,7 +16,7 @@ describe('combattimento', () => {
     expect(effectiveness('ombra', 'ossa')).toBe(1);
   });
   it('20 raddoppia i dadi, non il Potere', () => {
-    const enemy = createFoe('mugnaio', 9);
+    const enemy = createFoe('panettiere', 9);
     const before = enemy.hp;
     new Battle([createHero('esau')], enemy, bag(), rig([20, 20], [4, 8], [6, 8])).act({ type: 'move', index: 0 });
     expect(before - enemy.hp).toBe(4 + 6 + 3);
@@ -33,13 +33,13 @@ describe('combattimento', () => {
   it('il veleno non mostra dadi', () => {
     const hero = createHero('esau');
     hero.status = { kind: 'avvelenato', turns: Infinity };
-    const events = new Battle([hero], createFoe('mugnaio', 9), bag(), rig([1, 20], [1, 4], [1, 20])).act({ type: 'move', index: 0 });
+    const events = new Battle([hero], createFoe('panettiere', 9), bag(), rig([1, 20], [1, 4], [1, 20])).act({ type: 'move', index: 0 });
     const poison = events.find((e) => e.type === 'damage' && e.text.includes('veleno'));
     expect(poison).toMatchObject({ side: 'hero', amount: 2 });
     expect(poison).toHaveProperty('roll', undefined);
   });
   it('1 manca sempre', () => {
-    const enemy = createFoe('mugnaio', 1);
+    const enemy = createFoe('panettiere', 1);
     enemy.defense = -50;
     const events = new Battle([createHero('esau')], enemy, bag(), rig([1, 20])).act({ type: 'move', index: 0 });
     expect(events.find((e) => e.type === 'roll')).toMatchObject({ outcome: 'fumble' });
@@ -47,7 +47,7 @@ describe('combattimento', () => {
   });
   it('le mosse danno Fatica: quando è piena restano solo quelle gratuite', () => {
     const hero = createHero('axel');
-    const battle = new Battle([hero], createFoe('mugnaio', 9), bag(), rig());
+    const battle = new Battle([hero], createFoe('zelota', 9), bag(), rig());
     battle.act({ type: 'move', index: 1 });
     expect(hero.fatigue).toBe(2);
     hero.fatigue = hero.maxFatigue;
@@ -104,7 +104,7 @@ describe('combattimento', () => {
     const hero = createHero('esau');
     hero.passive = undefined;
     hero.scared = 2;
-    const battle = new Battle([hero], createFoe('mugnaio', 12), bag(), rig());
+    const battle = new Battle([hero], createFoe('panettiere', 12), bag(), rig());
     const bonus = () => (battle.act({ type: 'move', index: 0 }).find((e) => e.type === 'roll') as { bonus: number }).bonus;
     hero.speed = 99;
     expect([bonus(), bonus(), bonus()]).toEqual([2, 2, 5]);
@@ -118,7 +118,7 @@ describe('combattimento', () => {
     expect(messages.join()).toContain('Urlo Rovente');
   });
   it('racconta la fuga', () => {
-    const battle = new Battle([createHero('ludo')], createFoe('mugnaio', 3), bag(), rig([20, 20]));
+    const battle = new Battle([createHero('ludo')], createFoe('panettiere', 3), bag(), rig([20, 20]));
     expect(texts(battle.act({ type: 'flee' }))).toContain('ritira');
     expect(battle.phase).toBe('fled');
   });

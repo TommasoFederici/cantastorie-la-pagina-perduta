@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|mappa|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -20,7 +20,7 @@ else if (what === 'props') { sprites = Object.values((await load('/src/art/world
 else if (what?.startsWith('fx:')) { const name = what.slice(3); sprites = Object.values((await load(`/src/fx/${name}.ts`))[name].sheets).flatMap((draw) => draw()); columns = 6; scale = 4; }
 else if (what === 'relics') { sprites = Object.values((await load('/src/art/world.ts')).drawRelics()); columns = 4; scale = 6; }
 else if (what === 'backdrop') { sprites = [(await load('/src/art/world.ts')).drawBackdrop()]; columns = 1; }
-else if (what === 'world') { // la mappa intera con gli arredi, come nel gioco
+else if (what === 'world' || what === 'mappa') { // la mappa intera con gli arredi, come nel gioco; 'mappa' aggiunge chi ci abita a inizio partita
   const { Grid } = await load('/src/core/grid.ts'); const { WORLD_MAP } = await load('/src/data/world.ts'); const art = await load('/src/art/world.ts');
   const { GATE, DRAGON } = await load('/src/data/village.ts');
   const grid = new Grid(WORLD_MAP); const ground = art.drawGround(grid); const props = art.drawProps(); const visible = art.visibleTiles(grid);
@@ -31,6 +31,14 @@ else if (what === 'world') { // la mappa intera con gli arredi, come nel gioco
     if (kind === 'well' && grid.at({ x: x - 1, y }) !== 'well') stamp(props.well[0], x * 16 + 16, y * 16 + 16);
     if (x === GATE.x && y === GATE.y) stamp(props.gate[0], x * 16 + 48, y * 16 + 16);
     if (x === DRAGON.x && y === DRAGON.y) { const boss = await load('/src/art/bossArt.ts').catch(() => undefined); if (boss) stamp(boss.drawMapDragon()[0], x * 16 + 32, y * 16 + 16); }
+  }
+  if (what === 'mappa') {
+    const { walkerFrames, walkerFrame } = await load('/src/art/walkers.ts'); const world = await load('/src/data/world.ts');
+    const { BOSS_IDS, BOSSES } = await load('/src/data/bosses.ts'); const { RELIC_SPOTS } = await load('/src/data/village.ts');
+    const people = [[world.ORTICA, 'ortica'], ...world.POSTS.map((post) => [post.cell, post.foe, post.facing]), ...BOSS_IDS.map((id) => [BOSSES[id].cell, id]), [world.START, 'sigrid'],
+      ...world.PRISONS.map(({ cell }, i) => [cell, ['ludo', 'axel', 'esau'][i]])];
+    for (const [cell, id, facing = 'down'] of people.sort((a, b) => a[0].y - b[0].y)) stamp(walkerFrames(id)[walkerFrame(facing, 0)], cell.x * 16 + 8, cell.y * 16 + 16);
+    for (const [id, pix] of Object.entries(art.drawRelics())) stamp(pix, RELIC_SPOTS[id].cell.x * 16 + 8, RELIC_SPOTS[id].cell.y * 16 + 16);
   }
   sprites = [ground]; columns = 1; scale = 1;
 }

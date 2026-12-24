@@ -44,7 +44,17 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D34 | Mosse e passive | Riviste con il giocatore eroe per eroe: vedi "Mosse" e "Passive" in [04-eroi](04-eroi.md). Sono nel gioco, ognuna con la sua animazione |
 | D35 | PF dei capi | Alzati di circa il 10%, Bandecus da 270 a 297: le mosse nuove li avevano resi troppo facili |
 | D36 | Fatica al posto del Fiato | Funziona al contrario: parte da 0, sale con le mosse e, quando è piena, restano solo quelle gratuite. Costi, massimi e recuperi non cambiano |
-| D37 | Schede e menu | Eroi e nemici hanno lo stesso riquadro di pergamena; cambiano gli angoli, ottone o ferro con le spine. I PF sono una barra dal verde al rosso, la Fatica una fila di tacche blu. La scheda elenca gli effetti in corso con i turni rimasti e la passiva quando scatta. Il menu mostra essenza, dadi, Fatica e Forte o Debole contro il nemico in campo |
+| D37 | Schede e menu | Eroi e nemici hanno lo stesso riquadro di pergamena; cambiano gli angoli, ottone o ferro con le spine. I PF sono una barra dal verde al rosso, la Fatica una fila di tacche blu. I riquadri hanno misura fissa e uguale. Le condizioni sono simboli sotto al riquadro, con i turni rimasti; la passiva compare lì quando scatta. Il menu mostra essenza, dadi, Fatica e Forte o Debole contro il nemico in campo |
+| D38 | Ingresso in battaglia | La vista dall'alto stringe sul gruppo, poi si passa al campo. Nell'erba alta file d'erba entrano dai due lati, alternate, coprono tutto e proseguono fuori. Contro adepti e guardiani due metà si scontrano al centro. Contro i capi e Bandecus prima trema e si fa buio |
+| D39 | Ruoli dei mostri | Tank: PF e Difesa sopra la media, lenti e poco offensivi. Attaccanti: il contrario. Si decide mostro per mostro |
+| D40 | Spinello | È un tank con le Spine, attacca con Rotolata. Il doppio senso del nome sta solo negli occhi arrossati |
+| D41 | Radicante | È un tank che colpisce molto piano. Contro chi è avvinghiato usa Sorso di Linfa e si cura. Il disegno resta |
+| D42 | Sporone | Ridisegnato da zero: un fungo magro con il cappello viola. È un attaccante e avvelena solo chi lo abbatte da vicino |
+| D43 | Minatore Sepolto | Nano minatore non morto, attaccante, con Picconata. Sostituisce il Tintore Slavato, tolto dal gioco |
+| D44 | Panettiere Secco | Panettiere non morto, tank, con un filone raffermo che dà Fatica. Sostituisce il Mugnaio Annegato, tolto dal gioco |
+| D45 | Becchino Smemorato | È un attaccante. Dopo una dimenticanza si ricorda e colpisce più forte. Il disegno resta |
+| D46 | Ragno gigante | È un attaccante, con le stesse mosse. Zampa piegata e zanne più grandi |
+| D47 | Sprite delle creature | Ridisegnati con Gemini dai nostri e importati nel gioco. I disegni da codice restano di riserva |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |

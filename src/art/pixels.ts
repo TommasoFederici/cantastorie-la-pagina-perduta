@@ -10,6 +10,13 @@ export class Pix {
   private readonly data: (string | undefined)[];
   constructor(readonly w: number, readonly h: number) { this.data = new Array<string | undefined>(w * h); }
 
+  /** Da righe di testo: una lettera per colore, il punto è trasparente. */
+  static of({ colors, rows }: { colors: readonly string[]; rows: readonly string[] }): Pix {
+    const p = new Pix(rows[0]!.length, rows.length);
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') p.dot(colors[parseInt(c, 36)]!, x, y); }));
+    return p;
+  }
+
   get(x: number, y: number): string | undefined { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.data[y * this.w + x] : undefined; }
   dot(c: string, x: number, y: number): this {
     const px = Math.round(x); const py = Math.round(y);

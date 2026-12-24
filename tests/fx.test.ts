@@ -5,7 +5,7 @@ import type { HeroId } from '../src/data/heroes';
 import { MOVE_FX, SHEETS } from '../src/fx';
 
 const heroMoves = (Object.keys(HERO_COMBAT) as HeroId[]).flatMap((id) => HERO_COMBAT[id].moves.flatMap((move) => [move.name, RELICS[id].improve(move).name]));
-const foeMoves = Object.values(FOES).flatMap((foe) => [foe.attack, ...(foe.special ? [foe.special.name] : [])]);
+const foeMoves = Object.values(FOES).flatMap((foe) => [foe.attack, ...(foe.special ? [foe.special.name] : []), ...(foe.drain ? [foe.drain] : []), ...(foe.recall ? [foe.recall] : [])]);
 
 describe('animazioni delle mosse', () => {
   // Nomi scritti solo in core/battle.ts

@@ -198,3 +198,123 @@ it('gli oggetti personali lasciano le passive e gli effetti nuovi', () => {
   expect(heroes[1]!.moves[3]).toMatchObject({ name: 'Il Sangue Chiama', halfOnMiss: true });
   expect(heroes[3]!.moves[1]).toMatchObject({ longer: 1, dice: [1, 8] });
 });
+
+describe('Spine dello Spinello', () => {
+  const pricks = (events: BattleEvent[]) => hits(events, 'hero').filter((e) => e.text.startsWith('Le spine')).map((e) => e.amount);
+  it.each([['sigrid', 'Pugno di Pietra'], ['sigrid', 'Spallata del Menhir'], ['ludo', 'Lama Curva'], ['ludo', 'Tasche Altrui'], ['ludo', 'Colpo Basso']] as const)('%s si punge con %s', (id, move) => {
+    expect(pricks(duel(id, { foe: 'spinello' }).use(move))).toEqual([3]);
+  });
+  it.each([['sigrid', 'Il Sangue Chiama'], ['axel', 'Dardo Infuocato'], ['esau', 'Sussurro Viola']] as const)('%s non si punge con %s', (id, move) => {
+    expect(pricks(duel(id, { foe: 'spinello' }).use(move))).toEqual([]);
+  });
+  it('non pungono se il colpo manca, se lo abbatte o con gli altri nemici', () => {
+    expect(pricks(duel('sigrid', { foe: 'spinello', aim: MISS }).use('Pugno di Pietra'))).toEqual([]);
+    const last = duel('sigrid', { foe: 'spinello' }); last.enemy.hp = 1;
+    expect(pricks(last.use('Pugno di Pietra'))).toEqual([]);
+    expect(pricks(duel('sigrid').use('Pugno di Pietra'))).toEqual([]);
+  });
+  it("con l'arco Ludo colpisce da lontano, con Artiglio Sigrid no", () => {
+    for (const [id, move, expected] of [['ludo', 'Freccia dal Nulla', []], ['sigrid', "Colpo d'Artiglio", [3]]] as const) {
+      const { hero, use } = duel(id, { foe: 'spinello' });
+      arm(hero); hero.aim = HIT;
+      expect(pricks(use(move))).toEqual(expected);
+    }
+  });
+  it('crescono con il livello', () => {
+    expect([1, 4, 5, 8, 9, 12].map((level) => createFoe('spinello', level).thorns)).toEqual([1, 1, 2, 2, 3, 3]);
+  });
+});
+
+describe('Linfa del Radicante', () => {
+  const names = (events: BattleEvent[]) => events.flatMap((e) => (e.type === 'text' && e.by === 'enemy' ? [e.move] : []));
+  const held = (enemyAim: number, hp = 100) => {
+    const d = duel('sigrid', { foe: 'radicante', enemyAim, aim: MISS });
+    // Tiri bassi: Sigrid non si libera a fine turno.
+    d.dice.value = 0.3; d.enemy.hp = hp;
+    d.hero.status = { kind: 'avvinghiato', turns: Infinity };
+    return d;
+  };
+  it('contro chi è avvinghiato si cura di metà del danno', () => {
+    const { use, enemy } = held(HIT);
+    const events = use('Pugno di Pietra');
+    expect(names(events)).toEqual(['Sorso di Linfa']);
+    expect(enemy.hp).toBe(100 + Math.ceil(hits(events, 'hero')[0]!.amount / 2));
+  });
+  it('non si cura se manca, né oltre i PF massimi', () => {
+    const missed = held(MISS); missed.use('Pugno di Pietra');
+    expect(missed.enemy.hp).toBe(100);
+    const full = held(HIT, 9999);
+    expect(texts(full.use('Pugno di Pietra'))).not.toContain('linfa');
+    expect(full.enemy.hp).toBe(9999);
+  });
+  it('contro chi è libero usa Frustata o Morsa di Radici, senza curarsi', () => {
+    const { use, enemy, dice } = duel('sigrid', { foe: 'radicante', enemyAim: HIT, aim: MISS });
+    enemy.hp = 100; dice.value = 0.7;
+    expect(names(use('Pugno di Pietra'))).toEqual(['Frustata']);
+    dice.value = 0.3;
+    expect(names(use('Pugno di Pietra'))).toEqual(['Morsa di Radici']);
+    expect(enemy.hp).toBe(100);
+  });
+});
+
+describe('Scoppio dello Sporone', () => {
+  const finish = (id: HeroId, move: string) => { const d = duel(id, { foe: 'sporone' }); d.enemy.hp = 1; const events = d.use(move); expect(texts(events)).toContain('nuvola di spore'); return d.hero.status?.kind; };
+  it('avvelena solo chi lo abbatte da vicino', () => {
+    expect([finish('sigrid', 'Pugno di Pietra'), finish('ludo', 'Lama Curva')]).toEqual(['avvelenato', 'avvelenato']);
+    expect([finish('sigrid', 'Il Sangue Chiama'), finish('axel', 'Dardo Infuocato'), finish('esau', 'Sussurro Viola')]).toEqual([undefined, undefined, undefined]);
+  });
+  it('non avvelena se a finirlo sono le fiamme', () => {
+    const d = duel('sigrid', { foe: 'sporone', aim: MISS });
+    d.enemy.hp = 1; d.enemy.status = { kind: 'inFiamme', turns: 3 };
+    d.use('Pugno di Pietra');
+    expect(d.battle.phase).toBe('won');
+    expect(d.hero.status).toBeUndefined();
+  });
+});
+
+describe('Picconata del Minatore', () => {
+  it("toglie 1 Difesa finché continua a colpire, senza sommarsi, poi torna com'era", () => {
+    const { use, hero, enemy } = duel('sigrid', { foe: 'minatore', enemyAim: HIT, aim: MISS });
+    const target = () => rolls(use('Pugno di Pietra'), 'enemy')[0]!.target;
+    expect([target(), target(), target()]).toEqual([hero.defense, hero.defense - 1, hero.defense - 1]);
+    enemy.aim = MISS;
+    expect([target(), target()]).toEqual([hero.defense - 1, hero.defense]);
+  });
+});
+
+describe('Filone Raffermo', () => {
+  it('ogni colpo a segno aggiunge 1 Fatica, mai oltre il massimo', () => {
+    const { use, hero, enemy } = duel('sigrid', { foe: 'panettiere', enemyAim: HIT, aim: MISS });
+    hero.maxFatigue = 2;
+    use('Pugno di Pietra');
+    expect(hero.fatigue).toBe(1);
+    enemy.aim = MISS; use('Pugno di Pietra');
+    expect(hero.fatigue).toBe(1);
+    enemy.aim = HIT; use('Pugno di Pietra');
+    expect(texts(use('Pugno di Pietra'))).not.toContain('Fatica in più');
+    expect(hero.fatigue).toBe(2);
+  });
+  it('stancato prima di agire, usa la mossa scelta senza superare il massimo', () => {
+    const { battle, use, hero } = duel('sigrid', { foe: 'panettiere', enemyAim: HIT, heroFirst: false });
+    hero.maxFatigue = 2;
+    use('Grido alle Stelle');
+    expect(hero.fury).toBeDefined();
+    expect(hero.fatigue).toBe(2);
+    expect(battle.refusal({ type: 'move', index: 0 })).toBeUndefined();
+  });
+});
+
+describe('Becchino Smemorato', () => {
+  it('dimentica un turno, avvisa, poi colpisce con 1d8 in più e torna normale', () => {
+    const { battle, use, dice } = duel('sigrid', { foe: 'becchino', enemyAim: HIT, aim: MISS });
+    const sides = (events: BattleEvent[]) => hits(events, 'hero').map((e) => e.roll!.rolls.map((r) => r.sides));
+    dice.value = 0.1;
+    expect(sides(use('Pugno di Pietra'))).toEqual([]);
+    expect(battle.view().enemy.note).toBe('Sta per ricordarsi');
+    // Anche con un tiro basso non dimentica due volte di fila.
+    expect(sides(use('Pugno di Pietra'))).toEqual([[10, 8]]);
+    expect(battle.view().enemy.note).toBe('');
+    dice.value = 0.5;
+    expect(sides(use('Pugno di Pietra'))).toEqual([[10]]);
+  });
+});

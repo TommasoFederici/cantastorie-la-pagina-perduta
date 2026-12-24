@@ -32,13 +32,113 @@ Due creature custodiscono un oggetto personale: un Ragno gigante di livello 5 ne
 
 | Creatura | Gruppo | Essenza | Particolarità |
 |---|---|---|---|
-| Spinello | Arbusto | Rovo | Debole ma veloce |
-| Radicante | Arbusto | Rovo | Avvinghia |
-| Sporone | Arbusto | Miasma | Avvelena quando viene sconfitto |
-| Tintore Slavato | Non morto | Ossa | Colpisce piano |
-| Mugnaio Annegato | Non morto | Ossa | Molti PF, lento |
-| Becchino Smemorato | Non morto | Ossa | Potere alto, ogni tanto salta il turno |
-| Ragno gigante | Ragno | Miasma | Raro. Avvinghia, poi morde più forte. Ricompensa migliore |
+| Spinello | Arbusto | Rovo | Tank: resiste, è lento e colpisce piano. Le Spine pungono chi lo tocca |
+| Radicante | Arbusto | Rovo | Tank: colpisce molto piano. Avvinghia, poi si cura bevendo la linfa |
+| Sporone | Arbusto | Miasma | Attaccante: veloce e fragile. Quando muore scoppia e avvelena chi lo abbatte da vicino |
+| Minatore Sepolto | Non morto | Ossa | Attaccante: a ogni colpo toglie 1 Difesa |
+| Panettiere Secco | Non morto | Ossa | Tank: colpisce piano, ma ogni colpo aggiunge 1 Fatica |
+| Becchino Smemorato | Non morto | Ossa | Attaccante: ogni tanto salta il turno, poi colpisce più forte |
+| Ragno gigante | Ragno | Miasma | Attaccante, raro. Avvinghia, poi morde più forte. Ricompensa doppia |
+
+### Spinello
+
+Occhi arrossati a mezz'asta, pochi spuntoni corti e larghi. Attacca con **Rotolata**, 1d6: si chiude a palla e travolge.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità | Spine |
+|---|---|---|---|---|---|---|
+| 1 | 12 | +4 | 0 | 12 | 2 | 1 |
+| 3 | 22 | +4 | 0 | 12 | 2 | 1 |
+| 6 | 36 | +5 | 1 | 13 | 2 | 2 |
+| 10 | 55 | +6 | 3 | 14 | 2 | 3 |
+
+**Spine:** chi lo colpisce da vicino perde 1 PF, 2 dal livello 5, 3 dal livello 9. Non pungono se il colpo manca o se lo abbatte.
+
+| Eroe | Si punge con | Non si punge con |
+|---|---|---|
+| Sigrid | Pugno di Pietra, Colpo d'Artiglio, Spallata del Menhir | Il Sangue Chiama |
+| Ludo | Lama Curva, Tasche Altrui, Colpo Basso | Freccia dal Nulla |
+| Axel, Esau | - | Tutte |
+
+### Radicante
+
+| Livello | PF | Mira | Potere | Difesa | Velocità | Dado |
+|---|---|---|---|---|---|---|
+| 1 | 12 | +4 | 0 | 12 | 2 | 1d4 |
+| 3 | 22 | +4 | 0 | 12 | 2 | 1d4 |
+| 6 | 36 | +5 | 1 | 13 | 2 | 1d4 |
+| 10 | 55 | +6 | 3 | 14 | 2 | 1d8 |
+
+Il dado diventa 1d8 dal livello 7.
+
+| Mossa | Quando | Effetto |
+|---|---|---|
+| Frustata | Contro chi è libero | Solo danno |
+| Morsa di Radici | A volte, contro chi non ha altri stati | 1d4 e avvinghia |
+| Sorso di Linfa | Sempre, contro chi è avvinghiato | Come Frustata, e recupera metà del danno fatto, arrotondata per eccesso |
+
+### Sporone
+
+Fungo alto e magro: cappello viola con sacche di spore, occhi accesi nell'ombra, artigli. Attacca con **Sbuffo**, 1d6, 1d10 dal livello 7.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 1 | 8 | +4 | 3 | 11 | 6 |
+| 3 | 14 | +4 | 3 | 11 | 6 |
+| 6 | 24 | +5 | 4 | 12 | 6 |
+| 10 | 37 | +6 | 6 | 13 | 6 |
+
+**Scoppio:** avvelena solo se il colpo che lo abbatte è da vicino. Vale lo stesso elenco di mosse delle Spine. Fiamme, veleno e Contropiede non contano come colpi da vicino.
+
+### Minatore Sepolto
+
+Nano non morto: pelle verdastra, barba rossa impolverata, costole a vista, elmetto con la candela accesa. Attacca con **Picconata**, 1d6, 1d10 dal livello 7.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 3 | 14 | +4 | 3 | 11 | 6 |
+| 6 | 23 | +5 | 4 | 12 | 6 |
+| 10 | 35 | +6 | 6 | 13 | 6 |
+
+**Picconata:** se colpisce toglie 1 Difesa per 2 turni. Colpendo ancora ne rinnova la durata, senza sommarsi. Cambiando eroe il calo sparisce.
+
+### Panettiere Secco
+
+Pancione, cappello alto ammuffito, baffi a manubrio, costole che spuntano dalla giacca strappata. Attacca con **Filone Raffermo**, 1d6, 1d10 dal livello 7.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 3 | 23 | +4 | 0 | 12 | 2 |
+| 6 | 38 | +5 | 1 | 13 | 2 |
+| 10 | 58 | +6 | 3 | 14 | 2 |
+
+**Filone Raffermo:** ogni colpo a segno aggiunge 1 Fatica, mai oltre il massimo. Resta anche dopo la battaglia, come il resto della Fatica.
+
+### Becchino Smemorato
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 3 | 16 | +4 | 4 | 10 | 5 |
+| 6 | 27 | +5 | 5 | 11 | 5 |
+| 7 | 31 | +5 | 6 | 11 | 5 |
+| 10 | 41 | +6 | 7 | 12 | 5 |
+
+- **Badilata:** 1d6, 1d10 dal livello 7.
+- **Dimenticanza:** una volta su cinque salta il turno. Il riquadro avvisa: "Sta per ricordarsi".
+- **Badilata Memorabile:** il turno dopo la dimenticanza, sempre. Come Badilata, con 1d8 in più.
+
+### Ragno gigante
+
+Dorso peloso, una zampa alzata, zanne lunghe che gocciolano veleno.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 3 | 18 | +4 | 3 | 11 | 8 |
+| 5 | 26 | +4 | 4 | 11 | 8 |
+| 6 | 30 | +5 | 4 | 12 | 8 |
+| 10 | 46 | +6 | 6 | 13 | 8 |
+
+- **Morso:** 1d6, 1d10 dal livello 7. Contro chi è avvinghiato 1d6 in più.
+- **Tela Vischiosa:** 1d4 e avvinghia. A volte, contro chi non ha altri stati.
 
 ## Base di riferimento al livello 3
 
