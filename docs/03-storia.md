@@ -27,8 +27,8 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 | Nome | Ruolo |
 |---|---|
 | Nonna Ortica | Guaritrice ed erborista. Cura, vende, accoglie dopo una sconfitta. Rimprovera sempre |
-| Mastro Indaco | Capo alle Tintorie. Si è tinto di verde in onore di Bandecus, ma ha sbagliato tonalità |
-| Il Contabile | Capo al Mulino. Tiene il registro delle offerte, i conti non tornano mai |
+| Madama Cocciniglia | Capo alle Tintorie. Sarta del villaggio: ha cucito quaranta tuniche per la Congrega e nessuno l'ha pagata. Non crede al culto, resta per riscuotere |
+| Broumotto | Capo al Mulino, che la Congrega usa come caserma. Vecchio sergente di Rovoscuro in sedia a rotelle, addestra i novizi. Di Bandecus non gli importa |
 | Suor Gramigna | Capo al Cimitero. L'unica davvero devota, e davvero pericolosa |
 | Bandecus | Il drago. Colto, annoiato, vanitoso |
 
@@ -45,10 +45,10 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 |---|---|---|
 | Combattere | Sempre disponibile | Battaglia in due fasi. Rovoscuro torna libero |
 | Trattare | Aver risparmiato almeno 2 capi su 3 | Bandecus se ne va, ma ogni autunno vuole sentirsi raccontare l'anno, con i dettagli |
-| Ingannare | Aver trovato il registro completo del Contabile | Bandecus scopre quanto la Congrega gli ha sottratto e se la prende con loro |
+| Ingannare | Aver trovato il registro delle offerte | Bandecus scopre quanto la Congrega gli ha sottratto e se la prende con loro |
 
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo.
-Il registro è in fondo al terzo tino delle Tintorie. Il Contabile, una volta sconfitto, giura che non esiste e dice dove non cercarlo.
+Il registro è in fondo al terzo tino delle Tintorie. Broumotto, una volta sconfitto, dice dove cercarlo: i furti non li sopporta.
 
 Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte. Come in battaglia, 20 riesce sempre e 1 fallisce sempre.
 

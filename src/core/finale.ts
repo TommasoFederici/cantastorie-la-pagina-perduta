@@ -11,7 +11,7 @@ const LEDGER_BONUS = 4;
 /** Motivo per cui la strada è chiusa, oppure undefined. */
 export function approachRefusal(approach: Approach, { bosses, ledger }: Session): string | undefined {
   if (approach === 'trattare') return sparedCount(bosses) >= 2 ? undefined : 'Servono almeno due capi risparmiati.';
-  return ledger ? undefined : 'Serve il registro completo del Contabile.';
+  return ledger ? undefined : 'Serve il registro delle offerte.';
 }
 /** Trattare vale di più per ogni capo risparmiato, ingannare si appoggia ai numeri del registro. */
 export const approachBonus = (approach: Approach, { bosses }: Session): number => (approach === 'trattare' ? 2 * sparedCount(bosses) : LEDGER_BONUS);

@@ -11,7 +11,7 @@ const hud = document.querySelector<HTMLElement>('#hud')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
 const EFFECT_LABEL: Record<EffectKind, string> = {
   avvelenato: 'Avvelenato', inFiamme: 'In fiamme', spaventato: 'Spaventato', avvinghiato: 'Avvinghiato', nascosto: 'Nascosto',
-  furia: 'Furia', fervore: 'Potere', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato',
+  furia: 'Furia', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato',
 };
 
 const ESSENCE_LABEL: Record<Essence, string> = {

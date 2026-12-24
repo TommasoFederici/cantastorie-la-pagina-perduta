@@ -46,7 +46,7 @@ Fatti nella tappa 4: i 4 oggetti personali, da raccogliere e in mano agli eroi, 
 
 Fatti nella tappa 5:
 
-- 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Mastro Indaco
+- 3 capi, sulla mappa e in battaglia, con le varianti Rovo e Ossa di Madama Cocciniglia e le pose Scudo e Riposo di Broumotto e Suor Gramigna con i rovi spezzati
 - Bandecus in battaglia, annoiato e offeso, e sulla mappa con il respiro
 - Torre di Bandecus: muri con feritoie, lastricato, aiuole, offerte, e il suo sfondo di battaglia. Ha sostituito la Serra Grande
 - Porta di Pietra: 8 combinazioni di incavi e la versione aperta

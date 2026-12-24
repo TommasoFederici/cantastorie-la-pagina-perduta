@@ -38,9 +38,9 @@ Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dal
 > **Axel:** Con piacere. Fai strada.
 
 **Da Ludo**
-> **Axel:** Ludo, il tuo tempismo è impeccabile. Grazie.
-> **Ludo:** Mh. Prego.
-> **Axel:** Eloquente come sempre. In marcia.
+> **Axel:** Ludo, sei stato bravissimo!
+> **Ludo:** Grazie, me lo dice sempre anche Graele!
+> **Axel:** Cosa? Come? Smettila!
 
 ### Esau liberato
 
@@ -86,7 +86,7 @@ Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dal
 > **Axel:** Ludo! Che gioia rivederti sano e salvo.
 > **Ludo:** Grazie.
 > **Axel:** Tutto qui?
-> **Ludo:** Grazie mille.
+> **Ludo:** Grazie mille?
 
 **Da Esau**
 > **Ludo:** Grazie.
@@ -180,9 +180,9 @@ Dopo:
 > **Cartello:** MASTRO INDACO. Non disturbare: sto cercando il verde giusto.
 > *Da dentro, un mescolio nervoso. La porta è socchiusa: la maniglia è ancora fresca di tinta.*
 
-**Il Contabile**
-> **Cartello:** CONTABILITÀ. Si riceve solo su appuntamento. Gli appuntamenti sono finiti.
-> *Una penna gratta la carta senza fermarsi. La porta non è chiusa: la chiave è alla voce «spese inutili».*
+**Broumotto**
+> **Cartello:** CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.
+> *Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto.*
 
 **Suor Gramigna**
 > *Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.*
@@ -224,9 +224,9 @@ Dopo:
 > **Zelota:** forse un po' importante lo era.
 
 **Balestriere, Mulino**
-> **Balestriere:** Il pedaggio è di due monete. Il Contabile dice tre. Io ne ho viste arrivare una.
+> **Balestriere:** Broumotto dice di mirare al cuore. Io miro, poi si vede.
 >
-> **Balestriere:** Segno «passati gratis». Mi toglierà la cena.
+> **Balestriere:** Mi farà fare dieci giri del mulino. Sott'acqua.
 
 **Zelota, Mulino**
 > **Zelota:** IL MULINO È CHIUSO! È ANCHE SOTT'ACQUA, MA SOPRATTUTTO È CHIUSO!
@@ -315,50 +315,48 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Nel finale, se cacciato**
 > *Mastro Indaco vende tinte in un porto lontano. Le navi verdi sono opera sua. Affondano per la vergogna.*
 
-### Il Contabile
+### Broumotto
 
 **Prima**
-> **Il Contabile:** Avete un appuntamento? No. Allora compilate il modulo per non averlo.
-> **Il Contabile:** Quattro ingressi non autorizzati, una porta aperta, uno spiffero. Metto tutto in conto.
-> **Sigrid:** Metti in conto anche questo.
+> **Broumotto:** In ritardo. Schiena dritta, mento su.
+> **Axel:** Chiedo scusa, signore. Non siamo reclute.
+> **Broumotto:** Si vede. Le reclute bussano.
 
 **Di nuovo, dopo una sconfitta**
-> **Il Contabile:** Il vostro conto è ancora aperto. Nel frattempo sono maturati gli interessi.
+> **Broumotto:** Di nuovo in piedi. Bene. Ricominciamo.
 
 **Inizio battaglia**
-> *Apre una pagina nuova. In cima scrive i vostri nomi.*
+> *Fa scrocchiare le nocche. Poi il collo. Poi le ruote.*
 
 **Dopo**
-> **Il Contabile:** Fermi. Il totale... il totale non torna.
-> **Esau:** La terza colonna è sommata due volte. E mancano più di quattromila monete.
-> **Il Contabile:** La colonna è una svista. Le monete sono... un'altra svista.
-> *Si toglie dal collo una piccola ruota di pietra e la posa sul tavolo, ben allineata.*
+> **Broumotto:** Alt. Basta così.
+> *Sfila dal mozzo una piccola ruota di pietra.*
+> **Broumotto:** Trent'anni che lo spiego: prima si ascolta l'ordine. Voi lo avete fatto.
 
 **Indizio, se il registro non è ancora stato trovato**
-> **Il Contabile:** E il registro completo non esiste. Inutile cercarlo in fondo al terzo tino delle Tintorie.
+> **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino delle Tintorie. Io non ho detto niente.
 > **Ludo:** Mh.
 
 **Indizio, se il registro c'è già**
-> **Il Contabile:** E il registro completo non esiste.
-> **Ludo:** È nel mio zaino.
-> **Il Contabile:** ...Allora esiste.
+> **Broumotto:** Il registro delle offerte lo avete voi? Bene. Fatene buon uso.
 
 **Risparmiato**
-> **Axel:** A Rovoscuro servirà qualcuno che tenga i conti. Quelli veri.
-> **Il Contabile:** Conti che tornano? È irregolare. ...Mi interessa.
+> **Sigrid:** Il villaggio non ha più guardie.
+> **Broumotto:** Il villaggio non ne ha mai avute. Aveva me.
+> **Sigrid:** Appunto.
 
 **Cacciato**
-> **Il Contabile:** Sfrattato. Lo registro alla voce «perdite».
-> *Esce contando i passi. Al nono perde il conto e ricomincia.*
+> **Broumotto:** Ordine ricevuto.
+> *Esce a schiena dritta. I novizi lo salutano con la mano sbagliata.*
 
 **Più tardi, se risparmiato**
-> **Il Contabile:** Ho sommato due e due. Quattro. Ho ricontrollato tre volte: sempre quattro. Che sollievo.
+> **Broumotto:** Oggi uno ha parato. Per sbaglio, ma ha parato.
 
 **Nel finale, se risparmiato**
-> *Il Contabile tiene i libri del villaggio. Tornano sempre. Ogni tanto lo si sente ridere da solo.*
+> *Broumotto comanda la guardia di Rovoscuro. I novizi ora tengono il falcetto dal verso giusto. Quasi tutti.*
 
 **Nel finale, se cacciato**
-> *Il Contabile lavora per un altro culto. Hanno già finito i soldi.*
+> *Broumotto addestra le guardie di un'altra valle. Da quelle parti nessuno arriva più in ritardo.*
 
 ### Suor Gramigna
 
@@ -399,12 +397,12 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Nel finale, se cacciato**
 > *Di Suor Gramigna non si sa più nulla. In una valle a nord, però, d'inverno fioriscono i rovi.*
 
-## Registro completo del Contabile
+## Registro delle offerte
 
 **Da approvare.** Nel terzo tino delle Tintorie.
 
 > *Il terzo tino è meno profondo degli altri. Sul fondo c'è un pacco di tela cerata, legato con molta cura.*
-> *Ottieni: Registro completo del Contabile.*
+> *Ottieni: Registro delle offerte.*
 > **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
 > **Ludo:** C'è molto verde.
 

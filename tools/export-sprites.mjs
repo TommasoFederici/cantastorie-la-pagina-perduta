@@ -8,7 +8,7 @@ const server = await createServer({ server: { middlewareMode: true, ws: false, h
 const load = (path) => server.ssrLoadModule(path);
 const { DRAWN_CREATURES } = await load('/src/art/creatureArt.ts'); const { CULTIST_ART } = await load('/src/art/cultistArt.ts'); const { BOSS_ART } = await load('/src/art/bossArt.ts'); const { HERO_ART } = await load('/src/art/heroArt.ts');
 const sprites = Object.entries({ ...DRAWN_CREATURES, ...CULTIST_ART, ...BOSS_ART }).map(([id, draw]) => [`nemici/${id}`, draw()]);
-sprites.push(['nemici/indaco-rovo', BOSS_ART.indaco('rovo')], ['nemici/indaco-ossa', BOSS_ART.indaco('ossa')], ['nemici/bandecus-offeso', BOSS_ART.bandecus('offeso')]);
+sprites.push(['nemici/cocciniglia-rovo', BOSS_ART.cocciniglia('rovo')], ['nemici/cocciniglia-ossa', BOSS_ART.cocciniglia('ossa')], ['nemici/broumotto-scudo', BOSS_ART.broumotto('scudo')], ['nemici/broumotto-riposo', BOSS_ART.broumotto('riposo')], ['nemici/gramigna-spoglia', BOSS_ART.gramigna('spoglia')], ['nemici/bandecus-offeso', BOSS_ART.bandecus('offeso')]);
 for (const [id, draw] of Object.entries(HERO_ART)) sprites.push([`eroi/${id}`, draw()], [`eroi/${id}-oggetto`, draw(true)]);
 await server.close();
 

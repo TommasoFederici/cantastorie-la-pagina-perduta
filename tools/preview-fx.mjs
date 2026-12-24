@@ -23,6 +23,7 @@ const cache = {}; const objects = []; const tweens = new Set(); const timers = n
 class Sprite {
   constructor(frames, x, y) { Object.assign(this, { frames, x, y, n: 0, alpha: 1, angle: 0, scaleX: 1, scaleY: 1, flipX: false, visible: true, depth: 0, ox: 0.5, oy: 0.5 }); objects.push(this); }
   set scale(v) { this.scaleX = v; this.scaleY = v; } get scale() { return this.scaleX; }
+  setTexture(key) { const [, id, look] = key.split('-'); this.frames = [art[id](look)]; this.texture = { key }; return this; }
   setFrame(n) { if (!this.frames[n]) throw new Error(`Fotogramma ${n} mancante`); this.n = n; return this; }
   setAlpha(v) { this.alpha = v; return this; } setAngle(v) { this.angle = v; return this; } setDepth(v) { this.depth = v; return this; }
   setFlipX(v) { this.flipX = v; return this; } toggleFlipX() { this.flipX = !this.flipX; return this; } setVisible(v) { this.visible = v; return this; }
@@ -44,7 +45,7 @@ const scene = {
   time: { delayedCall: (ms, done) => { const timer = { at: now + ms, done, remove: () => timers.delete(timer) }; timers.add(timer); return timer; } },
 };
 const side = HEROES.includes(user) ? 'hero' : 'enemy'; const other = side === 'hero' ? 'enemy' : 'hero';
-const fighter = (id, at) => new Sprite([art[id]()], HOME[at], GROUND).setOrigin(0.5, 1).setDepth(DEPTH.fighter).setFlipX(at === 'enemy');
+const fighter = (id, at) => new Sprite([], HOME[at], GROUND).setTexture(`fight-${id}`).setOrigin(0.5, 1).setDepth(DEPTH.fighter).setFlipX(at === 'enemy');
 const actor = fighter(user, side); actor.x += side === 'hero' ? 10 : -10;
 const victim = fighter(target, other);
 

@@ -690,7 +690,7 @@ export function drawRelics(): Record<HeroId, Pix> {
 }
 
 /** I tre sigilli di pietra, con i colori degli incavi accesi. */
-export function drawSeals(): Record<'indaco' | 'contabile' | 'gramigna', Pix> {
+export function drawSeals(): Record<'cocciniglia' | 'broumotto' | 'gramigna', Pix> {
   const seal = (i: number): Pix => {
     const [light, glow] = SEALS[i]!;
     return halo(glow, light, (p) => {
@@ -700,7 +700,7 @@ export function drawSeals(): Record<'indaco' | 'contabile' | 'gramigna', Pix> {
       if (i !== 1) p.dot('#ffffff', 12, 11);
     });
   };
-  return { indaco: seal(0), contabile: seal(1), gramigna: seal(2) };
+  return { cocciniglia: seal(0), broumotto: seal(1), gramigna: seal(2) };
 }
 
 export function createWorldArt(scene: Phaser.Scene): void {

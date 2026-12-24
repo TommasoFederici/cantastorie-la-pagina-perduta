@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, billPerHit, rootsHeal, type BattleEvent } from '../src/core/battle';
+import { Battle, ORDERS, rootsHeal, type BattleEvent } from '../src/core/battle';
 import { restore } from '../src/core/fighter';
 import { arm, createHero, type HeroState } from '../src/core/heroState';
 import { createRng } from '../src/core/rng';
@@ -33,8 +33,8 @@ describe('capi', () => {
   it('il livello segue i sigilli ottenuti, comunque siano andate le cose', () => {
     expect(bossLevel({})).toBe(6);
     expect(bossLevel({ gramigna: 'spared' })).toBe(8);
-    expect(bossLevel({ indaco: 'banished', contabile: 'spared' })).toBe(10);
-    const all = { indaco: 'banished', contabile: 'spared', gramigna: 'spared' } as const;
+    expect(bossLevel({ cocciniglia: 'banished', broumotto: 'spared' })).toBe(10);
+    const all = { cocciniglia: 'banished', broumotto: 'spared', gramigna: 'spared' } as const;
     expect([bossLevel(all), sealCount(all), sparedCount(all)]).toEqual([10, 3, 2]);
   });
   it('non si fugge da nessuno dei quattro', () => {
@@ -45,8 +45,8 @@ describe('capi', () => {
     }
   });
 
-  it('Mastro Indaco si ritinge ogni 3 turni, lo annuncia e cambia anche il suo attacco', () => {
-    const { battle, enemy, use, lost } = duel('indaco', 6, ['sigrid'], { enemy: HIT });
+  it('Madama Cocciniglia cambia abito ogni 3 turni, annuncia il prossimo e cambia anche il suo attacco', () => {
+    const { battle, enemy, use, lost } = duel('cocciniglia', 6, ['sigrid'], { enemy: HIT });
     const seen: unknown[] = []; const losses: number[] = [];
     for (let turn = 1; turn <= 9; turn += 1) {
       let events: BattleEvent[] = [];
@@ -54,40 +54,43 @@ describe('capi', () => {
       const { essence, note, look } = battle.view().enemy;
       seen.push([essence, note, look]);
       expect(enemy.moves[0]!.essence).toBe(essence);
-      if (turn % 3) expect(texts(events)).not.toContain('secchio');
-      else expect(events.at(-1)).toMatchObject({ text: expect.stringMatching(new RegExp(`secchio.*${essence}`, 'i')), view: { enemy: { essence, look } } });
+      const changes = events.findIndex((event) => event.type === 'text' && event.move === 'Cambio d\'Abito');
+      if (turn % 3) expect(changes).toBe(-1);
+      else {
+        // L'annuncio mostra ancora l'abito vecchio: quello nuovo compare durante l'animazione.
+        expect(changes).toBe(events.length - 2);
+        expect(events[changes]!.view.enemy.note).toMatch(/a fine turno$/);
+        expect(events.at(-1)).toMatchObject({ text: expect.stringMatching(new RegExp(`essenza ${essence}!`, 'i')), view: { enemy: { essence, look } } });
+      }
     }
-    const wait = (essence: string, look?: string) => [[essence, 'Si ritinge tra 3 turni', look], [essence, 'Si ritinge tra 2 turni', look], [essence, 'Si ritinge a fine turno', look]];
-    expect([['miasma', 'Si ritinge tra 3 turni', undefined], ...seen]).toEqual([...wait('miasma'), ...wait('rovo', 'rovo'), ...wait('ossa', 'ossa'), wait('miasma')[0]]);
+    const wait = (essence: string, next: string, look?: string) => ['tra 3 turni', 'tra 2 turni', 'a fine turno'].map((when) => [essence, `Poi ${next}, ${when}`, look]);
+    expect([['miasma', 'Poi Rovo, tra 3 turni', undefined], ...seen]).toEqual([...wait('miasma', 'Rovo'), ...wait('rovo', 'Ossa', 'rovo'), ...wait('ossa', 'Miasma', 'ossa'), wait('miasma', 'Rovo')[0]]);
     // Contro Sigrid (Astro): Miasma debole, Rovo forte, Ossa neutro.
     expect(losses).toEqual([8, 8, 8, 17, 17, 17, 11, 11, 11]);
   });
 
-  it('Il Contabile somma ogni colpo subito, lo tiene se manca e lo salda una volta sola', () => {
-    const { battle, enemy, party: [hero], use, lost } = duel('contabile', 6, ['esau'], { hero: HIT });
-    const entry = billPerHit(6);
-    for (let hits = 1; hits <= 3; hits += 1) {
-      expect(texts(use())).toContain('Lo mette in conto.');
-      expect([enemy.bill, battle.view().enemy.note]).toEqual([entry * hits, `In conto: +${entry * hits} danni`]);
+  it('Broumotto ripete tre ordini, li grida in anticipo e li esegue sempre', () => {
+    const { battle, enemy, use } = duel('broumotto', 6, ['sigrid'], { enemy: HIT });
+    const base = enemy.defense;
+    const orders = ['Scudo', 'Carica', 'Riposo'];
+    for (let turn = 0; turn < 6; turn += 1) {
+      const now = ORDERS[turn % 3]!;
+      expect([now.name, battle.view().enemy.note, battle.view().enemy.look]).toEqual([orders[turn % 3], now.note, ['scudo', undefined, 'riposo'][turn % 3]]);
+      const events = use();
+      const roll = events.find((e) => e.type === 'roll' && e.side === 'hero');
+      expect(roll, now.name).toMatchObject({ target: base + [4, 0, -2][turn % 3]! });
+      const attacks = events.filter((e) => e.type === 'damage' && e.side === 'hero' && e.roll);
+      expect(attacks.map((e) => e.type === 'damage' && e.roll!.factor), now.name).toEqual([[1], [2], []][turn % 3]);
+      expect(texts(events)).toContain(['Bastone di Comando', 'usa Carica!', 'beve un sorso'][turn % 3]);
+      expect(events.at(-1)).toMatchObject({ move: `Ordine: ${orders[(turn + 1) % 3]}`, view: { enemy: { note: ORDERS[(turn + 1) % 3]!.note } } });
     }
-    hero!.aim = MISS;
-    use();
-    expect(enemy.bill).toBe(entry * 3);
-    enemy.aim = HIT;
-    let text = '';
-    const heavy = lost(() => { text = texts(use()); });
-    expect(text).toContain(`Il conto è saldato: +${entry * 3}.`);
-    expect([enemy.bill, battle.view().enemy.note]).toEqual([0, '']);
-    expect(heavy - lost(use)).toBe(entry * 3);
   });
-  it('Il Contabile non mette in conto veleno e fuoco', () => {
-    for (const kind of ['avvelenato', 'inFiamme'] as const) {
-      const { enemy, use } = duel('contabile', 6, ['esau']);
-      enemy.status = { kind, turns: 9 };
-      use();
-      expect(enemy.hp, kind).toBeLessThan(enemy.maxHp);
-      expect(enemy.bill, kind).toBe(0);
-    }
+  it('se Broumotto è bloccato perde la Carica, non la rimanda', () => {
+    const { battle, enemy, use } = duel('broumotto', 6, ['sigrid'], { enemy: HIT });
+    use();
+    enemy.stunned = true;
+    expect(texts(use())).not.toContain('usa Carica');
+    expect(battle.view().enemy.note).toBe('Riposo: Difesa -2');
   });
 
   it('Suor Gramigna si cura a fine turno, senza superare il massimo; un colpo normale non basta', () => {
@@ -103,7 +106,7 @@ describe('capi', () => {
     use();
     expect([enemy.rooted, battle.view().enemy.note]).toEqual([true, 'I rovi la curano']);
   });
-  it('un critico o il fuoco spezzano i rovi per sempre, anche se ha già un altro stato', () => {
+  it('un critico o il fuoco spezzano i rovi, e sopra metà PF non ricrescono, anche se ha già un altro stato', () => {
     for (const way of ['critico', 'fuoco', 'fuoco su avvelenata'] as const) {
       const { battle, enemy, party: [hero], dice, use } = duel('gramigna', 6, ['axel'], { hero: HIT });
       enemy.hp = 9000;
@@ -115,8 +118,35 @@ describe('capi', () => {
       if (way === 'fuoco su avvelenata') expect(enemy.status?.kind).toBe('avvelenato');
       expect([enemy.rooted, battle.view().enemy.note], way).toEqual([false, 'Rovi spezzati']);
       dice.value = 0.5; hero!.aim = MISS;
-      for (let i = 0; i < 6; i += 1) expect(texts(use()), way).not.toContain('recupera');
+      // Il veleno la porterebbe sotto metà PF: qui deve restare sopra.
+      for (let i = 0; i < 6; i += 1) { enemy.hp = 9000; expect(texts(use()), way).not.toContain('recupera'); }
     }
+  });
+
+  it('Suor Gramigna rifiorisce una volta sola, sotto metà PF e a rovi spezzati, al posto di attaccare', () => {
+    const { battle, enemy, party: [hero], use } = duel('gramigna', 6, ['axel'], { hero: HIT });
+    enemy.maxHp = 9000; enemy.hp = 4000;
+    // Rovi vivi: sotto metà PF aspetta.
+    expect(texts(use())).toContain('Falce');
+    expect(texts(use('Vortice di Brace'))).toContain('non si cura più. Per ora.');
+    // Lei è più lenta o più veloce di Axel: rifiorisce entro il turno dopo.
+    hero!.aim = MISS;
+    const text = enemy.rooted ? '' : texts(use());
+    if (text) { expect(text).toContain('I rovi rifioriscono.'); expect(text).not.toContain('Falce'); }
+    expect([enemy.rooted, enemy.bloomed, battle.view().enemy.look]).toEqual([true, true, undefined]);
+    hero!.aim = HIT;
+    const last = texts(use('Vortice di Brace'));
+    expect(last).toContain('non si cura più.');
+    expect(last).not.toContain('Per ora');
+    for (let i = 0; i < 6; i += 1) expect(texts(use())).not.toMatch(/rifioriscono|recupera/);
+    expect(battle.view().enemy).toMatchObject({ note: 'Rovi spezzati', look: 'spoglia' });
+  });
+  it('con i rovi spezzati sopra metà PF aspetta la metà esatta superata', () => {
+    const { enemy, use } = duel('gramigna', 6, ['axel']);
+    enemy.maxHp = 1000; enemy.rooted = false; enemy.hp = 500;
+    expect(texts(use())).not.toContain('rifioriscono');
+    enemy.hp = 499;
+    expect(texts(use())).toContain('rifioriscono');
   });
 
   describe('Bandecus', () => {
@@ -230,7 +260,7 @@ describe('bilanciamento dei capi', () => {
   it('la vittoria su un capo insegna a tutta la squadra, ma non rialza chi è KO', () => {
     const party = HEROES.map(({ id }) => createHero(id, 6));
     party[3]!.hp = 0;
-    const enemy = createFoe('indaco', 6);
+    const enemy = createFoe('cocciniglia', 6);
     enemy.hp = 1;
     const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 0, miele: 0 } }, () => 0.99);
     battle.act({ type: 'move', index: 0 });

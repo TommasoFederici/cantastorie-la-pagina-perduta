@@ -99,14 +99,14 @@ export const CULTIST_POSTS: readonly CultistPost[] = [
   { id: 'balestriere', foe: 'balestriere', cell: { x: 30, y: 33 }, facing: 'left', level: 2,
     before: [['Balestriere', 'La chiave della cantina? Quale chiave? Questa? No.']],
     after: [['Balestriere', 'Va bene, era la chiave della cantina.']],
-    hint: 'Quando prende la mira, il colpo dopo fa il doppio dei danni. Con Cambio puoi mandare avanti un altro eroe.' },
+    hint: 'Mira a chi è in campo. Se con Cambio mandi avanti un altro, il colpo doppio va sprecato.' },
   { id: 'zelota', foe: 'zelota', cell: { x: 17, y: 24 }, facing: 'right', level: 3,
     before: [['Zelota', 'LA LINFA SCORRE! LA LINFA... scusate, è il volume che ho.']],
     after: [['Zelota', 'la linfa scorre un po\' meno.']] },
   { id: 'predicatore', foe: 'predicatore', cell: { x: 13, y: 22 }, facing: 'down', level: 3,
     before: [['Predicatore', 'Fratelli, sorelle, prigioniero in prima fila...'], ['Predicatore', 'Interrompere un sermone? Bandecus sentirà parlare di voi. Da me. A lungo.']],
     after: [['Predicatore', 'E non ero nemmeno arrivato alla parte bella.']],
-    hint: 'Il Sermone spaventa: -3 a colpire. Se manca, il Predicatore perde il filo e salta un turno.' },
+    hint: 'Il Sermone spaventa, e ogni pagina fa più male. Se cambi eroe, ricomincia da capo.' },
 ];
 
 export const CAMP_SIGNS: Readonly<Record<string, string>> = {

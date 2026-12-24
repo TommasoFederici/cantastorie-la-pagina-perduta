@@ -9,20 +9,31 @@ const AURAS: Record<string, Aura> = {
   inFiamme: { sheet: 'aura-fire', y: GROUND - 20, ahead: 0, ms: 130 },
   avvelenato: { sheet: 'aura-poison', y: GROUND - 38, ahead: 0, ms: 260 },
   avvinghiato: { sheet: 'aura-vines', y: GROUND - 14, ahead: 0, ms: 420 },
+  webbed: { sheet: 'aura-web', y: GROUND - 22, ahead: 0, ms: 420 },
   scared: { sheet: 'aura-fear', y: GROUND - 62, ahead: 2, ms: 180 },
   furious: { sheet: 'aura-fury', y: GROUND - 34, ahead: 0, back: true, ms: 160 },
+  targeted: { sheet: 'aura-aim', y: GROUND - 32, ahead: 0, ms: 320 },
+  shouting: { sheet: 'aura-shout', y: GROUND - 46, ahead: -2, ms: 170 },
   hidden: { sheet: 'wall', y: GROUND - 10, ahead: 14, fixed: true, ms: 0 },
 };
 
-/** Stati visibili addosso a un combattente: fiamme, bolle, radici, paura, furia, muretto. */
+/** Stati visibili addosso a un combattente: fiamme, bolle, radici, ragnatela, paura, furia, mirino, urlo, muretto. */
 export class Auras {
   private readonly shown = new Map<string, Image>();
   private clock = 0;
-  constructor(private readonly scene: Phaser.Scene, private readonly body: Image, private readonly way: 1 | -1) {}
+  private id = '';
+  /** `web`: chi lo avvinghia usa una ragnatela, non radici. */
+  constructor(private readonly scene: Phaser.Scene, private readonly body: Image, private readonly way: 1 | -1, private readonly web = false) {}
 
   sync(view: FighterView): void {
-    const on = view.hp <= 0 ? [] : [view.status, view.scared && 'scared', view.furious && 'furious', view.hidden && 'hidden'].filter((key) => !!key) as string[];
-    for (const [key, image] of this.shown) if (!on.includes(key)) { image.destroy(); this.shown.delete(key); }
+    const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.hidden && 'hidden'].filter((key) => !!key) as string[];
+    for (const [key, image] of this.shown) if (!on.includes(key)) {
+      this.shown.delete(key);
+      // Chi esce o si nasconde lascia cadere il mirino.
+      if (key === 'targeted' && (view.id !== this.id || view.hidden)) this.scene.tweens.add({ targets: image, y: GROUND - 6, angle: 70, alpha: 0, duration: 420, ease: 'Quad.easeIn', onComplete: () => image.destroy() });
+      else image.destroy();
+    }
+    this.id = view.id;
     for (const key of on) if (!this.shown.has(key)) {
       const { sheet, y, back } = AURAS[key]!;
       this.shown.set(key, this.scene.add.image(0, y, `fx-${sheet}`).setDepth(back ? DEPTH.back : DEPTH.fighter + 1).setFlipX(this.way < 0));

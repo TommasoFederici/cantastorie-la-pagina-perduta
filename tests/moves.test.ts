@@ -15,6 +15,8 @@ function duel(id: HeroId, { foe = 'zelota' as FoeId, enemyAim = MISS, aim = HIT,
   const dice = { value: 0.5, queue: [] as number[] };
   const hero = createHero(id, 9);
   const enemy = createFoe(foe, 9);
+  // Lo Zelota fa da bersaglio: chi prova la sua voce la riaccende.
+  if (foe === 'zelota') enemy.trait = undefined;
   for (const f of [hero, enemy]) { f.maxHp = 9999; f.hp = 9999; }
   Object.assign(hero, { aim, maxFatigue: 99, speed: heroFirst ? 50 : -50 });
   enemy.aim = enemyAim;
@@ -316,5 +318,172 @@ describe('Becchino Smemorato', () => {
     expect(battle.view().enemy.note).toBe('');
     dice.value = 0.5;
     expect(sides(use('Pugno di Pietra'))).toEqual([[10]]);
+  });
+});
+
+describe('Novizio', () => {
+  // Il primo tiro del turno decide se lo salta, il secondo sceglie l'esito.
+  const pray = (outcome: number, before?: (d: ReturnType<typeof duel>) => void) => {
+    const d = duel('sigrid', { foe: 'novizio', heroFirst: false });
+    before?.(d);
+    d.dice.queue.push(0.5, face(outcome, 3));
+    return { ...d, events: d.use('Pugno di Pietra') };
+  };
+  const prays = (events: BattleEvent[]) => /Preghiera Sbagliata/.test(texts(events));
+
+  it('i tre esiti: si ferisce, si spaventa, spaventa', () => {
+    const hurt = pray(1); expect(hits(hurt.events, 'enemy')).toHaveLength(2); expect(hurt.enemy.scared).toBe(0);
+    const self = pray(2); expect(self.enemy.scared).toBe(2); expect(self.hero.scared).toBe(0);
+    // L'eroe ha già speso un attacco nello stesso turno.
+    const works = pray(3); expect(works.hero.scared).toBe(1); expect(works.enemy.scared).toBe(0);
+  });
+  it('se chi tocca ha già paura, si ferisce', () => {
+    for (const [outcome, side] of [[2, 'enemy'], [3, 'hero']] as const) {
+      expect(hits(pray(outcome, (d) => { d[side].scared = 2; }).events, 'enemy')).toHaveLength(2);
+    }
+  });
+  it('prega al primo turno e mai due volte di fila', () => {
+    const { use, dice } = duel('sigrid', { foe: 'novizio' });
+    expect(prays(use('Pugno di Pietra'))).toBe(true);
+    dice.value = 0.1;
+    expect([1, 2, 3, 4].map(() => prays(use('Pugno di Pietra')))).toEqual([false, true, false, true]);
+    dice.value = 0.5;
+    expect([1, 2, 3].map(() => prays(use('Pugno di Pietra')))).toEqual([false, false, false]);
+  });
+});
+
+describe('Balestriere', () => {
+  const shoot = () => {
+    const party = [createHero('ludo', 9), createHero('esau', 9)]; const enemy = createFoe('balestriere', 9);
+    for (const f of [...party, enemy]) { f.maxHp = 9999; f.hp = 9999; }
+    enemy.aim = HIT;
+    const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 0, miele: 0 } }, () => 0.5);
+    return { battle, enemy, party };
+  };
+  const base = { type: 'move', index: 0 } as const;
+
+  it('un turno mira e un turno spara il doppio', () => {
+    const { battle, enemy } = shoot();
+    for (let i = 0; i < 2; i += 1) {
+      expect(rolls(battle.act(base), 'enemy')).toHaveLength(0);
+      expect(enemy.aiming).toBe('ludo'); expect(battle.view().hero.targeted).toBe(true);
+      const shot = battle.act(base);
+      expect(texts(shot)).toContain('Dardo Mirato'); expect(hits(shot, 'hero')[0]!.roll!.factor).toBe(2);
+      expect(battle.view().hero.targeted).toBe(false);
+    }
+  });
+  it('se il bersaglio esce, tira un dardo normale', () => {
+    const { battle } = shoot();
+    battle.act(base);
+    const shot = battle.act({ type: 'switch', index: 1 });
+    expect(texts(shot)).toContain('Mirava a Ludo.'); expect(texts(shot)).not.toContain('Dardo Mirato');
+    expect(hits(shot, 'hero')[0]!.roll!.factor).toBe(1);
+    expect(battle.view().hero.targeted).toBe(false);
+  });
+  it('se il bersaglio si nasconde, tira un dardo normale', () => {
+    const { battle } = shoot();
+    battle.act(base);
+    const shot = battle.act({ type: 'move', index: 1 });
+    expect(texts(shot)).toContain('Non lo vede più.'); expect(texts(shot)).not.toContain('Dardo Mirato');
+  });
+  it('bloccato, non perde la mira', () => {
+    const { battle, enemy } = shoot();
+    battle.act(base); enemy.stunned = true;
+    expect(rolls(battle.act(base), 'enemy')).toHaveLength(0);
+    expect(texts(battle.act(base))).toContain('Dardo Mirato');
+  });
+});
+
+describe('Avvelenatrice', () => {
+  const foe = 'avvelenatrice';
+  it('due fiale, la seconda è una doppia dose, poi il Coltellino', () => {
+    const { battle, enemy, use } = duel('esau', { foe, enemyAim: HIT });
+    const [first, second, third] = [1, 2, 3].map(() => { const events = use('Sussurro Viola'); return { events, note: battle.view().enemy.note }; });
+    expect(texts(first!.events)).toContain('Fiala Torbida'); expect(texts(first!.events)).not.toContain('Doppia dose'); expect(first!.note).toBe('Fiale: 1');
+    // Fiala, doppia dose e veleno di fine turno.
+    expect(hits(second!.events, 'hero').map((e) => e.amount).slice(1)).toEqual([999, 999]);
+    expect(texts(second!.events)).toContain('Doppia dose'); expect(second!.note).toBe('Fiale finite');
+    expect(texts(third!.events)).toContain('Coltellino'); expect(texts(third!.events)).not.toContain('Fiala');
+    expect(enemy.vials).toBe(0);
+  });
+  it('una fiala che manca è sprecata', () => {
+    const { hero, enemy, use } = duel('esau', { foe });
+    use('Sussurro Viola'); use('Sussurro Viola');
+    expect(enemy.vials).toBe(0); expect(hero.status).toBeUndefined();
+  });
+  it('chi non è avvelenato non subisce la doppia dose', () => {
+    const { hero, use } = duel('esau', { foe, enemyAim: HIT });
+    use('Sussurro Viola'); hero.status = undefined;
+    expect(texts(use('Sussurro Viola'))).not.toContain('Doppia dose');
+  });
+});
+
+describe('Zelota', () => {
+  const zealot = (id: HeroId = 'esau') => { const d = duel(id); d.enemy.trait = 'fervor'; return d; };
+
+  it('urla, attacca due volte a danni dimezzati, attacca da rauco e ricomincia', () => {
+    const { battle, use } = zealot();
+    const turns = [1, 2, 3, 4, 5].map(() => {
+      const events = use('Sussurro Viola');
+      return { factor: hits(events, 'enemy')[0]!.roll!.factor, attacks: rolls(events, 'enemy').length, note: battle.view().enemy.note };
+    });
+    // L'eroe è più veloce: nel primo turno di ogni ciclo colpisce prima dell'urlo.
+    expect(turns.map((t) => t.factor)).toEqual([1, 0.5, 0.5, 1, 1]);
+    expect(turns.map((t) => t.attacks)).toEqual([0, 1, 1, 1, 0]);
+    expect(turns.map((t) => t.note)).toEqual(['Urla: danni dimezzati', 'Urla: danni dimezzati', 'Senza voce', '', 'Urla: danni dimezzati']);
+  });
+  it('il veleno e le fiamme fanno danno pieno', () => {
+    const { enemy, use } = zealot();
+    use('Sussurro Viola'); enemy.status = { kind: 'avvelenato', turns: Infinity };
+    expect(hits(use('Sussurro Viola'), 'enemy')[1]!.amount).toBe(999);
+  });
+  it('bloccato mentre urla, consuma comunque la voce', () => {
+    const { enemy, use } = zealot();
+    use('Sussurro Viola'); enemy.stunned = true;
+    use('Sussurro Viola'); use('Sussurro Viola');
+    expect(enemy.hoarse).toBe(true);
+  });
+});
+
+describe('Predicatore', () => {
+  const foe = 'predicatore';
+  const PAGE = [/usa Sermone!/, /usa Sermone, pagina 2!/, /usa Sermone, la parte bella!/];
+  const sermon = (events: BattleEvent[]) => PAGE.findIndex((name) => name.test(texts(events))) + 1;
+
+  it('alterna Sermone e Bastonata, una pagina più avanti ogni volta, fino alla terza', () => {
+    const { battle, use, hero } = duel('sigrid', { foe, enemyAim: HIT });
+    const turns = [1, 2, 3, 4, 5, 6, 7].map(() => use('Pugno di Pietra'));
+    expect(turns.map(sermon)).toEqual([1, 0, 2, 0, 3, 0, 3]);
+    expect(turns.map((events) => /Bastonata/.test(texts(events)))).toEqual([false, true, false, true, false, true, false]);
+    expect([0, 2, 4].map((i) => hits(turns[i]!, 'hero')[0]!.roll!.rolls.map((r) => r.sides))).toEqual([[4], [8], [10, 10]]);
+    expect(hero.scared).toBe(2);
+    expect(battle.view().enemy.note).toBe('Sermone: la parte bella');
+  });
+  it('se manca perde il filo: salta un turno e torna a pagina uno', () => {
+    const { battle, enemy, use } = duel('sigrid', { foe, enemyAim: HIT });
+    use('Pugno di Pietra'); use('Pugno di Pietra');
+    enemy.aim = MISS;
+    expect(sermon(use('Pugno di Pietra'))).toBe(2);
+    expect(battle.view().enemy.note).toBe('Sermone: pagina 1');
+    const lost = use('Pugno di Pietra');
+    expect(texts(lost)).toContain('ha perso il filo'); expect(rolls(lost, 'enemy')).toHaveLength(0);
+    expect(texts(use('Pugno di Pietra'))).toContain('Bastonata');
+    expect(sermon(use('Pugno di Pietra'))).toBe(1);
+  });
+  it('con un eroe nuovo ricomincia, per Cambio o dopo un KO', () => {
+    const start = () => {
+      const party = [createHero('sigrid', 9), createHero('esau', 9)]; const enemy = createFoe(foe, 9);
+      for (const f of [...party, enemy]) { f.maxHp = 9999; f.hp = 9999; }
+      enemy.aim = HIT; enemy.page = 3;
+      return { party, enemy, battle: new Battle(party, enemy, { coins: 0, items: { infuso: 0, miele: 0 } }, () => 0.5) };
+    };
+    const change = start();
+    const events = change.battle.act({ type: 'switch', index: 1 });
+    expect(texts(events)).toContain('Un volto nuovo'); expect(sermon(events)).toBe(1);
+    const fallen = start(); fallen.party[0]!.hp = 1;
+    fallen.battle.act({ type: 'move', index: 0 });
+    expect(fallen.battle.phase).toBe('replace');
+    expect(texts(fallen.battle.act({ type: 'switch', index: 1 }))).toContain('Un volto nuovo');
+    expect(fallen.enemy.page).toBe(1);
   });
 });

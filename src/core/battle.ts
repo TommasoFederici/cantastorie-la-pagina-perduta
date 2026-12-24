@@ -28,12 +28,16 @@ export type Action =
 export type Outcome = 'hit' | 'miss' | 'crit' | 'fumble';
 export type Phase = 'choose' | 'replace' | 'won' | 'lost' | 'fled';
 
-export type EffectKind = StatusKind | 'nascosto' | 'furia' | 'fervore' | 'potere' | 'difesa' | 'mira' | 'bloccato';
+export type EffectKind = StatusKind | 'nascosto' | 'furia' | 'potere' | 'difesa' | 'mira' | 'bloccato';
 /** `left`: turni o attacchi rimasti, se finisce da solo. */
 export interface Effect { kind: EffectKind; amount?: number; left?: number }
 export interface FighterView {
   id: string; name: string; level: number; hp: number; maxHp: number; fatigue: number; maxFatigue: number;
   status: Exclude<StatusKind, 'spaventato'> | undefined; scared: boolean; hidden: boolean; furious: boolean;
+  /** Il Balestriere lo tiene di mira. */
+  targeted: boolean;
+  /** Lo Zelota urla e sente i colpi a metà. */
+  shouting: boolean;
   /** Tutto ciò che è in corso, da leggere nella scheda. */
   effects: Effect[];
 }
@@ -44,7 +48,7 @@ export interface EnemyView extends FighterView {
   /** Solo dopo che Esau l'ha contata. */
   defense: number | undefined;
   /** Variante del disegno. */
-  look: 'rovo' | 'ossa' | 'offeso' | undefined;
+  look: 'rovo' | 'ossa' | 'offeso' | 'scudo' | 'riposo' | 'spoglia' | undefined;
 }
 export interface View { hero: FighterView; enemy: EnemyView; active: number }
 /** Come si arriva al danno di un attacco: (dadi + power) × factor, arrotondato. */
@@ -65,18 +69,33 @@ const STATUS_TEXT: Record<StatusKind, string> = {
   avvelenato: 'ha il veleno in corpo', inFiamme: 'va a fuoco', spaventato: 'ha paura', avvinghiato: 'resta in trappola',
 };
 /** Meccaniche dei capi, tarate in tests/bosses.test.ts. */
-export const DYE_EVERY = 3;
-const DYES: readonly Essence[] = ['miasma', 'rovo', 'ossa'];
-const DYE_TEXT: Partial<Record<Essence, string>> = { miasma: 'verde acido, essenza Miasma', rovo: 'verde bosco, essenza Rovo', ossa: 'avorio, essenza Ossa' };
-/** Danni in più per ogni colpo subito dal Contabile. */
-export const billPerHit = (level: number): number => Math.floor(level / 2);
+export const DRESS_EVERY = 3;
+const DRESSES: readonly Essence[] = ['miasma', 'rovo', 'ossa'];
+const DRESS_TEXT: Partial<Record<Essence, string>> = {
+  miasma: 'Tunica della Congrega: essenza Miasma! Mai pagata.', rovo: 'Abito di rose: essenza Rovo! Le spine sono comprese.', ossa: 'Corsetto d\'osso: essenza Ossa! Non si respira, ma si nota.',
+};
+const titled = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
+const nextDress = (worn: Essence): Essence => DRESSES[(DRESSES.indexOf(worn) + 1) % DRESSES.length]!;
+/** Broumotto ripete sempre questi tre ordini, uno per turno, e li grida alla fine del turno prima. */
+export const ORDERS = [
+  { name: 'Scudo', defense: 4, note: 'Scudo: Difesa +4', shout: '«Scudo!» Due novizi arrivano di corsa con la porta del mulino.' },
+  { name: 'Carica', defense: 0, note: 'Carica: danni doppi', shout: '«Carica!» Broumotto arretra e punta dritto davanti a sé.' },
+  { name: 'Riposo', defense: -2, note: 'Riposo: Difesa -2', shout: '«Riposo!» Broumotto tira fuori la tazza.' },
+] as const;
+const orderOf = ({ trait, rounds }: Pick<Enemy, 'trait' | 'rounds'>): (typeof ORDERS)[number] | undefined => (trait === 'orders' ? ORDERS[rounds % ORDERS.length] : undefined);
 /** PF che Suor Gramigna recupera a fine turno. */
-export const rootsHeal = (level: number): number => Math.floor(level * 0.7);
+export const rootsHeal = (level: number): number => Math.floor(level / 2) + 1;
 const BREATH: Dice = [4, 8];
 /** Attacchi normali tra un Soffio di Miasma e l'annuncio del successivo. */
 const BREATH_PAUSE = 2;
 /** Attacco Furtivo: dadi in più al primo attacco di chi è nascosto. */
 const SNEAK: Dice = [2, 6];
+/** Fervore: conta anche il turno in cui urla. */
+const SHOUT_TURNS = 3;
+/** Sermone: una mossa per pagina, l'ultima è la parte bella. */
+const PAGES: readonly { name: string; dice: Dice }[] = [
+  { name: 'Sermone', dice: [1, 4] }, { name: 'Sermone, pagina 2', dice: [1, 8] }, { name: 'Sermone, la parte bella', dice: [2, 10] },
+];
 const COUNTER: Dice = [1, 6];
 const FURY_TURNS = 3;
 /** Turni in campo di Esau prima di svelare la Difesa. */
@@ -95,27 +114,29 @@ function effectsOf(f: Fighter): Effect[] {
   if (f.hidden) list.push({ kind: 'nascosto' });
   // Il turno in cui si usa non conta.
   if (f.fury) list.push({ kind: 'furia', left: Math.min(FURY_TURNS, f.fury.turns) });
-  if (f.powerUp) list.push({ kind: 'fervore', amount: f.powerUp });
   if (f.powerDown) list.push({ kind: 'potere', amount: -f.powerDown.amount, left: f.powerDown.turns });
   if (f.defenseDown) list.push({ kind: 'difesa', amount: -f.defenseDown.amount, left: f.defenseDown.turns });
   return list;
 }
 const viewOf = (f: Fighter): FighterView => ({
   id: f.id, name: f.name, level: f.level, hp: f.hp, maxHp: f.maxHp, fatigue: f.fatigue, maxFatigue: f.maxFatigue,
-  status: f.status?.kind, scared: f.scared > 0, hidden: f.hidden, furious: !!f.fury, effects: effectsOf(f),
+  status: f.status?.kind, scared: f.scared > 0, hidden: f.hidden, furious: !!f.fury, targeted: false, shouting: false, effects: effectsOf(f),
 });
-const defenseOf = (f: Fighter): number => f.defense - (f.defenseDown?.amount ?? 0);
+const poisonOf = (f: Fighter): number => Math.max(1, Math.floor(f.maxHp / 10));
+const defenseOf = (f: Fighter | Enemy): number => f.defense - (f.defenseDown?.amount ?? 0) + (('trait' in f && orderOf(f)?.defense) || 0);
 function enemyView(e: Enemy, counted: boolean): EnemyView {
-  const left = DYE_EVERY - (e.rounds % DYE_EVERY);
+  const left = DRESS_EVERY - (e.rounds % DRESS_EVERY);
   const note = {
-    dye: left === 1 ? 'Si ritinge a fine turno' : `Si ritinge tra ${left} turni`, bill: e.bill ? `In conto: +${e.bill} danni` : '',
+    dress: e.trait === 'dress' ? `Poi ${titled(nextDress(e.essence!))}, ${left === 1 ? 'a fine turno' : `tra ${left} turni`}` : '', orders: orderOf(e)?.note ?? '',
     roots: e.rooted ? 'I rovi la curano' : 'Rovi spezzati', dragon: e.inhaling ? 'Trattiene il fiato' : '',
-  }[e.trait as string] ?? (e.remembering ? 'Sta per ricordarsi' : '');
-  const look = e.trait === 'dye' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : undefined;
+    sermon: e.page < PAGES.length ? `Sermone: pagina ${e.page}` : 'Sermone: la parte bella',
+    fervor: e.shouting ? 'Urla: danni dimezzati' : e.hoarse ? 'Senza voce' : '',
+  }[e.trait as string] ?? (e.remembering ? 'Sta per ricordarsi' : e.vials === undefined ? '' : e.vials ? `Fiale: ${e.vials}` : 'Fiale finite');
+  const look = e.trait === 'dress' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : e.trait === 'roots' && !e.rooted ? 'spoglia' : ({ Scudo: 'scudo', Riposo: 'riposo', Carica: undefined } as const)[orderOf(e)?.name ?? 'Carica'];
   const view = viewOf(e);
   if (e.aiming) view.effects.push({ kind: 'mira' });
   if (e.stunned || e.lostThread) view.effects.push({ kind: 'bloccato', left: 1 });
-  return { ...view, essence: e.essence, note, look, defense: counted ? defenseOf(e) : undefined };
+  return { ...view, shouting: e.shouting > 0, essence: e.essence, note, look, defense: counted ? defenseOf(e) : undefined };
 }
 
 export const total = (rolls: DamageRoll['rolls']): number => rolls.reduce((sum, { value }) => sum + value, 0);
@@ -143,8 +164,10 @@ export class Battle {
   }
 
   get hero(): HeroState { return this.party[this.active]!; }
-  view(): View { return { hero: viewOf(this.hero), enemy: enemyView(this.enemy, this.counted), active: this.active }; }
+  view(): View { return { hero: { ...viewOf(this.hero), targeted: this.targeted }, enemy: enemyView(this.enemy, this.counted), active: this.active }; }
 
+  /** Chi è uscito o si è nascosto non è più sotto tiro. */
+  private get targeted(): boolean { return this.enemy.aiming === this.hero.id && !this.hero.hidden; }
   private get counted(): boolean { return this.studied >= COUNT_TURNS; }
 
   /** Motivo per cui l'azione non si può fare, oppure undefined. */
@@ -211,6 +234,10 @@ export class Battle {
     this.active = index;
     this.fought.add(index);
     this.emit({ type: 'switch', text: `Tocca a ${this.hero.name}!` });
+    if (this.enemy.page > 1) {
+      this.enemy.page = 1;
+      this.announce('enemy', 'Da Capo', '«Un volto nuovo! Ricominciamo dalla pagina uno.»');
+    }
   }
 
   private useItem(item: ItemId): void {
@@ -233,6 +260,11 @@ export class Battle {
     if (this.enemy.hp <= 0 || this.hero.hp <= 0) return;
     if (this.enemy.stunned) { this.enemy.stunned = false; this.say(`${this.enemy.name} non osa muoversi.`); return; }
     const enemy = this.enemy;
+    if (enemy.trait === 'roots' && !enemy.rooted && !enemy.bloomed && enemy.hp * 2 < enemy.maxHp) {
+      enemy.rooted = enemy.bloomed = true;
+      this.announce('enemy', 'Rifiorisce', `${enemy.name} canta piano. I rovi rifioriscono.`);
+      return;
+    }
     if (enemy.remembering) {
       enemy.remembering = false;
       this.say(`${enemy.name} si ricorda di te.`);
@@ -245,24 +277,71 @@ export class Battle {
       return;
     }
     const attack = enemy.moves[0]!;
-    if (enemy.lostThread) { enemy.lostThread = false; this.say(`${enemy.name} ha perso il filo. Sfoglia le pagine.`); return; }
+    if (enemy.trait === 'sermon') { this.preach(attack); return; }
+    const order = orderOf(enemy)?.name;
+    if (order === 'Riposo') { this.announce('enemy', 'Riposo', `${enemy.name} beve un sorso. Gli ordini sono ordini.`); return; }
+    if (order === 'Carica') { this.useMove('enemy', { ...attack, name: 'Carica', damageFactor: 2 }); return; }
     if (enemy.aiming) {
-      enemy.aiming = false;
-      this.useMove('enemy', { ...attack, name: 'Dardo Mirato', hitBonus: 5, damageFactor: 2 });
+      if (this.targeted) this.useMove('enemy', { ...attack, name: 'Dardo Mirato', hitBonus: 5, damageFactor: 2 });
+      else {
+        const lost = this.party.find(({ id }) => id === enemy.aiming)!;
+        enemy.aiming = undefined;
+        this.say(lost === this.hero ? 'Non lo vede più. Tira lo stesso.' : `Mirava a${lost.name.startsWith('A') ? 'd' : ''} ${lost.name}. Tira lo stesso.`);
+        this.useMove('enemy', attack);
+      }
+      enemy.aiming = undefined;
       return;
     }
-    if (enemy.trait === 'aim' && this.rng() < 0.3) { enemy.aiming = true; this.say(`${enemy.name} prende la mira con calma...`); return; }
-    if (enemy.trait === 'prayer' && this.rng() < 0.3) { this.wrongPrayer(); return; }
-    if (enemy.trait === 'fervor' && !enemy.powerUp && enemy.hp * 2 < enemy.maxHp) {
-      enemy.powerUp = 2;
-      this.say(`${enemy.name} è in preda al fervore: colpisce più forte!`);
+    if (enemy.trait === 'aim') {
+      this.announce('enemy', 'Mira con Calma', `${enemy.name} prende di mira ${this.hero.name}. Con calma.`);
+      enemy.aiming = this.hero.id;
+      return;
+    }
+    if (enemy.trait === 'prayer') {
+      // Sempre al primo turno, poi ogni tanto, mai due volte di fila.
+      enemy.prayed = !enemy.prayed && (enemy.prayed === undefined || this.rng() < 0.3);
+      if (enemy.prayed) { this.wrongPrayer(); return; }
+    }
+    if (enemy.trait === 'fervor') {
+      if (enemy.shouting || enemy.hoarse) { this.useMove('enemy', attack); enemy.hoarse = false; return; }
+      this.announce('enemy', 'Fervore', '«LA LINFA SCORRE!» Non sente più i colpi.');
+      enemy.shouting = SHOUT_TURNS;
+      return;
     }
     if (enemy.trait === 'dragon' && this.dragonTurn()) return;
-    const special = enemy.special;
-    const useSpecial = special && !(special.inflicts === 'spaventato' ? this.hero.scared : this.hero.status) && this.rng() < 0.4;
+    if (enemy.vials) { this.throwVial(enemy.special!); return; }
+    const special = enemy.vials === undefined ? enemy.special : undefined;
+    const useSpecial = special && !this.hero.status && this.rng() < 0.4;
     const held = this.hero.status?.kind === 'avvinghiato';
-    const outcome = this.useMove('enemy', useSpecial ? special : (held && enemy.drain) || attack);
-    if (useSpecial && enemy.trait === 'sermon' && (outcome === 'miss' || outcome === 'fumble')) enemy.lostThread = true;
+    this.useMove('enemy', useSpecial ? special : (held && enemy.drain) || attack);
+  }
+
+  /** Sermone e Bastonata, a turno. Ogni pagina ascoltata porta alla successiva; se manca perde il filo. */
+  private preach(blow: Move): void {
+    const enemy = this.enemy;
+    if (enemy.lostThread) {
+      enemy.lostThread = false;
+      this.announce('enemy', 'Filo Perso', `${enemy.name} ha perso il filo. Sfoglia le pagine.`);
+      return;
+    }
+    enemy.preached = !enemy.preached;
+    if (!enemy.preached) { this.useMove('enemy', blow); return; }
+    const outcome = this.useMove('enemy', { ...blow, ...PAGES[enemy.page - 1]!, inflicts: 'spaventato' });
+    enemy.lostThread = outcome === 'miss' || outcome === 'fumble';
+    enemy.page = enemy.lostThread ? 1 : Math.min(PAGES.length, enemy.page + 1);
+  }
+
+  /** Su chi è già avvelenato il veleno agisce subito, oltre che a fine turno. */
+  private throwVial(vial: Move): void {
+    const { enemy, hero } = this;
+    const poisoned = hero.status?.kind === 'avvelenato';
+    enemy.vials! -= 1;
+    const outcome = this.useMove('enemy', vial);
+    if (poisoned && hero.hp > 0 && (outcome === 'hit' || outcome === 'crit')) {
+      this.announce('enemy', 'Doppia Dose', 'Doppia dose: il veleno agisce subito.');
+      this.hurt('hero', poisonOf(hero), '');
+    }
+    if (!enemy.vials && hero.hp > 0 && enemy.hp > 0) this.say('Ha finito le fiale. Le altre erano tinta.');
   }
 
   /** Vero se il turno è già speso: ha preso fiato oppure soffiato. */
@@ -299,18 +378,18 @@ export class Battle {
     this.say(`Bandecus: «${text}»`);
   }
 
+  /** Tre esiti, due contro di sé. Chi ha già paura non può averne ancora: allora il Novizio si ferisce. */
   private wrongPrayer(): void {
-    this.say(`${this.enemy.name} recita una Preghiera Sbagliata!`);
+    const { enemy, hero } = this;
     const roll = this.d(3);
-    if (roll === 1) this.hurt('enemy', this.d(4), 'Era quella per i nemici.');
-    else if (roll === 2 && !this.hero.scared) this.inflict(this.hero, 'spaventato');
-    else {
-      this.enemy.hp = Math.min(this.enemy.maxHp, this.enemy.hp + 4);
-      this.say(`Funziona, ma sembra sorpreso. ${this.enemy.name} recupera PF.`);
-    }
+    const works = roll === 3 && !hero.scared;
+    this.announce('enemy', works ? 'Preghiera Riuscita' : 'Preghiera Sbagliata', `${enemy.name} recita una Preghiera Sbagliata!`);
+    if (works) { this.say('Funziona. Il più sorpreso è lui.'); this.inflict(hero, 'spaventato'); }
+    else if (roll === 2 && !enemy.scared) { this.say('Ha letto la pagina sbagliata.'); this.inflict(enemy, 'spaventato'); }
+    else { this.say('Era quella per i nemici.'); this.hurt('enemy', this.d(4), ''); }
   }
 
-  private powerOf(f: Fighter): number { return f.power + f.powerUp + (f.fury?.power ?? 0) - (f.powerDown?.amount ?? 0); }
+  private powerOf(f: Fighter): number { return f.power + (f.fury?.power ?? 0) - (f.powerDown?.amount ?? 0); }
   /** Un attacco speso: consuma ciò che dura un certo numero di attacchi. */
   private tire(f: Fighter): void {
     if (f.scared) f.scared -= 1;
@@ -336,8 +415,7 @@ export class Battle {
     const sneaky = user.hidden;
     const { outcome, die } = move.sureHit ? { outcome: 'hit' as const, die: 0 } : this.rollToHit(side, user, target, move);
     user.hidden = false;
-    const bill = side === 'enemy' ? this.enemy.bill : 0;
-    const power = this.powerOf(user) + bill;
+    const power = this.powerOf(user);
     const wasScared = target.scared > 0;
     this.tire(user);
 
@@ -349,10 +427,8 @@ export class Battle {
         target.status?.kind === 'inFiamme' && move.bonusVsBurning, this.heroHurt && move.bonusIfHurt].filter((d) => !!d);
       const rolls = Array.from({ length: outcome === 'crit' ? 2 : 1 }, () => dice.flatMap((d) => this.throwDice(d))).flat();
       const factor = effectiveness(move.essence, target.essence);
-      const entry = side === 'hero' && this.enemy.trait === 'bill' ? billPerHit(this.enemy.level) : 0;
-      this.enemy.bill = side === 'enemy' ? 0 : this.enemy.bill + entry;
-      const notes = [bill && `Il conto è saldato: +${bill}.`, factor > 1 ? 'È molto efficace!' : factor < 1 && 'Fa poco effetto.'].filter(Boolean).join(' ');
-      dealt = this.strike(other, { rolls, power, factor: factor * (move.damageFactor ?? 1) * (hit ? 1 : 0.5), crit: outcome === 'crit' }, notes, entry ? 'Lo mette in conto.' : '');
+      const notes = factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '';
+      dealt = this.strike(other, { rolls, power, factor: factor * (move.damageFactor ?? 1) * (hit ? 1 : 0.5), crit: outcome === 'crit' }, notes);
       // Sangue Caldo: 19-20 sul d20, oppure 8 sul dado di una mossa che non tira.
       const ignites = hit && user.passive === 'sangueCaldo' && (move.sureHit ? rolls[0]!.value === 8 : die >= 19);
       const inflicts = move.inflicts ?? (ignites ? 'inFiamme' : undefined);
@@ -397,7 +473,8 @@ export class Battle {
   private aftermath(user: Fighter, target: Fighter, outcome: Outcome, move: Move, inflicts: StatusKind | undefined, wasScared: boolean): void {
     if (target === this.enemy && this.enemy.rooted && target.hp > 0 && (outcome === 'crit' || inflicts === 'inFiamme')) {
       this.enemy.rooted = false;
-      this.say(`${outcome === 'crit' ? 'Il colpo spezza i rovi' : 'I rovi prendono fuoco'}: ${target.name} non si cura più.`);
+      const crit = outcome === 'crit';
+      this.announce('enemy', crit ? 'Rovi Spezzati' : 'Rovi in Fiamme', `${crit ? 'Il colpo spezza i rovi' : 'I rovi prendono fuoco'}: ${target.name} non si cura più.${this.enemy.bloomed ? '' : ' Per ora.'}`);
     }
     if (move.steals && !this.stolen) this.steal(user);
     if (target.hp <= 0) return;
@@ -461,7 +538,7 @@ export class Battle {
   }
   /** Danno di un attacco: porta con sé i dadi, così lo schermo li mostra. Restituisce quanto ha fatto. */
   private strike(side: Side, roll: DamageRoll, note: string, after = ''): number {
-    const factor = roll.factor * this.guard(this.fighter(side));
+    const factor = roll.factor * this.guard(this.fighter(side)) * (side === 'enemy' && this.enemy.shouting ? 0.5 : 1);
     const amount = Math.max(1, Math.round((total(roll.rolls) + roll.power) * factor));
     if (side === 'hero') this.heroHurt = true;
     this.lose(side, amount, note, after, { ...roll, factor });
@@ -484,7 +561,7 @@ export class Battle {
     for (const side of ['hero', 'enemy'] as const) {
       const f = this.fighter(side);
       if (this.hero.hp <= 0 || this.enemy.hp <= 0) break;
-      if (f.status?.kind === 'avvelenato') this.hurt(side, Math.max(1, Math.floor(f.maxHp / 10)), 'Il veleno agisce.');
+      if (f.status?.kind === 'avvelenato') this.hurt(side, poisonOf(f), 'Il veleno agisce.');
       else if (f.status?.kind === 'inFiamme') {
         this.hurt(side, this.d(4), 'Le fiamme bruciano.');
         if (--f.status.turns <= 0) f.status = undefined;
@@ -512,20 +589,28 @@ export class Battle {
     }
   }
 
-  /** Fine turno dei capi: cure di Suor Gramigna e tinta di Mastro Indaco. */
+  /** Fine turno: voce dello Zelota, ordini di Broumotto, cure di Suor Gramigna e abiti di Madama Cocciniglia. */
   private bossRound(): void {
     const enemy = this.enemy;
+    const changing = enemy.trait === 'dress' && (enemy.rounds + 1) % DRESS_EVERY === 0;
+    if (changing) this.announce('enemy', 'Cambio d\'Abito', `${enemy.name} si cambia d'abito.`);
     enemy.rounds += 1;
+    const order = orderOf(enemy);
+    if (order) this.announce('enemy', `Ordine: ${order.name}`, order.shout);
+    if (enemy.shouting && --enemy.shouting === 0) {
+      enemy.hoarse = true;
+      this.announce('enemy', 'Senza Voce', `${enemy.name} è rimasto senza voce.`);
+    }
     if (enemy.rooted && enemy.hp < enemy.maxHp) {
       const healed = Math.min(enemy.maxHp - enemy.hp, rootsHeal(enemy.level));
       enemy.hp += healed;
-      this.say(`I rovi si richiudono sulle ferite: ${enemy.name} recupera ${healed} PF.`);
+      this.announce('enemy', 'Rovi Vivi', `I rovi si richiudono sulle ferite: ${enemy.name} recupera ${healed} PF.`);
     }
-    if (enemy.trait === 'dye' && enemy.rounds % DYE_EVERY === 0) {
-      const essence = DYES[(DYES.indexOf(enemy.essence!) + 1) % DYES.length]!;
+    if (changing) {
+      const essence = nextDress(enemy.essence!);
       enemy.essence = essence;
       enemy.moves = enemy.moves.map((move) => ({ ...move, essence }));
-      this.say(`${enemy.name} si rovescia addosso un secchio: ${DYE_TEXT[essence]}!`);
+      this.say(DRESS_TEXT[essence]!);
     }
   }
 

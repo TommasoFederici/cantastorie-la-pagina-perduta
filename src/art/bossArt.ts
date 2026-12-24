@@ -88,145 +88,204 @@ function stamp(p: Pix, x: number, y: number, key: Key, rows: readonly string[]):
 /** Pugno attorno a un manico verticale (6x7). */
 const FIST = ['.llmm.', 'lmmmmd', 'mddddd', 'lmmmmd', 'mddddd', 'lmmmmd', '.dddd.'];
 const skinKey = (t: Tones): Key => ({ d: t[0]!, m: t[1]!, l: t[2]!, h: t[3] ?? t[2]!, k: INK, w: BONES[3]! });
-/** Goccia con luce. */
-function drop(p: Pix, t: Tones, x: number, y: number): void { p.rect(t[2]!, x, y, 1, 3).rect(t[2]!, x - 1, y + 1, 2, 2).dot(t[4] ?? t[3]!, x - 1, y + 1); }
 
-// ---------------------------------------------------------------- Mastro Indaco
+// ---------------------------------------------------------------- Madama Cocciniglia
 
-const DYES: Record<'miasma' | 'rovo' | 'ossa', Tones> = {
-  miasma: ['#3f5212', '#6d8a1c', '#9fbc2a', '#cbe048', '#eff796'],
-  rovo: ['#0f261d', '#1b4330', '#2c6440', '#47854c', '#80b066'],
-  ossa: ['#5f5a68', '#948d90', '#c0b8a8', '#e0d9c4', '#fbf7ea'],
+const TAPE = ['#a8702c', '#f0cf5a'] as const;
+/** Per ogni abito: busto, gonna, orlo. */
+const DRESSES: Record<'miasma' | 'rovo' | 'ossa', { top: Tones; skirt: Tones; hem: Tones }> = {
+  miasma: { top: ['#1c3a22', '#2f5f2c', '#4f8c34', '#7fb83e'], skirt: ['#1c3a22', '#2f5f2c', '#4f8c34', '#7fb83e'], hem: ['#a8702c', '#e0a63c', '#f6d674'] },
+  rovo: { top: ['#0f261d', '#1b4330', '#2c6440', '#47854c'], skirt: ['#5a1a38', '#8f2a4c', '#c4476a', '#ec8a9c'], hem: ['#2a4f43', '#5f8c38', '#a5c850'] },
+  ossa: { top: BONES, skirt: ['#1f1a2c', '#352e45', '#524865', '#756a88'], hem: BONES },
 };
 
-function indaco(look?: 'rovo' | 'ossa'): Pix {
+/** Viso, posa e forbici restano uguali: cambia solo l'abito. */
+function cocciniglia(look?: 'rovo' | 'ossa'): Pix {
   const p = new Pix(64, 64);
-  const t = DYES[look ?? 'miasma'];
-  const skin = t.slice(1); const coat = t.slice(0, 3); const apron = t.slice(2); const key = { ...skinKey(skin), w: '#fffdf0' };
-  // Pozza della sua stessa tinta.
-  p.ellipse(t[1]!, 30, 60, 25, 2.6).line(t[3]!, [[9, 60], [16, 59]]).line(t[3]!, [[46, 61], [51, 60]]);
-  // Gambe tozze e scarpe a punta.
-  for (const x of [24, 37]) part(p, (l) => { tube(l, coat, [[x, 47, 4.6], [x, 56, 3.6]]); tube(l, coat, [[x, 58, 3], [x + 6, 58.6, 2.4], [x + 9, 56.5, 1]]); });
-  // Braccio dietro con il secchio.
-  part(p, (l) => tube(l, coat, curve([[21, 29, 4.6], [13, 34, 4], [10, 41, 3.4]])));
-  part(p, (l) => { l.line(IRON[2]!, [[4, 48], [5, 44], [9, 42], [13, 44], [14, 48]]); });
-  part(p, (l) => cloth(l, IRON, [[3, 48], [16, 48], [14, 59], [5, 59]]));
-  p.rect(IRON[0]!, 5, 55, 9, 1);
-  part(p, (l) => l.ellipse(t[1]!, 9, 48, 6, 1.6).ellipse(t[3]!, 8.6, 47.8, 4.6, 1));
-  p.rect(t[2]!, 5, 50, 2, 5).rect(t[3]!, 5, 50, 1, 4).rect(t[2]!, 11, 50, 1, 3);
-  part(p, (l) => orb(l, skin, 9.5, 42, 2.8, 2.8));
-  // Giacca a pancia in fuori.
-  part(p, (l) => cloth(l, coat, [[22, 25], [38, 25], [43, 31], [45, 41], [43, 51], [18, 51], [17, 41], [18, 31]], 0.2));
-  // Grembiule con i tentativi precedenti.
-  part(p, (l) => cloth(l, apron, [[25, 29], [38, 29], [42, 38], [43, 46], [41, 54], [23, 54], [21, 46], [22, 38]], 0.12));
-  on(p, apron, (l) => {
-    l.ellipse(t[1]!, 28, 36, 2.8, 2.3).rect(t[1]!, 27, 37, 1, 5).ellipse(t[0]!, 37, 41, 3, 2.4).rect(t[0]!, 38, 42, 1, 5).rect(t[0]!, 36, 43, 1, 2)
-      .ellipse(t[1]!, 28, 48, 2.4, 1.8).dot(t[1]!, 32, 45).dot(t[0]!, 33, 50).rect(t[1]!, 34, 34, 2, 1);
-  });
-  // Pertica con il panno appena tirato su dal tino.
-  part(p, (l) => tube(l, BARK, [[55, 5, 1.9], [51, 60, 1.9]]));
-  part(p, (l) => tube(l, BARK, [[52, 7.6, 1.6], [61, 6.5, 1.6]]));
-  part(p, (l) => cloth(l, t.slice(1), [[56, 6], [62, 6], [63, 16], [62, 27], [60, 24], [58, 29], [56, 22]], 0.2));
-  drop(p, t, 60, 32);
-  // Braccio davanti.
-  part(p, (l) => tube(l, coat, curve([[39, 30, 4.8], [44, 39, 4.4], [50, 36, 3.6]])));
-  part(p, (l) => stamp(l, 50, 31, key, FIST));
-  // Fiocco da artista.
-  part(p, (l) => { l.poly(t[2]!, [[24, 24], [31, 27], [24, 31]]).poly(t[1]!, [[39, 24], [32, 27], [39, 31]]).rect(t[3]!, 30, 26, 3, 3).line(t[3]!, [[24, 25], [28, 27]]); });
-  // Testa all'indietro, mento in fuori, baffi incerati.
-  part(p, (l) => orb(l, skin, 24, 16, 2.4, 3));
-  part(p, (l) => { orb(l, skin, 32, 15, 8, 9); orb(l, skin, 35.5, 22, 5.4, 4.6); });
-  stamp(p, 29, 9, { ...key, D: t[0]! }, ['.DDD...DDD', 'D...D.D...', '.kkkk.kkkk', '.mmmm.mmmm', '.wwkk.wwkk', '.wwkk.wwkk', '....hh....', '....hhhm..']);
-  // I baffi si contornano solo dove escono dal viso.
-  const whiskers = new Pix(64, 64);
-  tube(whiskers, [t[0]!, t[0]!, t[1]!], curve([[35, 18, 1.4], [30, 19.6, 1.7], [24, 18.6, 1.3], [21, 14, 0.9]]));
-  tube(whiskers, [t[0]!, t[0]!, t[1]!], curve([[37, 18, 1.4], [41, 19.6, 1.6], [45, 17.6, 1.2], [46, 13, 0.9]]));
-  whiskers.outline().each((c, x, y) => { if (c !== INK || !p.get(x, y)) p.dot(c, x, y); });
-  p.rect(INK, 34, 22, 4, 1).rect(skin[0]!, 35, 25, 3, 1);
-  // Ciuffo monumentale, gocciolante.
-  part(p, (l) => {
-    tube(l, t.slice(0, 4), curve([[25, 15, 2], [24, 9, 3.6], [30, 5, 4.4], [38, 5, 4], [42, 9, 1.4]]));
-    l.line(t[0]!, [[25, 11], [31, 6], [38, 6]]).line(t[4]!, [[27, 4], [32, 2], [36, 2]]);
-  });
+  const { top, skirt, hem } = DRESSES[look ?? 'miasma'];
+  const skin: Tones = ['#9c6058', '#d49c84', '#f0c8aa', '#fbe6d2'];
+  const hair: Tones = ['#3e0f22', '#6e1a30', '#a02a3c', '#cf4c4c'];
+  const key = skinKey(skin);
+  // Forbici alte quanto lei, piantate a terra per gli anelli.
+  part(p, (l) => { for (const x of [47.5, 57]) tube(l, IRON, Array.from({ length: 17 }, (_, i): Knot => [x + Math.cos((i / 8) * Math.PI) * 3.4, 55 + Math.sin((i / 8) * Math.PI) * 4.4, 1.3])); l.poly(IRON[1]!, [[53, 32], [56, 34], [50, 51], [46, 51]]).poly(IRON[2]!, [[49, 34], [52, 32], [59, 51], [55, 51]]); });
+  part(p, (l) => l.poly(IRON[1]!, [[50, 35], [54, 35], [62, 3], [57, 8]]).line(IRON[0]!, [[54, 34], [61, 5]]));
+  part(p, (l) => l.poly(IRON[2]!, [[50, 35], [55, 35], [51, 8], [46, 1]]).line(IRON[3]!, [[47, 3], [51, 33]], 2));
+  part(p, (l) => l.ellipse(GOLD, 52.5, 34, 2, 2));
+  // Braccio dietro, mano sul fianco.
+  part(p, (l) => tube(l, top, curve([[24, 28, 3.8], [15, 34, 3.6], [21, 41, 2.8]])));
+  // Gonna ampia fino a terra.
+  part(p, (l) => cloth(l, skirt, [[25, 40], [37, 40], [42, 48], [46, 61], [14, 61], [18, 48]], 0.24));
+  // Busto stretto, spalle dritte.
+  part(p, (l) => cloth(l, top, [[23, 25], [39, 25], [40, 30], [36, 41], [26, 41], [22, 30]], look ? 0 : 0.12));
+  if (!look) { // tunica della Congrega: orlo dorato, stola e Linfa sul petto
+    on(p, skirt, (l) => l.poly(hem[1]!, [[13, 58], [46, 58], [47, 60], [13, 60]]).line(hem[0]!, [[13, 60], [47, 60]]).rect(hem[1]!, 30, 41, 1, 17).rect(hem[1]!, 34, 41, 1, 17));
+    part(p, (l) => l.rect(hem[1]!, 25, 40, 13, 2).rect(hem[2]!, 25, 40, 7, 1));
+  }
+  if (look === 'rovo') { // petali sovrapposti, tralcio in vita e rosa sulla spalla
+    for (const y of [59, 53, 47]) for (let i = 0; i < 4; i += 1) { const half = 8 + (y - 42) * 0.42; on(p, skirt, (l) => { const cx = 31 - half + ((i + 0.5) / 4) * half * 2; l.ellipse(skirt[0]!, cx, y + 0.8, half / 3.4, 4.4).ellipse(skirt[i < 2 ? 2 : 1]!, cx, y, half / 3.6, 4).ellipse(skirt[i < 2 ? 3 : 2]!, cx - 0.8, y + 1.6, half / 6, 1.2); }); }
+    part(p, (l) => tube(l, hem, curve([[24, 42, 1.2], [31, 43.5, 1.3], [38, 41, 1.2]])));
+    part(p, (l) => tube(l, hem, curve([[37, 41, 1.2], [31, 36, 1.2], [27, 31, 1.1], [23, 27, 0.9]])));
+    for (const [x, y] of [[34, 36], [28, 35], [31, 41], [24, 31]] as const) p.dot(BONES[3]!, x, y).dot(BONES[3]!, x, y - 1);
+    part(p, (l) => stamp(l, 20, 22, { d: skirt[0]!, m: skirt[1]!, l: skirt[2]!, h: skirt[3]! }, ['..hhl..', '.hllmm.', 'hldddml', 'hldhdmm', 'lmdddmd', '.lmmmd.', '..mdd..']));
+  }
+  if (look === 'ossa') { // corsetto a costole, laccio e balza d'osso
+    for (const y of [29, 32, 35, 38]) p.line(BONES[0]!, [[24 + (y - 29) / 3, y], [28, y + 1.4]]).line(BONES[0]!, [[34, y + 1.4], [38 - (y - 29) / 3, y]]);
+    p.rect(skirt[0]!, 30, 27, 2, 13); for (const y of [28, 31, 34, 37]) p.rect(BONES[3]!, 29, y, 4, 1);
+    for (let i = 0; i < 6; i += 1) part(p, (l) => tube(l, BONES, [[25 + i * 2.4, 42, 1.3], [22 + i * 3.6, 47, 0.9]]));
+    on(p, skirt, (l) => { for (let x = 13; x < 48; x += 5) l.poly(BONES[2]!, [[x, 61], [x + 2.5, 55], [x + 5, 61]]); });
+  }
+  part(p, (l) => orb(l, skin, 22, 41, 2.6, 2.4));
+  // Metro da sarta al collo, con le tacche.
+  part(p, (l) => l.poly(TAPE[1], [[27, 24], [30, 25], [28, 44], [25, 44]]).poly(TAPE[1], [[35, 24], [38, 24], [39, 37], [36, 37]]));
+  for (let y = 27; y < 44; y += 3) { p.rect(TAPE[0], 27, y, 2, 1); if (y < 36) p.rect(TAPE[0], 37, y, 2, 1); }
+  // Braccio davanti, appoggiato alle forbici.
+  part(p, (l) => tube(l, top, curve([[39, 28, 3.8], [43, 37, 3.4], [49, 40, 2.8]])));
+  part(p, (l) => stamp(l, 48, 37, key, FIST));
+  // Puntaspilli al polso.
+  part(p, (l) => orb(l, hair, 45.5, 36.5, 2.4, 2.2)); p.dot(IRON[3]!, 45, 33).dot(GOLD, 47, 33);
+  // Collo lungo e colletto.
+  part(p, (l) => cloth(l, skin, [[30, 19], [36, 19], [36, 26], [30, 26]]));
+  part(p, (l) => l.poly(hem[1]!, [[27, 24], [33, 27], [39, 24], [38, 28], [33, 29.4], [28, 28]]).line(hem.at(-1)!, [[28, 25], [32, 27]]));
+  // Chignon trafitto dagli spilloni.
+  for (const [x1, y1, x2, y2, c] of [[31, 13, 11, 3, GOLD], [22, 16, 28, 0, '#8fd0f8']] as const) { part(p, (l) => l.line(IRON[3]!, [[x1, y1], [x2, y2]])); part(p, (l) => l.ellipse(c, x2, y2 + 0.6, 1.4, 1.4)); }
+  part(p, (l) => orb(l, hair, 22, 9.5, 8, 7.6));
+  on(p, hair, (l) => l.line(hair[0]!, [[16, 12], [20, 15], [26, 14], [28, 9]]).line(hair[0]!, [[18, 8], [22, 11], [26, 8], [23, 4]]).line('#e9dcd6', [[16, 7], [19, 4], [23, 3]]));
+  for (const [x1, y1, x2, y2] of [[31, 13, 28, 11.5], [15, 5, 11, 3]] as const) p.line(IRON[3]!, [[x1, y1], [x2, y2]]);
+  // Viso affilato, mento alto.
+  part(p, (l) => orb(l, skin, 28, 16.5, 1.8, 2.4));
+  part(p, (l) => { orb(l, skin, 34, 14, 6.6, 7.6); orb(l, skin, 36, 19, 4, 4.2); });
+  stamp(p, 31, 10, { ...key, v: '#6f8a3a', r: '#b02a3c', s: IRON[3]!, D: skin[0]! }, [
+    'kk......kk', '.kkk..kkk.', '..........', '.kkkk.kkkk', '.wkkw.wkkw', '.....h....', '.....hh...', '.....hhD..', '..........', '...rrrrsss', '....rr....', '.k........']);
+  // Capelli tirati, ciocca bianca.
+  part(p, (l) => l.poly(hair[1]!, [[26, 15], [27, 8], [33, 5], [39, 6], [41, 10], [37, 8.6], [32, 9.6], [29, 14], [28, 18]]).line(hair[3]!, [[28, 9], [33, 6], [38, 7]]).line('#e9dcd6', [[29, 11], [34, 7], [37, 7]]));
+  part(p, (l) => l.ellipse(GOLD, 28, 21, 1.2, 1.4));
   return p;
 }
 
-// ---------------------------------------------------------------- Il Contabile
+// ---------------------------------------------------------------- Broumotto
 
-function contabile(): Pix {
-  const p = new Pix(64, 64);
-  const ink: Tones = ['#1f1a2c', '#352e45', '#524865', '#756a88'];
-  const skin: Tones = BONES;
-  const shirt: Tones = [ink[3]!, BONES[2]!, BONES[3]!, BONES[3]!];
-  const key = skinKey(skin);
-  // Gambe a compasso, scarpe lucide.
-  for (const x of [23, 31]) part(p, (l) => { tube(l, ink, [[x, 42, 3], [x, 56, 2.6]]); tube(l, ink.slice(0, 3), [[x, 58.6, 2.2], [x + 6, 59, 1.8]]); l.rect(ink[3]!, x + 1, 57, 2, 1); });
-  // Braccio dietro: camicia, elastico, mezza manica nera.
-  part(p, (l) => { tube(l, shirt, [[20, 26, 3.4], [15, 34, 3.2]]); });
-  // Panciotto stretto stretto.
-  part(p, (l) => cloth(l, shirt, [[20, 23], [34, 23], [36, 27], [34, 45], [21, 45], [18, 27]]));
-  part(p, (l) => cloth(l, ink, [[20, 24], [25, 24], [28, 32], [31, 24], [35, 24], [35, 46], [28, 48], [20, 46]]));
-  for (const y of [35, 39, 43]) p.dot(GOLD, 28, y);
-  p.line(GOLD, [[22, 38], [24, 40], [27, 39]]);
-  part(p, (l) => l.poly('#8a3a4a', [[27, 24], [30, 24], [30, 31], [28.5, 33], [27, 31]]));
-  // Registro di ferro: taglio delle pagine a sinistra, piatto borchiato.
-  part(p, (l) => l.poly(BONES[2]!, [[32, 24], [36, 20], [61, 20], [61, 48], [36, 52], [32, 49]]));
-  part(p, (l) => {
-    l.poly(BONES[2]!, [[34, 25], [37, 22], [37, 50], [34, 48]]);
-    for (const y of [27, 30, 33, 36, 39, 42, 45]) l.line(BONES[0]!, [[34, y], [36, y]]);
-    l.rect(IRON[1]!, 38, 20, 24, 32).rect(IRON[2]!, 38, 20, 24, 2).rect(IRON[2]!, 38, 20, 2, 32).rect(IRON[0]!, 60, 20, 2, 32).rect(IRON[0]!, 38, 50, 24, 2);
-  });
-  for (const y of [25, 44]) p.rect(IRON[0]!, 40, y, 20, 4).rect(IRON[2]!, 40, y, 20, 1);
-  for (const y of [26, 45]) for (const x of [42, 48, 54]) p.rect(IRON[3]!, x, y, 2, 2).dot(IRON[1]!, x + 1, y + 1);
-  for (const [x, y] of [[39, 21], [59, 21], [39, 49], [59, 49]] as const) p.rect(GOLD, x, y, 2, 2);
-  part(p, (l) => { l.line(IRON[3]!, [[47, 36], [47, 33], [49, 31], [51, 31], [53, 33], [53, 36]]).rect(GOLD, 46, 36, 9, 7).rect('#a8702c', 46, 41, 9, 2).rect(BONES[3]!, 46, 36, 3, 1); });
-  p.rect(INK, 50, 38, 1, 3).dot(INK, 49, 38).dot(INK, 51, 38);
-  part(p, (l) => { tube(l, ink, [[15, 35, 3.2], [20, 43, 3], [28, 46, 2.6]]); });
-  // Mani macchiate sul bordo.
-  part(p, (l) => { tube(l, shirt, [[34, 27, 3.2], [35, 34, 3]]); });
-  part(p, (l) => { tube(l, ink, [[34, 35, 3], [38, 40, 2.6]]); });
-  part(p, (l) => stamp(l, 37, 36, key, ['.lll..', 'lmmmll', 'mddddd', 'lmmmkk', 'mddddk', '.mmm..']));
-  part(p, (l) => stamp(l, 29, 43, key, ['.lllll', 'lmmkmm', 'mddddd', 'lmmmmm', '.ddddd']));
-  // Testa lunga e secca su un collo rigido.
-  part(p, (l) => l.rect(shirt[3]!, 24, 20, 9, 4).rect(shirt[1]!, 30, 20, 3, 4));
-  part(p, (l) => { orb(l, skin, 29, 10, 7, 9); orb(l, skin, 31, 17, 4.6, 5); });
-  p.rect(skin[1]!, 28, 16, 7, 5).rect(skin[2]!, 28, 16, 5, 4);
-  // Capelli ai lati, orecchio e penna d'oca.
-  p.rect(ink[1]!, 22, 9, 3, 6).rect(ink[2]!, 22, 9, 1, 5);
-  part(p, (l) => {
-    l.poly(shirt[2]!, [[24, 13], [20, 11], [13, 6], [9, 0], [15, 1], [20, 5], [25, 12]]).line(shirt[3]!, [[10, 0], [15, 5], [20, 10]]).line(shirt[0]!, [[13, 6], [17, 9]]);
-  });
-  part(p, (l) => orb(l, skin, 25, 13.5, 1.6, 2.2));
-  // Occhialini tondi, naso affilato, labbra strette.
-  for (const [x, w] of [[28, 5], [34, 4]] as const) p.rect(INK, x, 10, w, 6).rect(INK, x - 1, 11, w + 2, 4).rect(IRON[3]!, x, 11, w, 4).rect(INK, x + 2, 12, 1, 2);
-  p.line(INK, [[25, 11], [27, 12]]);
-  p.rect(skin[3]!, 33, 14, 1, 2).rect(skin[3]!, 33, 16, 3, 1).rect(skin[0]!, 33, 17, 3, 1).rect(INK, 30, 19, 5, 1).dot(skin[0]!, 29, 20).dot(skin[0]!, 35, 20);
-  p.rect(ink[2]!, 27, 17, 2, 1).dot(ink[2]!, 28, 18);
-  part(p, (l) => l.poly(skin[2]!, [[33, 14], [35, 14], [39, 17], [38, 18.6], [33, 18.6]]).line(skin[3]!, [[34, 14], [37, 16]]).line(skin[0]!, [[34, 18], [37, 18]]));
-  // Visiera verde da impiegato.
-  part(p, (l) => l.rect(ink[2]!, 22, 6, 14, 2).poly('#3f7a3a', [[27, 7], [36, 6], [43, 9], [43, 10], [28, 9.6]]).line('#8cc04c', [[29, 7], [35, 7], [41, 9]]));
+/** Panno marrone quasi nero, con inserti verdi. */
+const COAT: Tones = ['#140e12', '#261b1c', '#3b2b28', '#58433a'];
+const GREEN: Tones = ['#24493a', '#356a4c', '#5a9466', '#86bd7c'];
+const OAK: Tones = ['#4a2f28', '#7a5038', '#a67648', '#cc9c62'];
+
+/** La vecchia porta del mulino: assi, traverse di ferro, fascia verde. */
+function door(p: Pix, x: number, y: number): void {
+  part(p, (l) => cloth(l, OAK, [[x, y + 4], [x + 10, y], [x + 20, y + 4], [x + 20, y + 33], [x + 10, y + 38], [x, y + 33]]));
+  for (const dx of [5, 10, 15]) p.line(OAK[0]!, [[x + dx, y + (dx === 10 ? 1 : 3)], [x + dx, y + (dx === 10 ? 37 : 35)]]);
+  p.poly(GREEN[1]!, [[x + 1, y + 16], [x + 20, y + 16], [x + 20, y + 22], [x + 1, y + 22]]).rect(GREEN[2]!, x + 1, y + 16, 19, 2).ellipse('#b4e050', x + 10, y + 19, 2, 2);
+  for (const dy of [8, 29]) { p.rect(IRON[1]!, x + 1, y + dy, 19, 3).rect(IRON[2]!, x + 1, y + dy, 19, 1); for (const dx of [2, 10, 17]) p.dot(IRON[3]!, x + dx, y + dy + 1); }
+}
+export function drawDoor(): Pix { const p = new Pix(24, 42); door(p, 2, 2); return p; }
+/** Novizio con le braccia tese in avanti, per portare qualcosa in due. */
+export function drawRecruit(): Pix {
+  const p = new Pix(30, 40);
+  const robe: Tones = ['#1b352c', '#2f5744', '#4d7c58', '#6f9c6c'];
+  part(p, (l) => { for (const x of [9, 15]) l.rect('#5c3f3c', x, 35, 5, 3).rect('#33222c', x, 37, 6, 1); });
+  part(p, (l) => cloth(l, robe, [[8, 17], [18, 17], [20, 36], [6, 36]], 0.2));
+  part(p, (l) => { orb(l, robe, 13, 11, 7, 8); l.poly(robe[1]!, [[7, 7], [12, 1], [15, 4]]); });
+  p.ellipse(INK, 16, 12, 3.6, 4.4).ellipse('#d8a98c', 16.4, 13, 2.6, 3).rect(INK, 15, 12, 1, 2).rect(INK, 18, 12, 1, 2).rect('#a9775f', 16, 15, 2, 1);
+  part(p, (l) => tube(l, robe, [[13, 21, 2.8], [23, 24, 2.4]]));
+  part(p, (l) => l.rect('#d8a98c', 24, 22, 4, 4).rect('#a9775f', 24, 25, 4, 1));
   return p;
+}
+
+/** Senza ordini di difesa o riposo è pronto a caricare. Il centro della tela è il suo posto in campo. */
+function broumotto(look?: 'scudo' | 'riposo'): Pix {
+  const p = new Pix(104, 64);
+  const skin: Tones = ['#8f5a50', '#c98a72', '#e8b698', '#f8d8bc'];
+  const beard: Tones = ['#8f8aa0', '#c4bfd0', '#e6e2ec', '#ffffff'];
+  const key = skinKey(skin);
+  const wheel = (x: number, y: number, r: number): void => {
+    // Ruota da carro: cerchio di legno, raggi e mozzo.
+    const spokes = r > 8 ? 8 : 4;
+    part(p, (l) => {
+      for (let i = 0; i < spokes; i += 1) { const a = (i / spokes) * Math.PI * 2 + 0.39; l.line(OAK[i % 2 ? 1 : 2]!, [[x, y], [x + Math.cos(a) * (r - 1), y + Math.sin(a) * (r - 1)]]); }
+      tube(l, OAK, Array.from({ length: 33 }, (_, i) => [x + Math.cos((i / 16) * Math.PI) * (r - 1.6), y + Math.sin((i / 16) * Math.PI) * (r - 1.6), r > 8 ? 1.7 : 1.1] as const));
+    });
+    part(p, (l) => orb(l, OAK, x, y, r * 0.24, r * 0.24)); p.dot(GOLD, x, y);
+  };
+  // Schienale di quercia, con le maniglie.
+  part(p, (l) => tube(l, OAK, [[33, 21, 2], [26, 19, 1.6]]));
+  part(p, (l) => cloth(l, OAK, [[31, 17], [37, 17], [38, 44], [32, 44]]));
+  for (const y of [21, 30, 39]) p.rect(IRON[2]!, 33, y, 2, 2);
+  // Ruota davanti e pedana.
+  part(p, (l) => tube(l, OAK, [[48, 42, 2.4], [66, 46, 2], [72, 54, 2]]));
+  part(p, (l) => cloth(l, OAK, [[66, 51], [80, 51], [82, 47], [84, 47], [82, 55], [66, 55]]));
+  wheel(70, 57, 5.4);
+  // Gambe piegate, stivali lucidi sulla pedana.
+  part(p, (l) => tube(l, COAT.slice(0, 3), curve([[46, 38, 5], [62, 37, 4.8], [66, 46, 3.6]])));
+  part(p, (l) => { tube(l, ['#0f0b0f', '#1e1719', '#332a2b'], [[66, 43, 3.4], [68, 49, 3]]); l.poly('#1e1719', [[65, 47], [71, 46], [77, 49], [77, 51], [65, 51]]).line('#6b5a50', [[69, 47], [74, 49]]); });
+  // Busto largo, cappotto da ufficiale.
+  part(p, (l) => cloth(l, COAT, [[37, 21], [57, 21], [60, 28], [57, 42], [38, 42], [35, 30]], 0.1));
+  p.line(GREEN[1]!, [[49, 23], [50, 41]]).line(GREEN[2]!, [[50, 23], [51, 41]]); for (const y of [27, 32, 37]) p.rect(GOLD, 53, y, 2, 2);
+  part(p, (l) => l.rect(GREEN[1]!, 37, 38, 21, 3).rect(GOLD, 49, 38, 4, 3));
+  for (const [x, c] of [[40, '#b23a50'], [44, '#8fd0f8']] as const) p.rect(c, x, 28, 3, 2).ellipse(GOLD, x + 1, 32, 1.4, 1.4);
+  // Sedile, ruota grande e braccio sul cerchione.
+  part(p, (l) => cloth(l, OAK, [[34, 41], [62, 41], [62, 45], [34, 45]]));
+  wheel(44, 48, 13.4);
+  part(p, (l) => tube(l, COAT, curve([[39, 25, 4.8], [33, 34, 4.4], [41, 39, 3.6]])));
+  p.line(GREEN[2]!, [[37, 36], [36, 40]]).line(GREEN[1]!, [[38, 36], [37, 41]]);
+  part(p, (l) => orb(l, skin, 43, 39.5, 3, 2.6));
+  part(p, (l) => l.rect(GREEN[1]!, 35, 20, 9, 3).rect(GREEN[3]!, 35, 20, 9, 1)); for (const x of [35, 38, 41]) p.rect(GREEN[2]!, x, 23, 1, 2);
+  // Collo, fischietto.
+  part(p, (l) => cloth(l, skin, [[46, 17], [55, 17], [56, 23], [46, 23]]));
+  part(p, (l) => l.poly(GREEN[1]!, [[44, 21], [51, 25], [58, 21], [58, 25], [51, 28], [44, 25]]).line(GREEN[3]!, [[45, 22], [50, 25]]));
+  p.line(BONES[3]!, [[46, 24], [48, 32]]); part(p, (l) => l.rect(IRON[3]!, 46, 32, 5, 3).rect(IRON[1]!, 49, 32, 1, 1));
+  // Testa quadrata, un occhio strizzato, baffoni.
+  part(p, (l) => orb(l, skin, 44, 14, 2, 2.8));
+  part(p, (l) => { orb(l, skin, 51, 12.5, 7.6, 8); l.poly(skin[2]!, [[47, 14], [58, 13], [58, 20], [54, 22], [47, 20]]).line(skin[1]!, [[47, 20], [54, 21]]); });
+  p.rect(beard[1]!, 44, 9, 3, 6).rect(beard[2]!, 44, 9, 1, 5);
+  stamp(p, 47, 9, { ...key, g: beard[1]!, G: beard[3]!, D: skin[0]! }, ['GGGG..GGGG', '.ggg...ggg', '......wwkk', 'kkkk..wwkk', '.DD.......']);
+  part(p, (l) => l.poly(skin[2]!, [[56, 14], [59, 13], [62, 16], [60, 18], [55, 18]]).line(skin[3]!, [[57, 14], [59, 15]]));
+  part(p, (l) => { tube(l, beard.slice(1), curve([[56, 17.6, 2], [50, 19, 2.4], [45, 18, 1.8], [42, 14.6, 0.8]])); tube(l, beard.slice(1), curve([[57, 17.6, 2], [61, 19, 1.8], [64, 16, 0.8]])); });
+  p.rect(skin[0]!, 53, 21, 4, 1);
+  // Berretto con la Linfa.
+  part(p, (l) => l.poly(COAT[2]!, [[42, 6], [45, 1], [58, 0], [63, 4], [60, 7], [43, 8]]).poly(COAT[3]!, [[46, 2], [57, 1], [59, 3], [46, 4]]).rect(GREEN[2]!, 43, 5, 18, 2));
+  part(p, (l) => l.poly('#1f1a2c', [[52, 7], [62, 5], [67, 7], [57, 9]]).line('#756a88', [[55, 7], [62, 6]]));
+  p.ellipse('#b4e050', 55, 3.5, 1.6, 1.6);
+  // Braccio davanti: il bastone di comando, la tazza o lo scudo.
+  const cuff = (x: number, y: number): void => { p.line(GREEN[1]!, [[x, y - 3], [x + 2, y + 2]]).line(GREEN[2]!, [[x + 1, y - 3], [x + 3, y + 2]]); };
+  if (look === 'riposo') {
+    part(p, (l) => tube(l, OAK, [[60, 40, 1.4], [84, 34, 1.4]]));
+    part(p, (l) => tube(l, COAT, curve([[56, 26, 4.6], [62, 34, 4.2], [68, 28, 3.4]]))); cuff(65, 30);
+    part(p, (l) => { l.rect(IRON[2]!, 69, 19, 7, 8).rect(IRON[3]!, 69, 19, 2, 8).rect(IRON[1]!, 74, 19, 2, 8).line(IRON[2]!, [[77, 21], [79, 22], [79, 24], [76, 25]]); });
+    p.rect('#7d5847', 70, 19, 5, 1); part(p, (l) => orb(l, skin, 70, 26, 2.8, 2.6));
+    for (const x of [70, 74]) p.line('#e6e2ec', [[x, 16], [x + 1, 14], [x, 12], [x + 1, 10]]);
+  } else {
+    part(p, (l) => tube(l, OAK, [[62, 35, 1.8], [82, 9, 1.8]]));
+    for (const [x, y] of [[62, 35], [82, 9]] as const) part(p, (l) => orb(l, ['#a8702c', GOLD, '#f6d674'], x, y, 2.8, 2.8));
+    part(p, (l) => tube(l, COAT, curve([[56, 26, 4.6], [62, 34, 4.2], [68, 29, 3.4]]))); cuff(65, 31);
+    part(p, (l) => orb(l, skin, 69.5, 26.5, 3.2, 3)); p.line(skin[0]!, [[68, 27], [71, 28]]);
+  }
+  if (look === 'scudo') door(p, 64, 20);
+  // Tela stretta, stesso centro.
+  const out = new Pix(68, 64); p.each((c, x, y) => out.dot(c, x - 18, y));
+  return out;
 }
 
 // ---------------------------------------------------------------- Suor Gramigna
 
-function gramigna(): Pix {
+/** `spoglia`: con i rovi spezzati, grigi e a pezzi. */
+function gramigna(look?: 'spoglia'): Pix {
   const p = new Pix(64, 64);
   const habit: Tones = ['#17132a', '#1a3430', '#2a4f43', '#417058'];
   const veil: Tones = ['#17132a', '#272040', '#3d335a', '#5c4f7c'];
   const skin: Tones = ['#5c4f7c', '#c3b6b2', '#e6dbd0', BONES[3]!];
-  const vine: Tones = ['#2a4f43', '#5f8c38', '#a5c850'];
+  const vine: Tones = look ? ['#2b2632', '#5a5059', '#8c8182'] : ['#2a4f43', '#5f8c38', '#a5c850'];
   const key = skinKey(skin);
   /** Rovo vivo con le spine alternate. */
   const bramble = (knots: readonly Knot[]): void => part(p, (l) => {
-    const path = curve(knots); tube(l, vine, path);
+    const path = curve(knots); const gap = [Math.floor(path.length * 0.42), Math.floor(path.length * 0.66)] as const;
+    if (look) { tube(l, vine, path.slice(0, gap[0])); tube(l, vine, path.slice(gap[1])); } else tube(l, vine, path);
     for (let i = 4; i + 2 < path.length; i += 6) {
+      if (look && i >= gap[0] - 1 && i <= gap[1]) continue;
       const [x, y, q] = path[i]!; const [x2, y2] = path[i + 1]!; const n = Math.hypot(x2 - x, y2 - y) || 1; const way = i % 12 === 4 ? 1 : -1;
       const [ox, oy] = [(-(y2 - y) / n) * way, ((x2 - x) / n) * way];
       l.dot(skin[3]!, x + ox * (q + 0.6), y + oy * (q + 0.6)).dot(skin[3]!, x + ox * (q + 1.4), y + oy * (q + 1.4));
     }
   });
-  const rose = (x: number, y: number): void => part(p, (l) => stamp(l, x, y, { d: '#563b3e', m: '#b23a50', l: '#b23a50' }, ['.lm.', 'lmdm', 'mdmd', '.md.']));
+  const rose = (x: number, y: number): void => part(p, (l) => stamp(l, x, y, look ? { d: '#33222c', m: '#6b5248', l: '#6b5248' } : { d: '#563b3e', m: '#b23a50', l: '#b23a50' }, ['.lm.', 'lmdm', 'mdmd', '.md.']));
   // Falce: la lama le passa sopra la testa.
   part(p, (l) => tube(l, BARK.slice(0, 3), [[14, 3, 1.8], [11, 61, 1.8]]));
   part(p, (l) => {
@@ -257,7 +316,7 @@ function gramigna(): Pix {
   // Volto pallido, incorniciato.
   part(p, (l) => orb(l, skin, 35, 22, 8.4, 9.6));
   part(p, (l) => { orb(l, skin, 36.4, 22, 6.4, 7.6); orb(l, skin, 37.5, 26.4, 4, 4); });
-  stamp(p, 32, 18, { ...key, g: vine[2]!, D: skin[0]!, v: veil[3]! }, [
+  stamp(p, 32, 18, { ...key, g: '#a5c850', D: skin[0]!, v: veil[3]! }, [
     'kk......kk', '.kkk..kkk.', 'v.kkk.kk.v', 'vkggk.kggk', 'v.ggk..ggv', '.vvv...vv.', '....hh....', '....hD....', '..........', '...kkkk...', '..D....D..']);
   // Velo sulla fronte e corona di rovi.
   part(p, (l) => {
@@ -404,11 +463,11 @@ function bandecus(look?: 'offeso'): Pix {
 // ---------------------------------------------------------------- Esportazioni
 
 export const BOSS_ART: {
-  indaco: (look?: 'rovo' | 'ossa') => Pix;
-  contabile: () => Pix;
-  gramigna: () => Pix;
+  cocciniglia: (look?: 'rovo' | 'ossa') => Pix;
+  broumotto: (look?: 'scudo' | 'riposo') => Pix;
+  gramigna: (look?: 'spoglia') => Pix;
   bandecus: (look?: 'offeso') => Pix;
-} = { indaco, contabile, gramigna, bandecus };
+} = { cocciniglia, broumotto, gramigna, bandecus };
 
 /** Bandecus nella tana, visto di fronte mentre legge: due fotogrammi di respiro. */
 export function drawMapDragon(): Pix[] { return [mapDragon(0), mapDragon(1)]; }

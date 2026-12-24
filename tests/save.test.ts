@@ -60,7 +60,7 @@ describe('salvataggi', () => {
     expect(decodeSave(encodeSave(game))).toEqual(game);
   });
   it('capi e registro tornano come erano', () => {
-    const fates = [{}, { gramigna: 'spared' }, { indaco: 'banished', contabile: 'spared' }, { indaco: 'spared', contabile: 'banished', gramigna: 'spared' }] as const;
+    const fates = [{}, { gramigna: 'spared' }, { cocciniglia: 'banished', broumotto: 'spared' }, { cocciniglia: 'spared', broumotto: 'banished', gramigna: 'spared' }] as const;
     for (const bosses of fates) for (const ledger of [true, false]) {
       const game = village();
       Object.assign(game.session, { bosses, ledger });
@@ -87,8 +87,16 @@ describe('salvataggi', () => {
     const { version: _, bosses: __, ledger: ___, ...old } = JSON.parse(encodeSave(prologue()));
     expect(decodeSave(JSON.stringify({ version: 1, ...old }))).toEqual(prologue());
   });
+  it('la sorte e la porta dei capi sostituiti passano a chi ne ha preso il posto', () => {
+    for (const fate of ['spared', 'banished']) {
+      const old = decodeSave(tampered((d) => { d.bosses = { indaco: fate, contabile: fate, gramigna: 'spared' }; d.opened = ['porta-indaco', 'porta-contabile', 'porta-gramigna']; }))!;
+      expect(old.session.bosses).toEqual({ cocciniglia: fate, broumotto: fate, gramigna: 'spared' });
+      expect([...old.session.opened]).toEqual(['porta-cocciniglia', 'porta-broumotto', 'porta-gramigna']);
+    }
+    for (const id of ['indaco', 'contabile']) expect(decodeSave(tampered((d) => { d.bosses = { [id]: 'risparmiato' }; }))).toBeUndefined();
+  });
   it('rifiuta capi non validi e un formato 2 senza capi', () => {
-    for (const bosses of [undefined, null, [], 'indaco', 3, ...BOSS_IDS.flatMap((id) => [true, null, 'risparmiato', ''].map((fate) => ({ [id]: fate })))]) {
+    for (const bosses of [undefined, null, [], 'cocciniglia', 3, ...BOSS_IDS.flatMap((id) => [true, null, 'risparmiato', ''].map((fate) => ({ [id]: fate })))]) {
       expect(decodeSave(tampered((d) => { d.bosses = bosses; })), JSON.stringify(bosses)).toBeUndefined();
     }
   });

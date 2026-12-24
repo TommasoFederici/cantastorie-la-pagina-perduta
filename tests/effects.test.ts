@@ -6,6 +6,8 @@ import type { HeroId } from '../src/data/heroes';
 
 function duel(id: HeroId, enemyAim = -99) {
   const hero = createHero(id, 9); const enemy = createFoe('zelota', 9);
+  // Solo un bersaglio: niente urla.
+  enemy.trait = undefined;
   for (const f of [hero, enemy]) { f.maxHp = 9999; f.hp = 9999; }
   Object.assign(hero, { aim: 99, speed: 50, maxFatigue: 99 });
   enemy.aim = enemyAim;

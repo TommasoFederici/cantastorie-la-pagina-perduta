@@ -35,7 +35,7 @@ export function createHero(id: HeroId, level = START_LEVEL, armed = false): Hero
   return {
     id, name: HEROES.find((hero) => hero.id === id)!.name, level, essence: base.essence, passive: base.passive, speed: base.speed,
     ...stats, hp: stats.maxHp, fatigue: 0, xp: 0, armed,
-    status: undefined, scared: 0, hidden: false, powerUp: 0, fury: undefined, powerDown: undefined, defenseDown: undefined,
+    status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined,
   };
 }
 

@@ -18,7 +18,7 @@ interface Look {
   front: Head; side: Head; back: Head;
   /** Testa di profilo verso destra, se non è lo specchio di quella verso sinistra: Ludo ha solo l'orecchio destro. */
   sideRight?: Head;
-  eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; belt?: string; fur?: Ramp; boots?: Ramp; cuffs?: string;
+  eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; /** Seduto: niente gambe, le ruote le disegna `gear`. */ chair?: boolean; belt?: string; fur?: Ramp; boots?: Ramp; cuffs?: string;
   /** Più stretto di un pixel per lato, e con le braccia ferme quando cammina. */
   slim?: boolean;
   /** Righe della testa che stanno davanti al corpo (barba, ciocche). */
@@ -31,8 +31,6 @@ const STICK = '#94694c';
 const HORN = '#7a6c92';
 const MOUTH = '#43202c';
 const LINEN = '#ece6ee';
-const APRON = ['#b9b47e', '#ece6bc'] as const;
-const DYE = ['#4c7d1e', '#c4f03c'] as const;
 
 /** Asta impugnata: davanti a destra, di spalle a sinistra, di profilo davanti al corpo. */
 const poleX = (view: View): number => (view === 'front' ? 14 : view === 'back' ? 1 : 2);
@@ -154,29 +152,32 @@ const LOOKS: Record<WalkerId, Look> = {
       if (view !== 'back') p.rect(STICK, x, y + 3, 1, 8).dot(STICK, x + (view === 'front' ? -1 : 1), y + 2);
     },
   },
-  indaco: {
-    skin: ['#8fb83e', '#c0e060', '#e2f89c'], hair: ['#36541a', '#527c22', '#7ea834'], outfit: ['#66882e', '#8cb23e', '#b4d660'], trim: '#ece6bc', pants: ['#4a6a1c', '#66882e', '#8cb23e'], boots: ['#3a5418', '#5a7c26', '#8cb23e'], belt: APRON[0],
-    front: ['..iiih........', '.iihhihhhh....', '.ihhHhhihhhH..', '.hhHihhhihhhH.', '..HHhihhhhHH..', '..HsHHssHSHH..', '..Hssessess...', '..HssessesS...', '..bsssbbsssb..', '...bbbssbbb...', '....sssSSS....'],
-    side: ['.iiih.........', 'iihhihhhh.....', 'ihhHhhihhhhH..', '.hHihhhihhhhH.', '..HHhihhhhHH..', '...ssssshhH...', '...sesssShH...', '..ssesssSH....', '.bsbbbssSS....', '..bbsssS......', '....ssSS......'],
-    back: ['.........iii..', '.....hhihhhii.', '...hhhihhHhhi.', '..hhhihhhihHh.', '..hihhhhihHH..', '..hihhhihhHH..', '...hhhhihHH...', '..shhhhhhHHS..', '...shhhhHHS...', '....sssSSS....'],
-    gear: (p, view, y, step) => { // pertica zuppa di tinta, che gocciola a ogni passo
-      const x = poleX(view); const inner = view === 'front' ? -1 : 1;
-      p.rect(STICK, x, y - 4, 1, 16).rect(DYE[1], x, y - 9, 1, 6).rect(DYE[1], x + inner, y - 8, 1, 3 + step).rect(DYE[0], x, y - 5, 1, 2);
-      p.dot(DYE[1], x, y - 1 + step).dot(DYE[1], x, y + 4 + step);
-      if (view === 'front') p.dot(DYE[1], x + inner, y + 9 + step);
+  cocciniglia: {
+    skin: PALE, hair: ['#5a1428', '#a02a3c', '#d4585a'], outfit: ['#2f5f2c', '#4f8c34', '#7fb83e'], trim: '#e0ae48', robe: true, slim: true,
+    front: ['.w..hhhh...g..', '..whiihhhHg...', '..hiihhhhhH...', '..hhhhhhhhH...', '...HhihhhH....', '..hhihhhhhHH..', '..hhssssssHH..', '..Hssessesh...', '...ssesses....', '....sbbSS.....', '.....sSS......'],
+    side: ['......hhhhh..w', '.....hiihhhHw.', '.....hihhhhH..', '.....hhhhhhH..', '....hhhhhHH...', '...hhihhhhH...', '...ssshhhhH...', '...sesshhHg...', '..ssesssSH....', '...bbssSS.....', '....ssSS......'],
+    back: ['..g...hhhh..w.', '...ghiihhhHw..', '...hiihhhhhH..', '...hihhhhhhH..', '...hhhhhhhHH..', '..hhHHHHHHhH..', '..hihhhhhhHH..', '..hhihhhhHHH..', '...hhhhhhHH...', '....shhHHS....', '.....sSSS.....'],
+    gear: (p, view, y) => { // forbici alte quanto lei
+      const x = poleX(view); const w = view === 'front' ? -1 : 1;
+      p.line(STEEL[1], [[x + w, y + 3], [x, y - 5]]).line(STEEL[0], [[x + w, y + 3], [x + w * 2, y - 5]]).dot('#e0ae48', x + w, y + 3);
+      p.line(STEEL[0], [[x + w, y + 4], [x, y + 6], [x, y + 8]]).line(STEEL[0], [[x + w, y + 4], [x + w * 2, y + 6], [x + w * 2, y + 8]]).rect(STEEL[0], x + w * 2, y + 9, 1, 1).dot(STEEL[0], x, y + 9);
     },
   },
-  contabile: {
-    skin: ['#94706c', '#caa492', '#e8ccb8'], hair: ['#2c2c3a', '#4c4c5e', '#e8ccb8'], outfit: ['#22263a', '#3a4058', '#5a6280'], trim: '#e0ae48', detail: '#b8d4e4', pants: ['#181a28', '#2a2e42', '#3a4058'], slim: true, cuffs: '#f1e8d6',
-    front: ['............w.', '.....ssss...w.', '....siissS.w..', '...sissssSSw..', '..hssssssSwH..', '..tttttttttt..', '..hhssssssHH..', '..hxexssxexH..', '...xxxSSxxx...', '....sssssS....', '.....sSSS.....'],
-    side: ['...........w..', '.....ssss..w..', '....siissS.w..', '....issssSw...', '....sssshhwH..', '.tttttshwhH...', '....sssshhhH..', '...xexSShhH...', '..sxxxsShhH...', '....ssssSS....', '.....sSS......'],
-    back: ['.w............', '.w...ssss.....', '..w.siissS....', '..wsisssSS....', '..hwssssSSH...', '..hhhhhhhHH...', '...hihhhhhH...', '...shhhhhHS...', '....hhhhHH....', '.....sSSS.....'],
-    gear: (p, view, y) => { // registro di ferro sotto il braccio
-      const x = view === 'front' ? 9 : view === 'back' ? 1 : 4;
-      p.rect('#5c6680', x, y + 2, 6, 7).rect('#96a2ba', x, y + 2, 6, 1).rect('#96a2ba', x, y + 2, 1, 7).rect('#f1e8d6', x + 1, y + 8, 5, 1);
-      p.rect('#e0ae48', x + 2, y + 4, 2, 2);
-      if (view === 'front') p.rect('#f1e8d6', 11, y + 6, 2, 1).rect('#d6c6bc', 11, y + 7, 2, 1);
-      if (view === 'side') p.rect('#3a4058', 8, y + 2, 2, 3).rect('#f1e8d6', 7, y + 5, 2, 1).rect('#d6c6bc', 6, y + 5, 1, 2);
+  broumotto: {
+    skin: PALE, hair: ['#8f8aa0', '#c4bfd0', '#ffffff'], outfit: ['#261b1c', '#3b2b28', '#58433a'], trim: '#5a9466', cuffs: '#5a9466', chair: true,
+    front: ['...oppppooO...', '..oppooooooO..', '..tttttttttt..', '...OOOOOOOO...', '..hssssssssH..', '..hsHHssHHsH..', '..Hssesssss...', '...ssesseeS...', '...iiihhiii...', '..iii.SS.iii..', '......SS......'],
+    side: ['....oppooO....', '...oppoooOO...', '...tttttttt...', '.OOOOOooohH...', '...sssshhhH...', '...HHsssshH...', '...sessssh....', '..ssesssSh....', '..iiiisSS.....', '.iiihssSS.....', '....ssSS......'],
+    back: ['...oppppooO...', '..oppooooooO..', '..tttttttttt..', '..oooooooooO..', '..hihhhhhhHH..', '..hihhhhhhHH..', '..hhhhhhhhHH..', '...hhhhhhHH...', '....ssssSS....', '.....sSSS.....'],
+    gear: (p, view, y, step) => { // la sedia, tutta di legno
+      const [dark, mid, light] = ['#4a2f28', '#a67648', '#cc9c62'] as const; const turn = step % 2;
+      if (view === 'side') {
+        p.rect('#7a5038', 11, y + 1, 1, 7).rect('#7a5038', 5, y + 7, 7, 1).rect('#3b2b28', 4, y + 6, 4, 2).rect('#1f1a2c', 3, y + 8, 2, 3).rect(mid, 2, y + 11, 4, 1);
+        p.ellipse(dark, 9, y + 9, 3.6, 3.6).ellipse(mid, 9, y + 9, 2.8, 2.8).rect(light, 7, y + 7, 2, 1).rect(dark, turn ? 8 : 9, y + 7, 1, 5).rect(dark, 7, turn ? y + 8 : y + 9, 5, 1).dot('#e0ae48', 9, y + 9);
+        return;
+      }
+      if (view === 'front') p.rect('#5a9466', 7, y + 1, 2, 5).rect('#3b2b28', 4, y + 6, 8, 3).rect('#261b1c', 7, y + 6, 2, 3).rect('#1f1a2c', 4, y + 9, 3, 3).rect('#1f1a2c', 9, y + 9, 3, 3).rect(mid, 4, y + 12, 8, 1);
+      else p.rect('#7a5038', 4, y + 1, 8, 9).rect(dark, 4, y + 4, 8, 1).rect(dark, 4, y + 7, 8, 1);
+      for (const x of [2, 12]) p.rect(mid, x, y + 5, 2, 8).rect(light, x, y + 6, 1, 3).rect(dark, x, y + 6 + turn * 2, 2, 1).rect(dark, x, y + 10 + turn, 2, 1);
     },
   },
   gramigna: {
@@ -235,7 +236,7 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
   const slim = look.slim ? 1 : 0;
   const swing = slim ? 0 : step === 1 ? 1 : step === 2 ? -1 : 0;
   const waist = look.small ? 18 : 17;
-  legs(p, look, side, waist, step);
+  if (!look.chair) legs(p, look, side, waist, step);
   // busto
   const bx = side ? 5 : 4 + slim; const bw = side ? 6 - slim : 8 - slim * 2;
   p.rect(om, bx, y, bw, waist - y + 1).rect(od, bx + bw - 2, y, 2, waist - y + 1).rect(ol, bx, y + 1, 1, waist - y);
@@ -260,17 +261,16 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
     else if (view === 'front') p.rect(ol, 5, y + 2, 2, 1).rect(ol, 8, y + 2, 2, 1).rect(od, 5, y + 3, 6, 1);
   }
   if (look === LOOKS.esau && view === 'front') p.rect(look.fur![1], 5, y + 2, 1, 9).rect(look.fur![0], 10, y + 2, 1, 9).rect('#2d5c70', 6, y + 2, 4, 5).rect(look.fur![0], 6, y + 6, 4, 1);
-  if (look === LOOKS.indaco) { // grembiule con le prove di colore
-    if (view === 'front') p.rect(APRON[1], 5, y + 1, 6, 19 - y).rect(APRON[0], 10, y + 1, 1, 19 - y).rect(DYE[1], 6, y + 4, 2, 1).rect(DYE[0], 8, y + 8, 2, 1).dot(DYE[1], 6, y + 8);
-    else if (side) p.rect(APRON[1], 5, y + 1, 2, 19 - y).dot(DYE[1], 5, y + 8);
-    else p.line(APRON[1], [[5, y], [10, y + 5]]).line(APRON[1], [[10, y], [5, y + 5]]);
+  if (look === LOOKS.cocciniglia) { // metro da sarta al collo
+    if (view === 'front') p.rect('#f0cf5a', 5, y, 1, 7).rect('#f0cf5a', 10, y, 1, 5).dot('#a8702c', 5, y + 2).dot('#a8702c', 5, y + 5).dot('#a8702c', 10, y + 3);
+    else if (side) p.rect('#f0cf5a', 6, y, 1, 6).dot('#a8702c', 6, y + 2).dot('#a8702c', 6, y + 4);
+    else p.rect('#f0cf5a', 5, y, 6, 1);
   }
   if (look === LOOKS.gramigna) for (let x = bx - 1; x < bx + bw + 1; x += 3) p.dot(look.detail!, x, 20).dot(look.trim, x + 1, 19); // orlo di rovi
-  if (look === LOOKS.contabile && view === 'front') p.rect(look.cuffs!, 7, y + 1, 2, 3).rect(INK, 7, y + 2, 1, 3);
   if (look.belt) p.rect(look.belt, bx, y + 6, bw, 1);
   if (look === LOOKS.novizio && view === 'front') p.rect(look.trim, 7, y + 2, 2, 2);
   const front = view === 'front'; const back = view === 'back';
-  if (back && armed) look.gear(p, view, y, step);
+  if (back && armed && !look.chair) look.gear(p, view, y, step);
   // braccia: una avanza mentre l'altra arretra
   if (side) {
     const ax = 7 - swing * 2;
@@ -314,7 +314,7 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
     if (front) p.rect(look.trim, 5, y + 1, 6, 1).rect(look.trim, 6, y + 2, 4, 1).rect(look.trim, 7, y + 3, 2, 1);
     else if (side) p.rect(look.trim, 5, y + 1, 4, 1).rect(look.trim, 5, y + 2, 2, 1);
   }
-  if (!back && armed && look !== LOOKS.ortica) look.gear(p, view, y, step);
+  if ((!back || look.chair) && armed && look !== LOOKS.ortica) look.gear(p, view, y, step);
   if (front && p.get(4, top + 7) === sm) p.dot(look.skin[2], 5, top + 7);
   return p.outline();
 }

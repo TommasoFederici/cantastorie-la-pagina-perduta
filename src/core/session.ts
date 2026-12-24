@@ -18,7 +18,7 @@ export interface Session {
   metOrtica: boolean;
   /** Capi battuti e che ne è stato di loro. Ogni capo battuto vale un sigillo. */
   bosses: BossFates;
-  /** Il registro completo del Contabile. */
+  /** Il registro delle offerte. */
   ledger: boolean;
 }
 

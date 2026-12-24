@@ -1,5 +1,6 @@
+import { drawDoor, drawRecruit } from '../art/bossArt';
 import { Pix, type Point } from '../art/pixels';
-import { GROUND, type FxPack, type MoveFx, type PutOptions, type Stage } from './stage';
+import { DEPTH, GROUND, type FxPack, type MoveFx, type PutOptions, type Stage } from './stage';
 
 const WHITE = '#ffffff';
 /** Verdi del miasma, dal più scuro. */
@@ -42,7 +43,38 @@ const puffs = (dark: string, mid: string, light: string) => (): Pix[] => [0, 1, 
   if (i < 2) p.ball([dark, mid, light], 18, 15, 7 - i * 2, 6 - i * 2);
   return p;
 });
-const drop = (dark: string, mid: string, light: string) => (): Pix[] => [new Pix(7, 9).poly(mid, [[3.5, 1], [6, 6], [1, 6]]).ellipse(mid, 3, 5.5, 2, 2).rect(light, 2, 4, 1, 2).outline(dark)];
+/** Forbici da sarta con le punte a destra: aperte, a metà, chiuse. */
+const shears = (): Pix[] => [0.42, 0.22, 0.03].map((open) => {
+  const p = new Pix(64, 52); const [cx, cy] = [26, 26];
+  for (const [side, dark, light] of [[1, '#5b6478', '#98a3b8'], [-1, '#98a3b8', '#e2e8f2']] as const) {
+    const layer = new Pix(64, 52); const [c, n] = [Math.cos(open * side), Math.sin(open * side)];
+    const at = (along: number, off: number): Point => [cx + along * c - off * n, cy + along * n + off * c];
+    layer.poly(dark, [at(-8, -2), at(4, -3.5), at(26, -2.5), at(35, side * 0.5), at(26, 2.5), at(4, 3.5), at(-8, 2)]).line(light, [at(-4, -side), at(30, -side)]);
+    for (let i = 0; i <= 20; i += 1) { const a = (i / 10) * Math.PI; const [x, y] = at(-14 + Math.cos(a) * 6, -side * 5 + Math.sin(a) * 4); layer.ellipse(i > 10 ? light : dark, x, y, 1.6, 1.6); }
+    layer.outline().each((ink, x, y) => p.dot(ink, x, y));
+  }
+  return p.ellipse('#e0a63c', cx, cy, 2, 2);
+});
+/** Ritagli di stoffa, uno per abito: verde, rosa, avorio. */
+const scraps = (): Pix[] => ([['#4f8c34', '#b4e050'], ['#c4476a', '#ec8a9c'], ['#d3cab1', '#f3ecd6']] as const).map(([mid, light]) => new Pix(9, 9).poly(mid, [[1, 2], [7, 1], [6, 5], [8, 7], [3, 8]]).line(light, [[2, 3], [6, 2]]).outline());
+/** Fischio: archi che si allargano verso destra. */
+const whistle = (): Pix[] => [1, 2, 3].map((n) => {
+  const p = new Pix(24, 24);
+  for (let k = 0; k < n; k += 1) for (let a = -0.7; a <= 0.7; a += 0.08) p.dot(k === n - 1 ? WHITE : '#f6d674', 3 + Math.cos(a) * (6 + k * 5), 12 + Math.sin(a) * (6 + k * 5));
+  return p.outline();
+});
+/** Tenda da camerino su un'asta, con le pieghe che si spostano. */
+const curtain = (): Pix[] => [0, 1].map((sway) => {
+  const p = new Pix(76, 82);
+  for (let x = 5; x < 71; x += 1) {
+    const wave = Math.sin(x * 0.55 + sway * 1.6); const c = wave > 0.45 ? '#8a4a72' : wave > -0.4 ? '#6a3560' : '#3a2145';
+    p.rect(c, x, 5, 1, 72 + Math.round(wave * 1.4));
+  }
+  for (let x = 7; x < 70; x += 8) p.rect('#e0a63c', x, 5, 2, 2);
+  p.rect('#e0a63c', 6, 70, 64, 1);
+  p.outline();
+  return p.rect('#563b3e', 1, 1, 74, 4).rect('#a88058', 1, 1, 74, 1).rect('#e0a63c', 1, 1, 2, 4).rect('#e0a63c', 73, 1, 2, 4);
+});
 const sheetOfPaper = (): Pix[] => [0, 1].map((i) => new Pix(11, 11).poly('#efe6cf', i ? [[2, 1], [10, 3], [8, 9], [1, 7]] : [[1, 3], [8, 1], [10, 8], [3, 10]])
   .line('#6f6a80', [[3, 4 + i], [8, 3 + i * 2]]).line('#6f6a80', [[3, 6 + i], [8, 5 + i * 2]]).outline());
 
@@ -143,6 +175,28 @@ function words(): Pix[] {
   for (const y of [3, 5, 7]) page.rect('#140e20', 5, y, 3, 1).rect('#140e20', 11, y, 3, 1);
   return [bla.outline(), page.outline()];
 }
+/** «LINFA!» a lettere grandi. */
+function cry(): Pix[] {
+  const p = new Pix(46, 16);
+  ['#...#.#..#.###..#..#', '#...#.##.#.#...#.#.#', '#...#.#.##.##..###.#', '#...#.#..#.#...#.#..', '###.#.#..#.#...#.#.#']
+    .forEach((row, y) => { [...row].forEach((c, x) => { if (c === '#') p.rect(y < 2 ? '#fbe9a0' : '#f2a541', 3 + x * 2, 3 + y * 2, 2, 2); }); });
+  return [p.outline()];
+}
+/** Aureola storta: intera, più luminosa, in pezzi. */
+function halo(): Pix[] {
+  return [0, 1, 2].map((n) => {
+    const p = new Pix(30, 16);
+    for (let i = 0; i < 90; i += 1) {
+      const a = (i / 90) * Math.PI * 2;
+      // In pezzi: quattro archi che si allontanano dal centro.
+      if (n === 2 && i % 22 > 12) continue;
+      const r = n === 2 ? 1.15 : 1;
+      p.rect(Math.sin(a) > 0 ? '#fbe9a0' : '#f2a541', 14 + Math.cos(a) * 11 * r, 7 + Math.sin(a) * 4 * r, 2, 2);
+    }
+    if (n === 1) p.rect(WHITE, 6, 9, 4, 1).rect(WHITE, 18, 10, 3, 1);
+    return p.outline();
+  });
+}
 /** Il soffio: nuvole di quattro verdi, sempre più grandi. */
 function miasma(): Pix[] {
   return [6, 11, 17, 24].map((r, i) => {
@@ -206,6 +260,143 @@ const bonk = ({ gap = 40, bits = '', dy = 0, lean = 0 } = {}): MoveFx => ({ asyn
   if (bits) scatter(s, bits, x, y);
   await s.wait(20);
 } });
+
+/** Abiti di Madama Cocciniglia, nell'ordine in cui li cambia. */
+const WARDROBE = ['fight-cocciniglia', 'fight-cocciniglia-rovo', 'fight-cocciniglia-ossa'];
+/** Le forbici arrivano aperte e si chiudono sul bersaglio: volano ritagli dell'abito che indossa. */
+const snip: MoveFx = { async play(s) {
+  const y = s.to.y - 2;
+  const blades = s.put('foes-shears', s.user.x - s.way * 20, y, { alpha: 0 });
+  void s.move(blades, { alpha: 1 }, 70);
+  void lunge(s, 54, 200);
+  await s.move(blades, { x: reach(s) - s.way * 14 }, 200, 'Quad.easeIn');
+  await s.frames(blades, [0, 1], 45);
+  blades.setFrame(2);
+  void s.wait(200).then(() => s.move(blades, { alpha: 0 }, 120));
+  if (missed(s)) return;
+  flash(s, 'foes-knife', reach(s), y, [0, 1, 2], 60);
+  const dress = Math.max(0, WARDROBE.indexOf(s.user.texture.key));
+  for (const [dx, up] of [[-20, 16], [-7, 26], [9, 22], [20, 12]] as const) {
+    const scrap = s.put('foes-scraps', s.to.x, y, { frame: dress });
+    void s.move(scrap, { x: s.to.x + dx, angle: dx * 9 }, 480, 'Sine.easeOut');
+    void s.move(scrap, { y: y - up }, 190, 'Quad.easeOut').then(() => s.move(scrap, { y: GROUND - 4 }, 290, 'Quad.easeIn'));
+  }
+} };
+/** La tenda scorre davanti a lei, vola qualche ritaglio e dietro compare l'abito nuovo. */
+const change: MoveFx = { async play(s) {
+  const [x, y] = [s.user.x, GROUND - 34];
+  const drape = s.put('foes-curtain', x - s.way * 110, y, { still: true });
+  await s.move(drape, { x }, 260, 'Quad.easeOut');
+  const worn = Math.max(0, WARDROBE.indexOf(s.user.texture.key)); const next = (worn + 1) % WARDROBE.length;
+  s.user.setTexture(WARDROBE[next]!);
+  for (const [i, dx] of [-26, 14, -10, 28].entries()) void s.wait(i * 90).then(async () => {
+    const scrap = s.put('foes-scraps', x + dx / 3, y - 30, { frame: i % 2 ? next : worn, back: true });
+    void s.move(scrap, { x: x + dx, angle: dx * 10 }, 420);
+    await s.move(scrap, { y: y - 50 }, 180, 'Quad.easeOut');
+    await s.move(scrap, { y: y - 20, alpha: 0 }, 240, 'Quad.easeIn');
+  });
+  await s.frames(drape, [1, 0, 1, 0, 1], 95);
+  await s.move(drape, { x: x - s.way * 110 }, 260, 'Quad.easeIn');
+} };
+
+/** Gli ordini di Broumotto cominciano tutti col fischietto. */
+const whistled = (then: (s: Stage) => Promise<void>): MoveFx => ({ async play(s) {
+  void s.move(s.user, { angle: -4 * s.way }, 90).then(() => s.move(s.user, { angle: 0 }, 160));
+  flash(s, 'foes-whistle', s.user.x + s.way * 30, GROUND - 46, [0, 1, 2, 1, 2], 70);
+  await s.wait(260);
+  await then(s);
+} });
+/** Due novizi portano la porta in due, uno all'indietro, la piantano davanti a lui e scappano. */
+const shieldUp: MoveFx = { async play(s) {
+  const shielded = s.user.texture.key; const x = s.user.x;
+  s.user.setTexture('fight-broumotto');
+  await whistled(async () => {
+    const away = x - s.way * 112; const spot = x + s.way * 22;
+    const wood = s.put('foes-door', away, GROUND - 29);
+    const crew = [20, -20].map((dx) => s.put('foes-recruit', away + s.way * dx, GROUND - 20));
+    crew[0]!.toggleFlipX(); // il primo cammina all'indietro
+    /** Corsa a saltelli. */
+    const trot = async (who: typeof crew, goals: number[], hops: number, ms: number): Promise<void> => {
+      const from = who.map(({ x: left, y }) => ({ x: left, y }));
+      for (let hop = 1; hop <= hops; hop += 1) {
+        await Promise.all(who.map((one, i) => {
+          const { x: start, y } = from[i]!;
+          void s.move(one, { y: y - 3 }, ms / 2).then(() => s.move(one, { y }, ms / 2 - 4));
+          return s.move(one, { x: start + ((goals[i]! - start) * hop) / hops }, ms);
+        }));
+      }
+    };
+    await trot([wood, ...crew], [spot, spot + s.way * 20, spot - s.way * 20], 6, 90);
+    await s.move(wood, { y: GROUND - 25 }, 70, 'Quad.easeIn');
+    for (const dx of [-8, 8]) flash(s, 'foes-dust', spot + dx, GROUND - 5, [0, 1, 2], 80, { still: true });
+    s.user.setTexture(shielded); wood.setVisible(false);
+    await s.wait(140);
+    crew[1]!.toggleFlipX();
+    for (const one of crew) one.setDepth(DEPTH.back);
+    await trot(crew, [away, away - s.way * 30], 6, 80);
+  }).play(s);
+} };
+/** I tralci saltano via a pezzi; col fuoco i pezzi bruciano. */
+const breakVines = (frame: 0 | 1): MoveFx => ({ async play(s) {
+  const x = s.user.x;
+  void s.move(s.user, { angle: -5 * s.way }, 80).then(() => s.move(s.user, { angle: 0 }, 200));
+  for (const [dx, dy, out] of [[-14, 40, -26], [10, 44, 24], [-4, 52, -12], [18, 30, 30], [-20, 12, -30], [16, 8, 26], [2, 26, 8]] as const) {
+    const bit = s.put('foes-twig', x + dx, GROUND - dy, { frame, angle: dx * 9 });
+    void s.move(bit, { x: x + dx + out, y: GROUND - dy - 12, angle: dx * 9 + 120 }, 170, 'Quad.easeOut').then(async () => {
+      await s.move(bit, { y: GROUND - 3, angle: dx * 9 + 240 }, 240, 'Quad.easeIn');
+      await s.move(bit, { alpha: 0 }, 180);
+    });
+  }
+  await s.wait(620);
+} });
+/** Canta: note e petali salgono, i tralci tornano su da terra. */
+const rebloom: MoveFx = { async play(s) {
+  const whole = s.user.texture.key; const x = s.user.x;
+  s.user.setTexture('fight-gramigna-spoglia');
+  await s.shade(0.35, 180);
+  for (let i = 0; i < 4; i += 1) void s.wait(i * 130).then(async () => {
+    const note = s.put('foes-note', x + s.way * 8, GROUND - 42, { still: true });
+    await s.move(note, { x: x + s.way * (16 + i * 9), y: GROUND - 72 - (i % 2) * 12, alpha: 0.2 }, 620, 'Sine.easeOut');
+    note.setVisible(false);
+  });
+  await s.wait(420);
+  const wrap = s.put('foes-brambles', x, GROUND - 24);
+  for (let i = 0; i < 10; i += 1) void s.wait(i * 45).then(async () => {
+    const petal = s.put('foes-petal', x + ((i * 17) % 52) - 26, GROUND - 4, { still: true });
+    await s.move(petal, { x: petal.x + (i % 2 ? 9 : -9), y: GROUND - 44 - (i % 4) * 8, angle: 200, alpha: 0 }, 620, 'Sine.easeOut');
+  });
+  await s.frames(wrap, [0, 1, 2], 140);
+  s.user.setTexture(whole);
+  await s.move(wrap, { alpha: 0 }, 260);
+} };
+/** La cura di fine turno: gocce di linfa risalgono lungo i rovi. */
+const mend: MoveFx = { async play(s) {
+  for (let i = 0; i < 5; i += 1) void s.wait(i * 50).then(async () => {
+    const bead = s.put('foes-sap', s.user.x + [-18, 14, -8, 20, 2][i]!, GROUND - 6, { still: true }).setScale(0.7);
+    await s.move(bead, { y: GROUND - 34 - (i % 3) * 7 }, 260, 'Quad.easeOut');
+    await s.move(bead, { alpha: 0 }, 90);
+  });
+  await s.wait(430);
+} };
+/** Rincorsa e carica: le ruote alzano polvere e schegge fino al bersaglio. */
+const charge: MoveFx = { async play(s) {
+  await s.move(s.user, { x: s.user.x - s.way * 24, angle: -6 * s.way }, 260, 'Quad.easeOut');
+  await s.wait(70);
+  void s.move(s.user, { angle: 5 * s.way }, 120);
+  const start = s.user.x;
+  for (let i = 1; i < 6; i += 1) void s.wait(i * 45).then(() => flash(s, 'foes-dust', start + s.way * i * 17, GROUND - 6, [0, 1, 2], 90, { still: true }));
+  await lunge(s, 42, 280);
+  if (missed(s)) return;
+  const x = s.to.x - s.way * 4; const y = s.to.y + 2;
+  const hit = s.put('foes-star', x, y, { still: true }).setScale(s.result === 'crit' ? 2 : 1.6);
+  void s.frames(hit, [0, 1, 1, 2], 60, false);
+  scatter(s, 'foes-rubble', x, y + 8);
+  await s.wait(30);
+} };
+/** Un sorso, con calma. */
+const rest: MoveFx = { async play(s) {
+  for (let i = 0; i < 2; i += 1) { await s.move(s.user, { angle: -5 * s.way }, 200, 'Sine.easeInOut'); await s.wait(140); await s.move(s.user, { angle: 0 }, 180, 'Sine.easeInOut'); }
+} };
 
 /** Lo Spinello si chiude a palla, rotola addosso al bersaglio e rimbalza indietro. */
 const roll: MoveFx = { async play(s) {
@@ -286,6 +477,41 @@ const dart = (aimed: boolean): MoveFx => ({ async play(s) {
   void s.move(shaft, { alpha: 0 }, 140);
 } });
 
+/** Luccica la punta, poi il mirino scende sull'eroe e si stringe: da lì in poi lo tiene `auras.ts`. */
+const takeAim: MoveFx = { async play(s) {
+  const glint = s.put('foes-star', s.from.x + s.way * 22, s.from.y + 6, { frame: 2, still: true }).setScale(0.6);
+  await s.move(glint, { scaleX: 0.15, scaleY: 0.15 }, 200);
+  glint.setVisible(false);
+  const sight = s.put('aura-aim', s.to.x + 34, s.to.y - 26, { alpha: 0, still: true }).setScale(1.7);
+  void s.move(sight, { alpha: 1 }, 120);
+  // Cerca, sbaglia di poco, si corregge.
+  await s.move(sight, { x: s.to.x - 16, y: s.to.y + 10 }, 320, 'Sine.easeInOut');
+  await s.move(sight, { x: s.to.x, y: s.to.y, scaleX: 1, scaleY: 1 }, 260, 'Back.easeOut');
+  await s.frames(sight, [1, 0, 1, 0], 80);
+} };
+
+/** Si gonfia, trema e urla: la parola cresce e spinge indietro l'eroe. */
+const fervour: MoveFx = { async play(s) {
+  const [home, stand] = [s.user.x, s.target.x];
+  await s.move(s.user, { scaleX: 1.1, scaleY: 1.12 }, 260, 'Quad.easeOut');
+  const word = s.put('foes-cry', s.from.x + s.way * 20, s.from.y - 14, { still: true }).setScale(0.5);
+  void s.move(word, { x: (s.from.x + s.to.x) / 2 + s.way * 13, y: s.from.y - 26, scaleX: 1.5, scaleY: 1.5 }, 420, 'Back.easeOut');
+  void s.move(s.target, { x: stand + s.way * 9, angle: s.way * 5 }, 200, 'Quad.easeOut');
+  for (let i = 0; i < 6; i += 1) {
+    if (i % 2 === 0) { const ring = s.put('aura-shout', home - s.way * 2, GROUND - 46, { frame: 1, still: true }); void s.move(ring, { scaleX: 1.9, scaleY: 1.6, alpha: 0 }, 300); }
+    await s.move(s.user, { x: home + (i % 2 ? -2 : 2) }, 80);
+  }
+  void s.move(word, { alpha: 0 }, 180);
+  void s.move(s.target, { x: stand, angle: 0 }, 200);
+  await s.move(s.user, { x: home, scaleX: 1, scaleY: 1 }, 200, 'Quad.easeIn');
+} };
+/** Resta solo uno sbuffo d'aria. */
+const hoarse: MoveFx = { async play(s) {
+  const puff = s.put('foes-dust', s.from.x + s.way * 14, GROUND - 40, { still: true });
+  void s.move(puff, { x: s.from.x + s.way * 24, y: GROUND - 34 }, 420);
+  await s.frames(puff, [0, 1, 2], 140, false);
+} };
+
 const lash: MoveFx = { async play(s) {
   // La punta del disegno sta 34 pixel a destra del centro.
   const lance = s.put('foes-whip', s.to.x - s.way * ((missed(s) ? 34 : 6) + 34), s.to.y + 2);
@@ -324,6 +550,16 @@ const vial: MoveFx = { async play(s) {
   const fumes = s.put('foes-spores', end, floor, { still: true }).setScale(1.5);
   void s.frames(fumes, [0, 1, 1, 2], 80, false);
   await s.wait(60);
+} };
+
+/** Il veleno già in corpo ribolle: bolle viola che salgono addosso all'eroe. */
+const surge: MoveFx = { async play(s) {
+  [[-12, 14], [10, 6], [-4, -6], [12, -14]].forEach(([dx, dy], i) => { void s.wait(i * 90).then(async () => {
+    const puff = s.put('foes-dose', s.to.x + dx!, s.to.y + dy!, { still: true });
+    void s.move(puff, { y: s.to.y + dy! - 12 }, 330, 'Quad.easeOut');
+    await s.frames(puff, [0, 1, 2], 110, false);
+  }); });
+  await s.wait(520);
 } };
 
 const roots = (sheet: string): MoveFx => ({ async play(s) {
@@ -375,9 +611,11 @@ const silk: MoveFx = { async play(s) {
   void s.wait(200).then(() => s.move(net, { alpha: 0 }, 150));
 } };
 
-const sermon: MoveFx = { async play(s) {
+/** Più pagine, più parole; l'ultima fa anche buio. */
+const sermon = (words: number, dark = false): MoveFx => ({ async play(s) {
+  if (dark) void s.shade(0.5, 200);
   const x = s.from.x + s.way * 18; const y = s.from.y - 4;
-  const flights = [-14, 8, -4, 14, -10, 2].map(async (dy, i) => {
+  const flights = [-14, 8, -4, 14, -10, 2, 16, -18, 6, -8].slice(0, words).map(async (dy, i) => {
     await s.wait(i * 65);
     const word = s.put('foes-words', x, y, { frame: i % 3 === 1 ? 1 : 0, still: true });
     // Il «BLA» non va specchiato; le parole salgono e scendono mentre avanzano.
@@ -386,7 +624,47 @@ const sermon: MoveFx = { async play(s) {
     else { await s.move(word, { x: s.to.x - s.way * 6 }, 260, 'Sine.easeIn'); void s.move(word, { alpha: 0 }, 110); }
   });
   await Promise.all(flights);
+} });
+/** I fogli gli scivolano di mano, uno dopo l'altro. */
+const dropped: MoveFx = { async play(s) {
+  await Promise.all([-14, 4, 16, -4].map(async (dx, i) => {
+    await s.wait(i * 110);
+    const page = s.put('foes-paper', s.from.x + s.way * 6, s.from.y + 4, { frame: i % 2 });
+    void s.move(page, { x: s.from.x + s.way * 6 + dx, angle: dx * 6 }, 420, 'Sine.easeOut');
+    await s.move(page, { y: GROUND - 3 }, 420, 'Quad.easeIn');
+  }));
+  await s.wait(200);
 } };
+/** Una pagina torna indietro nel libro. */
+const again: MoveFx = { async play(s) {
+  const page = s.put('foes-paper', s.to.x - s.way * 20, s.to.y - 10, { alpha: 0 });
+  void s.move(page, { alpha: 1 }, 100);
+  void s.move(page, { x: s.from.x + s.way * 6, angle: 360 }, 480, 'Sine.easeInOut');
+  await s.move(page, { y: 36 }, 240, 'Quad.easeOut');
+  await s.move(page, { y: s.from.y + 6 }, 240, 'Quad.easeIn');
+  page.setVisible(false);
+} };
+
+/** Alza il falcetto, le parole escono storte e compare un'aureola: cade in testa a lui o, se funziona, all'eroe. */
+const prayer = (works: boolean): MoveFx => ({ async play(s) {
+  const top = GROUND - 72;
+  await s.move(s.user, { y: GROUND - 5, angle: -s.way * 4 }, 160, 'Quad.easeOut');
+  [-16, 12, -6].forEach((dx, i) => { void s.wait(i * 110).then(async () => {
+    const word = s.put('foes-words', s.from.x + s.way * 14, s.from.y - 6, { frame: i % 2, still: true, angle: dx * 2 });
+    void s.move(word, { x: s.from.x + dx * 1.6, angle: -dx * 3 }, 420);
+    await s.move(word, { y: top + 4 + i * 5 }, 300, 'Quad.easeOut');
+    await s.move(word, { alpha: 0 }, 120);
+  }); });
+  await s.wait(330);
+  const ring = s.put('foes-halo', s.from.x, top, { alpha: 0, angle: 14, still: true });
+  await s.move(ring, { alpha: 1 }, 140);
+  await s.frames(ring, [1, 0, 1, 0], 70);
+  if (works) await s.move(ring, { x: s.to.x, y: top - 12 }, 260, 'Sine.easeInOut');
+  void s.move(s.user, { y: GROUND, angle: 0 }, 160, 'Quad.easeIn');
+  await s.move(ring, { y: GROUND - 54, angle: 0 }, 170, 'Quad.easeIn');
+  void s.frames(ring, [2], 160, false);
+  await s.wait(60);
+} });
 
 const breath: MoveFx = { async play(s) {
   // La bocca di Bandecus, rispetto ai suoi piedi.
@@ -422,7 +700,16 @@ export const foes: FxPack = {
     'foes-star': star,
     'foes-dust': puffs('#6f6a80', '#9a94a8', '#cfc9da'),
     'foes-crumbs': (): Pix[] => [new Pix(8, 8).poly('#b97a3e', [[1, 3], [4, 1], [7, 4], [4, 7]]).dot('#f5d595', 3, 3).dot('#e3ad62', 4, 3).outline()],
-    'foes-paint': drop(MOSS, LIME, PALE),
+    'foes-shears': shears,
+    'foes-scraps': scraps,
+    'foes-curtain': curtain,
+    'foes-whistle': whistle,
+    'foes-recruit': (): Pix[] => [drawRecruit()],
+    'foes-door': (): Pix[] => [drawDoor()],
+    // Pezzi di rovo: spezzati e in fiamme.
+    'foes-twig': (): Pix[] => [[MOSS, LEAF, LIME], ['#8c3a24', '#e8803a', '#f6d674']].map(([dark, mid, light]) => new Pix(12, 9).line(dark!, [[2, 6], [5, 5], [9, 2]]).line(mid!, [[2, 5], [5, 4], [9, 1]]).dot(light!, 5, 3).dot(light!, 8, 4).outline()),
+    'foes-petal': (): Pix[] => [new Pix(6, 6).rect('#b23a50', 1, 2, 3, 2).rect('#e0607a', 2, 1, 2, 1).outline()],
+    'foes-note': (): Pix[] => [new Pix(9, 11).rect(PALE, 4, 1, 1, 7).rect(PALE, 5, 1, 2, 2).rect(PALE, 2, 7, 3, 2).outline()],
     'foes-paper': sheetOfPaper,
     'foes-jaws': jaws,
     'foes-rubble': rubble,
@@ -432,6 +719,7 @@ export const foes: FxPack = {
     'foes-whip': whip,
     'foes-spores': puffs(LEAF, LIME, PALE),
     'foes-flask': flask,
+    'foes-dose': puffs('#43174f', '#7a2f8c', '#b45cc0'),
     'foes-shards': shards,
     'foes-roots': vines('#4a2f28', '#80594a', '#b08a68'),
     'foes-brambles': vines(MOSS, LEAF, LIME, '#efe6cf'),
@@ -439,6 +727,8 @@ export const foes: FxPack = {
     'foes-ball': ball,
     'foes-web': web,
     'foes-words': words,
+    'foes-halo': halo,
+    'foes-cry': cry,
     'foes-miasma': miasma,
   },
   moves: {
@@ -453,20 +743,44 @@ export const foes: FxPack = {
     Badilata: bonk({ gap: 48, dy: -6, lean: 20 }),
     'Badilata Memorabile': bonk({ gap: 48, dy: -6, lean: 28, bits: 'foes-paper' }),
     'Mazza Chiodata': bonk({ dy: -4 }),
+    Fervore: fervour,
+    'Senza Voce': hoarse,
     Bastonata: bonk({ gap: 44 }),
-    'Registro di Ferro': bonk({ bits: 'foes-paper' }),
-    'Pertica Gocciolante': bonk({ gap: 48, bits: 'foes-paint', dy: -4 }),
+    'Bastone di Comando': bonk({ gap: 48, dy: -10, lean: 14 }),
+    Carica: charge,
+    Riposo: rest,
+    'Ordine: Scudo': shieldUp,
+    'Rovi Spezzati': breakVines(0),
+    'Rovi in Fiamme': breakVines(1),
+    Rifiorisce: rebloom,
+    'Rovi Vivi': mend,
+    'Ordine: Carica': whistled(async (s) => {
+      await s.move(s.user, { x: s.user.x - s.way * 16 }, 260, 'Quad.easeOut');
+      flash(s, 'foes-dust', s.user.x + s.way * 14, GROUND - 5, [0, 1, 2], 90, { still: true });
+      await s.wait(260);
+    }),
+    'Ordine: Riposo': whistled((s) => s.wait(260)),
+    Forbicioni: snip,
+    'Cambio d\'Abito': change,
     Morso: bite,
+    'Mira con Calma': takeAim,
     Dardo: dart(false),
     'Dardo Mirato': dart(true),
     Frustata: lash,
     'Sorso di Linfa': { ...sip, holds: true },
     Sbuffo: spores,
     'Fiala Torbida': vial,
+    'Doppia Dose': surge,
     'Morsa di Radici': { ...roots('foes-roots'), holds: true },
     'Abbraccio di Rovi': { ...roots('foes-brambles'), holds: true },
     'Tela Vischiosa': silk,
-    Sermone: sermon,
+    'Preghiera Sbagliata': prayer(false),
+    'Preghiera Riuscita': prayer(true),
+    Sermone: sermon(4),
+    'Sermone, pagina 2': sermon(6),
+    'Sermone, la parte bella': sermon(10, true),
+    'Filo Perso': dropped,
+    'Da Capo': again,
     'Soffio di Miasma': breath,
   },
 };

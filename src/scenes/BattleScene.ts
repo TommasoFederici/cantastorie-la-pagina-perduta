@@ -60,7 +60,7 @@ export class BattleScene extends Phaser.Scene {
     this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1).setDepth(DEPTH.bench));
     this.hero = this.add.image(HOME.hero, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1).setDepth(DEPTH.fighter);
     this.enemy = this.add.image(HOME.enemy, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true).setDepth(DEPTH.fighter);
-    this.auras = { hero: new Auras(this, this.hero, 1), enemy: new Auras(this, this.enemy, -1) };
+    this.auras = { hero: new Auras(this, this.hero, 1, data.foe === 'ragno'), enemy: new Auras(this, this.enemy, -1) };
 
     this.hud = new BattleHud();
     this.menu = new ChoiceMenu();
@@ -162,7 +162,7 @@ export class BattleScene extends Phaser.Scene {
     this.bench.forEach((sprite, i) => sprite.setVisible(i !== active).setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
   }
 
-  /** Mastro Indaco cambia tinta, Bandecus si offende. */
+  /** Madama Cocciniglia cambia abito, Bandecus si offende. */
   private showEnemy({ id, look }: EnemyView): void {
     const key = `fight-${id}${look ? `-${look}` : ''}`;
     if (this.enemy.texture.key !== key) this.enemy.setTexture(key);
@@ -221,7 +221,7 @@ export class BattleScene extends Phaser.Scene {
     if (event.type === 'damage') this.impact(event);
     await this.wait(event.type === 'text' && event.by ? TIME.announce : event.type === 'damage' ? TIME.impact : TIME.read);
     // Mossa che non attacca: niente dadi, si vede subito.
-    if (event.type === 'text' && event.by && next?.type === 'text') await this.perform('support');
+    if (event.type === 'text' && event.by && next?.type !== 'roll' && !(next?.type === 'damage' && next.roll)) await this.perform('support');
   }
 
   /** Dadi danno di chi attacca, poi l'animazione della mossa: finisce nel momento del contatto. */

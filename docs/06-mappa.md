@@ -25,8 +25,8 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Casa di Nonna Ortica | - | Nessuno | Cure, negozio, ritorno dopo la sconfitta |
 | Piazza del Pozzo | 3-4 | Cultisti, incontri misti | Snodo centrale, cartelli |
 | Frutteto Storto | 4-5 | Arbusti, ragni | Arco di Perin (Ludo) |
-| Tintorie | 5-6 | Cultisti, arbusti | Mastro Indaco, bastone di Axel, registro completo |
-| Mulino Sommerso | 6-7 | Cultisti, non morti | Il Contabile, teschio di Esau |
+| Tintorie | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
+| Mulino Sommerso | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
 | Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
 | Torre di Bandecus | 10-12 | Tutti | Bandecus |
 
@@ -50,17 +50,17 @@ Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I
 
 | Sigillo | Capo | Zona |
 |---|---|---|
-| Indaco | Mastro Indaco | Tintorie |
-| Ruota | Il Contabile | Mulino Sommerso |
+| Goccia | Madama Cocciniglia | Tintorie |
+| Ruota | Broumotto | Mulino Sommerso |
 | Radice | Suor Gramigna | Cimitero a Terrazze |
 
 Il livello di ogni capo dipende dai sigilli già ottenuti: **6** con nessuno, **8** con uno, **10** con due. Così ogni ordine funziona.
 
-Ogni capo ha una stanza nella sua zona: ufficio alle Tintorie, contabilità accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
+Ogni capo ha una stanza nella sua zona: sartoria alle Tintorie, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
 
-## Registro completo
+## Registro delle offerte
 
-È in fondo al terzo tino delle Tintorie, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare il Contabile. Serve per ingannare Bandecus.
+È in fondo al terzo tino delle Tintorie, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare Broumotto. Serve per ingannare Bandecus.
 
 ## Torre di Bandecus
 

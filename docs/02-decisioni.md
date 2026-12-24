@@ -55,6 +55,14 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D45 | Becchino Smemorato | È un attaccante. Dopo una dimenticanza si ricorda e colpisce più forte. Il disegno resta |
 | D46 | Ragno gigante | È un attaccante, con le stesse mosse. Zampa piegata e zanne più grandi |
 | D47 | Sprite delle creature | Ridisegnati con Gemini dai nostri e importati nel gioco. I disegni da codice restano di riserva |
+| D48 | Novizio | Debole e senza ruolo. Prega sempre al primo turno e due preghiere su tre si ritorcono contro di lui. Disegno invariato, occhi più assonnati |
+| D49 | Balestriere | È un attaccante: un turno mira, un turno spara. Mira a un eroe preciso, quindi Cambio o Nascosto sprecano il colpo doppio. Disegno invariato, un mirino resta sull'eroe |
+| D50 | Avvelenatrice | È un'attaccante con due fiale, tirate subito: la prima avvelena, la seconda fa agire il veleno all'istante. Il veleno resta più spesso dopo lo scontro, ed è voluto. Aggiunto il coltellino al disegno |
+| D51 | Zelota | È un tank. Urla e per due turni sente i colpi a metà, poi resta senza voce per uno. Il +2 Potere sotto metà PF e il simbolo del Potere aumentato non ci sono più |
+| D52 | Predicatore | Il Sermone avanza di pagina e fa sempre più male; con un eroe nuovo ricomincia da capo. Insegna a usare Cambio. Difficoltà e disegno invariati |
+| D53 | Madama Cocciniglia | Sarta mai pagata dalla Congrega, sostituisce Mastro Indaco alle Tintorie. Cambia abito invece di tinta, con le stesse regole e gli stessi numeri. Il Sigillo Indaco diventa Sigillo della Goccia. I salvataggi già iniziati restano validi |
+| D54 | Broumotto | Sostituisce Il Contabile al Mulino, che diventa la caserma dei novizi. Combatte su una sedia a rotelle di legno, in cappotto scuro con inserti verdi. Grida tre ordini in anticipo: Scudo, Carica, Riposo. Allo Scudo due novizi gli portano la porta del mulino e scappano. PF da 4,8 a 5,2 volte la base, difficoltà simile. Il registro diventa quello delle offerte e lo rivela lui. I salvataggi già iniziati restano validi |
+| D55 | Suor Gramigna | I rovi vanno spezzati due volte: sotto metà PF rifioriscono una volta sola, al posto di un attacco. PF da 5,3 a 4,7 volte la base, cura 4 / 5 / 6. Disegno nuovo con i rovi grigi e rotti. Sostituisce P20 |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
@@ -105,12 +113,12 @@ P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
 
 | # | Proposta |
 |---|---|
-| P15 | Il registro completo è in fondo al terzo tino delle Tintorie e si può prendere sempre. Il Contabile lo tradisce negando che esista |
+| P15 | Il registro è in fondo al terzo tino delle Tintorie e si può prendere sempre. Chi lo rivela è cambiato con D54 |
 | P16 | Sulla Porta di Pietra si accende l'incavo del sigillo davvero ottenuto, non il primo da sinistra |
 | P17 | L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
 | P18 | Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
 | P19 | Il Soffio di Miasma colpisce sempre. Sigrid lo regge meglio, Nascosto lo dimezza |
-| P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più |
+| P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più. Cambiata con D55 |
 | P21 | Un capo risparmiato resta al suo posto e parla ancora, uno cacciato sparisce |
 | P22 | Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
 | P23 | L'essenza del nemico è scritta nel suo riquadro di battaglia |

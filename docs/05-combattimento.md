@@ -55,6 +55,7 @@ Le passive sono sempre attive: elenco in [04-eroi](04-eroi.md). Toccano i tiri c
 | Furia (Grido alle Stelle) | +4 Potere e 3/4 dei danni subiti, per i 3 turni dopo quello in cui si usa |
 | Contropiede | Se il nemico manca Ludo, subisce 1d6 |
 | Ho Contato | Esau ha +1 a colpire dopo aver contato |
+| Fervore dello Zelota | Finché urla subisce metà danno dai colpi |
 
 Furia e Pelle Dura riducono tutti i danni, anche veleno, fiamme e Soffio. Si applicano una dopo l'altra, poi si arrotonda, minimo 1.
 
@@ -94,7 +95,7 @@ Un solo stato negativo alla volta, a parte la paura, che si aggiunge a qualunque
 
 | Stato | Effetto | Fine |
 |---|---|---|
-| Avvelenato | -1/10 dei PF massimi a fine turno | Oggetto o guaritrice |
+| Avvelenato | -1/10 dei PF massimi a fine turno. La doppia dose dell'Avvelenatrice lo fa agire anche subito | Oggetto o guaritrice |
 | In fiamme | 1d4 danni a fine turno | 3 turni |
 | Spaventato | -3 a colpire | Dopo 2 attacchi di chi ha paura |
 | Avvinghiato | Niente cambio né fuga | d20 ≥ 12 a fine turno |
@@ -115,7 +116,7 @@ Cambiando eroe, chi esce perde paura, Nascosto, Furia, cali e Avvinghiato.
 
 ## Capi
 
-Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro del nemico mostra la sua essenza e a che punto è la meccanica: turni alla prossima tinta, danni in conto, rovi vivi o spezzati, fiato trattenuto.
+Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro del nemico mostra la sua essenza e a che punto è la meccanica: turni al prossimo abito, ordine in corso, rovi vivi o spezzati, fiato trattenuto.
 
 **Soffio di Miasma.** Non tira per colpire: colpisce sempre chi è in campo, con **4d8 + Potere** di essenza Miasma.
 
@@ -184,8 +185,8 @@ Vittorie su 1000 scontri a pari livello, cioè gruppo allo stesso livello del ne
 
 | Scontro | Mossa più forte | Con oggetti | Gioco attento | Con oggetti |
 |---|---|---|---|---|
-| Indaco 6 / 8 / 10 | 93 / 81 / 86% | 98 / 92 / 96% | 100 / 98 / 98% | 100 / 99 / 100% |
-| Contabile 6 / 8 / 10 | 94 / 79 / 90% | 99 / 94 / 98% | 96 / 86 / 93% | 100 / 96 / 98% |
+| Cocciniglia 6 / 8 / 10 | 93 / 81 / 86% | 98 / 92 / 96% | 100 / 98 / 98% | 100 / 99 / 100% |
+| Contabile (poi sostituito) 6 / 8 / 10 | 94 / 79 / 90% | 99 / 94 / 98% | 96 / 86 / 93% | 100 / 96 / 98% |
 | Gramigna 6 / 8 / 10 | 85 / 75 / 55% | 95 / 90 / 84% | 99 / 97 / 96% | 100 / 100 / 99% |
 | Bandecus 12, gruppo a 12 | 93% | 98% | 93% | 98% |
 | Bandecus 12, gruppo a 11 | 70% | 88% | 73% | 89% |
@@ -228,7 +229,6 @@ Le schede compaiono alla fine. Chi ha chiesto al sistema meno movimento passa su
 | Rovi | Avvinghiato |
 | Occhio barrato | Nascosto |
 | Scoppio rosso | Furia |
-| Freccia rossa in su | Potere aumentato |
 | Spada con freccia in giù | Potere calato |
 | Scudo spezzato | Difesa calata |
 | Mirino | Prende la mira |
@@ -248,9 +248,9 @@ Vittorie su 1000 scontri a pari livello, con le regole e i PF attuali:
 
 | Scontro | Mossa più forte | Con oggetti | Gioco attento | Con oggetti |
 |---|---|---|---|---|
-| Indaco 6 / 8 / 10 | 95 / 82 / 91% | 98 / 93 / 98% | 100 / 98 / 99% | 100 / 100 / 100% |
-| Contabile 6 / 8 / 10 | 94 / 82 / 92% | 100 / 95 / 99% | 100 / 98 / 97% | 100 / 100 / 100% |
-| Gramigna 6 / 8 / 10 | 85 / 77 / 62% | 94 / 90 / 84% | 100 / 99 / 99% | 100 / 100 / 100% |
+| Cocciniglia 6 / 8 / 10 | 95 / 82 / 91% | 98 / 93 / 98% | 100 / 98 / 99% | 100 / 100 / 100% |
+| Broumotto 6 / 8 / 10 | 96 / 86 / 94% | 99 / 95 / 98% | 100 / 96 / 97% | 100 / 99 / 99% |
+| Gramigna 6 / 8 / 10 | 90 / 82 / 64% | 98 / 94 / 92% | 98 / 96 / 89% | 100 / 100 / 98% |
 | Bandecus 12, gruppo a 12 | 97% | 99% | 96% | 99% |
 | Bandecus 12, gruppo a 11 | 78% | 93% | 86% | 98% |
 | Bandecus 12, gruppo a 10 | 45% | 78% | 57% | 87% |
@@ -275,3 +275,66 @@ Un eroe da solo, a pari livello, con la mossa più forte. Percentuale di vittori
 | Ragno gigante | Attaccante | 84 / 84 / 94% | 100 / 100 / 100% | 61 / 57 / 69% | 92 / 96 / 92% |
 
 Un gruppo di quattro senza cure vince di fila in media 12,3 battaglie al livello 3, 10,5 al 6 e 8,8 al 10. Prima della revisione erano 10,8, 9,4 e 8,2.
+
+## Revisione dei cultisti
+
+**Novizio.** Un eroe di livello 3 da solo, con la mossa più forte, su 4000 scontri. Prima e dopo la revisione:
+
+| | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|
+| Livello 1, PF persi | 11 → 6% | 17 → 12% | 11 → 6% | 5 → 2% |
+| Livello 1, preghiera vista | 28 → 80% | 51 → 100% | 30 → 94% | 11 → 37% |
+| Livello 3, PF persi | 24 → 18% | 28 → 24% | 22 → 18% | 18 → 9% |
+| Livello 3, preghiera vista | 52 → 100% | 66 → 100% | 50 → 100% | 36 → 97% |
+
+L'eroe vince sempre più del 99% delle volte.
+
+**Balestriere.** Un eroe da solo che ignora la mira, con la mossa più forte, su 4000 scontri. Vittorie prima e dopo la revisione:
+
+| Livello nemico / eroe | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|
+| 2 / 3 | 97 → 91% | 99 → 98% | 98 → 97% | 100 → 98% |
+| 4 / 4 | 96 → 87% | 98 → 96% | 97 → 94% | 100 → 97% |
+| 5 / 5 | 93 → 87% | 99 → 97% | 97 → 93% | 99 → 97% |
+| 6 / 6 | 92 → 86% | 99 → 98% | 97 → 95% | 99 → 98% |
+
+In gruppo si vince sempre o quasi. Cambiare eroe quando mira fa perdere meno PF che restare, ma allunga la battaglia di uno o due turni:
+
+| Livello | PF persi restando | PF persi cambiando |
+|---|---|---|
+| 2, in due | 8,5 | 6,3 |
+| 4 | 15,1 | 10,4 |
+| 5 | 17,3 | 14,4 |
+| 6 | 19,2 | 15,6 |
+
+**Avvelenatrice.** Un eroe da solo, con la mossa più forte, su 4000 scontri. Vittorie prima e dopo la revisione:
+
+| Livello nemico / eroe | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|
+| 2 / 3 | 96 → 92% | 98 → 95% | 99 → 97% | 99 → 97% |
+| 5 / 5 | 91 → 84% | 98 → 97% | 97 → 93% | 97 → 93% |
+| 7 / 7 | 86 → 81% | 97 → 95% | 93 → 89% | 95 → 91% |
+
+In gruppo si vince sempre o quasi. Qualcuno resta avvelenato dopo circa tre scontri su quattro, prima della revisione uno su due.
+
+**Zelota.** Un eroe da solo, a pari livello e con la mossa più forte, su 3000 scontri. Prima e dopo la revisione:
+
+| | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|
+| Livello 3, vittorie | 89 → 99% | 97 → 100% | 89 → 98% | 96 → 99% |
+| Livello 3, turni | 4,1 → 5,3 | 4,2 → 5,3 | 3,6 → 5,0 | 2,6 → 2,9 |
+| Livello 4, vittorie | 91 → 99% | 97 → 100% | 92 → 99% | 98 → 100% |
+| Livello 4, turni | 4,8 → 6,1 | 4,9 → 6,3 | 4,2 → 5,7 | 2,8 → 3,5 |
+| Livello 6, vittorie | 83 → 92% | 99 → 100% | 92 → 99% | 98 → 100% |
+| Livello 6, turni | 3,9 → 5,4 | 3,9 → 6,7 | 5,1 → 6,9 | 3,6 → 4,4 |
+
+In gruppo si vince sempre, in media in 5-6 turni invece di 4.
+
+**Predicatore.** In tre, eroi di livello 3, solo mossa base, su 3000 scontri. Si vince sempre, prima e dopo la revisione. La colonna indica chi è in testa:
+
+| | Esau | Sigrid | Ludo | Axel |
+|---|---|---|---|---|
+| Turni | 5,5 → 5,7 | 5,7 → 6,1 | 4,9 → 5,0 | 4,5 → 4,7 |
+| Eroi in piedi | 2,88 → 2,86 | 2,93 → 2,84 | 2,90 → 2,88 | 2,86 → 2,86 |
+| Eroi in piedi, cambiando prima della terza pagina | 2,94 | 2,94 | 2,94 | 2,92 |
+| Da solo, vittorie | 88 → 86% | 93 → 84% | 90 → 89% | 87 → 86% |

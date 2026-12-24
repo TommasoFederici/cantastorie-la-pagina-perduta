@@ -7,7 +7,7 @@ export type CreatureId = 'spinello' | 'radicante' | 'sporone' | 'minatore' | 'pa
 
 export type FoeId = CreatureId | CultistId | BossId | 'bandecus';
 /** Comportamenti particolari, risolti in core/battle.ts. */
-export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dye' | 'bill' | 'roots' | 'dragon';
+export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dress' | 'orders' | 'roots' | 'dragon';
 /** Scelte del giocatore che Bandecus commenta finché è annoiato. */
 export type Remark = 'move' | 'item' | 'switch' | 'hide' | 'crit' | 'fumble';
 
@@ -32,6 +32,8 @@ export interface Foe {
   defenseDown?: number;
   /** Fatica che ogni colpo a segno aggiunge all'eroe. */
   tires?: number;
+  /** Usa `special` nei primi turni, una volta per fiala. */
+  vials?: number;
   /** Punge chi lo colpisce da vicino. */
   thorns?: boolean;
   /** Moltiplicatore di esperienza dei capi: piena per tutta la squadra, anche chi è KO. */
@@ -57,8 +59,20 @@ export const CREATURES: Record<CreatureId, Creature> = {
 export interface Enemy extends Fighter {
   id: FoeId; intro: string; special: Move | undefined;
   trait: Trait | undefined; noFlee: boolean;
-  /** Il Balestriere ha preso la mira. */
-  aiming: boolean;
+  /** Preghiera Sbagliata: assente finché non ne recita una, vero se l'ha recitata nell'ultimo turno. */
+  prayed: boolean | undefined;
+  /** Turni in cui lo Zelota urla ancora: i colpi gli fanno metà danno. */
+  shouting: number;
+  /** Ha finito la voce: ancora un attacco, poi ricomincia a urlare. */
+  hoarse: boolean;
+  /** Fiale rimaste all'Avvelenatrice. */
+  vials: number | undefined;
+  /** Eroe che il Balestriere ha preso di mira. */
+  aiming: string | undefined;
+  /** Pagina del prossimo Sermone, da 1 a 3. */
+  page: number;
+  /** L'ultimo turno il Predicatore ha recitato: ora tocca alla Bastonata. */
+  preached: boolean;
   /** Il Predicatore ha perso il filo e salta il turno. */
   lostThread: boolean;
   skipChance: number; poisonOnDeath: boolean; reward: number; lesson: number | undefined;
@@ -69,12 +83,12 @@ export interface Enemy extends Fighter {
   drain: Move | undefined;
   /** PF persi da chi lo colpisce da vicino. */
   thorns: number;
-  /** Turni già giocati: Mastro Indaco si ritinge ogni tre. */
+  /** Turni già giocati: Madama Cocciniglia cambia abito ogni tre, Broumotto cambia ordine a ognuno. */
   rounds: number;
-  /** Danni che il Contabile ha messo in conto per il prossimo colpo. */
-  bill: number;
   /** Suor Gramigna si cura finché i rovi sono vivi. */
   rooted: boolean;
+  /** Suor Gramigna li ha già fatti ricrescere: succede una volta sola. */
+  bloomed: boolean;
   /** Bandecus: seconda fase, fiato trattenuto, attacchi prima del prossimo soffio. */
   offended: boolean; inhaling: boolean; untilBreath: number;
   remarks: Partial<Record<Remark, string>>;
@@ -93,15 +107,15 @@ export function createFoe(id: FoeId, level: number): Enemy {
     ...(c.tires && { tires: c.tires }), ...(c.bonusVsGrappled && { bonusVsGrappled: c.bonusVsGrappled }), ...(c.defenseDown && { defenseDown: c.defenseDown, defenseDownTurns: 2 }) };
   return {
     id, name: c.name, level, essence: c.essence, intro: c.intro, maxHp, hp: maxHp,
-    trait: c.trait, noFlee: c.noFlee ?? false, aiming: false, lostThread: false,
+    trait: c.trait, noFlee: c.noFlee ?? false, prayed: undefined, shouting: 0, hoarse: false, vials: c.vials, aiming: undefined, page: 1, preached: false, lostThread: false,
     aim: 4 + (c.aim ?? 0) + Math.floor(up / 3), power: 2 + Math.floor(up / 2) + (c.power ?? 0),
     defense: 11 + Math.floor(up / 3) + (c.defense ?? 0), speed: c.speed, maxFatigue: 0, fatigue: 0,
     moves: [attack], special: c.special && { ...c.special, cost: 0, essence: c.essence, note: '' },
     skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
     recall: c.recall ? { ...attack, name: c.recall, bonusDice: [1, 8] } : undefined, remembering: false,
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
-    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, bill: 0, rooted: c.trait === 'roots', offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
-    status: undefined, scared: 0, hidden: false, powerUp: 0, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
+    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, rooted: c.trait === 'roots', bloomed: false, offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
+    status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
   };
 }
 

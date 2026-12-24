@@ -2,12 +2,12 @@ import type { Cell } from '../core/grid';
 import type { Foe } from './creatures';
 import type { Line } from './dialogues';
 
-export type BossId = 'indaco' | 'contabile' | 'gramigna';
+export type BossId = 'cocciniglia' | 'broumotto' | 'gramigna';
 /** Cosa è successo dopo la vittoria. Un capo assente non è ancora stato battuto. */
 export type BossFate = 'spared' | 'banished';
 export type BossFates = Partial<Record<BossId, BossFate>>;
 /** Nell'ordine degli incavi sulla Porta di Pietra: goccia, ruota, radice. */
-export const BOSS_IDS: readonly BossId[] = ['indaco', 'contabile', 'gramigna'];
+export const BOSS_IDS: readonly BossId[] = ['cocciniglia', 'broumotto', 'gramigna'];
 
 /** Livello del capo in base ai sigilli già ottenuti: ogni ordine funziona. */
 const BOSS_LEVELS = [6, 8, 10] as const;
@@ -18,11 +18,11 @@ export const DRAGON_LEVEL = 12;
 
 // Numeri fissati col simulatore in tests/bosses.test.ts.
 export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
-  indaco: { name: 'Mastro Indaco', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 6, trait: 'dye', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Pertica Gocciolante',
-    intro: 'Cola verde da ogni parte. Lo considera un successo.' },
-  contabile: { name: 'Il Contabile', essence: 'ossa', speed: 3, hp: 4.8, noFlee: true, reward: 4, lesson: 6, trait: 'bill', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Registro di Ferro',
-    intro: 'Apre una pagina nuova. In cima scrive i vostri nomi.' },
-  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 5.3, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
+  cocciniglia: { name: 'Madama Cocciniglia', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 6, trait: 'dress', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Forbicioni',
+    intro: 'Vi prende le misure con lo sguardo. Scuote la testa.' },
+  broumotto: { name: 'Broumotto', essence: 'ossa', speed: 3, hp: 5.2, noFlee: true, reward: 4, lesson: 6, trait: 'orders', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Bastone di Comando',
+    intro: 'Fa scrocchiare le nocche. Poi il collo. Poi le ruote.' },
+  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 4.7, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
     special: { name: 'Abbraccio di Rovi', dice: [1, 6], inflicts: 'avvinghiato' }, intro: 'I rovi le si stringono addosso e richiudono ogni ferita.' },
   bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 5.5, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
     remarks: {
@@ -44,45 +44,43 @@ export interface Boss {
 
 /** Dialoghi in docs/12-dialoghi.md. */
 export const BOSSES: Record<BossId, Boss> = {
-  indaco: {
-    seal: 'Sigillo Indaco', door: { x: 84, y: 9 }, cell: { x: 84, y: 6 },
-    doorLines: [['Cartello', 'MASTRO INDACO. Non disturbare: sto cercando il verde giusto.'], ['', 'Da dentro, un mescolio nervoso. La porta è socchiusa: la maniglia è ancora fresca di tinta.']],
+  cocciniglia: {
+    seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, cell: { x: 84, y: 6 },
+    doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['', 'Da dentro, uno scatto di forbici. La porta è accostata: dalla fessura esce un filo verde.']],
     before: [
-      ['Mastro Indaco', 'Fermi sulla soglia! Fate ombra al colore.'],
-      ['Mastro Indaco', 'Ammirate. Verde Bandecus. Il suo verde, identico.'],
-      ['Esau', 'I draghi verdi sono più scuri. Questo è verde pisello.'],
-      ['Mastro Indaco', '...Pisello. Diciassette tentativi, e lui dice pisello.'],
+      ['Madama Cocciniglia', 'Pulitevi i piedi. Siete qui per pagare?'],
+      ['Sigrid', 'No.'],
+      ['Madama Cocciniglia', 'Quaranta tuniche, e nessuno è mai qui per pagare.'],
     ],
-    again: [['Mastro Indaco', 'Di nuovo voi. Facciamo in fretta, prima che mi asciughi.']],
+    again: [['Madama Cocciniglia', 'Ancora voi. E ancora con quegli orli.']],
     beaten: [
-      ['Mastro Indaco', 'Basta! Mi state facendo colare.'],
-      ['', 'Dal grembiule gli scivola una goccia di pietra blu.'],
-      ['Mastro Indaco', 'Diciassette verdi. Lui non ne ha guardato nemmeno uno.'],
+      ['Madama Cocciniglia', 'Basta così. Mi si scuce tutto.'],
+      ['', 'Si sfila dal collo una goccia di pietra blu.'],
+      ['Madama Cocciniglia', 'Lo tenevo in pegno. Vale meno di una manica.'],
     ],
-    spared: [['Ludo', 'Blu.'], ['Mastro Indaco', 'Come, scusi?'], ['Ludo', 'Ti chiami Indaco. Fai il blu.'], ['Mastro Indaco', '...Non ci avevo mai pensato.']],
-    banished: [['Axel', 'La ringrazio per il sigillo. La strada è quella, e non passa più di qui.'], ['Mastro Indaco', 'Me ne vado. Ma il diciassettesimo era quasi giusto.'], ['', 'Se ne va lasciando impronte verdi fino al canale.']],
-    later: [['Mastro Indaco', 'Sto provando il blu. Per ora viene verde.']],
-    fate: { spared: 'Mastro Indaco ha riaperto le Tintorie. Fa solo il blu, e gli viene benissimo.', banished: 'Mastro Indaco vende tinte in un porto lontano. Le navi verdi sono opera sua. Affondano per la vergogna.' },
+    spared: [['Ludo', 'Ho il mantello strappato.'], ['Madama Cocciniglia', 'Lo so. Soffro da quando siete entrati.'], ['Ludo', 'Quanto viene?'], ['Madama Cocciniglia', '...Lei paga?']],
+    banished: [['Axel', 'La ringrazio per il sigillo. La strada è quella.'], ['Madama Cocciniglia', 'Vado. Ma il conto resta aperto.']],
+    later: [['Madama Cocciniglia', 'Il mantello è pronto. No, non lo tocchi: lo rovina.']],
+    fate: { spared: 'Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.', banished: 'Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.' },
   },
-  contabile: {
+  broumotto: {
     seal: 'Sigillo della Ruota', door: { x: 88, y: 42 }, cell: { x: 88, y: 39 },
-    doorLines: [['Cartello', 'CONTABILITÀ. Si riceve solo su appuntamento. Gli appuntamenti sono finiti.'], ['', 'Una penna gratta la carta senza fermarsi. La porta non è chiusa: la chiave è alla voce «spese inutili».']],
+    doorLines: [['Cartello', 'CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.'], ['', 'Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto.']],
     before: [
-      ['Il Contabile', 'Avete un appuntamento? No. Allora compilate il modulo per non averlo.'],
-      ['Il Contabile', 'Quattro ingressi non autorizzati, una porta aperta, uno spiffero. Metto tutto in conto.'],
-      ['Sigrid', 'Metti in conto anche questo.'],
+      ['Broumotto', 'In ritardo. Schiena dritta, mento su.'],
+      ['Axel', 'Chiedo scusa, signore. Non siamo reclute.'],
+      ['Broumotto', 'Si vede. Le reclute bussano.'],
     ],
-    again: [['Il Contabile', 'Il vostro conto è ancora aperto. Nel frattempo sono maturati gli interessi.']],
+    again: [['Broumotto', 'Di nuovo in piedi. Bene. Ricominciamo.']],
     beaten: [
-      ['Il Contabile', 'Fermi. Il totale... il totale non torna.'],
-      ['Esau', 'La terza colonna è sommata due volte. E mancano più di quattromila monete.'],
-      ['Il Contabile', 'La colonna è una svista. Le monete sono... un\'altra svista.'],
-      ['', 'Si toglie dal collo una piccola ruota di pietra e la posa sul tavolo, ben allineata.'],
+      ['Broumotto', 'Alt. Basta così.'],
+      ['', 'Sfila dal mozzo una piccola ruota di pietra.'],
+      ['Broumotto', 'Trent\'anni che lo spiego: prima si ascolta l\'ordine. Voi lo avete fatto.'],
     ],
-    spared: [['Axel', 'A Rovoscuro servirà qualcuno che tenga i conti. Quelli veri.'], ['Il Contabile', 'Conti che tornano? È irregolare. ...Mi interessa.']],
-    banished: [['Il Contabile', 'Sfrattato. Lo registro alla voce «perdite».'], ['', 'Esce contando i passi. Al nono perde il conto e ricomincia.']],
-    later: [['Il Contabile', 'Ho sommato due e due. Quattro. Ho ricontrollato tre volte: sempre quattro. Che sollievo.']],
-    fate: { spared: 'Il Contabile tiene i libri del villaggio. Tornano sempre. Ogni tanto lo si sente ridere da solo.', banished: 'Il Contabile lavora per un altro culto. Hanno già finito i soldi.' },
+    spared: [['Sigrid', 'Il villaggio non ha più guardie.'], ['Broumotto', 'Il villaggio non ne ha mai avute. Aveva me.'], ['Sigrid', 'Appunto.']],
+    banished: [['Broumotto', 'Ordine ricevuto.'], ['', 'Esce a schiena dritta. I novizi lo salutano con la mano sbagliata.']],
+    later: [['Broumotto', 'Oggi uno ha parato. Per sbaglio, ma ha parato.']],
+    fate: { spared: 'Broumotto comanda la guardia di Rovoscuro. I novizi ora tengono il falcetto dal verso giusto. Quasi tutti.', banished: 'Broumotto addestra le guardie di un\'altra valle. Da quelle parti nessuno arriva più in ritardo.' },
   },
   gramigna: {
     seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, cell: { x: 17, y: 1 },
@@ -108,16 +106,17 @@ export const BOSSES: Record<BossId, Boss> = {
   },
 };
 
-/** Il registro completo del Contabile: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
+/** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
 export const LEDGER_VAT: Cell = { x: 81, y: 14 };
 export const LEDGER_LINES: readonly Line[] = [
   ['', 'Il terzo tino è meno profondo degli altri. Sul fondo c\'è un pacco di tela cerata, legato con molta cura.'],
-  ['', 'Ottieni: Registro completo del Contabile.'],
+  ['', 'Ottieni: Registro delle offerte.'],
   ['Esau', 'Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.'],
+  ['Esau', '«Tuniche, quaranta: pagate.» In verde.'],
   ['Ludo', 'C\'è molto verde.'],
 ];
-/** Cosa dice il Contabile dopo la sconfitta, prima e dopo aver trovato il registro. */
+/** Cosa dice Broumotto dopo la sconfitta, prima e dopo aver trovato il registro. */
 export const LEDGER_HINT: Record<'missing' | 'found', readonly Line[]> = {
-  missing: [['Il Contabile', 'E il registro completo non esiste. Inutile cercarlo in fondo al terzo tino delle Tintorie.'], ['Ludo', 'Mh.']],
-  found: [['Il Contabile', 'E il registro completo non esiste.'], ['Ludo', 'È nel mio zaino.'], ['Il Contabile', '...Allora esiste.']],
+  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino delle Tintorie. Io non ho detto niente.'], ['Ludo', 'Mh.']],
+  found: [['Broumotto', 'Il registro delle offerte lo avete voi? Bene. Fatene buon uso.']],
 };

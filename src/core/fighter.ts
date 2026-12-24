@@ -70,8 +70,6 @@ export interface Fighter {
   /** Attacchi ancora tirati con la paura. Convive con un altro stato. */
   scared: number;
   hidden: boolean;
-  /** Fervore dello Zelota. */
-  powerUp: number;
   fury: { power: number; turns: number } | undefined;
   /** `turns` conta gli attacchi. */
   powerDown: { amount: number; turns: number } | undefined;
@@ -94,7 +92,6 @@ export function effectiveness(attack: Essence | undefined, target: Essence | und
 export function clearFieldEffects(fighter: Fighter): void {
   fighter.hidden = false;
   fighter.scared = 0;
-  fighter.powerUp = 0;
   fighter.fury = undefined;
   fighter.powerDown = undefined;
   fighter.defenseDown = undefined;

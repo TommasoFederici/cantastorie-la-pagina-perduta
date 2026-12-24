@@ -11,6 +11,8 @@ const move = (hero: HeroState, name: string) => { const index = hero.moves.findI
 /** Battaglia lunga con tiri medi: d20 sempre 11, nessuno va KO. */
 function duel(party: HeroState[]): Battle {
   const enemy = createFoe('zelota', 6);
+  // Solo un bersaglio: niente urla.
+  enemy.trait = undefined;
   for (const f of [enemy, ...party]) { f.maxHp = 9999; f.hp = 9999; }
   return new Battle(party, enemy, bag(), () => 0.5);
 }

@@ -416,7 +416,7 @@ export class MapScene extends Phaser.Scene {
         detail: `Liv. ${hero.level} · PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue} · Esp. ${hero.level < MAX_LEVEL ? `${hero.xp}/${xpToNext(hero.level)}` : 'al massimo'}${hero.status ? ' · Avvelenato' : ''}${hero.armed ? ` · ${RELICS[hero.id].name}` : ''}. ${passiveLine(hero.id)}`,
       }));
       options.push(
-        { label: `Sigilli ${seals.length}/${BOSS_IDS.length}`, value: 'seals', detail: `${seals.join(', ') || 'Nessuno, per ora'}.${this.session.ledger ? ' Nello zaino: il registro completo del Contabile.' : ''}` },
+        { label: `Sigilli ${seals.length}/${BOSS_IDS.length}`, value: 'seals', detail: `${seals.join(', ') || 'Nessuno, per ora'}.${this.session.ledger ? ' Nello zaino: il registro delle offerte.' : ''}` },
         { label: 'Salva', detail: `${zoneAt(this.members[0]!.to)?.name ?? 'Rovoscuro'} · Monete: ${bag.coins}. Sostituisce il salvataggio precedente.`, value: 'save' },
         { label: 'Esci', detail: 'Torna al titolo. Da lì si continua o si ricomincia.', value: 'title' },
       );
@@ -500,7 +500,7 @@ export class MapScene extends Phaser.Scene {
     if (await this.fight(id, level) !== 'won') { await this.defeat(); return; }
 
     await this.talk(boss.beaten);
-    if (id === 'contabile') await this.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
+    if (id === 'broumotto') await this.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
     const seal = placeImage(this, `seal-${id}`, boss.cell, 0, 5);
     await this.tween(seal, { y: seal.y - 22 }, 600);
     await this.talk([['', `Ottieni: ${boss.seal}!`]]);
@@ -640,7 +640,7 @@ export class MapScene extends Phaser.Scene {
     switch (this.grid.at(target)) {
       case 'cauldron': return [['', 'Bolle. Meglio non chiedere.']];
       case 'well': return [['', 'Il pozzo è profondo. Dal fondo qualcuno chiede se è già venerdì.']];
-      case 'vat': return [['', 'Tinta verde. La diciassettesima prova di verde, dice il gesso sul bordo. Le altre sedici sono cancellate con rabbia.']];
+      case 'vat': return [['', 'Tinta verde, da tuniche. Sul bordo, a gesso: quaranta. Sotto, più grande: DA PAGARE.']];
       case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
       case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
       case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];

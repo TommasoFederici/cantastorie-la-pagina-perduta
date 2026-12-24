@@ -11,8 +11,10 @@ export const heroTexture = (kind: 'walk' | 'fight', { id, armed }: { id: HeroId;
 
 export function createFighters(scene: Phaser.Scene): void {
   for (const [id, draw] of Object.entries({ ...HERO_ART, ...CULTIST_ART, ...CREATURE_ART })) addTexture(scene, `fight-${id}`, [draw()]);
-  for (const id of ['indaco', 'contabile', 'gramigna', 'bandecus'] as const) addTexture(scene, `fight-${id}`, [BOSS_ART[id]()]);
-  for (const look of ['rovo', 'ossa'] as const) addTexture(scene, `fight-indaco-${look}`, [BOSS_ART.indaco(look)]);
+  for (const id of ['cocciniglia', 'broumotto', 'gramigna', 'bandecus'] as const) addTexture(scene, `fight-${id}`, [BOSS_ART[id]()]);
+  for (const look of ['rovo', 'ossa'] as const) addTexture(scene, `fight-cocciniglia-${look}`, [BOSS_ART.cocciniglia(look)]);
+  for (const look of ['scudo', 'riposo'] as const) addTexture(scene, `fight-broumotto-${look}`, [BOSS_ART.broumotto(look)]);
+  addTexture(scene, 'fight-gramigna-spoglia', [BOSS_ART.gramigna('spoglia')]);
   addTexture(scene, 'fight-bandecus-offeso', [BOSS_ART.bandecus('offeso')]);
   addTexture(scene, 'dragon', drawMapDragon());
   for (const { id } of HEROES) addTexture(scene, `fight-${id}-armed`, [HERO_ART[id](true)]);

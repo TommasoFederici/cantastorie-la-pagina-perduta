@@ -6,11 +6,96 @@ Combattono di persona, ognuno con arma e abilità proprie. Non hanno essenza: da
 
 | Cultista | Arma | Abilità | Profilo |
 |---|---|---|---|
-| Novizio | Falcetto | Preghiera Sbagliata: effetto casuale, anche contro di sé | Debole |
-| Balestriere | Balestra | Mira con Calma: salta un turno, poi +5 a colpire e danno doppio | Mira alta, pochi PF |
-| Avvelenatrice | Fiale | Fiala Torbida: avvelena | Veloce, fragile |
-| Zelota | Mazza chiodata | Fervore: sotto metà PF guadagna +2 Potere | Molti PF, lento |
-| Predicatore | Bastone | Sermone: spaventa. Se manca, perde il filo e salta il turno | Capo del prologo: livello 3, PF × 1,5 |
+| Novizio | Falcetto | Preghiera Sbagliata: due volte su tre si ritorce contro di lui | Debole, senza ruolo |
+| Balestriere | Balestra | Mira con Calma: un turno mira, il turno dopo spara il doppio | Attaccante |
+| Avvelenatrice | Fiale | Due fiale: la prima avvelena, la seconda fa agire subito il veleno | Attaccante |
+| Zelota | Mazza chiodata | Fervore: finché urla i colpi gli fanno metà danno | Tank |
+| Predicatore | Bastone | Sermone: spaventa e a ogni pagina fa più male. Con un eroe nuovo ricomincia | Capo del prologo |
+
+### Novizio
+
+È il primo nemico del gioco. Attacca con **Falcetto**, 1d6.
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 1 | 10 | +4 | 2 | 11 | 4 |
+| 3 | 18 | +4 | 2 | 11 | 4 |
+
+**Preghiera Sbagliata:** sempre al suo primo turno, poi tre volte su dieci, mai due volte di fila. I tre esiti hanno la stessa probabilità.
+
+| Esito | Effetto | Testo |
+|---|---|---|
+| Si ferisce | Perde 1d4 PF | "Era quella per i nemici." |
+| Si spaventa da solo | -3 a colpire per 2 attacchi | "Ha letto la pagina sbagliata." |
+| Funziona | Spaventa l'eroe | "Funziona. Il più sorpreso è lui." |
+
+Se chi dovrebbe spaventarsi ha già paura, il Novizio si ferisce.
+
+### Balestriere
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 2 | 11 | +5 | 3 | 11 | 6 |
+| 4 | 17 | +5 | 3 | 11 | 6 |
+| 5 | 20 | +5 | 4 | 11 | 6 |
+| 6 | 23 | +6 | 4 | 12 | 6 |
+
+| Mossa | Quando | Effetto |
+|---|---|---|
+| Mira con Calma | Primo turno, poi uno sì e uno no | Non attacca. Segna l'eroe in campo |
+| Dardo Mirato | Il turno dopo, se l'eroe segnato è ancora in campo e in vista | 1d6, +5 a colpire, danno doppio |
+| Dardo | Il turno dopo, se l'eroe è cambiato o è Nascosto | 1d6 |
+
+Dal livello 7 il dado diventa 1d10. Se viene bloccato non perde la mira.
+
+### Avvelenatrice
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 2 | 10 | +4 | 3 | 11 | 7 |
+| 5 | 18 | +4 | 4 | 11 | 7 |
+| 7 | 24 | +5 | 5 | 12 | 7 |
+
+| Mossa | Quando | Effetto |
+|---|---|---|
+| Fiala Torbida | I primi due turni | 1d4 e avvelena. Se manca è sprecata |
+| Doppia dose | La fiala colpisce chi è già avvelenato | Il veleno agisce subito, oltre che a fine turno |
+| Coltellino | Finite le fiale | 1d6, 1d10 dal livello 7 |
+
+Il riquadro conta le fiale rimaste.
+
+### Zelota
+
+| Livello | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|
+| 3 | 20 | +4 | 1 | 12 | 2 |
+| 4 | 24 | +4 | 1 | 12 | 2 |
+| 6 | 33 | +5 | 2 | 13 | 2 |
+
+Ripete sempre lo stesso ciclo di 4 turni:
+
+| Turno | Cosa fa | Danni che subisce |
+|---|---|---|
+| 1 | Fervore: urla e non attacca | Interi finché non ha urlato, poi dimezzati |
+| 2 e 3 | Mazza Chiodata, 1d6 | Dimezzati |
+| 4 | Mazza Chiodata, senza voce | Interi |
+
+Si dimezzano solo i colpi: veleno e fiamme fanno danno pieno. Se viene bloccato, la voce si consuma lo stesso. Il riquadro avvisa: "Urla: danni dimezzati", poi "Senza voce". Dal livello 7 il dado diventa 1d10.
+
+### Predicatore
+
+Livello 3: PF 27, Mira +4, Potere 1, Difesa 11, Velocità 4. Non si fugge.
+
+Apre con il Sermone, poi lo alterna con la **Bastonata**, 1d6. Il Sermone spaventa sempre e, se colpisce, passa alla pagina dopo:
+
+| Pagina | Danno | Riquadro |
+|---|---|---|
+| 1 | 1d4 | "Sermone: pagina 1" |
+| 2 | 1d8 | "Sermone: pagina 2" |
+| 3, l'ultima | 2d10 | "Sermone: la parte bella" |
+
+- **Se manca** perde il filo: salta il turno dopo e torna a pagina uno.
+- **Se entra un altro eroe**, per Cambio o dopo un KO, torna a pagina uno.
 
 ### Guardie del villaggio
 
@@ -138,7 +223,7 @@ Dorso peloso, una zampa alzata, zanne lunghe che gocciolano veleno.
 | 10 | 46 | +6 | 6 | 13 | 8 |
 
 - **Morso:** 1d6, 1d10 dal livello 7. Contro chi è avvinghiato 1d6 in più.
-- **Tela Vischiosa:** 1d4 e avvinghia. A volte, contro chi non ha altri stati.
+- **Tela Vischiosa:** 1d4 e avvinghia. A volte, contro chi non ha altri stati. Addosso all'eroe resta una ragnatela, non i rovi degli altri.
 
 ## Base di riferimento al livello 3
 
@@ -149,29 +234,29 @@ Ogni nemico si discosta dalla base secondo il suo profilo.
 
 ## Capi
 
-Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,8 a 5,3 volte la base, fissati col simulatore contro il gruppo intero.
+Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7 a 5,2 volte la base, fissati col simulatore contro il gruppo intero.
 
 | Capo | Arma | Essenza | Meccanica |
 |---|---|---|---|
-| Mastro Indaco | Pertica da tintore | Miasma, poi cambia | Ogni 3 turni si tinge di nuovo e cambia essenza |
-| Il Contabile | Registro di ferro | Ossa | Mette in conto: ogni colpo subito aumenta il suo prossimo danno |
-| Suor Gramigna | Falce e rovi | Rovo | Si cura a fine turno finché non viene incendiata o colpita da un critico |
+| Madama Cocciniglia | Forbici da sarta | Miasma, poi cambia | Ogni 3 turni cambia abito, e con l'abito l'essenza |
+| Broumotto | Bastone di comando e sedia da carica | Ossa | Tre ordini gridati in anticipo: Scudo, Carica, Riposo |
+| Suor Gramigna | Falce e rovi | Rovo | Si cura a fine turno finché il fuoco o un critico non spezzano i rovi. Sotto metà PF rifioriscono una volta |
 
 | Capo | Livello | PF | Mira | Potere | Difesa | Velocità | Dado |
 |---|---|---|---|---|---|---|---|
-| Mastro Indaco | 6 | 150 | +5 | 3 | 12 | 5 | 2d6 |
+| Madama Cocciniglia | 6 | 150 | +5 | 3 | 12 | 5 | 2d6 |
 | | 8 | 190 | +5 | 4 | 12 | 5 | 2d8 |
 | | 10 | 230 | +6 | 5 | 13 | 5 | 3d6 |
-| Il Contabile | 6 | 144 | +5 | 3 | 12 | 3 | 2d6 |
-| | 8 | 182 | +5 | 4 | 12 | 3 | 2d8 |
-| | 10 | 221 | +6 | 5 | 13 | 3 | 3d6 |
-| Suor Gramigna | 6 | 159 | +5 | 3 | 12 | 4 | 2d8 |
-| | 8 | 201 | +5 | 4 | 12 | 4 | 3d6 |
-| | 10 | 244 | +6 | 5 | 13 | 4 | 3d8 |
+| Broumotto | 6 | 156 | +5 | 3 | 12 | 3 | 2d6 |
+| | 8 | 198 | +5 | 4 | 12 | 3 | 2d8 |
+| | 10 | 239 | +6 | 5 | 13 | 3 | 3d6 |
+| Suor Gramigna | 6 | 141 | +5 | 3 | 12 | 4 | 2d8 |
+| | 8 | 179 | +5 | 4 | 12 | 4 | 3d6 |
+| | 10 | 216 | +6 | 5 | 13 | 4 | 3d8 |
 
-- **Mastro Indaco** segue sempre lo stesso ciclo: Miasma, Rovo, Ossa, poi da capo. Cambiano sia la difesa sia i suoi attacchi. Il riquadro conta i turni che mancano.
-- **Il Contabile** aggiunge al conto metà del suo livello per ogni colpo subito: +3, +4 o +5. Il primo colpo che mette a segno riscuote tutto e azzera il conto. Se manca, il conto resta.
-- **Suor Gramigna** recupera 4, 5 o 7 PF a turno. Il fuoco di Axel o un critico spezzano i rovi per tutta la battaglia. A volte usa Abbraccio di Rovi, 1d6, che avvinghia.
+- **Madama Cocciniglia** segue sempre lo stesso ciclo: tunica della Congrega (Miasma), abito di rose (Rovo), corsetto d'osso (Ossa), poi da capo. Cambiano sia la difesa sia i suoi attacchi. Il riquadro dice quale essenza arriva e tra quanti turni.
+- **Broumotto** ripete sempre tre ordini, uno per turno, e grida il prossimo a fine turno. **Scudo:** due novizi gli portano la porta del mulino ed escono, Difesa +4, attacca con il Bastone di Comando. **Carica:** danni doppi. **Riposo:** non attacca e ha Difesa -2. Se è bloccato durante la Carica, la perde.
+- **Suor Gramigna** recupera 4, 5 o 6 PF a turno. Il fuoco di Axel o un critico spezzano i rovi. **Rifiorisce:** una volta per battaglia, sotto metà PF e con i rovi spezzati, canta invece di attaccare e i rovi ricrescono. La seconda volta che si spezzano è definitiva. A volte usa Abbraccio di Rovi, 1d6, che avvinghia.
 
 ## Bandecus
 

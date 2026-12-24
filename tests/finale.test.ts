@@ -42,7 +42,7 @@ describe('finali', () => {
 });
 
 describe('testi di capi e finali', () => {
-  const speakers = new Set(['', 'Cartello', 'Bandecus', 'Mastro Indaco', 'Il Contabile', 'Suor Gramigna', ...HEROES.map(({ name }) => name)]);
+  const speakers = new Set(['', 'Cartello', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', ...HEROES.map(({ name }) => name)]);
   const check = (name: string, lines: readonly Line[]) => {
     expect(lines.length, name).toBeGreaterThan(0);
     for (const [who, text] of lines) {

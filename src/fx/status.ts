@@ -1,4 +1,4 @@
-import { Pix } from '../art/pixels';
+import { Pix, type Point } from '../art/pixels';
 import type { FxPack } from './stage';
 
 const [RED, ORANGE, YELLOW] = ['#c8402f', '#f2a541', '#fbe9a0'];
@@ -37,6 +37,23 @@ function vines(): Pix[] {
     return p.outline();
   });
 }
+/** Ragnatela stesa sulle gambe e fissata a terra: raggi e giri di filo che cedono verso il centro, con l'ombra sotto perché si legga. */
+function cobweb(): Pix[] {
+  const ends: Point[] = [[1, 43], [3, 25], [11, 10], [24, 3], [40, 2], [53, 9], [62, 23], [64, 43], [46, 44], [32, 45], [18, 44]];
+  return [0, 1].map((n) => {
+    const p = new Pix(66, 47); const [cx, cy] = [32, 25 + n];
+    const at = (i: number, k: number): Point => { const [x, y] = ends[i % ends.length]!; return [cx + (x - cx) * k, cy + (y - cy) * k]; };
+    for (const [c, off] of [['#5d5872', 1], ['#f4f1ff', 0]] as const) ends.forEach((_, i) => {
+      const down = ([x, y]: Point): Point => [x, y + off];
+      p.line(c, [down([cx, cy]), down(at(i, 1))]);
+      for (const k of [0.28, 0.55, 0.82]) {
+        const [a, b] = [at(i, k), at(i + 1, k)]; const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        p.line(c, [down(a), down([mx + (cx - mx) * 0.16, my + (cy - my) * 0.16]), down(b)]);
+      }
+    });
+    return p;
+  });
+}
 function sweat(): Pix[] {
   return [0, 1, 2].map((n) => {
     const p = new Pix(30, 16);
@@ -59,7 +76,29 @@ function stars(): Pix[] {
   });
 }
 
+/** Mirino: cerchio, quattro tacche e un punto; nel secondo fotogramma si stringe. */
+function reticle(): Pix[] {
+  return [13, 11].map((r) => {
+    const p = new Pix(38, 38);
+    for (let i = 0; i < 120; i += 1) { const a = (i / 120) * Math.PI * 2; p.rect(RED!, 18 + Math.cos(a) * r, 18 + Math.sin(a) * r, 2, 2); }
+    for (const [x, y] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) p.rect(RED!, 18 + x * r - Math.abs(x) * 3, 18 + y * r - Math.abs(y) * 3, 2 + Math.abs(x) * 6, 2 + Math.abs(y) * 6);
+    return p.rect(ORANGE!, 18, 18, 2, 2).outline();
+  });
+}
+
+/** Onde sonore ai due lati della testa, che si allontanano. */
+function waves(): Pix[] {
+  return [[18], [18, 23], [23, 28]].map((radii) => {
+    const p = new Pix(66, 40);
+    for (const r of radii) for (let i = -10; i <= 10; i += 1) {
+      const a = (i / 10) * 0.6; const [dx, dy] = [Math.cos(a) * r, Math.sin(a) * r];
+      p.rect('#efe6cf', 32 + dx, 19 + dy, 2, 2).rect('#efe6cf', 32 - dx, 19 + dy, 2, 2);
+    }
+    return p.outline();
+  });
+}
+
 export const status: FxPack = {
-  sheets: { 'aura-fire': flames, 'aura-poison': bubbles, 'aura-vines': vines, 'aura-fear': sweat, 'aura-fury': stars },
+  sheets: { 'aura-fire': flames, 'aura-poison': bubbles, 'aura-vines': vines, 'aura-web': cobweb, 'aura-fear': sweat, 'aura-fury': stars, 'aura-aim': reticle, 'aura-shout': waves },
   moves: {},
 };

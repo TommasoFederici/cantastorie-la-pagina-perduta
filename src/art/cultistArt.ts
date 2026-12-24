@@ -65,7 +65,7 @@ export const CULTIST_ART: Record<CultistId, () => Pix> = {
         .poly(ROBE[0], [[42, 8], [46, 17], [45, 33], [30, 33], [40, 29]]).line(ROBE[0], [[14, 17], [20, 13]]).line(ROBE[0], [[21, 31], [25, 27]]));
       t.ellipse(SAP[0], 34, 19, 8.6, 9.6).ellipse(INK, 35, 19, 7.6, 8.6);
       stamp(t, 29, 16, FACE, [
-        '.dddddddddddd', 'dddddddddddd.', 'mmddddmmddddd', 'mmkkkkmmkkkkd', 'mmmwkmmmmwkmd', 'mlldddllmdddd', 'mllllllllmmdd', 'mmlmmkkkmmmd.', '.mmmmkkkmmd..', '..dmmdddmd...', '...ddddd.....']);
+        '.dddddddddddd', 'dddddddddddd.', 'mmddddmmddddd', 'mmddddmmddddd', 'mmkkkkmmkkwkd', 'mlldddllmdddd', 'mllllllllmmdd', 'mmlmmkkkmmmd.', '.mmmmkkkmmd..', '..dmmdddmd...', '...ddddd.....']);
     });
     return p;
   },
@@ -119,6 +119,8 @@ export const CULTIST_ART: Record<CultistId, () => Pix> = {
       t.poly(hair[1], [[20, 24], [18, 14], [21, 6], [29, 2], [37, 5], [40, 12], [39, 15], [34, 10], [27, 15], [25, 24], [22, 30]]);
       on(t, hair, (s) => s.line(hair[2], [[22, 12], [25, 7], [30, 5]], 3).line(hair[0], [[23, 26], [24, 15], [31, 9]]).poly(hair[0], [[37, 5], [42, 16], [36, 11], [33, 8]]));
     });
+    // Coltellino nella mano sul fianco, punta in giù.
+    layer(p, (t) => t.poly(STEEL[1], [[20, 44], [24, 46], [15, 56], [13, 57]]).line(WHITE, [[20, 45], [14, 55]]).rect(WOOD[1], 25, 39, 3, 3));
     sleeve(p, v, [[26, 31], [19, 38], [23, 43]], 7); layer(p, (t) => stamp(t, 22, 41, FACE, ['.lmm.', 'lmmmd', 'mdmdd', '.ddd.']));
     // Fiala tonda con tappo, tenuta per la pancia: una goccia cola.
     sleeve(p, v, [[38, 31], [46, 37], [51, 30]], 7);
@@ -142,7 +144,7 @@ export const CULTIST_ART: Record<CultistId, () => Pix> = {
     // Mazza chiodata.
     layer(p, (t) => {
       t.line(WOOD[0], [[50, 45], [53, 18]], 3).line(WOOD[1], [[49.4, 45], [52.4, 18]], 2);
-      for (const [x, y, a, b] of [[0, -1, 1, 0], [0.8, -0.65, 0.65, 0.8], [1, 0, 0, 1], [0.7, 0.75, -0.75, 0.7], [-0.7, 0.75, 0.75, 0.7], [-1, 0, 0, 1], [-0.8, -0.65, 0.65, -0.8]] as const) {
+      for (const [x, y, a, b] of [[0, -1, 1, 0], [0.8, -0.65, 0.65, 0.8], [0.8, 0, 0, 1], [0.7, 0.75, -0.75, 0.7], [-0.7, 0.75, 0.75, 0.7], [-1, 0, 0, 1], [-0.8, -0.65, 0.65, -0.8]] as const) {
         t.poly(WHITE, [[53.5 + x * 10, 12.5 + y * 10], [53.5 + x * 5 + a * 2.2, 12.5 + y * 5 + b * 2.2], [53.5 + x * 5 - a * 2.2, 12.5 + y * 5 - b * 2.2]]);
       }
       t.ball(STEEL, 53, 12, 5.7, 5.7);

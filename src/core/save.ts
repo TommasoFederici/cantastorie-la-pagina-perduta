@@ -1,4 +1,4 @@
-import { BOSS_IDS, type BossFates } from '../data/bosses';
+import { BOSS_IDS, type BossFates, type BossId } from '../data/bosses';
 import { HEROES, type HeroId } from '../data/heroes';
 import { ITEMS, type ItemId } from './battle';
 import type { Cell, Direction } from './grid';
@@ -55,11 +55,16 @@ function hero(value: unknown): HeroState {
   return state;
 }
 
+/** Capi sostituiti: la loro sorte e la loro porta passano a chi ne ha preso il posto. */
+const FORMER: Partial<Record<BossId, string>> = { cocciniglia: 'indaco', broumotto: 'contabile' };
+const doorNow = (id: string): string => { const heir = BOSS_IDS.find((boss) => id === `porta-${FORMER[boss]}`); return heir ? `porta-${heir}` : id; };
+
 function bosses(value: unknown): BossFates {
   const saved = object(value);
   const fates: BossFates = {};
   for (const id of BOSS_IDS) {
-    const fate = saved[id];
+    const former = FORMER[id];
+    const fate = former && !(id in saved) ? saved[former] : saved[id];
     if (fate === undefined) continue;
     if (fate !== 'spared' && fate !== 'banished') throw new BadSave();
     fates[id] = fate;
@@ -83,7 +88,7 @@ export function decodeSave(text: string): SavedGame | undefined {
         party, captives, metOrtica: data.metOrtica === true,
         bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true,
         bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number> },
-        defeated: strings(data.defeated), opened: strings(data.opened), looted: strings(data.looted),
+        defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),
       },
       at: cell(data.at), facing: direction(data.facing), respawn: cell(data.respawn), savedAt: whole(data.savedAt, 0),
     };
