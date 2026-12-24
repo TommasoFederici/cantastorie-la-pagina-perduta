@@ -4,3 +4,6 @@ dist/
 
 # Materiale di altri autori: solo riferimento locale
 img/img_ref/mappa_ref.jpg
+
+# Immagini sorgente dei nemici: servono solo a tools/import-sprites.py
+img/nemici_nuovi/
