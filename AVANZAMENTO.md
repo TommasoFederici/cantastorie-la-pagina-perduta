@@ -29,11 +29,11 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Niente.
+Ondata 1: T01 e T02 li fa il master sul ramo principale della roadmap; T05 è di un sotto-agente Sonnet in un worktree.
 
 ## Decisioni prese in autonomia
 
-Nessuna.
+- La scrittura di `.git/info/exclude` è stata negata dai permessi: `.claude/worktrees/` compare quindi tra i file non tracciati finché esiste un worktree. Si fa commit solo su percorsi espliciti (mai `git add -A`) e i test si lanciano con `npx vitest run --dir tests`, altrimenti Vitest legge anche quelli dei worktree.
 
 ## Da rivedere con l'utente
 
