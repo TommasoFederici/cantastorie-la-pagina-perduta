@@ -4,6 +4,7 @@ import { HEROES, type HeroId } from '../data/heroes';
 import { BOSS_ART, drawMapDragon } from './bossArt';
 import { CREATURE_ART } from './creatureArt';
 import { CULTIST_ART } from './cultistArt';
+import { GOBLIN_ART } from './goblinArt';
 import { HERO_ART, OUTFIT_ART } from './heroArt';
 import { addTexture } from './pixels';
 
@@ -12,7 +13,7 @@ export const heroTexture = (kind: 'walk' | 'fight', { id, armed, outfit }: { id:
   `${kind}-${id}${outfit ? `-${outfit}` : ''}${armed ? '-armed' : ''}`;
 
 export function createFighters(scene: Phaser.Scene): void {
-  for (const [id, draw] of Object.entries({ ...HERO_ART, ...CULTIST_ART, ...CREATURE_ART })) addTexture(scene, `fight-${id}`, [draw()]);
+  for (const [id, draw] of Object.entries({ ...HERO_ART, ...CULTIST_ART, ...CREATURE_ART, ...GOBLIN_ART })) addTexture(scene, `fight-${id}`, [draw()]);
   for (const id of ['cocciniglia', 'broumotto', 'gramigna', 'bandecus'] as const) addTexture(scene, `fight-${id}`, [BOSS_ART[id]()]);
   for (const look of ['rovo', 'ossa'] as const) addTexture(scene, `fight-cocciniglia-${look}`, [BOSS_ART.cocciniglia(look)]);
   addTexture(scene, 'fight-broumotto-riposo', [BOSS_ART.broumotto('riposo')]);

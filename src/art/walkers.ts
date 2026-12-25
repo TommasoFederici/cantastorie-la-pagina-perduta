@@ -6,12 +6,12 @@ import type { CultistId } from '../data/cultists';
 import type { HeroId } from '../data/heroes';
 import { addTexture, INK, Pix, type Ramp } from './pixels';
 
-export type WalkerId = HeroId | CultistId | BossId | 'ortica' | 'graele';
+export type WalkerId = HeroId | CultistId | BossId | 'ortica' | 'graele' | 'sgherro' | 'corazzato' | 'gozzo' | 'pastoperlupi';
 type View = 'front' | 'side' | 'back';
 /**
  * Testa disegnata a caratteri, 14 colonne per riga (la tela ne ha 16, col contorno).
  * s/S pelle, e occhi, i/h/H capelli o cappuccio chiaro, medio, scuro, p/o/O veste,
- * t bordo, X/g corna e anello, x dettaglio, b sopracciglia, m bocca, w bianco (bende, lenti, piuma).
+ * t bordo, X/g corna e anello, l luce della pelle, x dettaglio, b sopracciglia, m bocca, w bianco (bende, lenti, piuma).
  */
 type Head = readonly string[];
 interface Look {
@@ -22,6 +22,10 @@ interface Look {
   eye?: string; detail?: string; pants?: Ramp; small?: boolean; robe?: boolean; /** Seduto: niente gambe, le ruote le disegna `gear`. */ chair?: boolean; belt?: string; fur?: Ramp; boots?: Ramp; cuffs?: string;
   /** Più stretto di un pixel per lato, e con le braccia ferme quando cammina. */
   slim?: boolean;
+  /** Riga da cui parte la testa, per chi è più basso degli eroi (i goblin). */
+  top?: number;
+  /** Più largo di un pixel per lato, con le braccia ferme: il corazzato. */
+  wide?: boolean;
   /** Righe della testa che stanno davanti al corpo (barba, ciocche). */
   gear: (p: Pix, view: View, y: number, step: number) => void;
 }
@@ -48,6 +52,13 @@ function graeleHead(band: 't' | 'h'): Pick<Look, 'front' | 'side' | 'back'> {
 
 /** Asta impugnata: davanti a destra, di spalle a sinistra, di profilo davanti al corpo. */
 const poleX = (view: View): number => (view === 'front' ? 14 : view === 'back' ? 1 : 2);
+
+// Goblin: gli stessi colori dello sprite di battaglia. Bassi, a piedi nudi e con le orecchie larghe.
+const GOBLIN: Ramp = ['#45422a', '#6b6636', '#948c50'];
+const SACK: Ramp = ['#7c6a48', '#b8a070', '#d8c494'];
+const IRON: Ramp = ['#262331', '#4a4350', '#857a80'];
+const AMBER = '#f2a541';
+const BRASS = '#e0ae48';
 
 const LOOKS: Record<WalkerId, Look> = {
   esau: {
@@ -207,6 +218,48 @@ const LOOKS: Record<WalkerId, Look> = {
     skin: ASHEN, hair: PLUM, outfit: ['#4b4752', '#77737c', '#9d999f'], trim: '#c0b7a4', detail: '#d8343e', eye: '#3f8fdc', robe: true, ...graeleHead('h'),
     gear: () => {},
   },
+  sgherro: {
+    skin: GOBLIN, hair: ['#151022', '#2a2340', '#483c66'], outfit: SACK, pants: GOBLIN, boots: GOBLIN, trim: '#523629', belt: '#523629', eye: AMBER, top: 6,
+    front: ['.....h..h.....', '.....llss.....', 'l...llssss...s', 'lS.llsssssss.S', '.lSsbbssbbsSs.', '..SsseSSesSS..', '...slsSSsss...', '...smwmmwms...', '....sSSSSs....'],
+    side: ['......h.h.....', '.....llsss....', '....llsssss..s', '...lssssssssSs', '...bbsssssSSs.', '...sesssssSs..', 'llsssssSs.....', '.SSmwmsssS....', '....ssSSS.....'],
+    back: ['.....h..h.....', '.....llss.....', 'l...llssss...s', 'lS.llsssssss.S', '.lSsssssssssSs', '..SssssssssS..', '...sssssssS...', '...sssssSSS...', '....SSSSSS....'],
+    gear: (p, view, y) => { // la gamba di tavolo coi chiodi
+      const x = poleX(view); const hand = view === 'side' ? y + 2 : y; // di profilo più in basso, per non coprire il muso
+      p.rect(STICK, x, hand, 1, view === 'side' ? 5 : 7).rect(STICK, x - (view === 'front' ? 0 : 1), hand - 3, 2, 4).dot(STEEL[1], x + (view === 'front' ? 1 : -2), hand - 2).dot(STEEL[1], x + (view === 'front' ? -1 : 1), hand - 1);
+    },
+  },
+  corazzato: {
+    skin: GOBLIN, hair: IRON, outfit: IRON, pants: GOBLIN, boots: ['#2e1d18', '#523629', '#7c5742'], trim: '#a8743a', belt: '#523629', eye: AMBER, top: 5, wide: true,
+    front: ['....ihhhhH....', '...ihhhhhhH...', '.HhihhhhhhHHH.', '.H.ihhhhhhH.H.', '.iiiiiiiiiiih.', 'l.lssesssseS.s', 'lsllsssSSsssSs', '.sSswmmmmwsSs.', '...sssssssS...', '....SSSSSS....'],
+    side: ['....ihhhhH....', '...ihhhhhhH...', '...hihhhhhHHH.', '...hihhhhhH.H.', '.iiiiiiiiiih..', '..sessssssS..s', '.ssssssssSsSs.', '..swmmsssSSs..', '...ssssSSS....', '....SSSSS.....'],
+    back: ['....ihhhhH....', '...ihhhhhhH...', '.HhihhhhhhHHH.', '.H.ihhhhhhH.H.', '.iiiiiiiiiiih.', 's.sssssssssS.s', 'sssssssssssSss', '.sSsssssssSSs.', '...sssssSSS...', '....SSSSSS....'],
+    gear: (p, view, y) => { // il fondo di botte che fa da scudo
+      const x = view === 'front' ? 11 : view === 'back' ? 0 : 2;
+      p.rect(IRON[2], x + 1, y - 1, 3, 1).rect(IRON[2], x, y, 5, 4).rect(IRON[1], x + 1, y + 4, 3, 1).rect('#80594a', x + 1, y, 3, 4).rect('#4b3340', x + 3, y, 1, 4).dot(STEEL[1], x + 2, y + 1);
+    },
+  },
+  // Gozzo: la testa porta con sé corona e gozzo, che pende sul mantello. `hair` è la pelle tesa.
+  gozzo: {
+    skin: GOBLIN, hair: GOBLIN, outfit: PLUM, pants: PLUM, boots: GOBLIN, trim: BRASS, belt: BRASS, eye: AMBER, robe: true, top: 4,
+    front: ['....g.gg.g....', '....gggggg....', '...llssssss...', '..wwwsssswww..', '.lssesssseSss.', 'lSsssssSSssSSs', 'lS.sSmmmmSs.Ss', 'S..smssssmS..S', '...hillliiH...', '..hilliiihhH..', '..hiiiihhhHH..', '...HHhhhHHH...'],
+    side: ['....g.g.g.....', '....ggggg.....', '....llsssss...', '...wwwssssss..', '...seSsssssss.', '.lsssssssssSss', '..sSsssSSs.sSs', '...mmmsssS..S.', '..hillihH.....', '.hilliihhH....', '.hiiiihhHH....', '..HHhhHHH.....'],
+    back: ['....g.gg.g....', '....gggggg....', '...ssssssss...', '..ssssssssss..', '.sssssssssSss.', 'sSsssssssSsSSs', 'sS.sssssSSs.Ss', 'S..ssssSSSs..S', '....SSSSSS....'],
+    gear: (p, view, y) => { // bastone col pomello, e la pagina infilata alla cintura
+      const x = poleX(view);
+      p.rect(STICK, x, y, 1, 9).rect(BRASS, x - (view === 'front' ? 1 : 0), y - 2, 2, 2).dot('#fbe9a0', x - (view === 'front' ? 1 : 0), y - 2);
+      if (view !== 'back') p.line(LINEN, [[view === 'side' ? 5 : 4, y + 7], [view === 'side' ? 7 : 6, y + 4]]);
+    },
+  },
+  pastoperlupi: {
+    skin: GOBLIN, hair: ['#151022', '#2a2340', '#483c66'], outfit: ['#2e1d18', '#523629', '#7c5742'], pants: GOBLIN, boots: GOBLIN, trim: SACK[1], belt: SACK[1], eye: AMBER, slim: true, top: 6,
+    front: ['......h.......', '.....llss.....', '....llssss....', '...lssbbsss...', '.sssbbssbbsss.', 'lSSsseSSesSSSs', 'lS.slsSSss..Ss', 'S...smmmms...S', '....mSSSSm....'],
+    side: ['.......h......', '.....llsss....', '....llsssss...', '...lsbssssss..', '...bbsssssssss', '.SseSsssSsSSSs', 'llsssssSS..Ss.', '.SSmmssSS....S', '..mssSSS......'],
+    back: ['......h.......', '.....llss.....', '....llssss....', '...lssssssss..', '.llsssssssSss.', 'lSSsssssssSSSs', 'lS.sssssSS..Ss', 'S...sssSSS...S', '....SSSSSS....'],
+    gear: (p, view, y) => { // il mazzo di chiavi alla cintura
+      const x = view === 'front' ? 9 : view === 'back' ? 4 : 6;
+      p.rect(STEEL[0], x, y + 3, 3, 1).dot(STEEL[1], x + 1, y + 2).rect(BRASS, x, y + 4, 1, 3).rect(STEEL[1], x + 2, y + 4, 1, 2).dot(BRASS, x + 1, y + 6).dot(STEEL[1], x + 3, y + 5);
+    },
+  },
 };
 
 /** La tutina da fantino di Esau: testa e teschio restano suoi, il resto è rosso in tinta unita. */
@@ -239,14 +292,14 @@ const HEAD = 9; // righe tra la cima della testa e le spalle
 function head(p: Pix, look: Look, rows: Head, x0: number, y0: number, from = 0, to = rows.length): void {
   const inks: Record<string, string> = {
     s: look.skin[1], S: look.skin[0], e: look.eye ?? '#1b1430', i: look.hair[2], h: look.hair[1], H: look.hair[0],
-    p: look.outfit[2], o: look.outfit[1], O: look.outfit[0], t: look.trim, X: HORN, g: '#e0ae48', x: look.detail ?? look.trim, b: look.hair[0], m: MOUTH, w: LINEN,
+    p: look.outfit[2], o: look.outfit[1], O: look.outfit[0], t: look.trim, X: HORN, g: '#e0ae48', x: look.detail ?? look.trim, b: look.hair[0], m: MOUTH, w: LINEN, l: look.skin[2],
   };
   for (let y = from; y < Math.min(to, rows.length); y += 1) [...rows[y]!].forEach((c, x) => { if (inks[c]) p.dot(inks[c]!, x0 + x, y0 + y); });
 }
 
 function legs(p: Pix, look: Look, side: boolean, top: number, step: number): void {
   const [pd, pm] = look.pants ?? look.outfit;
-  const [bd, bm, bl] = look.boots ?? BOOTS; const slim = look.slim ? 1 : 0;
+  const [bd, bm, bl] = look.boots ?? BOOTS; const slim = look.wide ? -1 : look.slim ? 1 : 0;
   const leg = (near: boolean, x: number, bottom: number, toe: number) => {
     if (!look.robe) p.rect(near ? pm : pd, x, top, 3, Math.max(0, bottom - 2 - top));
     p.rect(near ? bm : bd, x, bottom - 2, 3, 3);
@@ -264,13 +317,13 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
   const p = new Pix(16, 24);
   const view: View = dir === 'left' ? 'side' : dir === 'up' ? 'back' : 'front';
   const side = view === 'side';
-  const top = (look.small ? 4 : 1) + (step ? 1 : 0);
+  const top = (look.top ?? (look.small ? 4 : 1)) + (step ? 1 : 0);
   const y = top + HEAD;
   const [od, om, ol] = look.outfit;
   const [sd, sm] = look.skin;
-  const slim = look.slim ? 1 : 0;
+  const slim = look.wide ? -1 : look.slim ? 1 : 0;
   const swing = slim ? 0 : step === 1 ? 1 : step === 2 ? -1 : 0;
-  const waist = look.small ? 18 : 17;
+  const waist = look.small || look.top ? 18 : 17;
   if (!look.chair) legs(p, look, side, waist, step);
   // busto
   const bx = side ? 5 : 4 + slim; const bw = side ? 6 - slim : 8 - slim * 2;
