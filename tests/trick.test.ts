@@ -49,6 +49,14 @@ describe('ingannare Bandecus', () => {
     expect(TRICKS.rivelazione.lost.at(-1)![1]).toContain('trattiene il fiato');
     expect(TRICKS.rivelazione.won.some(([, text]) => text.includes('Finisce con una pagina bianca'))).toBe(true);
   });
+  it('sa che la pagina ce l\'hanno, e se la scopre bianca la vuole scrivere', () => {
+    expect(TRICKS['finale-falso'].plea.at(-1)![1]).toContain('Volete leggermela voi');
+    expect(TRICKS['finale-falso'].lost[0]![1]).toBe('La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.');
+    expect(TRICKS.registro.lost.map(([, text]) => text)).toContain('Il registro lo leggerò dopo. Prima la pagina.');
+  });
+  it('chi riesce capisce che la pagina resta agli eroi', () => {
+    for (const { won } of tricks) expect(won.map(([, text]) => text).join(' ')).toMatch(/Resta a voi|Tenetevelo, il vostro libro/);
+  });
   it('testi corti, scrivibili, senza numeri e senza «Mh»', () => {
     for (const [, text] of blocks.flat()) expect(text.length, text).toBeLessThanOrEqual(110);
     for (const { text } of answers) expect(text.length, text).toBeLessThanOrEqual(40);

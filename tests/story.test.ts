@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookTalk, orticaWelcome, prologue, type Line } from '../src/data/dialogues';
-import { DRAGON_LINES } from '../src/data/finale';
+import { DRAGON_LINES, HAND_OVER } from '../src/data/finale';
 import { HEROES, type HeroId } from '../src/data/heroes';
 import { CANAL_FALLS, EPITAPHS, TOWER_NOTE } from '../src/data/village';
 import { TEXT_GLYPHS } from '../src/ui/glyphs';
@@ -11,9 +11,11 @@ const PARTIES: readonly (readonly HeroId[])[] = [ALL, [], ...ALL.map((id) => [id
 const lines: readonly Line[] = [
   ...prologue('Axel', ['Esau', 'Sigrid', 'Ludo']), ...orticaWelcome(ALL), ...orticaWelcome([]),
   ...PROGRESS.flatMap((opened) => bookTalk(opened, ALL)), ...CANAL_FALLS, ...TOWER_NOTE,
-  ...Object.values(DRAGON_LINES).flat(), ...EPITAPHS.map((text): Line => ['Lapide', text]),
+  ...Object.values(DRAGON_LINES).flat(), ...Object.values(HAND_OVER).flat(), ...EPITAPHS.map((text): Line => ['Lapide', text]),
 ];
 const texts = lines.map(([, text]) => text);
+/** Qui la pagina si apre davanti al drago: che sia bianca va detto. */
+const REVEAL = new Set([...DRAGON_LINES.fight, ...Object.values(HAND_OVER).flat()].map(([, text]) => text));
 /** I caratteri disegnati, più lo spazio e le accentate che `font.ts` compone. */
 const DRAWN = new Set([...TEXT_GLYPHS.trim().split('\n').map((line) => line.trim().split(' ')[0]!), ...' àèéìòùÀÈÉÌÒÙ']);
 
@@ -23,7 +25,7 @@ describe('I testi del libro', () => {
   });
   it('non svelano la sorpresa, e Ludo non dice «Mh»', () => {
     for (const text of texts) {
-      expect(text).not.toMatch(/bianc/i);
+      if (!REVEAL.has(text)) expect(text).not.toMatch(/bianc/i);
       expect(text).not.toMatch(/\bmh+\b/i);
     }
   });

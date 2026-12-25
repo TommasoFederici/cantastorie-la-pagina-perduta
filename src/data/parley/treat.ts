@@ -43,7 +43,11 @@ export const TREAT: Parley = {
       ],
     },
     {
-      ask: [['Bandecus', 'Che finale mi proponete?']],
+      ask: [
+        ['', 'La pagina si apre sul libro. È bianca.'],
+        ['Bandecus', 'Dunque il finale è da scrivere. Il mio è pronto: muoiono tutti. È un classico.'],
+        ['Bandecus', 'Voi che finale mi proponete?'],
+      ],
       answers: [
         answer(-2, 'Uno che non ha previsto',
           ['Bandecus', 'Li ho previsti tutti.'], ['', 'Poi tace. Conta qualcosa sulle unghie, e ricomincia da capo.']),
@@ -58,6 +62,18 @@ export const TREAT: Parley = {
   ],
 };
 
+/** La terza domanda quando sa già che la pagina è bianca: cambia solo ciò che si dice prima di rispondere. */
+const askAgain: readonly Speech[] = [
+  ['', 'La pagina torna davanti al drago. È sempre bianca.'],
+  ['Bandecus', 'Il finale è ancora da scrivere. Il mio è sempre quello: muoiono tutti.'],
+  ['Bandecus', 'Voi che finale mi proponete?'],
+];
+export const TREAT_KNOWN: Parley = { ...TREAT, questions: TREAT.questions.map((question, i) => (i === 2 ? { ...question, ask: askAgain } : question)) };
+
+/** Chi ha un lettore rimanda il suo finale; chi boccia il lettore se lo scrive. */
+const postponed: Speech = ['Bandecus', 'Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.'];
+const refused: Speech = ['Bandecus', 'Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.'];
+
 /** Il colpo di coda che toglie di mezzo il lettore bocciato. */
 const tail = (name: string): Speech => ['', `Un colpo di coda, senza alzarsi, ${name === 'Esau' ? 'ed' : 'e'} ${name} non si rialza. Si combatte in tre.`];
 
@@ -71,12 +87,13 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
       ['Bandecus', 'State cercando di comprarmi. Almeno è un genere che conosco.'],
     ],
     won: [
-      ['Bandecus', 'Con questo si paga un autore. Troverò F.K. Cola, e gli farò scrivere altre storie.'],
+      ['Bandecus', 'Con questo si paga un autore. Troverò F.K. Cola: il finale lo scriverà lui, e poi altre storie.'],
       ['', 'Il drago raccoglie le monete nel risvolto di un\'ala. Non ne dimentica una.'],
       ['Ludo', 'Nemmeno una.'],
     ],
     lost: [
       ['Bandecus', 'Ho già dell\'oro. Ci dormo sopra, ed è scomodo.'],
+      ['Bandecus', 'Il mio finale non è in vendita. Lo scrivo io: muoiono tutti.'],
       ['', 'Il drago spinge via le monete con la coda, chiude il libro e si alza. Si combatte.'],
     ],
   },
@@ -92,11 +109,13 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
         won: [
           ['Bandecus', 'Una stagione. In autunno ve lo restituisco, annotato.'],
           ['Esau', 'Preferisco tornare senza annotazioni.'],
+          postponed,
           ['', 'Esau si siede accanto al libro, alla distanza concordata, e comincia.'],
         ],
         lost: [
           ['', 'Esau apre il libro e legge con cura anche la dedica. Non era per il drago.'],
           ['Bandecus', 'Quella pagina si salta. Si è sempre saltata.'],
+          refused,
           tail('Esau'),
         ],
       },
@@ -109,10 +128,12 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
           ['', 'Sigrid apre il libro al contrario e attacca con una caccia al cinghiale.'],
           ['Bandecus', 'Non è quello che c\'è scritto. È meglio. Resta per una stagione.'],
           ['Sigrid', 'Io leggo sempre così.'],
+          postponed,
         ],
         lost: [
           ['', 'Sigrid apre il libro e legge con grande sicurezza: «SIGRID SIGRID SIGRID.»'],
           ['Bandecus', 'Il capitolo, così, perde qualcosa.'],
+          refused,
           tail('Sigrid'),
         ],
       },
@@ -123,12 +144,14 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
         ],
         won: [
           ['Bandecus', 'Salta le descrizioni e arriva ai fatti. Non ci avevo mai pensato. Rimane.'],
+          postponed,
           ['Ludo', 'Una stagione. Non un giorno di più.'],
           ['', 'Il drago annuisce e gli fa posto sul letto di offerte.'],
         ],
         lost: [
           ['', 'Il primo capitolo, letto da Ludo, dura una frase: «Succedono cose.»'],
           ['Bandecus', 'Avete tagliato ottanta pagine di paesaggio. Le mie preferite.'],
+          refused,
           tail('Ludo'),
         ],
       },
@@ -139,12 +162,14 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
         ],
         won: [
           ['Bandecus', 'Buona dizione, nessuna fretta, chiede scusa alle virgole. Una stagione.'],
+          postponed,
           ['Axel', 'Grazie. Qualcuno avvisi Graele che farò tardi. Anzi, no. Sì.'],
           ['', 'Axel si schiarisce la voce, con molto garbo, e comincia.'],
         ],
         lost: [
           ['', 'Axel legge con sentimento. Al terzo sospiro gli scappa una scintilla sul margine.'],
           ['Bandecus', 'Era una prima edizione.'],
+          refused,
           tail('Axel'),
         ],
       },
@@ -160,12 +185,14 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
     ],
     won: [
       ['Bandecus', 'Siete noiosi in un modo che non conoscevo. Mi piace. Me ne vado.'],
+      ['Bandecus', 'La pagina tenetela. Voglio sapere come la finite.'],
       ['Bandecus', 'Ogni primo giorno d\'autunno verrete a raccontarmi l\'anno. Con i dettagli. Tutti.'],
       ['Esau', 'Allora per me va bene. Ne ho molti.'],
     ],
     lost: [
       ['Bandecus', 'Un discorso commovente. Ho sbadigliato solo due volte.'],
       ['Bandecus', 'La risposta è no.'],
+      ['Bandecus', 'Un anno non lo aspetto. Il finale lo scrivo stasera: muoiono tutti.'],
       ['', 'Il drago mette un segnalibro e si alza. Si combatte.'],
     ],
   },
@@ -180,11 +207,12 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
     won: [
       ['Bandecus', 'Con un monologo. Senza interruzioni. E nessuna scaglia mancante.'],
       ['Sigrid', 'Una scaglia piccola.'],
-      ['Bandecus', 'Nessuna. Accetto, e me ne vado prima che scegliate gli aggettivi.'],
+      ['Bandecus', 'Nessuna. Accetto: scrivete voi. Me ne vado prima che scegliate gli aggettivi.'],
     ],
     lost: [
       ['Bandecus', 'La parte migliore ce l\'ho già: sto seduto e leggo.'],
-      ['', 'Il drago si alza lo stesso, per la prima volta controvoglia. Si combatte.'],
+      ['Bandecus', 'E ce n\'è una anche migliore: l\'autore. Il finale lo scrivo io: muoiono tutti.'],
+      ['', 'Il drago chiude il libro, cerca l\'inchiostro e si alza. Si combatte.'],
     ],
   },
 };
