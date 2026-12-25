@@ -17,7 +17,7 @@
 
     { "id": "T22", "title": "Torre sulla collina", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "fatto",
       "files": ["src/art/tiles/tower.ts", "tests/spire-art.test.ts"] },
-    { "id": "T23", "title": "Oggetti del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "in-corso",
+    { "id": "T23", "title": "Oggetti del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "fatto",
       "files": ["src/art/curios.ts", "tools/preview-art.mjs", "tests/curios-art.test.ts"] },
     { "id": "T25", "title": "Testi del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "fatto",
       "files": ["src/data/trailLines.ts", "tests/trail-lines.test.ts"] },
