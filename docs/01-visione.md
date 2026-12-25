@@ -5,7 +5,7 @@ Scegli uno di quattro eroi, liberi i compagni catturati da un culto ed esplori c
 ## Pilastri
 
 1. **Il d20 è protagonista.** Il dado si vede rotolare. Il 20 esalta, l'1 fa ridere.
-2. **Si va dove si vuole.** Una sola mappa, aperta da subito. Dopo il prologo, solo la tana del drago è chiusa.
+2. **Si va dove si vuole.** Il villaggio è una mappa sola, aperta da subito dopo il prologo. La strada per la tana del drago si apre con i tre sigilli.
 3. **Gli eroi siamo noi.** Quattro personaggi con carattere, che combattono in prima persona.
 4. **Cupo ma ironico.** Il luogo inquieta, i cultisti sono incompetenti.
 
@@ -27,7 +27,7 @@ Esplora una zona → affronta creature e cultisti → trova equipaggiamento e si
 
 - Cattura di creature
 - Multigiocatore, account, classifiche
-- Altre mappe oltre al villaggio
+- Altri luoghi oltre a Rovoscuro e dintorni
 - Creazione di personaggi con classi e razze
 
 ## Originalità

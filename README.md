@@ -3,12 +3,38 @@
 *(titolo provvisorio)*
 
 Mini gioco di ruolo 2D per browser, con vista dall'alto e battaglie a turni decise da un d20.
-Un villaggio in rovina, un culto che venera un drago, quattro eroi e tre sigilli da conquistare.
+Un villaggio in rovina, un culto che venera un drago, quattro eroi, tre sigilli da conquistare e l'ultima pagina di un libro da ritrovare.
 
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, torre di Bandecus, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
+**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
+
+## La storia
+
+Rovoscuro è marcito da quando il drago verde Bandecus si è insediato nella torre sulla collina e si è preso il Libro di Rovoscuro. Ciò che vi è scritto accade, e finché il racconto non finisce non finisce nulla. Manca l'ultima pagina. I quattro eroi ci sono finiti dentro, e per tornare a casa devono chiudere la storia.
+
+## La strada fino alla torre
+
+1. **Prologo:** si sceglie un eroe e si liberano gli altri tre.
+2. **Villaggio:** tre capi e tre sigilli, in qualsiasi ordine.
+3. **Porta di Pietra:** con i tre sigilli si apre. Nello stesso momento cede il muro del canale.
+4. **Caverna:** l'ultima pagina è là sotto, con i goblin. Si esce dal canale.
+5. **Sentiero della Torre:** si sale a tornanti sulla collina. Senza la pagina si torna indietro.
+6. **Torre:** Bandecus. Si combatte, si tratta o si inganna.
+
+## Struttura del codice
+
+| Cartella | Contenuto |
+|---|---|
+| `src/core/`, `src/engine/` | Regole pure, senza Phaser |
+| `src/data/` | Mappe, personaggi, creature, dialoghi |
+| `src/scenes/` | Schermate e scene sulla mappa |
+| `src/art/`, `src/fx/` | Disegni e animazioni da codice |
+| `src/ui/`, `src/input/` | Interfaccia, tastiera e tocco |
+| `tests/`, `tools/` | Test e anteprime |
+
+I dettagli sono in [09-tecnica](docs/09-tecnica.md).
 
 ## Avvio
 
@@ -17,7 +43,7 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test, `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 811), `npm run build` crea il sito statico in `dist/`.
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu. Su telefono compaiono i controlli a schermo.
 
@@ -38,4 +64,8 @@ Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da No
 | [09-tecnica](docs/09-tecnica.md) | Stack, struttura del codice, salvataggi, test |
 | [10-roadmap](docs/10-roadmap.md) | Tappe e criteri di completamento |
 | [11-domande-aperte](docs/11-domande-aperte.md) | Cosa manca da decidere |
-| [12-dialoghi](docs/12-dialoghi.md) | Voci degli eroi e dialoghi di liberazione |
+| [12-dialoghi](docs/12-dialoghi.md) | Voci degli eroi e tutti i dialoghi |
+| [13-stile](docs/13-stile.md) | Guida per chi disegna da codice |
+| [archivio/ultima-pagina](docs/archivio/ultima-pagina/ROADMAP.md) | La roadmap precedente, chiusa fino alla M5, con il suo [avanzamento](docs/archivio/ultima-pagina/AVANZAMENTO.md) |
+
+La roadmap in corso è [ROADMAP.md](ROADMAP.md), con lo stato in [AVANZAMENTO.md](AVANZAMENTO.md) e le cose aperte in [TODO.md](TODO.md).

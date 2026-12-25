@@ -2,6 +2,8 @@
 
 Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5), e i messaggi nuovi di "Battaglia". Cartelli, lapidi e casse sono in `src/data/village.ts`.
 
+I testi nuovi o cambiati di «Due autori, una pagina» sono **da rivedere con l'utente**, salvo quelli indicati come decisi da lui.
+
 ## Voci
 
 | Eroe | Come parla |
@@ -204,14 +206,13 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 
 ## Il libro nel villaggio
 
-**Da approvare.** I primi due testi sono pronti in `village.ts` e non ancora mostrati in gioco.
+**Da approvare.**
 
 **Quando si apre la Porta di Pietra** (con la caverna)
 > *La terra trema. A sud della Piazza, sull'altra sponda del canale, gli alberi cominciano a cadere.*
 > *Un pezzo di muro cede e scopre un buco nero. Un tronco caduto ci arriva proprio davanti.*
 
-**Portone della torre, senza la pagina** (con la caverna)
-> **Cartello:** SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.
+Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [Il sentiero della torre](#il-sentiero-della-torre).
 
 **Lapidi**
 > **Lapide:** QUI RIPOSA IL MUGNAIO. Non ci riesce: è ancora scritto nel libro.
@@ -348,10 +349,10 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 **Balestriere, Mulino**
 > **Balestriere:** Broumotto dice di mirare al cuore. Io miro, poi si vede.
 >
-> **Balestriere:** Mi farà fare dieci giri del mulino. Sott'acqua.
+> **Balestriere:** Mi farà fare dieci giri del mulino. Nel fango.
 
 **Zelota, Mulino**
-> **Zelota:** IL MULINO È CHIUSO! È ANCHE SOTT'ACQUA, MA SOPRATTUTTO È CHIUSO!
+> **Zelota:** IL MULINO È CHIUSO! ERA ANCHE SOTT'ACQUA, MA SOPRATTUTTO È CHIUSO!
 >
 > **Zelota:** attenti al terzo asse. è quello che manca.
 
@@ -359,6 +360,22 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 > **Avvelenatrice:** Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!
 >
 > **Avvelenatrice:** Prendetelo. Stanotte dormo.
+
+## Il mulino asciutto
+
+**Da rivedere con l'utente.**
+
+**Cartello del mulino**
+> **Cartello:** MULINO SOMMERSO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. L'acqua se n'è andata, gli annegati no.
+
+**Cartello del pontile**
+> **Cartello:** PONTILE. Correre è vietato, scivolare è gratis. Per l'acqua, ripassare.
+
+**Scaffale del mulino**
+> *Un infuso. È l'unica cosa ancora umida del mulino.*
+
+**Guardando il fango**
+> *Fango secco. Sul muro, il segno dell'acqua arriva più in alto di Ludo.*
 
 ## Porta di Pietra con i sigilli
 
@@ -721,6 +738,10 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **L'anello**
 > *Dall'orecchio di Gozzo si stacca l'orecchino. Rotola fino ai vostri piedi: è un anello.*
 > **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
+> **Gozzo:** 'O tessssoro mio!
+> **Esau:** Quattro esse. Ne bastava una.
+
+Le ultime due battute sono **decise dall'utente**.
 
 **Lo infila Axel**
 > *Axel infila l'anello. Poi, semplicemente, non c'è più.*
@@ -749,6 +770,9 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Sigrid:** Contate le monete.
 > *Ludo ricompare nello stesso punto. L'anello ha smesso di brillare.*
 
+**Dopo l'anello** (da rivedere con l'utente)
+> *Si esce da dove si è entrati: giù lungo il letto del fiume, fino al canale.*
+
 Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
 
 **Gozzo confessa**
@@ -760,30 +784,141 @@ Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
 **Gozzo, dopo**
 > **Gozzo:** Si scrivete 'a fine, mettetece pure a nuje. Tutti e uno.
 
+## Il sentiero della torre
+
+Testi in `src/data/trailLines.ts` e `src/data/trail.ts`. **Da rivedere con l'utente**, salvo le visioni. Chi è a terra tace, e nessuno risponde a chi non ha parlato.
+
+### Cartelli
+
+**In basso**
+> **Cartello:** TORRE DI BANDECUS. Pericolo: dieci su dieci, undici nei festivi. Si prega di non dare da mangiare alle piante. Nemmeno voi stessi.
+
+**Accanto alla porta**
+> **Cartello:** SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.
+
+### La voce narrante
+
+Senza l'ultima pagina. I quattro saltellano e si guardano intorno, poi tornano davanti alla Porta di Pietra.
+
+**La prima volta**
+> **Voce narrante:** Ehi... sì, dico a voi.
+> *I quattro saltellano.*
+> **Voce narrante:** Non potete andare da Bandecus senza l'ultima pagina. Non è così che è stato pensato il gioco!
+
+**Le volte dopo**
+> **Voce narrante:** Ancora voi. L'ultima pagina. Nella caverna, sotto il canale.
+
+### La pagina alla luce
+
+Una volta sola, poco prima della cima. Non compare se Bandecus sa già che è bianca.
+
+> *In cima alla salita, dalle finestre della torre, scende abbastanza luce per leggere.*
+> *La pagina si apre in quattro. Davanti è bianca. Dietro anche.*
+> **Sigrid:** L'avevo detto.
+> **Ludo:** Per una volta che leggi bene.
+> *Ciò che è scritto nel Libro accade. Qui non è scritto niente: il finale lo decide chi lo scrive.*
+> **Axel:** Allora lo scriviamo noi. Con garbo.
+> **Esau:** Il drago non lo sa. Non è una bugia finché non lo chiede.
+
+La battuta di Ludo c'è solo se Sigrid ha parlato.
+
+### Gli oggetti
+
+**Mantello**
+> *Un mantello rosso bordeaux. È quello dei Marchi Rossi.*
+> **Axel:** Il proprietario avrà freddo.
+> **Ludo:** Non più.
+
+La battuta di Ludo c'è solo se Axel è in piedi.
+
+**Insegna**
+> **Cartello:** IL GIGANTE ADDORMENTATO.
+> *È l'insegna di una locanda, rovinata. La locanda non c'è.*
+> **Esau:** Forse si è svegliato.
+
+Se guida Sigrid, prima dell'ultima battuta: **Esau:** C'è scritto «Il Gigante Addormentato».
+
+**Lancia**
+> *Una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.*
+> **Sigrid:** La mia spada è più corta e ha vinto di più.
+
+Se Esau è in piedi con la tutina e Ludo è in piedi, al posto di Sigrid:
+> **Ludo:** Manca solo il cavallo.
+> **Esau:** Manca ancora.
+
+**Zampa di coboldo**
+> *La zampa di un coboldo. Da sola.*
+> **Esau:** Deve essergli saltata mentre maneggiava polvere nera.
+> **Ludo:** Gli serviva una mano.
+
+### L'amuleto
+
+Guarda chi guida il gruppo (*Nome*), una volta sola.
+
+> *Un amuleto con un occhio al centro. L'occhio si muove. Guarda Nome.*
+
+Lampo, lo schermo si scurisce, la visione. Le quattro visioni sono **decise dall'utente**.
+
+| Chi guida | Visione | Dopo il gesto |
+|---|---|---|
+| Axel | *Piove. Una mano tiene accesa una fiamma. La fiamma si spegne.* | **Axel:** Non era niente. Andiamo, vi prego. |
+| Esau | *Una libreria in fiamme. Esau entra di corsa per salvare i libri. Il tetto crolla.* | **Esau:** Non so che cos'era. Non lo voglio sapere. |
+| Sigrid | *Il villaggio di una tribù. La sua spada è a terra. Nessuno la raccoglie. Nemmeno lei.* | **Sigrid:** Pesava. |
+| Ludo | *Una voce alle spalle: «Finalmente ti abbiamo trovato, gnomo.» Poi una freccia, nella schiena.* | **Ludo:** Axel, da adesso cammini dietro di me. **Axel:** Ti ringrazio della fiducia. |
+
+Poi, per tutti:
+> *Nome non ha capito che cos'era. Ha il fiato corto e le mani che tremano.*
+> *Nome getta l'amuleto oltre la scarpata.*
+
+Ludo, se Axel è a terra: **Ludo:** Quando Axel si rialza, cammina dietro di me.
+
 ## Bandecus
 
-**Da approvare.**
+**Da approvare.** I testi dell'incontro, delle scelte e della consegna sono in `src/data/finale.ts` e sono **da rivedere con l'utente**.
 
 ### Incontro
 
 **La prima volta**
 > *Su un letto di offerte, un drago verde tiene aperto un libro con un'unghia. Non alza gli occhi.*
 > **Bandecus:** Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.
-> **Bandecus:** Fatemi indovinare. Siete qui per il villaggio, per la gloria, o perché vi hanno detto di non venire.
-> **Esau:** Per il libro. Che ci avessero detto di non venire è vero, ma non è il motivo.
-> **Bandecus:** Una risposta precisa. Non ne ricevevo una da decenni. Dunque: che cosa volete fare?
+> **Bandecus:** E avete portato la mia ultima pagina. La sento da qui: sa di goblin.
+> **Esau:** «Mia» non è esatto.
+> **Bandecus:** Una precisazione. Non ne ricevevo una da decenni. Datemela.
 
-**Di nuovo**
+**La prima volta, con Esau a terra** (al posto delle ultime due)
+> **Bandecus:** Nessuna obiezione? Datemela.
+
+**Di nuovo**, o se sa già che è bianca
 > **Bandecus:** Ancora voi. Ero a metà capitolo. Sono sempre a metà capitolo.
 
 **Se ci si ritira**
 > **Bandecus:** Chiudete la porta. Entra il villaggio.
 
+### Le scelte
+
+| Voce | Descrizione |
+|---|---|
+| Combatti | Bandecus, livello 12. Da questo scontro non si scappa. |
+| Tratta | Convincerlo ad andarsene. Fa domande, e le risposte contano. |
+| Inganna | Raccontargli qualcosa. Ha letto molto: serve una buona storia. |
+| Dategli la pagina | È quello che ha chiesto. |
+| Non ancora | Uscire in punta di piedi. |
+
+Una strada già tentata: «Ci avete già provato. Bandecus ha buona memoria.» Un trucco spento perché sa che è bianca: «Sa già che è bianca.» Senza registro: «Non ce l'avete.»
+
 ### Combattere
 
 **Prima**
-> **Sigrid:** Finalmente.
-> **Bandecus:** Che scelta tradizionale. Attenti alle pietre: sono antiche.
+> *La pagina si apre davanti al drago. È bianca.*
+> **Sigrid:** Il finale lo scriviamo noi.
+> **Bandecus:** Bianca. Allora lo scrivo io. Ne ho uno pronto: muoiono tutti. È un classico.
+> **Ludo:** Noi compresi?
+> **Bandecus:** Voi soprattutto.
+> *Il drago posa il libro. Per la prima volta in tre anni sembra sveglio.*
+
+**Prima, se sa già che è bianca**
+> **Bandecus:** La pagina. E la penna, già che ci siete.
+> **Sigrid:** Vieni a prenderle.
 
 **Inizio battaglia**
 > *Mette un segnalibro. Non sembra preoccupato.*
@@ -791,6 +926,25 @@ Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
 **Dopo la vittoria**
 > **Bandecus:** Finale prevedibile. Lo avrei scritto meglio.
 > *Il drago chiude gli occhi. Il miasma sale dal tetto sfondato come un sospiro e si disperde.*
+
+### Dategli la pagina
+
+> *La pagina passa dalle vostre mani ai suoi artigli. La gira. La rigira. La annusa.*
+> **Bandecus:** È bianca. Meglio: ho sempre voluto scrivere.
+> *Intinge un'unghia nell'inchiostro.*
+> **Bandecus:** «Morirono tutti.» Punto.
+
+Cadono tutti, solo per scena. Buio.
+
+> **Bandecus:** No. Frettoloso.
+
+Torna la luce.
+
+> *Qualcosa viene cancellato con cura. Vi rialzate.*
+> **Esau:** Siamo morti per nove secondi.
+> **Ludo:** Questa la riprendo io.
+> *La pagina torna nel vostro zaino prima che il drago se ne accorga.*
+> **Bandecus:** Restituitela. Ci stavo prendendo gusto.
 
 ### Commenti in battaglia
 
@@ -874,12 +1028,12 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Schermate finali
 
-**Approvati dall'utente.** Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
+**Approvati dall'utente**, salvo le tre righe indicate. Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
 
 ### L'ultima pagina: battaglia vinta
 
-> *All'alba il libro è ancora aperto. L'ultima pagina torna al suo posto, e combacia.*
-> *È bianca. Lo è sempre stata. Il finale lo scrive chi ce l'ha in mano.*
+> *All'alba il libro è ancora aperto. L'ultima pagina torna al suo posto, e combacia. È ancora bianca, e la penna è vostra.* (da rivedere con l'utente)
+> *Il finale lo scrive chi ce l'ha in mano.*
 > *Esau detta i fatti, Axel aggiunge i ringraziamenti, Ludo toglie le parole di troppo. Sigrid controlla la calligrafia, tenendo il foglio al contrario.*
 > *I morti tornano a letto. La strada, oltre il ponte, porta di nuovo da qualche parte.*
 
@@ -928,7 +1082,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un finale d'autore: trattato, un racconto ogni autunno
 
-> *Bandecus se ne va al tramonto, con il libro sotto un'ala e senza salutare nessuno.*
+> *Bandecus se ne va al tramonto, con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno.* (da rivedere con l'utente)
 > *Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.*
 > *Sul calendario di Nonna Ortica c'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».*
 
@@ -953,7 +1107,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 > *Bandecus parte la notte stessa, verso la prima biblioteca della lista. Cerca il seguito.*
 > *Il seguito non esiste. I bibliotecari, che sono gente prudente, gli dicono che è in prestito.*
-> *A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno ha fretta di riempirla.*
+> *A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno di voi ha fretta di riempirla.* (da rivedere con l'utente)
 
 > **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
 > **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che F.K. Cola lo scriva prima che il drago lo trovi.»
@@ -984,7 +1138,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Trattare: tre domande e un'offerta
 
-**Approvati dall'utente.** Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+**Approvati dall'utente**, salvo la terza domanda e gli esiti delle offerte, cambiati e **da rivedere con l'utente**. Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Domande
 
@@ -1007,7 +1161,15 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo libro. *Il drago controlla, per scrupolo, che la porta sia chiusa.* |
 | È nostro | +2 | **Bandecus:** Vostro. Che parola comoda. La usano anche i miei fedeli, per le cose altrui. **Ludo:** Anch'io. |
 
-> **Bandecus:** Che finale mi proponete?
+> *La pagina si apre sul libro. È bianca.*
+> **Bandecus:** Dunque il finale è da scrivere. Il mio è pronto: muoiono tutti. È un classico.
+> **Bandecus:** Voi che finale mi proponete?
+
+Se sa già che è bianca, prima delle stesse risposte:
+> *La pagina torna davanti al drago. È sempre bianca.*
+> **Bandecus:** Il finale è ancora da scrivere. Il mio è sempre quello: muoiono tutti.
+> **Bandecus:** Voi che finale mi proponete?
+
 
 | Risposta | CD | Reazione |
 |---|---|---|
@@ -1026,12 +1188,13 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > **Bandecus:** State cercando di comprarmi. Almeno è un genere che conosco.
 
 **Riesce**
-> **Bandecus:** Con questo si paga un autore. Troverò F.K. Cola, e gli farò scrivere altre storie.
+> **Bandecus:** Con questo si paga un autore. Troverò F.K. Cola: il finale lo scriverà lui, e poi altre storie.
 > *Il drago raccoglie le monete nel risvolto di un'ala. Non ne dimentica una.*
 > **Ludo:** Nemmeno una.
 
 **Fallisce**
 > **Bandecus:** Ho già dell'oro. Ci dormo sopra, ed è scomodo.
+> **Bandecus:** Il mio finale non è in vendita. Lo scrivo io: muoiono tutti.
 > *Il drago spinge via le monete con la coda, chiude il libro e si alza. Si combatte.*
 
 ### Offrire un lettore
@@ -1047,11 +1210,13 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Riesce**
 > **Bandecus:** Una stagione. In autunno ve lo restituisco, annotato.
 > **Esau:** Preferisco tornare senza annotazioni.
+> **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 > *Esau si siede accanto al libro, alla distanza concordata, e comincia.*
 
 **Fallisce**
 > *Esau apre il libro e legge con cura anche la dedica. Non era per il drago.*
 > **Bandecus:** Quella pagina si salta. Si è sempre saltata.
+> **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
 > *Un colpo di coda, senza alzarsi, ed Esau non si rialza. Si combatte in tre.*
 
 #### Lettore: Sigrid
@@ -1064,10 +1229,12 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > *Sigrid apre il libro al contrario e attacca con una caccia al cinghiale.*
 > **Bandecus:** Non è quello che c'è scritto. È meglio. Resta per una stagione.
 > **Sigrid:** Io leggo sempre così.
+> **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 
 **Fallisce**
 > *Sigrid apre il libro e legge con grande sicurezza: «SIGRID SIGRID SIGRID.»*
 > **Bandecus:** Il capitolo, così, perde qualcosa.
+> **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
 > *Un colpo di coda, senza alzarsi, e Sigrid non si rialza. Si combatte in tre.*
 
 #### Lettore: Ludo
@@ -1078,12 +1245,14 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 **Riesce**
 > **Bandecus:** Salta le descrizioni e arriva ai fatti. Non ci avevo mai pensato. Rimane.
+> **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 > **Ludo:** Una stagione. Non un giorno di più.
 > *Il drago annuisce e gli fa posto sul letto di offerte.*
 
 **Fallisce**
 > *Il primo capitolo, letto da Ludo, dura una frase: «Succedono cose.»*
 > **Bandecus:** Avete tagliato ottanta pagine di paesaggio. Le mie preferite.
+> **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
 > *Un colpo di coda, senza alzarsi, e Ludo non si rialza. Si combatte in tre.*
 
 #### Lettore: Axel
@@ -1094,12 +1263,14 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 **Riesce**
 > **Bandecus:** Buona dizione, nessuna fretta, chiede scusa alle virgole. Una stagione.
+> **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 > **Axel:** Grazie. Qualcuno avvisi Graele che farò tardi. Anzi, no. Sì.
 > *Axel si schiarisce la voce, con molto garbo, e comincia.*
 
 **Fallisce**
 > *Axel legge con sentimento. Al terzo sospiro gli scappa una scintilla sul margine.*
 > **Bandecus:** Era una prima edizione.
+> **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
 > *Un colpo di coda, senza alzarsi, e Axel non si rialza. Si combatte in tre.*
 
 ### Un racconto ogni autunno
@@ -1113,12 +1284,14 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 **Riesce**
 > **Bandecus:** Siete noiosi in un modo che non conoscevo. Mi piace. Me ne vado.
+> **Bandecus:** La pagina tenetela. Voglio sapere come la finite.
 > **Bandecus:** Ogni primo giorno d'autunno verrete a raccontarmi l'anno. Con i dettagli. Tutti.
 > **Esau:** Allora per me va bene. Ne ho molti.
 
 **Fallisce**
 > **Bandecus:** Un discorso commovente. Ho sbadigliato solo due volte.
 > **Bandecus:** La risposta è no.
+> **Bandecus:** Un anno non lo aspetto. Il finale lo scrivo stasera: muoiono tutti.
 > *Il drago mette un segnalibro e si alza. Si combatte.*
 
 ### La parte migliore nel libro
@@ -1133,15 +1306,16 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Riesce**
 > **Bandecus:** Con un monologo. Senza interruzioni. E nessuna scaglia mancante.
 > **Sigrid:** Una scaglia piccola.
-> **Bandecus:** Nessuna. Accetto, e me ne vado prima che scegliate gli aggettivi.
+> **Bandecus:** Nessuna. Accetto: scrivete voi. Me ne vado prima che scegliate gli aggettivi.
 
 **Fallisce**
 > **Bandecus:** La parte migliore ce l'ho già: sto seduto e leggo.
-> *Il drago si alza lo stesso, per la prima volta controvoglia. Si combatte.*
+> **Bandecus:** E ce n'è una anche migliore: l'autore. Il finale lo scrivo io: muoiono tutti.
+> *Il drago chiude il libro, cerca l'inchiostro e si alza. Si combatte.*
 
 ## Ingannare: i tre trucchi
 
-**Approvati dall'utente.** Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+**Approvati dall'utente**, salvo le battute cambiate sulla pagina bianca, **da rivedere con l'utente**. Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Leggergli un finale falso
 
@@ -1149,7 +1323,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 **Proposta**
 > *L'ultima pagina si alza davanti agli occhi del drago, dal lato giusto per non fargliela vedere.*
-> **Bandecus:** L'avete trovata. Prima di ascoltare, permettetemi qualche domanda.
+> **Bandecus:** Volete leggermela voi? Prima di ascoltare, permettetemi qualche domanda.
 
 > **Bandecus:** Chi l'ha scritta?
 
@@ -1183,9 +1357,10 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > **Bandecus:** C'è un seguito. Si capisce benissimo. Devo trovarlo.
 > **Esau:** Nessuno ha detto che esiste.
 > *Il drago non sente più: sta già scegliendo quali libri portarsi.*
+> *Della pagina si è già dimenticato. Resta a voi.*
 
 **Fallisce**
-> **Bandecus:** La pagina è bianca. La vedo da qui, in controluce.
+> **Bandecus:** La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.
 > *Il drago chiude il libro senza segnare il punto e si alza. Si combatte.*
 
 ### Rivelargli il finale
@@ -1226,7 +1401,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Riesce**
 > *Qualcuno lo dice piano: «Finisce con una pagina bianca.»*
 > **Bandecus:** Bianca. Tre anni. Per una pagina bianca.
-> **Bandecus:** Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro.
+> **Bandecus:** Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro: non ho più voglia neanche di scriverlo.
 > *Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.*
 
 **Fallisce**
@@ -1278,8 +1453,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > **Bandecus:** Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.
 > **Sigrid:** Ci dispiace per la mucca.
 > **Bandecus:** Con permesso. Devo parlare con il mio personale.
+> *Parte senza chiedere della pagina. Resta a voi.*
 
 **Fallisce**
 > **Bandecus:** Revisori. Con quelle facce.
-> **Bandecus:** Il registro lo leggerò dopo. Con calma. Da solo.
+> **Bandecus:** Il registro lo leggerò dopo. Prima la pagina.
 > *Il drago lo chiude, lo mette da parte e si alza. Si combatte.*

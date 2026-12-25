@@ -39,6 +39,8 @@ Il verde acceso è **solo** del miasma e della linfa: `#8fc040` (linfa, calderon
 | `#22382d` `#3f6640` `#6f9a4c` | `LEAF` (`shared`) | Foglie, edera. Muschio a terra: `#35553f` `#4d7a48` `#6f9a4c` |
 | `#a07a64` `#d3a88c` `#efcdb0` | `SKIN` (`shared`) | Pelle. Sulla mappa `PALE`: `#a9775f` `#d8a98c` `#f0cdb0` |
 | `#8c7c6a` `#c4b5a0` `#ece2d0` | `FUR` (`shared`) | Pelliccia |
+| `#3c1230` `#66183a` `#8e2c4c` | `BORDEAUX` (`curios`) | Mantello dei Marchi Rossi. Non è il rosso della tutina |
+| `#6e4a34` `#a8743a` `#c89858` | `SCALES` (`curios`) | Scaglie di coboldo |
 ## Regole
 | Tema | Regola |
 |---|---|
@@ -71,6 +73,7 @@ Disegnati come terreno, sull'ingombro dell'edificio. File di coppi o fasci sfals
 | Paglia | Frutteto, campo | `#7c6a48` | `#b8a070` | `#d8c494` | `#4b3340` | Esiste (corde della palizzata) |
 | Tegole viola | Piazza, Filanda | `#3d2b58` | `#5e437c` | `#8a65a4` | `#231a38` | Esiste (chiome viola) |
 | Ardesia | Mulino, cripta | `#353b50` | `#4a5268` | `#5b6478` | `#2a2438` | Nuovo (la luce è di `STEEL`) |
+| Lastre crollate | Torre sulla collina (`tower.ts`) | `#231a38` | `#3d2b58` | `#5e437c` | `#231a38` | Esiste |
 
 | Dettaglio | Colori e uso |
 |---|---|
@@ -78,6 +81,29 @@ Disegnati come terreno, sull'ingombro dell'edificio. File di coppi o fasci sfals
 | Muschio | `#35553f` `#4d7a48` `#6f9a4c`, verso la gronda |
 | Buco | `#1b1430` con travi `#4b3340`, bordo irregolare |
 | Colmo | Riga con la luce del tetto, sotto una riga di giunto |
+## Collina del sentiero
+Solo con `look.hill` (`tiles/hill.ts`). I colori vanno dal verde del villaggio, in basso, al viola della cima: 7 scalini, passaggi a retino. Sopra, banchi di miasma `#7fb03a` a retino.
+
+| Cosa | In basso (ombra, base, luce) | In cima (ombra, base, luce) |
+|---|---|---|
+| Terra | `#273a3c` `#304a44` `#3b5a4a` | `#2b2142` `#3a2d55` `#4a3a68` |
+| Erba alta | `#23443a` `#2c5540` `#3a6a3e` | `#2b2142` `#3d2b58` `#55407a` |
+| Sentiero | `#695a60` `#7a6a69` `#8a7872` | `#6e5c74` `#7f6c84` `#8f7c92` |
+| Ciottoli | `#5e5058` `#8d8088` `#a89a9c` | `#5e5070` `#928aa8` `#aca4be` |
+| Ciglio della scarpata | `#4d7a48` `#6f9a4c` `#a8c070` | `#5e437c` `#8a65a4` `#c0b0d8` |
+| Roccia della scarpata | `#2c2a3a` `#4a4452` `#655c66` | `#271f3c` `#423660` `#5c4e7c` |
+| Strati di terra | `#3a2a36` `#5c4448` `#7a5a50` | `#33223f` `#513a5e` `#6c507a` |
+
+## Fango del mulino
+Disegno in `tiles/mud.ts`. Non si vede acqua: fango crepato, segno dell'acqua sui bordi, qualche asse (`WOOD`).
+
+| Cosa | Colori |
+|---|---|
+| Fondo, fuori | `#4d4057` `#574860` `#6a5868`, crepe `#2b2238` |
+| Pozze di linfa (solo nel canale) | `#3a4a38` `#4d6a38` `#8fb848` |
+| Pozza asciutta, dentro | `#5e5058` `#695a60` `#7a6a69`, crepe `#2b2238`, crosta `#a8a2ba` |
+| Segno dell'acqua | Fuori `#1b1430` e `#c4bba4` mescolati. Dentro `#3a3448` e `#8a7872` |
+
 ## Interni
 **Caldo** se ci si abita (letto, camino acceso). **Freddo** se abbandonato. Almeno 5 arredi diversi per stanza.
 
@@ -114,7 +140,7 @@ Si guarda al buio: pareti e passaggi si devono distinguere per **valore**, non p
 | Roccia `M` | `#2a2438` | `#3a3448` | `#4a4458` | `stones`. Sul bordo verso il passaggio, 1 px `#6f6a80` e sotto ombra `#171128` |
 | Terra `;` | `#4d434e` | `#5e5058` | `#695a60` | Più calda e chiara della roccia. Sassi `#7a6a69` |
 | Letto del fiume `u` | `#4d4057` | `#574860` | `#6a5868` | Fango del canale: crepe `#2b2238`, ossa `BONE` |
-| Acqua `^` | `#1d3440` | `#274648` | `#33584f` | Come al mulino: increspature `#5f8f86` |
+| Acqua `^` | `#1d3440` | `#274648` | `#33584f` | Solo in caverna. Increspature `#5f8f86` |
 | Diga `H` | `#4b3340` | `#80594a` | `#a87c5e` | Tronchi storti, corde `#b8a070`, cerchi `IRON`, base bagnata `#33242e` |
 | Roccia tagliente `s` | `#4f495f` | `#7d778f` | `#a8a2ba` | Spigoli netti, un punto `#e2e8f2` |
 
@@ -177,7 +203,7 @@ Esporta sempre una funzione pura che restituisce `Pix`: serve a test e anteprime
 - La scena alterna con `setFrame(Math.floor(time / ms) % 2)` in `MapProps.update`. Fuoco 220 ms, respiro di Bandecus 1100 ms.
 - Il `frames` di `PROPS` **non** anima: sceglie una variante per casella. Un camino va aggiunto a una lista come `fires`.
 ### Anteprima
-`node tools/preview-art.mjs <voce> <file.png> [scala]`, con il file fuori dal repo. Voci: `props`, `walkers`, `heroes`, `world`, `ground` e le altre elencate in testa allo script.
+`node tools/preview-art.mjs <voce> <file.png> [scala]`, con il file fuori dal repo. Voci: `props`, `walkers`, `heroes`, `world`, `ground`, `curios` e le altre elencate in testa allo script.
 Per un disegno nuovo senza voce, chi può modificare `tools/` aggiunge un ramo allo script. Il fondo è `#4d5a4c`: controlla anche sul pavimento vero e al buio.
 ## Prima di consegnare un disegno
 - [ ] Misure giuste; piedi o base appoggiati in fondo alla tela.

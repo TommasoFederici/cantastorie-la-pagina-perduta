@@ -38,11 +38,11 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D24 | Oggetti personali | Ludo: Arco di Perin. Axel: bastone magico. Esau: teschio delle maledizioni. Sigrid: spada Artiglio |
 | D25 | Caratteri | Axel nobile gentile, Esau autistico, Sigrid orgogliosa, Ludo di poche parole |
 | D26 | Magia di Axel | Tutta basata sul fuoco |
-| D31 | Torre di Bandecus | La tana si vede da lontano come una torre. La chiude una cupola magica, invisibile, non di vetro: la sciolgono i tre sigilli, mentre si apre la Porta di Pietra. Prende il posto della Serra Grande, con lo stesso percorso. Negli sfondi una leggerissima nebbia verde sta sopra la torre |
+| D31 | Torre di Bandecus | La tana si vede da lontano come una torre. La chiude una cupola magica, invisibile, non di vetro: la sciolgono i tre sigilli, mentre si apre la Porta di Pietra. Prende il posto della Serra Grande, con lo stesso percorso. Negli sfondi una leggerissima nebbia verde sta sopra la torre. *Il percorso fuori dalla torre è superato da D67 e D68* |
 | D32 | Dadi in battaglia | Il d20 rotola ai piedi di chi attacca e si ferma lì, con il conto sotto. Se colpisce assorbe il totale, sale rimpicciolito alle spalle di chi attacca e lascia il posto ai dadi danno. Il danno appare sopra chi è colpito, nel momento del colpo |
 | D33 | Difesa del nemico | Nascosta: si vede il totale del tiro e se passa o no. I PF del nemico restano visibili |
 | D34 | Mosse e passive | Riviste con il giocatore eroe per eroe: vedi "Mosse" e "Passive" in [04-eroi](04-eroi.md). Sono nel gioco, ognuna con la sua animazione |
-| D35 | PF dei capi | Alzati di circa il 10%, Bandecus da 270 a 297: le mosse nuove li avevano resi troppo facili |
+| D35 | PF dei capi | Alzati di circa il 10%, Bandecus da 270 a 297: le mosse nuove li avevano resi troppo facili. *Cifra superata: i numeri di oggi sono in [07-nemici](07-nemici.md)* |
 | D36 | Fatica al posto del Fiato | Funziona al contrario: parte da 0, sale con le mosse e, quando è piena, restano solo quelle gratuite. Costi, massimi e recuperi non cambiano |
 | D37 | Schede e menu | Eroi e nemici hanno lo stesso riquadro di pergamena; cambiano gli angoli, ottone o ferro con le spine. I PF sono una barra dal verde al rosso, la Fatica una fila di tacche blu. I riquadri hanno misura fissa e uguale. Le condizioni sono simboli sotto al riquadro, con i turni rimasti; la passiva compare lì quando scatta. Il menu mostra essenza, dadi, Fatica e Forte o Debole contro il nemico in campo |
 | D38 | Ingresso in battaglia | La vista dall'alto stringe sul gruppo, poi si passa al campo. Nell'erba alta file d'erba entrano dai due lati, alternate, coprono tutto e proseguono fuori. Contro adepti e guardiani due metà si scontrano al centro. Contro i capi e Bandecus prima trema e si fa buio |
@@ -75,6 +75,25 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
 | D27 | Dialoghi | Voci degli eroi e 12 dialoghi di liberazione approvati |
 
+## Due autori, una pagina
+
+Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](../ROADMAP.md).
+
+| # | Tema | Decisione |
+|---|---|---|
+| D63 | Il finale di Bandecus | La pagina è bianca e il finale lo scrive chi la tiene. Bandecus combatte per scriverlo lui: muoiono tutti |
+| D64 | Consegna della pagina | «Dategli la pagina» è una quarta scelta. Cadono tutti solo per scena, poi si torna al menu con la pagina |
+| D65 | Mulino asciutto | La storia del Mulino Sommerso resta, l'acqua no: al suo posto c'è fango. Il nome si rivede con i nomi dei luoghi |
+| D66 | Tessssoro | Gozzo: «'O tessssoro mio!» Esau: «Quattro esse. Ne bastava una.» |
+| D67 | Niente scala | La scala dalla caverna alla torre è tolta. Si esce solo dal canale: dal sentiero devono passare tutti |
+| D68 | Sentiero e torre sulla collina | Oltre la Porta di Pietra un sentiero a curve sale fino alla torre, come nello sfondo di battaglia. Cortile e serre spariscono. Sostituisce P24 |
+| D69 | Voce narrante | Chi arriva sul sentiero senza l'ultima pagina sente la voce narrante, e i quattro tornano indietro |
+| D70 | Oggetti sul sentiero | Mantello dei Marchi Rossi, insegna del Gigante Addormentato, lancia da giostra, amuleto con l'occhio, zampa di coboldo. Si guardano e basta |
+| D71 | Visioni dell'amuleto | Una per eroe, con i testi scelti dall'utente. L'amuleto si guarda una volta sola |
+| D72 | Citazioni | «Tessssoro», Marchi Rossi e Gigante Addormentato sono chiesti dall'utente. Nessun'altra citazione. Se si pubblica, i due nomi vanno cambiati ([TODO.md](../TODO.md)) |
+| D73 | Rifinitura grafica | È la M_alpha, in fondo, e parte solo se l'utente la approva |
+| D74 | Nomi dei luoghi | Todo aperto, fuori da questa roadmap |
+
 ## Adattamenti rispetto alla richiesta iniziale
 
 | # | Richiesta | Scelta | Motivo |
@@ -83,7 +102,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | A02 | Mappa di riferimento | Nuovo villaggio, Rovoscuro, con disposizione propria | Mappa di altri autori |
 | A03 | Trama di Tuonceppo | Storia nuova con culto, drago, non morti e arbusti | Avventura pubblicata |
 | A04 | Reidoth | Nonna Ortica, stesso ruolo nel gioco | Personaggio del modulo |
-| A06 | Tana nella torre della mappa di riferimento | Una torre nostra, oltre la Porta di Pietra. Fino alla tappa 5 era la Serra Grande (vedi D31) | Luogo del modulo |
+| A06 | Tana nella torre della mappa di riferimento | Una torre nostra, oltre la Porta di Pietra. Fino alla tappa 5 era la Serra Grande (vedi D31). Oggi sta in cima al sentiero (D68) | Luogo del modulo |
 | A05 | Grafica come Verde Foglia | Stessi limiti tecnici d'epoca, disegni e interfaccia nostri | Stile e sprite di altri |
 
 ## Proposte di Claude
@@ -123,11 +142,11 @@ P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
 | P15 | Il registro è in fondo al terzo tino delle Tintorie e si può prendere sempre. Chi lo rivela è cambiato con D54 |
 | P16 | Sulla Porta di Pietra si accende l'incavo del sigillo davvero ottenuto, non il primo da sinistra |
 | P17 | L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
-| P18 | Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
+| P18 | *Superata: trattare e ingannare sono tre domande e un tiro, vedi [03-storia](03-storia.md#finali).* Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
 | P19 | Il Soffio di Miasma colpisce sempre. Sigrid lo regge meglio, Nascosto lo dimezza |
 | P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più. Cambiata con D55 |
 | P21 | Un capo risparmiato resta al suo posto e parla ancora, uno cacciato sparisce |
 | P22 | Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
 | P23 | L'essenza del nemico è scritta nel suo riquadro di battaglia |
-| P24 | Un falò nel cortile della torre permette di riposare |
-| P25 | Il salvataggio passa alla versione 2 e legge ancora la 1 |
+| P24 | *Superata da D68: il cortile non c'è più, il falò è in cima al sentiero.* Un falò nel cortile della torre permette di riposare |
+| P25 | *Superata: oggi la versione è 3 e legge ancora la 1 e la 2, vedi [09-tecnica](09-tecnica.md#salvataggi).* Il salvataggio passa alla versione 2 e legge ancora la 1 |
