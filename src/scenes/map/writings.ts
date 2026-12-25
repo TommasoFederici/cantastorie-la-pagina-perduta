@@ -18,6 +18,7 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
     case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
     case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
     case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
+    case 'mud': return [['', 'Fango secco. Sul muro, il segno dell\'acqua arriva più in alto di Ludo.']];
     case 'doubleGrave': return BORGIA_GRAVE;
     case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
     // Quelli di Nonna Ortica sono pieni, e nessuno osa.
