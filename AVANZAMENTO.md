@@ -16,7 +16,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 | Ondata | Task | Stato | Commit |
 |---|---|---|---|
 | 1 | T01, T02, T05 | fatta | `94aee17` |
-| 2 | T03, T04, T21, T30, T43 | da fare | |
+| 2 | T03, T04, T21, T30, T43 | fatta | `15f59ea` e merge seguenti |
 | 3 | T06, T31, T42 | da fare | |
 | 4 | T11, T12, T13, T14, T32, T40, T41 | da fare | |
 | 5 | T15 | da fare | |
@@ -29,11 +29,13 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Ondata 2: T03 e T21 uniti. T30 (Opus, ramo `task/t30`) e T04 (Haiku, ramo `task/t04`) sono di sotto-agenti in worktree; T43 lo fa il master.
+Ondata 3: T06 lo fa il master; T31 (`task/t31`) e T42 (`task/t42`) sono di sotto-agenti Sonnet in worktree.
 
 ## Decisioni prese in autonomia
 
 - La scrittura di `.git/info/exclude` è stata negata dai permessi: `.claude/worktrees/` compare quindi tra i file non tracciati finché esiste un worktree. Si fa commit solo su percorsi espliciti (mai `git add -A`) e i test si lanciano con `npx vitest run --dir tests`, altrimenti Vitest legge anche quelli dei worktree.
+- Esperienza e monete si sommano solo nei gruppi senza capo: sommarle anche con un capo avrebbe cambiato i tre scontri di oggi (T30).
+- La tutina lascia a Esau gli stivali di cuoio (T21).
 
 ## Da rivedere con l'utente
 
