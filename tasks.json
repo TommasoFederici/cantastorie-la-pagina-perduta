@@ -26,9 +26,9 @@
 
     { "id": "T24", "title": "Integrazione del sentiero", "model": "opus", "wave": 4, "after": ["T10", "T11", "T20", "T21", "T22", "T23", "T25"], "state": "fatto",
       "files": ["src/data/*.ts", "src/data/interiors/tower.ts", "src/core/save.ts", "src/storage.ts", "src/art/world.ts", "src/scenes/*.ts", "src/scenes/map/*.ts", "tools/preview-art.mjs", "tests/*.ts"] },
-    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T24", "T31"], "state": "in-corso",
+    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T24", "T31"], "state": "fatto",
       "files": ["README.md", "docs/*.md"] },
-    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "da-fare",
+    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
       "files": ["src/**", "tests/**", "docs/*.md", "README.md"] }
   ]
 }
