@@ -159,7 +159,7 @@ export const TRICKS: Record<TrickId, Trick> = {
           answer(0, 'Da sempre. Lavoriamo in silenzio',
             ['Bandecus', 'In silenzio. Una dote rara, che avete appena perso.']),
           answer(1, 'Da lunedì',
-            ['Bandecus', 'Da lunedì. Giorno infausto, ma coerente.']),
+            ['Bandecus', 'Da lunedì. Qui è martedì da tre anni. Siete in ritardo, o molto in anticipo.']),
           answer(2, 'Ci ha assunti lei',
             ['Bandecus', 'Io. E vi avrei scelti così. Dovevo essere molto distratto.']),
         ],

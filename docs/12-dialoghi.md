@@ -1251,7 +1251,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 |---|---|---|
 | Da quando mancano i soldi | -2 | *Il drago avvicina il registro con un'unghia. Il libro, per ora, aspetta.* |
 | Da sempre. Lavoriamo in silenzio | 0 | **Bandecus:** In silenzio. Una dote rara, che avete appena perso. |
-| Da lunedì | +1 | **Bandecus:** Da lunedì. Giorno infausto, ma coerente. |
+| Da lunedì | +1 | **Bandecus:** Da lunedì. Qui è martedì da tre anni. Siete in ritardo, o molto in anticipo. |
 | Ci ha assunti lei | +2 | **Bandecus:** Io. E vi avrei scelti così. Dovevo essere molto distratto. |
 
 > **Bandecus:** I miei fedeli sono devoti. Perché dovrebbero sbagliare i conti?
