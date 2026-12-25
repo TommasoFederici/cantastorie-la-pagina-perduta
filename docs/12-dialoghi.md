@@ -205,7 +205,7 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 **Da approvare.** I primi due testi sono pronti in `village.ts` e non ancora mostrati in gioco.
 
 **Quando si apre la Porta di Pietra** (con la caverna)
-> *La terra trema. Lungo il canale, a sud della Piazza, un pezzo di muro cede.*
+> *La terra trema. A sud della Piazza un pezzo del muro del canale cede: dall'altra sponda, oltre il ponte, si vede un buco nero.*
 
 **Portone della torre, senza la pagina** (con la caverna)
 > **Cartello:** SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.
@@ -565,6 +565,198 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Ludo:** C'è molto verde.
 > **Sigrid:** E ci sono io. A ogni riga.
 
+## La caverna
+
+**Da approvare.** Testi in `src/data/caveLines.ts`. Chi è KO tace. Le difficoltà non si mostrano mai.
+
+### La piena
+
+**Dopo pochi passi**
+> *Buio. Sopra la testa, il canale. Sotto i piedi, qualcosa che scricchiola e che nessuno illumina.*
+> **Ludo:** Prego, Axel. Prima i coraggiosi.
+> *La terra trema.*
+> **Voce nel buio:** Tira la leva! No, l'altra!
+
+**Al risveglio**
+> *Vi svegliate legati, fradici, in una grotta che ha il pregio di essere asciutta. Le borse non ci sono più.*
+> **Axel:** State tutti bene? Vi ringrazio di essere vivi.
+> **Sigrid:** Chi mi ha legata?
+> **Esau:** Un nodo doppio, fatto da qualcuno che ne conosce mezzo.
+> *Un goblin magro va avanti e indietro con una lancia più alta di lui. Al collo ha un cartellino: PASTOPERLUPI.*
+
+### Liberarsi
+
+**Corda.** Sfregarla contro la roccia tagliente. Se fallisce, in ordine:
+> *La corda è nuova. Se ne vantano perfino i nodi.*
+> *Un filo ha ceduto. Gli altri fanno finta di niente.*
+> *La corda comincia a sfilacciarsi.*
+> *Resta mezza corda, e parecchio orgoglio.*
+> *La tengono insieme due fili e l'abitudine.*
+
+**Si spezza**
+> *La corda si spezza. Il rumore è minuscolo, il sollievo no.*
+> *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
+> **Pastoperlupi:** Io ero in pausa.
+
+**Cede da sola**
+> *Nessuno tira. La corda ci pensa un momento, poi cade da sola.*
+> *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
+> **Pastoperlupi:** Io ero in pausa.
+
+**Elogia:** «Che bel nome, Pastoperlupi.»
+> Riesce
+> **Pastoperlupi:** Bello? Me l'ha dato la mamma. Diceva che era un augurio.
+> *Scioglie i nodi, uno per uno, tirando su col naso.*
+> **Pastoperlupi:** Se chiedono, siete ancora legati.
+>
+> Fallisce
+> **Pastoperlupi:** Lo dite a tutti i Pastoperlupi.
+
+**Prometti oro:** «Ti paghiamo appena ci liberi.»
+> Riesce
+> **Pastoperlupi:** Quanto? No, zitti: scelgo io. Tre. Anzi, due.
+> *Conta sulle dita, si perde, e scioglie i nodi sulla fiducia.*
+> **Ludo:** Poteva dire uno.
+>
+> Fallisce
+> **Pastoperlupi:** L'oro ce l'abbiamo già. Era vostro.
+
+**Inganna:** «Gozzo ha detto di scioglierci.»
+> Riesce
+> **Pastoperlupi:** Gozzo dice sempre cose. E quando le dice, le dice in tanti.
+> *Scioglie i nodi con l'aria di chi esegue un ordine e non ne vuole altri.*
+>
+> Fallisce
+> **Pastoperlupi:** Tutti e uno? Strano. Uno di loro non era d'accordo.
+
+**Minaccia:** «I lupi li conosciamo di persona.»
+> Riesce
+> **Pastoperlupi:** Di per...
+> *Sviene. Il coltello che teneva alla cintura scivola fin qui, con molta educazione.*
+> **Axel:** Grazie. E ci scusi.
+>
+> Fallisce
+> **Pastoperlupi:** Allora salutateli. Dite che oggi non posso.
+
+**Pastoperlupi, dopo**
+> **Pastoperlupi:** Vi sto sorvegliando. Da qui si sorveglia benissimo.
+
+**Pastoperlupi, se è svenuto**
+> *Pastoperlupi russa. Nel sonno, contratta con un lupo.*
+
+### Scontri
+
+**Primo scontro**
+> **Corazzato:** Fermi! Eravate legati!
+> **Esau:** Sì. Prima.
+> **Sgherro:** In tre contro quattro. Siamo di più.
+
+**Primo scontro, di nuovo**
+> **Corazzato:** Ancora voi! Vi avevamo rimessi a posto!
+
+**Primo scontro, vinto**
+> *I goblin si trascinano via nel buio. Poco più avanti c'è un fuoco, e due casse dall'aria familiare.*
+
+**Secondo scontro**
+> **Sgherro:** Di là si dorme. Avete prenotato?
+> **Sigrid:** Sì.
+> **Corazzato:** Non c'è nessuna Sì sulla lista.
+
+**Secondo scontro, di nuovo**
+> **Sgherro:** Piano. C'è chi dorme.
+
+**Secondo scontro, vinto**
+> *I goblin tornano a dormire. Uno chiede se può avere la sua pentola.*
+
+**Terzo scontro**
+> **Corazzato:** Da qui non si passa. Gozzo pensa.
+> **Ludo:** Da solo?
+> **Sgherro:** Mai.
+
+**Terzo scontro, di nuovo**
+> **Corazzato:** Gozzo pensa ancora.
+
+**Terzo scontro, vinto**
+> *Il passaggio è libero. Si sente l'acqua, trattenuta da qualcosa che non ne ha voglia.*
+
+**Gozzo**
+> **Gozzo:** Noi siamo Gozzo, re del sotto, padrone della leva. Di entrambe le leve.
+> **Esau:** Quale delle due apre la diga?
+> **Gozzo:** Ci stiamo lavorando.
+> **Axel:** Vostra maestà, saremmo qui per una pagina. La ringraziamo fin d'ora.
+> **Gozzo:** La pagina è nostra! Finché l'abbiamo noi non finisce niente. E chi non finisce non muore.
+> **Ludo:** Con Axel che racconta, si muore lo stesso.
+
+**Gozzo, di nuovo**
+> **Gozzo:** Ci siete mancati. A due di noi, almeno.
+
+**Senza la propria roba**
+> *Così, a mani vuote? La vostra roba è nelle casse accanto al fuoco, giù al deposito.*
+
+**Le casse con la roba**
+> *Nelle casse c'è tutta la vostra roba. Qualcuno l'ha divisa in «brilla» e «non brilla».*
+> **Esau:** Ho contato. Non manca niente.
+> **Ludo:** Dilettanti.
+
+**Le casse, dopo**
+> *Vuote. Resta un cartellino: NON BRILLA.*
+
+**Dopo una sconfitta**
+> *Vi svegliate nella grotta della prigione, interi e di cattivo umore.*
+> **Pastoperlupi:** Vi ho rimessi qui. Legarvi no: poi vi sciogliete, e ci resto male.
+
+### Pagina e anello
+
+**Resa**
+> **Gozzo:** Basta! Ci arrendiamo. Tutti, tranne uno, ma lo convinciamo.
+> *Da sotto la corona tira fuori un foglio piegato in quattro. Ottieni: l'ultima pagina.*
+> *Sigrid è la prima ad aprirla. La guarda a lungo.*
+> **Sigrid:** Non c'è scritto niente.
+> **Ludo:** Certo, Sigrid.
+> **Axel:** La leggeremo con calma, alla luce. Grazie, Sigrid.
+
+**L'anello**
+> *Dal dito di Gozzo scivola un anello. Rotola fino ai vostri piedi.*
+> **Gozzo:** È nostro! Ce l'ha regalato il dito di qualcuno.
+
+**Lo infila Axel**
+> *Axel infila l'anello. Poi, semplicemente, non c'è più.*
+> **Ludo:** Finalmente Graele ti vede per quello che sei.
+> **Sigrid:** Era qui. Sento ancora le scuse.
+> *Axel ricompare nello stesso punto. L'anello ha smesso di brillare.*
+
+**Lo infila Esau**
+> *Esau infila l'anello. Poi, semplicemente, non c'è più.*
+> **Axel:** Esau, ci senti?
+> **Sigrid:** Esau?
+> *Una voce, precisa, dal punto in cui stava: «Sì. Sono invisibile, non sordo.»*
+> *Esau ricompare nello stesso punto. L'anello ha smesso di brillare.*
+
+**Lo infila Sigrid**
+> *Sigrid infila l'anello. Poi, semplicemente, non c'è più.*
+> **Ludo:** Sigrid è sparita. Si vedono solo i lividi degli altri.
+> **Axel:** Sigrid, ti prego, non fare niente di brusco.
+> *Qualcosa di brusco rovescia uno sgabello.*
+> *Sigrid ricompare nello stesso punto. L'anello ha smesso di brillare.*
+
+**Lo infila Ludo**
+> *Ludo infila l'anello. Poi, semplicemente, non c'è più.*
+> **Axel:** Ludo? Dove sei? Rispondi, ti prego. Grazie.
+> **Esau:** È dove era prima. Manca solo la parte visibile.
+> **Sigrid:** Contate le monete.
+> *Ludo ricompare nello stesso punto. L'anello ha smesso di brillare.*
+
+Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
+
+**Gozzo confessa**
+> **Gozzo:** L'abbiamo strappata noi. Senza finale non si muore: ci sembrava furbo.
+> **Esau:** E ha funzionato?
+> **Gozzo:** Non moriamo. Ma è martedì da tre anni.
+> **Gozzo:** Il drago non l'ha mai capito. Crede di leggere piano. E le anticipazioni le odia: gliene abbiamo fatta una, e ha soffiato fino a sera.
+
+**Gozzo, dopo**
+> **Gozzo:** Se scrivete la fine, metteteci anche noi. Tutti e uno.
+
 ## Bandecus
 
 **Da approvare.**
@@ -616,40 +808,10 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 **Annuncia il Soffio**
 > *Bandecus trattiene il fiato. Le pietre tremano: sta per soffiare!*
 
-### Trattare
+Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Ingannare: i tre trucchi".
 
-**Proposta**
-> **Axel:** Abbiamo risparmiato chi la serviva, quando abbiamo potuto. Le chiediamo la stessa cortesia per Rovoscuro.
-> **Bandecus:** Li avete lasciati vivi. Quelli. Di proposito.
-
-**Riesce**
-> **Bandecus:** Siete noiosi in un modo che non conoscevo. Mi piace. Me ne vado.
-> **Bandecus:** In cambio, ogni primo giorno d'autunno verrete a raccontarmi com'è andato l'anno. Con i dettagli.
-> **Esau:** Quanti dettagli?
-> **Bandecus:** Tutti.
-> **Esau:** Allora per me va bene. Ne ho molti.
-
-**Fallisce**
-> **Bandecus:** Un discorso commovente. Ho sbadigliato solo due volte.
-> **Bandecus:** La risposta è no.
-
-### Ingannare
-
-**Proposta**
-> **Ludo:** Revisori.
-> **Axel:** Ehm. Precisamente. Siamo qui per il controllo annuale dei conti.
-> **Bandecus:** Non ricordo di avere dei revisori.
-> **Esau:** Pagina quaranta. Mancano quattromiladuecentododici monete. Sono alla voce «varie». Questo è vero.
-
-**Riesce**
-> **Bandecus:** Varie. VARIE.
-> **Bandecus:** Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.
-> **Sigrid:** Ci dispiace per la mucca.
-> **Bandecus:** Con permesso. Devo parlare con il mio personale.
-
-**Fallisce**
-> **Bandecus:** Revisori. Con quelle facce.
-> **Bandecus:** Il registro lo leggerò dopo. Con calma. Da solo.
+**Inizio battaglia, se gli si è rivelato il finale**
+> *Il libro è già chiuso. Trattiene il fiato, e le pietre tremano: sta per soffiare!*
 
 ## Battaglia
 
@@ -709,20 +871,59 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 
 ## Schermate finali
 
-**Da approvare.** Prima il racconto, poi la frase dell'eroe scelto all'inizio.
+**Da approvare.** Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
 
-### Combattere: La fine del drago
+### L'ultima pagina: battaglia vinta
 
-> *Il mattino dopo c'è il sole. A Rovoscuro nessuno sa bene dove metterselo.*
-> *I morti tornano a letto. Gli arbusti smettono di mordere. Quasi tutti.*
-> *Nonna Ortica ha lavato il tappeto. Poi vi vede arrivare.*
+> *All'alba il libro è ancora aperto. L'ultima pagina torna al suo posto, e combacia.*
+> *È bianca. Lo è sempre stata. Il finale lo scrive chi ce l'ha in mano.*
+> *Esau detta i fatti, Axel aggiunge i ringraziamenti, Ludo toglie le parole di troppo. Sigrid controlla la calligrafia, tenendo il foglio al contrario.*
+> *I morti tornano a letto. La strada, oltre il ponte, porta di nuovo da qualche parte.*
 
-> **Axel:** «È stato un onore. Vi ringrazio, uno per uno. Anche il drago, per il tempo concesso.»
-> **Esau:** «Le assi del ponte sono ancora ventisei. Domani possiamo aggiustarlo. Ho già le misure.»
-> **Sigrid:** «Ce l'avrei fatta anche da sola. Ma così è stato meglio.»
-> **Ludo:** «Fatto.»
+> **Axel:** «Ho chiesto di aggiungere "grazie" in fondo. Me ne hanno concesso uno.»
+> **Esau:** «Le assi del ponte sono ancora ventisei. Domani possiamo aggiustarlo. L'ho scritto anche nel libro, in nota.»
+> **Sigrid:** «L'ho riletto tutto. È buono. Soprattutto la parte in alto.»
+> **Ludo:** «Fine.»
 
-### Trattare: Il primo giorno d'autunno
+### Un finale d'autore: trattato, l'oro
+
+> *Bandecus assume un copista. Lo paga in anticipo, con i vostri soldi, e se ne va al tramonto.*
+> *Il finale arriva per posta tre mesi dopo. È breve, onesto e pieno di macchie. Rovoscuro si sveglia lo stesso.*
+> *Il villaggio è libero. Il gruppo è al verde. Nonna Ortica fa credito, e lo fa pesare.*
+
+> **Axel:** «L'oro va e viene. Il nostro è andato. Ringrazio comunque chi lo ha portato.»
+> **Esau:** «Ci sono rimaste zero monete. È un conto facile.»
+> **Sigrid:** «Tutto quell'oro per far scrivere qualcuno. Bastava chiedere a me.»
+> **Ludo:** «Non parlatemi.»
+
+### Un finale d'autore: trattato, un lettore
+
+**Resta Axel**
+> *Axel resta alla torre per una stagione. Legge con sentimento, e si ferma a chiedere se va tutto bene.*
+> *Al capitolo dodici Bandecus si commuove, e dà la colpa alla polvere. Axel spolvera, per cortesia.*
+> *In autunno Axel torna con una lettera di ringraziamento firmata da un drago. Graele era al cancello da un po'. Passava di lì.*
+
+**Resta Esau**
+> *Esau resta alla torre per una stagione. Legge tutto, anche le note, anche i numeri di pagina.*
+> *Bandecus impara a fare domande brevi. Le risposte non lo sono, e scopre che non gli dispiace.*
+> *Il primo giorno d'autunno Esau torna in orario, con centosei pagine di osservazioni. Il drago se n'è andato con la copia.*
+
+**Resta Sigrid**
+> *Sigrid resta alla torre per una stagione. Tiene il libro aperto davanti a sé, sempre alla stessa pagina.*
+> *Ne escono quarantuno storie. In tutte c'è un cinghiale. Bandecus non ha mai chiesto a che capitolo fossero.*
+> *In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca del volume secondo. Quello coi cinghiali.*
+
+**Resta Ludo**
+> *Ludo resta alla torre per una stagione. Finisce il libro in due giorni. Poi giocano a carte.*
+> *Bandecus perde per la prima volta in quattro secoli. Chiede la rivincita. Anche la rivincita va così.*
+> *In autunno Ludo torna con un candelabro in più. Il drago vola via leggero, e non solo di umore.*
+
+> **Axel:** «Gli abbiamo preparato una torta di bentornato. Poi una seconda. La prima l'ha assaggiata Sigrid.»
+> **Esau:** «Una stagione dura novantuno giorni. È tornato il novantunesimo. Ho apprezzato.»
+> **Sigrid:** «Senza uno di noi il campo era troppo grande. Ma non l'ho detto a nessuno. Neanche adesso.»
+> **Ludo:** «In quattro si mangia peggio. Va bene così.»
+
+### Un finale d'autore: trattato, un racconto ogni autunno
 
 > *Bandecus se ne va al tramonto, con il libro sotto un'ala e senza salutare nessuno.*
 > *Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.*
@@ -733,13 +934,47 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 > **Sigrid:** «Lo abbiamo convinto a parole. Non raccontatelo in giro.»
 > **Ludo:** «Parlate voi.»
 
-### Ingannare: Alla voce «varie»
+### Un finale d'autore: trattato, la parte migliore
+
+> *Il libro finisce bene. Soprattutto per il drago, che nelle ultime sei pagine non perde una battuta.*
+> *Nel testo Bandecus è saggio, temuto e alto il doppio. I critici della valle parlano di un personaggio memorabile.*
+> *Lui parte con una copia sotto l'ala. L'ha già sottolineata.*
+> *Rovoscuro si sveglia a pagina nuova. Gli abitanti cercano il proprio nome e lo trovano, in piccolo.*
+
+> **Axel:** «Ci ha fatto dedicare mezza riga. La trovo una mezza riga molto generosa.»
+> **Esau:** «Il monologo dura undici minuti. Ne avevamo concordati dieci.»
+> **Sigrid:** «Io nel libro ci sono. L'ho visto subito.»
+> **Ludo:** «Mi ha chiamato "il quarto uomo". Siamo in quattro. Fa niente.»
+
+### Un'altra storia: ingannato, finale falso
+
+> *Bandecus parte la notte stessa, verso la prima biblioteca della lista. Cerca il seguito.*
+> *Il seguito non esiste. I bibliotecari, che sono gente prudente, gli dicono che è in prestito.*
+> *A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno ha fretta di riempirla.*
+
+> **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
+> **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che qualcuno lo scriva prima di lui.»
+> **Sigrid:** «L'ho letta io, la pagina. Con la voce giusta si legge qualunque cosa.»
+> **Ludo:** «Se torna, siamo fuori.»
+
+### Un'altra storia: ingannato, rivelazione
+
+> *Bandecus abbandona il libro a faccia in giù, che per un lettore è un insulto molto preciso.*
+> *Scrive all'autore una lettera di quaranta pagine. L'autore è morto da due secoli. La lettera torna indietro, con mora.*
+> *Il drago cerca un'altra storia, possibilmente già finita. Quella di Rovoscuro, intanto, ricomincia.*
+
+> **Axel:** «Mi è dispiaciuto rovinargli il finale. Gli ho mandato un biglietto. Senza anticipazioni.»
+> **Esau:** «Gli abbiamo detto la verità. Di solito va peggio.»
+> **Sigrid:** «Bianca. L'avevo detto subito, io, che non c'era scritto niente.»
+> **Ludo:** «Tre anni. Bastava girare pagina.»
+
+### Un'altra storia: ingannato, registro
 
 > *Quella notte la Congrega della Linfa Nera corre molto forte, in molte direzioni. Bandecus vola piano: ha la lista.*
 > *Il drago non torna. Ha scoperto che il recupero crediti lo diverte più della letteratura.*
 > *A Rovoscuro resta la quiete, un registro pieno di verde e una mucca, trovata viva e molto riposata.*
 
-> **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
+> **Axel:** «Sono stato un revisore per undici minuti. Mi è piaciuto più di quanto dovrei ammettere.»
 > **Esau:** «Io ho detto solo cose vere. Le ho dette nell'ordine più utile.»
 > **Sigrid:** «Lo abbiamo battuto con l'aritmetica. Non so come sentirmi.»
 > **Ludo:** «Tre candelabri. Io ne ho contati quattro.»

@@ -30,7 +30,8 @@ import { writeSave } from '../storage';
 import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { wellNote } from './map/camp';
-import { captivity, caveDefeat, caveStep } from './map/cave';
+import { captivity, caveDefeat, caveStep, lieDown } from './map/cave';
+import { canResume } from './map/doors';
 import { isTaken } from './map/cast';
 import { nameOf, type Captive, type Chief, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import type { Darkness } from './map/darkness';
@@ -109,11 +110,12 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
     // Case frugate quando non erano ancora chiuse.
     for (const { id, crate } of HOUSES) if (this.session.looted.has(crate)) this.session.opened.add(id);
-    const known = save && canStand(save.map, save.at);
+    const known = save && canResume(save.map, save.at, this.session.opened);
     this.loadMap(known ? save.map : this.respawnMap);
     const at = known ? save.at : this.respawn;
     for (const { id } of this.session.party) this.addMember(id, at);
     if (save) this.members[0]!.facing = save.facing;
+    if (isCaptive(this.session)) lieDown(this);
     this.draw(0);
 
     const onWake = (_systems: unknown, wake: { result: Phase }) => {

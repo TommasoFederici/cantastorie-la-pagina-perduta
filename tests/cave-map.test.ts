@@ -46,7 +46,7 @@ describe('mappa della caverna', () => {
     const world = new Grid(WORLD_MAP);
     expect(world.at({ x: 52, y: 40 })).toBe('canal');
     const [canal, stairs] = CAVE.warps;
-    expect(canal?.to.cell).toEqual({ x: 52, y: 39 });
+    expect(canal?.to.cell).toEqual({ x: 52, y: 43 });
     expect(stairs?.needs).toBe('gozzo');
     const yard = stairs!.to.cell;
     expect(world.isWalkable(yard)).toBe(true);

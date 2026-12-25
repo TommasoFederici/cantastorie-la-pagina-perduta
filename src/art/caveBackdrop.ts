@@ -247,13 +247,17 @@ function wave(f: number): Pix {
 
 export const drawFlood = (): Pix[] => [0, 1, 2].map(wave);
 
-/** Il muro del canale crollato: un buco nero tra i massi, 32x28, con la casella d'ingresso in basso al centro. */
+/** Il muro nord del canale crollato, 32x46: in alto il buco nero tra i massi, sotto i detriti che dalla sponda sud fanno da scala. */
 export function drawLandslide(): Pix {
-  const p = new Pix(32, 28);
-  p.poly('#171128', [[7, 27], [8, 13], [12, 7], [20, 6], [25, 13], [26, 27]]).poly('#0e0a1a', [[10, 27], [11, 15], [14, 10], [19, 10], [22, 15], [23, 27]]);
-  const rock = (x: number, y: number, rx: number, ry: number) => { p.ellipse(INK, x, y, rx + 1, ry + 1).ellipse('#3a3448', x, y, rx, ry).ellipse('#5b556c', x - 0.6, y - 0.8, rx - 1, ry - 1).ellipse('#8a8499', x - 1.2, y - 1.4, rx - 2.2, ry - 2.2); };
-  for (const [x, y, rx, ry] of [[5, 13, 4, 3.4], [9, 7, 4.4, 3.6], [16, 4.5, 5, 3.2], [23, 7.5, 4.2, 3.6], [27, 14, 3.8, 3.6], [4.5, 20, 4, 3.6], [27.5, 21.5, 3.6, 3.4], [6, 25, 3.6, 2.4], [25, 25.5, 3.4, 2]] as const) rock(x, y, rx, ry);
-  return p.rect('#5b556c', 13, 25, 2, 1).rect('#5b556c', 18, 23, 2, 1).rect('#3a3448', 15, 20, 3, 1);
+  const p = new Pix(32, 46);
+  p.poly('#171128', [[7, 29], [8, 13], [12, 7], [20, 6], [25, 13], [26, 29]]).poly('#0e0a1a', [[10, 27], [11, 15], [14, 10], [19, 10], [22, 15], [23, 27]]);
+  // La scala di terra battuta e lastre cadute.
+  p.poly('#4d4057', [[7, 28], [26, 28], [25, 45], [7, 45]]).poly('#5f5168', [[10, 29], [23, 29], [22, 45], [10, 45]]);
+  for (const [x, y, w] of [[10, 43, 12], [11, 38, 11], [10, 33, 12], [12, 28, 9]] as const) p.rect('#9a94ae', x, y, w, 1).rect('#7d778f', x, y + 1, w, 1).rect('#3a3448', x, y + 2, w, 1);
+  p.rect('#8a8499', 8, 36, 2, 1).rect('#8a8499', 23, 41, 2, 1).rect('#3a3448', 8, 37, 2, 1).rect('#3a3448', 23, 42, 2, 1);
+  const rock = (x: number, y: number, rx: number, ry: number) => { p.ellipse(INK, x, y, rx + 1, ry + 1).ellipse('#3a3448', x, y, rx, ry).ellipse('#5b556c', x - 0.6, y - 0.8, rx - 1, ry - 1).ellipse('#8a8499', x - 1.2, y - 1.4, Math.max(0.6, rx - 2.2), Math.max(0.6, ry - 2.2)); };
+  for (const [x, y, rx, ry] of [[5, 13, 4, 3.4], [9, 7, 4.4, 3.6], [16, 4.5, 5, 3.2], [23, 7.5, 4.2, 3.6], [27, 14, 3.8, 3.6], [4.5, 20, 4, 3.6], [27.5, 21.5, 3.6, 3.4], [5.4, 26.5, 3.6, 3], [26.6, 28, 3.2, 2.6], [4.6, 34, 2.6, 2.2], [27.4, 36, 2.8, 2.4], [5.4, 41.5, 3, 2.6], [26.6, 43, 2.4, 2]] as const) rock(x, y, rx, ry);
+  return p;
 }
 
 /** Registra `battle-bg-cave`, `flood` e `landslide`. */

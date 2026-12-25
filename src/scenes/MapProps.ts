@@ -3,7 +3,7 @@ import { PROPS, TILE, visibleTiles } from '../art/world';
 import { propFrame } from '../art/terrain';
 import type { Cell, Grid, TileKind } from '../core/grid';
 import { BOSS_IDS, type BossFates } from '../data/bosses';
-import { LANDSLIDE } from '../data/village';
+import { CANAL_BED, LANDSLIDE } from '../data/village';
 
 const OPEN_GATE = 8;
 /** Lato dei riquadri in cui si raggruppano gli arredi, in caselle. */
@@ -51,8 +51,8 @@ export class MapProps {
       for (let y = grid.height - 1; y >= 0; y -= 1) for (let x = 0; x < grid.width; x += 1) if (grid.at({ x, y }) === kind) return { x, y };
       return undefined;
     };
-    // Il muro del canale crollato: sotto c'è l'ingresso della caverna. Si vede da quando si apre la porta.
-    if (grid.at(LANDSLIDE) === 'canal') { this.landslide = placeImage(scene, 'landslide', LANDSLIDE).setAlpha(0); add(this.landslide, LANDSLIDE); }
+    // Il muro del canale crollato: sotto c'è l'ingresso della caverna. Si vede da quando si apre la porta, e liberare la casella non deve nasconderlo.
+    if (grid.at(LANDSLIDE) === 'canal') { this.landslide = placeImage(scene, 'landslide', CANAL_BED, 0, -3.5).setAlpha(0); add(this.landslide, LANDSLIDE); this.byCell.delete(keyOf(LANDSLIDE)); }
     const gate = corner('gate'); const dragon = corner('dragon');
     if (gate) { this.gate = { cell: gate, image: placeImage(scene, 'gate', gate, 0, 0, 2.5 * TILE) }; add(this.gate.image, gate); }
     if (dragon) { this.dragon = placeImage(scene, 'dragon', dragon, 0, 0, 1.5 * TILE); add(this.dragon, dragon); }

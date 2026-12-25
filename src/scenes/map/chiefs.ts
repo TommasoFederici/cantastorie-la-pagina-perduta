@@ -1,7 +1,7 @@
 import { walkerFrame } from '../../art/walkers';
 import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
-import { CANAL_FALLS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LANDSLIDE } from '../../data/village';
+import { CANAL_BED, CANAL_FALLS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LANDSLIDE } from '../../data/village';
 import { same, type Chief, type Interaction, type MapContext } from './context';
 import { doorId, outside, STONE_GATE } from './doors';
 
@@ -67,7 +67,7 @@ async function approachGate(context: MapContext): Promise<void> {
   context.director.shake(900, 0.008);
   await context.director.pause(900);
   context.props.setGate(bosses, true);
-  context.openCells([...GATEWAY, LANDSLIDE]);
+  context.openCells([...GATEWAY, LANDSLIDE, CANAL_BED]);
   opened.add(STONE_GATE);
   context.director.flash(700, 143, 174, 90);
   await context.talk(DOME_FALLS);

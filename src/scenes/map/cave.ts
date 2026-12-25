@@ -27,7 +27,7 @@ const fought = ({ session }: MapContext, { id }: CaveFight): boolean => session.
 // --- Piena e prigionia ---
 
 /** Il gruppo sparso attorno al punto in cui si è svegliato. */
-function lieDown({ members }: MapContext): void {
+export function lieDown({ members }: MapContext): void {
   members.forEach((member, i) => {
     const cell = i ? WAKE_COMPANIONS[i - 1]! : WAKE;
     Object.assign(member, { from: cell, to: cell, facing: 'down' });
@@ -196,7 +196,7 @@ export const isFainted = (opened: ReadonlySet<string>): boolean => opened.has(FA
 export const STUFF: Interaction = {
   id: 'roba',
   matches: (target, _kind, { map }) => inCave(map) && STASH.some((cell) => same(cell, target)),
-  async run(_target, { session, talk }) { if (!session.stash) { await talk(STUFF_GONE); return; } recover(session); await talk(STUFF_BACK); },
+  async run(_target, context) { if (!context.session.stash) { await context.talk(STUFF_GONE); return; } recover(context.session); await context.talk(STUFF_BACK); },
 };
 /** Il portone della torre non si apre senza la pagina. */
 export const TOWER_DOOR: Interaction = {

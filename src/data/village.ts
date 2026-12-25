@@ -54,8 +54,8 @@ export const VILLAGE_MAP: readonly string[] = [
   'TT...".,...""..".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAAAAAA^AAAAAA^TTT',
   'TT""""",.""""""".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^WAAAAAAAAA^AAAAAA^TTT',
   'TT."o".,."o""o""oAAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAOAAAA^AADAAA^TTT',
-  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
-  'TT.......""""""""....,.......*............TT..!,,TTTTT""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
+  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TT.,.TTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
+  'TT.......""""""""....,.......*............TT..!,,,,,,.""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
   'TT......o""o""o""o...,,,,,,,,*,,,,,,,,,,,,,,,,,,,...""""..""""....*..,..^^^^^^^ppp^^^^^^^^^^..TT',
   'TTT......""""""".............*......."..".""...,,,,,,,,,,,,,,,,,,,*,,,,,,,,,,,,,,,!""""""."...TT',
   'TTTT......TT."."TT..TT..TT...*......."""."""...,,...""""""."."....*..,,,,,,,,,,,,,""""""""""".TT',
@@ -67,8 +67,11 @@ export const VILLAGE_MAP: readonly string[] = [
 export const GATE: Cell = { x: 45, y: 12 };
 /** Le caselle tra i battenti: si liberano quando la porta si apre. */
 export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
-/** Dove cede il muro del canale quando la Porta di Pietra si apre: da lì si scende nella caverna. */
-export const LANDSLIDE: Cell = { x: 52, y: 40 };
+/** Dove cede il muro nord del canale quando la Porta di Pietra si apre: passato il ponte si scende dalla sponda sud e si entra verso nord. */
+export const LANDSLIDE: Cell = { x: 52, y: 41 };
+/** Il fondo del canale davanti al buco, e la sponda sud da cui ci si cala: è lì che si riesce. */
+export const CANAL_BED: Cell = { x: 52, y: 42 };
+export const SOUTH_BANK: Cell = { x: 52, y: 43 };
 /** Angolo in basso a sinistra di Bandecus, largo 4 caselle, nella mappa `DRAGON_MAP`. */
 export const DRAGON: Cell = { x: 16, y: 3 };
 export const DRAGON_MAP = 'torre';
@@ -230,7 +233,7 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
 };
 
 /** La frana che apre la caverna, quando si apre la Porta di Pietra. */
-export const CANAL_FALLS: readonly Line[] = [['', 'La terra trema. Lungo il canale, a sud della Piazza, un pezzo di muro cede.']];
+export const CANAL_FALLS: readonly Line[] = [['', 'La terra trema. A sud della Piazza un pezzo del muro del canale cede: dall\'altra sponda, oltre il ponte, si vede un buco nero.']];
 /** Il cartello del portone della torre, senza l'ultima pagina. */
 export const TOWER_NOTE: readonly Line[] = [['Cartello', 'SI RICEVE SOLO CON L\'ULTIMA PAGINA. Gli altri lascino un\'offerta e se stessi.']];
 

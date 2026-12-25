@@ -3,6 +3,7 @@ import { WORLD } from '../core/save';
 import type { MapDef, Warp } from '../engine/maps';
 import type { GroupId } from './gangs';
 import { GOBLIN_LEVEL } from './goblins';
+import { SOUTH_BANK } from './village';
 
 // La caverna sotto il canale: grotte irregolari unite da cunicoli, quasi spoglie.
 // A sinistra la prigione, in mezzo il deposito, in alto il dormitorio, a destra il fiume in secca e la sua diga.
@@ -39,8 +40,8 @@ export const CAVE_ROWS: readonly string[] = [
 export const CAVE: MapDef = {
   id: 'caverna', name: 'Caverna sotto il canale', rows: CAVE_ROWS, dark: true, look: { ground: 'cave' },
   warps: [
-    // Il canale: si risale sulla riva, sopra la frana.
-    { at: { x: 37, y: 25 }, to: { map: WORLD, cell: { x: 52, y: 39 }, facing: 'up' } },
+    // Si riesce sulla sponda sud del canale, in cima alla frana.
+    { at: { x: 37, y: 25 }, to: { map: WORLD, cell: SOUTH_BANK, facing: 'down' } },
     // La scala sale nel cortile della torre, di fianco al falò.
     { at: { x: 42, y: 5 }, to: { map: WORLD, cell: { x: 51, y: 9 }, facing: 'down' }, needs: 'gozzo' satisfies GroupId },
   ],

@@ -3,7 +3,8 @@ import type { EncounterGroup } from '../../core/encounters';
 import type { Cell } from '../../core/grid';
 import { BOSS_IDS, BOSSES, type BossId } from '../../data/bosses';
 import type { Barrier } from '../../data/camp';
-import { GATEWAY, HOUSES, LANDSLIDE, SHORTCUTS, type LockedHouse, type Shortcut } from '../../data/village';
+import { canStand } from '../../data/maps';
+import { CANAL_BED, GATEWAY, HOUSES, LANDSLIDE, SHORTCUTS, type LockedHouse, type Shortcut } from '../../data/village';
 import { BARRIERS, CELLAR_DOOR } from '../../data/world';
 import { zoneAt } from '../../data/zones';
 import { same, type Interaction, type MapContext } from './context';
@@ -22,8 +23,12 @@ export const passages = (): Passage[] => [
   { id: CELLAR, map: WORLD, cells: [CELLAR_DOOR] },
   ...BOSS_IDS.map((id) => ({ id: doorId(id), map: WORLD, cells: [BOSSES[id].door] })),
   ...HOUSES.map(({ id, door }) => ({ id, map: WORLD, cells: [door] })),
-  { id: STONE_GATE, map: WORLD, cells: [...GATEWAY, LANDSLIDE] },
+  { id: STONE_GATE, map: WORLD, cells: [...GATEWAY, LANDSLIDE, CANAL_BED] },
 ];
+
+/** Si riprende da una casella calpestabile, o liberata da un passaggio già aperto. */
+export const canResume = (map: string, at: Cell, opened: ReadonlySet<string>): boolean => canStand(map, at)
+  || passages().some((passage) => passage.map === map && opened.has(passage.id) && passage.cells.some((cell) => same(cell, at)));
 
 async function pushBarrier(barrier: Barrier, context: MapContext): Promise<void> {
   const { session, props } = context;
