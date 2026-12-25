@@ -37,24 +37,44 @@ export function propFrame(prop: PropArt, kind: TileKind, x: number, y: number, a
   return prop.frames ? (x * 7 + y * 13) % prop.frames : 0;
 }
 
+/** I valori di una casella di rumore. I pixel vicini cadono quasi sempre nella stessa: per ogni `salt` si tiene l'ultima. */
+interface Patch { gx: number; gy: number; values: number[] }
+function patches(make: (gx: number, gy: number, salt: number) => number[]): (gx: number, gy: number, salt: number) => number[] {
+  const last = new Map<number, Patch>();
+  return (gx, gy, salt) => {
+    const hit = last.get(salt);
+    if (hit && hit.gx === gx && hit.gy === gy) return hit.values;
+    const values = make(gx, gy, salt);
+    if (hit) { hit.gx = gx; hit.gy = gy; hit.values = values; } else last.set(salt, { gx, gy, values });
+    return values;
+  };
+}
+const corners = patches((gx, gy, salt) => [noise(gx, gy, salt), noise(gx + 1, gy, salt), noise(gx, gy + 1, salt), noise(gx + 1, gy + 1, salt)]);
+/** Nove caselle, tre valori l'una: x, y e identità della pietra. */
+const sites = patches((gx, gy, salt) => [-1, 0, 1].flatMap((j) => [-1, 0, 1].flatMap((i) => [0, 1, 2].map((n) => noise(gx + i, gy + j, salt + n)))));
+
 /** Rumore morbido: macchie larghe circa `size` pixel. */
 export function blotch(x: number, y: number, size: number, salt: number): number {
   const gx = Math.floor(x / size); const gy = Math.floor(y / size);
   const fx = x / size - gx; const fy = y / size - gy;
   const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy);
-  const top = noise(gx, gy, salt) * (1 - u) + noise(gx + 1, gy, salt) * u;
-  const low = noise(gx, gy + 1, salt) * (1 - u) + noise(gx + 1, gy + 1, salt) * u;
+  const near = corners(gx, gy, salt);
+  const top = near[0]! * (1 - u) + near[1]! * u;
+  const low = near[2]! * (1 - u) + near[3]! * u;
   return top * (1 - v) + low * v;
 }
-const mixes = new Map<string, string>();
+const mixes = new Map<string, Map<string, Map<number, string>>>();
 /** Porta un colore verso un altro: serve per ombre e aloni piatti. */
 export function mix(from: string, to: string, t: number): string {
-  const key = from + to + t;
-  let out = mixes.get(key);
+  let targets = mixes.get(from);
+  if (!targets) mixes.set(from, targets = new Map());
+  let steps = targets.get(to);
+  if (!steps) targets.set(to, steps = new Map());
+  let out = steps.get(t);
   if (!out) {
     const channel = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
     out = `#${[1, 3, 5].map((i) => Math.round(channel(from, i) * (1 - t) + channel(to, i) * t).toString(16).padStart(2, '0')).join('')}`;
-    mixes.set(key, out);
+    steps.set(t, out);
   }
   return out;
 }
@@ -67,11 +87,12 @@ export function tint(p: Pix, to: string, t: number, cx: number, cy: number, rx: 
 /** Pietre irregolari: distanza dal bordo tra due pietre e identità della più vicina. */
 export function stones(x: number, y: number, size: number, salt: number): { edge: number; id: number; dy: number } {
   const gx = Math.floor(x / size); const gy = Math.floor(y / size);
-  let first = 99; let second = 99; let id = 0; let dy = 0;
-  for (let j = -1; j <= 1; j += 1) for (let i = -1; i <= 1; i += 1) {
-    const sx = (gx + i + 0.15 + noise(gx + i, gy + j, salt) * 0.7) * size; const sy = (gy + j + 0.15 + noise(gx + i, gy + j, salt + 1) * 0.7) * size;
+  let first = 99; let second = 99; let id = 0; let dy = 0; let n = 0;
+  const near = sites(gx, gy, salt);
+  for (let j = -1; j <= 1; j += 1) for (let i = -1; i <= 1; i += 1, n += 3) {
+    const sx = (gx + i + 0.15 + near[n]! * 0.7) * size; const sy = (gy + j + 0.15 + near[n + 1]! * 0.7) * size;
     const d = Math.hypot(x - sx, y - sy);
-    if (d < first) { second = first; first = d; id = noise(gx + i, gy + j, salt + 2); dy = y - sy; } else if (d < second) second = d;
+    if (d < first) { second = first; first = d; id = near[n + 2]!; dy = y - sy; } else if (d < second) second = d;
   }
   return { edge: second - first, id, dy };
 }

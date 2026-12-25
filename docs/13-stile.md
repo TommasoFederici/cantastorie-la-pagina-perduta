@@ -73,7 +73,7 @@ Disegnati come terreno, sull'ingombro dell'edificio. File di coppi o fasci sfals
 | Paglia | Frutteto, campo | `#7c6a48` | `#b8a070` | `#d8c494` | `#4b3340` | Esiste (corde della palizzata) |
 | Tegole viola | Piazza, Filanda | `#3d2b58` | `#5e437c` | `#8a65a4` | `#231a38` | Esiste (chiome viola) |
 | Ardesia | Mulino, cripta | `#353b50` | `#4a5268` | `#5b6478` | `#2a2438` | Nuovo (la luce è di `STEEL`) |
-| Lastre crollate | Torre sulla collina (`tower.ts`) | `#231a38` | `#3d2b58` | `#5e437c` | `#231a38` | Esiste |
+| Cono spezzato | Torre sulla collina (`tower.ts`) | `#3d2b58` | `#5e437c` | `#8a65a4` | verso `#171128` | Esiste |
 
 | Dettaglio | Colori e uso |
 |---|---|

@@ -100,7 +100,7 @@ Una torre alta e rovinata sulla collina, sola, con la porta al centro, le finest
 | Ala est | Erba alta, aiuole, una cassa in fondo. Comunica con atrio e tana |
 | Tana, a nord | Bandecus sulle offerte. Nessun incontro |
 
-Chi aveva salvato, o si risveglia, nel vecchio cortile riparte davanti alla Porta di Pietra, dal lato del villaggio. Chi è dentro la torre ci resta.
+Chi aveva salvato, o si risveglia, nel vecchio cortile riparte davanti alla Porta di Pietra, dal lato del villaggio. Chi è dentro la torre con la pagina ci resta; senza, riparte anche lui dalla Porta di Pietra.
 
 ## Prove
 

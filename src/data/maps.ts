@@ -36,8 +36,8 @@ export const BUILDINGS: Readonly<Record<string, { style: RoofStyle; area: Area; 
   torre: { style: 'spire', area: TRAIL_TOWER.area, map: TRAIL.id },
 };
 /** Le porte che si vedono su una mappa, e dove portano. */
-const doorsOn = (where: string): Warp[] => INTERIORS.filter(({ map: { id } }) => isOn(where, BUILDINGS[id]!)).flatMap(({ map: { id }, door, alsoDoor, needs, entry }) => [door, ...(alsoDoor ? [alsoDoor] : [])]
-  .map((at) => ({ at, to: { map: id, cell: entry, facing: 'up' as const }, ...(needs && { needs }) })));
+const doorsOn = (where: string): Warp[] => INTERIORS.filter(({ map: { id } }) => isOn(where, BUILDINGS[id]!))
+  .map(({ map: { id }, door, entry }) => ({ at: door, to: { map: id, cell: entry, facing: 'up' as const } }));
 const roofsOn = (where: string): Roof[] => Object.values(BUILDINGS).filter((building) => isOn(where, building))
   .map(({ style, area: [x, y, x2, y2] }) => ({ style, x, y, w: x2 - x + 1, h: y2 - y + 1 }));
 

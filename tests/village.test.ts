@@ -226,8 +226,7 @@ describe('edifici', () => {
   it('le mappe e i passaggi sono a posto, e ogni interno riporta davanti alla sua porta', () => {
     expect(checkMaps(MAPS)).toEqual([]);
     expect(INTERIORS.map(({ map }) => map.id).sort()).toEqual(Object.keys(BUILDINGS).sort());
-    for (const { map, door, needs, entry, exit } of INTERIORS) {
-      expect(needs, map.id).toBeUndefined();
+    for (const { map, door, entry, exit } of INTERIORS) {
       const where = map.id === 'torre' ? TRAIL.id : WORLD;
       expect(MAPS.find(({ id }) => id === where)!.warps, map.id).toContainEqual({ at: door, to: { map: map.id, cell: entry, facing: 'up' } });
       expect(map.warps, map.id).toEqual([{ at: exit, to: { map: where, cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }]);
