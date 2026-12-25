@@ -30,6 +30,7 @@ import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { wellNote } from './map/camp';
 import { isTaken } from './map/cast';
 import { nameOf, type Captive, type Chief, type FightOptions, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
+import type { Darkness } from './map/darkness';
 import { createDirector, type Director } from './map/director';
 import { ambush, spotted } from './map/guards';
 import { interactionAt } from './map/interactions';
@@ -65,7 +66,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   private die: Die | undefined;
   private zone: string | undefined;
   private ground: Phaser.GameObjects.Image | undefined;
-  private lantern!: Phaser.GameObjects.Image;
+  private darkness!: Darkness;
   private menu!: ChoiceMenu;
   /** Avanzamento del passo in corso, da 0 a 1; undefined da fermi. */
   private progress: number | undefined;
@@ -108,7 +109,6 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const at = known ? save.at : this.respawn;
     for (const { id } of this.session.party) this.addMember(id, at);
     if (save) this.members[0]!.facing = save.facing;
-    this.lantern = this.add.image(0, 0, 'lantern').setDepth(1000);
     this.draw(0);
 
     const onWake = (_systems: unknown, wake: { result: Phase }) => {
@@ -167,7 +167,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   /** Cambia mappa: il gruppo resta in scena, tutto il resto si rifà. */
   private loadMap(id: string): void {
-    if (this.ground) closeMap({ props: this.props, ground: this.ground }, this);
+    if (this.ground) closeMap({ props: this.props, ground: this.ground, darkness: this.darkness }, this);
     const { cast, ...loaded } = openMap(this, mapById(id)!, this.session);
     Object.assign(this, loaded, cast);
   }
@@ -344,6 +344,6 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const leader = this.members[0]!.sprite;
     this.props.update(time, this.members[0]!.to);
     this.cameras.main.centerOn(leader.x, leader.y - 8);
-    this.lantern.setPosition(leader.x, leader.y - 10).setScale(1 + Math.sin(time / 400) * 0.012);
+    this.darkness.update(time, leader.x, leader.y);
   }
 }
