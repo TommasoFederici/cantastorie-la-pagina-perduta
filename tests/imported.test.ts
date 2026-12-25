@@ -25,6 +25,12 @@ describe('Sprite importati', () => {
   it.each(PAIRS)('%s poggia a terra dove poggiava il disegno da codice', (_, used, drawn) => {
     expect(Math.abs(bottom(used()) - bottom(drawn()))).toBeLessThanOrEqual(2);
   });
+  it('Bandecus da annoiato legge, da offeso ha chiuso il libro', () => {
+    // Carta chiara nel riquadro del libro, davanti alle zampe.
+    const paper = (p: Pix) => { let n = 0; p.each((c, x, y) => { if (c === '#f3ecd6' && x >= 72 && y >= 67 && y < 80) n += 1; }); return n; };
+    expect(paper(DRAWN_BOSSES.bandecus())).toBeGreaterThan(100);
+    expect(paper(DRAWN_BOSSES.bandecus('offeso'))).toBeLessThan(20);
+  });
   it('ogni immagine importata ha un personaggio, e mancano solo Bandecus e i goblin', () => {
     const names = PAIRS.map(([id]) => id);
     expect(Object.keys(IMPORTED).filter((id) => !names.includes(id))).toEqual([]);

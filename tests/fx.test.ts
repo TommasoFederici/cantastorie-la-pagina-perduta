@@ -9,13 +9,18 @@ const foeMoves = Object.values(FOES).flatMap((foe) => [foe.attack, ...(foe.speci
 
 describe('animazioni delle mosse', () => {
   // Nomi scritti solo in core/battle.ts
-  it.each([...new Set([...heroMoves, ...foeMoves, 'Contropiede', 'Preghiera Sbagliata', 'Preghiera Riuscita', 'Mira con Calma', 'Doppia Dose', 'Fervore', 'Senza Voce', 'Sermone', 'Sermone, pagina 2', 'Sermone, la parte bella', 'Filo Perso', 'Da Capo', 'Cambio d\'Abito', 'Carica', 'Riposo', 'Ordine: Guardia', 'Ordine: Carica', 'Ordine: Riposo', 'Rovi Spezzati', 'Rovi in Fiamme', 'Rifiorisce', 'Rovi Vivi', 'Dardo Mirato', 'Artigliata Offesa', 'Soffio di Miasma'])])('%s ne ha una', (name) => {
+  it.each([...new Set([...heroMoves, ...foeMoves, 'Contropiede', 'Preghiera Sbagliata', 'Preghiera Riuscita', 'Mira con Calma', 'Doppia Dose', 'Fervore', 'Senza Voce', 'Sermone', 'Sermone, pagina 2', 'Sermone, la parte bella', 'Filo Perso', 'Da Capo', 'Cambio d\'Abito', 'Carica', 'Riposo', 'Ordine: Guardia', 'Ordine: Carica', 'Ordine: Riposo', 'Rovi Spezzati', 'Rovi in Fiamme', 'Rifiorisce', 'Rovi Vivi', 'Dardo Mirato', 'Artigliata Offesa', 'Zampata Svogliata', 'Colpo di Coda', 'Colpo d\'Ala', 'Soffio di Miasma', 'Chiude il Libro'])])('%s ne ha una', (name) => {
     expect(MOVE_FX[name]).toBeDefined();
   });
   it.each(Object.entries(SHEETS))('disegno %s: fotogrammi uguali e al massimo 16 colori', (_, draw) => {
     const frames = draw();
     const colors = new Set<string>();
-    for (const frame of frames) { expect([frame.w, frame.h]).toEqual([frames[0]!.w, frames[0]!.h]); frame.each((c) => colors.add(c)); }
+    for (const frame of frames) {
+      expect([frame.w, frame.h]).toEqual([frames[0]!.w, frames[0]!.h]);
+      let drawn = 0;
+      frame.each((c) => { colors.add(c); drawn += 1; });
+      expect(drawn).toBeGreaterThan(0);
+    }
     expect(colors.size).toBeGreaterThan(0);
     expect(colors.size).toBeLessThanOrEqual(16);
   });

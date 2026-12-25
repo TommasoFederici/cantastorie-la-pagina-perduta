@@ -16,6 +16,10 @@ export interface MoveFx { play(stage: Stage): Promise<void>; fumbles?: boolean; 
 /** Un gruppo di mosse: i disegni, un elenco di fotogrammi ciascuno, e le animazioni per nome della mossa. */
 export interface FxPack { sheets: Record<string, () => Pix[]>; moves: Record<string, MoveFx> }
 
+/** I piedi di un bersaglio; `sheltered`: in guardia o nascosto. */
+export interface Foot { x: number; y: number; sheltered?: boolean }
+/** Chi usa la mossa e chi colpisce, quando non sono i due del duello. */
+export interface Field { den: { x: number; y: number }; feet: readonly Foot[] }
 export const GROUND = 114;
 export const HOME: Record<Side, number> = { hero: 66, enemy: 176 };
 /** Piani: sfondo 0, velo 1, panchina 2, dietro ai combattenti 3, combattenti 5, davanti 8. */
@@ -29,16 +33,21 @@ export class Stage {
   /** Petto di chi usa la mossa e del bersaglio. */
   readonly from: { x: number; y: number };
   readonly to: { x: number; y: number };
+  /** Piedi di chi usa la mossa e di tutti i bersagli: servono alle mosse larghe. */
+  readonly den: { x: number; y: number };
+  readonly feet: readonly Foot[];
   private readonly props: Phaser.GameObjects.GameObject[] = [];
   private readonly veils: Phaser.GameObjects.Rectangle[] = [];
   private readonly tweens: Phaser.Tweens.Tween[] = [];
   private readonly timers: Phaser.Time.TimerEvent[] = [];
   private over = false;
 
-  constructor(readonly scene: Phaser.Scene, readonly side: Side, readonly user: Image, readonly target: Image, readonly result: Result) {
+  constructor(readonly scene: Phaser.Scene, readonly side: Side, readonly user: Image, readonly target: Image, readonly result: Result, field?: Field) {
     this.way = side === 'hero' ? 1 : -1;
     this.from = { x: user.x, y: GROUND - 32 };
     this.to = { x: HOME[side === 'hero' ? 'enemy' : 'hero'], y: GROUND - 32 };
+    this.den = field?.den ?? { x: user.x, y: GROUND };
+    this.feet = field?.feet ?? [{ x: this.to.x, y: GROUND }];
   }
 
   /** Mette in scena un disegno, centrato in x, y. I disegni guardano a destra: se attacca il nemico si specchiano. */

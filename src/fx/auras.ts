@@ -13,11 +13,12 @@ const AURAS: Record<string, Aura> = {
   scared: { sheet: 'aura-fear', y: GROUND - 62, ahead: 2, ms: 180 },
   furious: { sheet: 'aura-fury', y: GROUND - 34, ahead: 0, back: true, ms: 160 },
   targeted: { sheet: 'aura-aim', y: GROUND - 32, ahead: 0, ms: 320 },
+  inhaling: { sheet: 'aura-breath', y: GROUND - 56, ahead: 34, ms: 150 },
   shouting: { sheet: 'aura-shout', y: GROUND - 46, ahead: -2, ms: 170 },
   hidden: { sheet: 'wall', y: GROUND - 10, ahead: 14, fixed: true, ms: 0 },
 };
 
-/** Stati visibili addosso a un combattente: fiamme, bolle, radici, ragnatela, paura, furia, mirino, urlo, muretto. */
+/** Stati visibili addosso a un combattente: fiamme, bolle, radici, ragnatela, paura, furia, mirino, urlo, muretto, fiato trattenuto. */
 export class Auras {
   private readonly shown = new Map<string, Image>();
   private clock = 0;
@@ -28,8 +29,8 @@ export class Auras {
   /** Toglie tutto: il combattente è uscito dallo schieramento. */
   clear(): void { for (const image of this.shown.values()) image.destroy(); this.shown.clear(); }
 
-  sync(view: FighterView): void {
-    const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.hidden && 'hidden'].filter((key) => !!key) as string[];
+  sync(view: FighterView & { note?: string }): void {
+    const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.note === 'Trattiene il fiato' && 'inhaling', view.hidden && 'hidden'].filter((key) => !!key) as string[];
     for (const [key, image] of this.shown) if (!on.includes(key)) {
       this.shown.delete(key);
       // Chi esce o si nasconde lascia cadere il mirino.
