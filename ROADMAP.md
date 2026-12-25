@@ -42,7 +42,7 @@ Punto di partenza: commit `1098dd4`, 410 test verdi, tipi a posto. Dopo l'approv
 
 ### Premessa nuova
 
-Il **Libro di Rovoscuro** è la cronaca del villaggio. Ciò che vi è scritto accade, e finché il racconto non finisce non può finire nulla: i morti non riposano, le piante non appassiscono, chi vi è nominato non può andarsene.
+Il **Libro di Rovoscuro** è la cronaca del villaggio, scritta da **F.K. Cola**. Ciò che vi è scritto accade, e finché il racconto non finisce non può finire nulla: i morti non riposano, le piante non appassiscono, chi vi è nominato non può andarsene.
 
 Bandecus se n'è impossessato tre anni fa e lo legge. Non arriva mai in fondo perché **l'ultima pagina manca**: per questo è "sempre a metà capitolo". L'ha strappata **Gozzo**, un goblin che viveva sotto il canale, convinto che senza finale non sarebbe morto mai.
 
@@ -516,7 +516,7 @@ Tre titoli, otto esiti. L'ultima frase resta dell'eroe che guida, e le sorti dei
 | Condizione | Finale | Cosa succede |
 |---|---|---|
 | Battaglia vinta | **L'ultima pagina** | Gli eroi scrivono il finale. I morti riposano, la strada si apre |
-| Trattato, oro | **Un finale d'autore** | Bandecus paga un copista, Fefi, e se ne va. Il villaggio è libero e il gruppo al verde |
+| Trattato, oro | **Un finale d'autore** | Bandecus va a cercare F.K. Cola, l'autore, per fargli scrivere altre storie. Il villaggio è libero e il gruppo al verde |
 | Trattato, pg | **Un finale d'autore** | Il pg legge per una stagione e torna in autunno. Quattro versioni, una per eroe |
 | Trattato, racconto | **Un finale d'autore** | Ogni autunno si va a raccontargli l'anno, con i dettagli |
 | Trattato, parte migliore | **Un finale d'autore** | Il libro finisce bene, soprattutto per il drago |

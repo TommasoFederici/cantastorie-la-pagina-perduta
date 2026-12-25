@@ -48,8 +48,8 @@ export const TALES: Record<Variant, Tale> = {
   oro: {
     ending: 'trattare',
     lines: [
-      'Bandecus assume un copista di nome Fefi. Lo paga in anticipo, con i vostri soldi, e se ne va al tramonto.',
-      'Il finale di Fefi arriva per posta tre mesi dopo. È breve, onesto e pieno di macchie. Rovoscuro si sveglia lo stesso.',
+      'Bandecus parte al tramonto con il vostro oro. Va a cercare F.K. Cola, l\'autore, per fargli scrivere altre storie.',
+      'Lo trova tre mesi dopo, in ritardo con tutte le consegne. Rovoscuro, Cola lo chiude in una riga. Il villaggio si sveglia lo stesso.',
       'Il villaggio è libero. Il gruppo è al verde. Nonna Ortica fa credito, e lo fa pesare.',
     ],
     last: {
@@ -106,7 +106,7 @@ export const TALES: Record<Variant, Tale> = {
     ],
     last: {
       axel: '«Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»',
-      esau: '«Tecnicamente un seguito potrebbe esistere. Basta che qualcuno lo scriva prima di lui.»',
+      esau: '«Tecnicamente un seguito potrebbe esistere. Basta che F.K. Cola lo scriva prima che il drago lo trovi.»',
       sigrid: '«L\'ho letta io, la pagina. Con la voce giusta si legge qualunque cosa.»',
       ludo: '«Se torna, siamo fuori.»',
     },
@@ -115,7 +115,7 @@ export const TALES: Record<Variant, Tale> = {
     ending: 'ingannare',
     lines: [
       'Bandecus abbandona il libro a faccia in giù, che per un lettore è un insulto molto preciso.',
-      'Scrive all\'autore una lettera di quaranta pagine. L\'autore è morto da due secoli. La lettera torna indietro, con mora.',
+      'Scrive a F.K. Cola una lettera di quaranta pagine. Cola risponde con una cartolina: «Lo so.»',
       'Il drago cerca un\'altra storia, possibilmente già finita. Quella di Rovoscuro, intanto, ricomincia.',
     ],
     last: {

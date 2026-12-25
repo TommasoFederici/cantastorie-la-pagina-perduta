@@ -12,7 +12,7 @@ export const prologue = (leader: string, others: readonly string[]): readonly Li
 /** Il primo incontro con Nonna Ortica. Se Esau non è in piedi, la sua domanda la fa il narratore. */
 export const orticaWelcome = (standing: readonly HeroId[]): readonly Line[] => [
   ['Nonna Ortica', 'Quattro eroi, otto stivali infangati. Il tappeto era pulito.'],
-  ['Nonna Ortica', 'Siete nel Libro di Rovoscuro. Il drago lo legge, e chi c\'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.'],
+  ['Nonna Ortica', 'Siete nel Libro di Rovoscuro, di F.K. Cola. Il drago lo legge, e chi c\'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.'],
   standing.includes('esau') ? ['Esau', 'Come finisce il libro?'] : ['', 'Resta da capire come finisce il libro.'],
   ['Nonna Ortica', 'Non finisce. Manca l\'ultima pagina.'],
   ['Nonna Ortica', 'Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.'],
@@ -24,7 +24,7 @@ interface Spoken { needs: readonly HeroId[]; line: Line }
 const nonna = (text: string): Spoken => ({ needs: [], line: ['Nonna Ortica', text] });
 
 const BOOK_CLOSED: readonly Spoken[] = [
-  nonna('Il libro è la cronaca del villaggio. Il drago lo legge, su nella torre, e non arriva mai in fondo.'),
+  nonna('Il libro è la cronaca del villaggio. L\'ha scritto F.K. Cola. Il drago lo legge, su nella torre, e non arriva mai in fondo.'),
   nonna('L\'ultima pagina l\'ha strappata un goblin, Gozzo. Stava sotto il canale. Senza, il racconto non finisce e nessuno se ne va.'),
   nonna('Alla torre si va dalla Porta di Pietra. Servono tre sigilli: li hanno i tre capi.'),
   { needs: ['axel'], line: ['Axel', 'Vi ringrazio. Recupereremo la pagina con la massima cura.'] },
@@ -33,7 +33,7 @@ const BOOK_CLOSED: readonly Spoken[] = [
 const BOOK_GATE_OPEN: readonly Spoken[] = [
   nonna('La Porta è aperta: alla torre ci si arriva. Ma il drago legge, e senza l\'ultima pagina il racconto non finisce.'),
   nonna('E finché non finisce, nessuno se ne va. La pagina l\'ha strappata Gozzo, un goblin.'),
-  nonna('Stava sotto il canale. La pagina cercatela laggiù.'),
+  nonna('Stava sotto il canale. Oltre il ponte sono caduti gli alberi, e il muro ha un buco. Cercatela laggiù.'),
   { needs: ['axel'], line: ['Axel', 'Scenderò per primo, se permettete. Grazie.'] },
   { needs: ['axel', 'ludo'], line: ['Ludo', 'Cadrai per primo.'] },
 ];

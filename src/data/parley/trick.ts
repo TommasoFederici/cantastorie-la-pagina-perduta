@@ -31,11 +31,11 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'Chi l\'ha scritta?']],
         answers: [
           answer(-2, 'Non è firmata. È il suo difetto',
-            ['Bandecus', 'Gli anonimi si sono sempre presi troppe libertà.'], ['', 'Il drago si sporge di un palmo.']),
+            ['Bandecus', 'F.K. Cola firma solo le copertine. Le pagine le nega.'], ['', 'Il drago si sporge di un palmo.']),
           answer(0, 'Un monaco',
             ['Bandecus', 'Un monaco. Ne conosco. Scrivono molto e finiscono poco.']),
           answer(1, 'Io',
-            ['Bandecus', 'Voi. Che fortuna, avere l\'autore qui. Di solito li cerco per anni.']),
+            ['Bandecus', 'Voi. Che fortuna. E io che cercavo un certo F.K. Cola.']),
           answer(2, 'Lei',
             ['Bandecus', 'Io. Me ne ricorderei. Ricordo tutto quello che non ho finito.']),
         ],
@@ -130,7 +130,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     won: [
       ['', 'Qualcuno lo dice piano: «Finisce con una pagina bianca.»'],
       ['Bandecus', 'Bianca. Tre anni. Per una pagina bianca.'],
-      ['Bandecus', 'Con questo autore ho chiuso. Tenetevelo, il vostro libro.'],
+      ['Bandecus', 'Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro.'],
       ['', 'Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.'],
     ],
     lost: [

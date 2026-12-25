@@ -10,7 +10,7 @@ Esau, Sigrid, Ludo e Axel arrivano per fermarlo. La Congrega li aspetta sul pont
 
 ## Il Libro di Rovoscuro
 
-Il Libro di Rovoscuro è la cronaca del villaggio. Ciò che vi è scritto accade, e finché il racconto non finisce non può finire nulla: i morti non riposano, le piante non appassiscono, chi vi è nominato non può andarsene.
+Il Libro di Rovoscuro è la cronaca del villaggio, scritta da **F.K. Cola**. Ciò che vi è scritto accade, e finché il racconto non finisce non può finire nulla: i morti non riposano, le piante non appassiscono, chi vi è nominato non può andarsene.
 
 Bandecus se n'è impossessato tre anni fa e lo legge. Non arriva mai in fondo perché **l'ultima pagina manca**: per questo è "sempre a metà capitolo". L'ha strappata **Gozzo**, un goblin che viveva sotto il canale, convinto che senza finale non sarebbe morto mai.
 

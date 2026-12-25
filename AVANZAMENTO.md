@@ -46,7 +46,7 @@ Niente. Le ondate 1-11 (M0-M5) sono chiuse. **Ci si ferma qui, prima di T60 (M6)
 - Chi perde nella caverna si risveglia nella prigione, slegato e curato. Finché la roba è sequestrata non si perdono monete. Dopo Gozzo la partita si salva da sola (T45).
 - Trattare e ingannare si tentano una volta sola per partita. Il vecchio requisito dei due capi risparmiati non c'è più: ogni capo risparmiato aiuta soltanto (T54).
 - Rivelare il finale e fallire fa cominciare Bandecus offeso, con il fiato già trattenuto: tutti hanno comunque un turno per ripararsi (T54).
-- Il copista del finale «oro» si chiama **Fefi** (indicazione dell'utente).
+- L'autore del Libro è **F.K. Cola** (indicazione dell'utente): lo nomina Nonna Ortica al primo incontro, e nel finale «oro» Bandecus va a cercarlo per fargli scrivere altre storie. Sostituisce Fefi, il copista.
 - Si può riprendere un salvataggio fatto su una casella liberata, come la frana o la Porta di Pietra. Prima si ripartiva dall'ultimo riposo.
 
 ## Provato in browser
@@ -67,7 +67,7 @@ Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
 
 - **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Noi siamo Gozzo. Tutti e uno.»), mosse («Gamba di Tavolo», «Mestolata», «Scettrata», «Non Ci Siamo», «Eccoci») e note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
 - **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
-- **Libro e trama** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
+- ~~Libro e trama~~ **rivisti con l'utente** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
 - **Tutina** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
 - **Trattare e ingannare** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
 - **Caverna** (T44, T45, `src/data/caveLines.ts`): tutto, compresi Pastoperlupi, anello e Gozzo.

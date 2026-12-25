@@ -163,7 +163,7 @@ Dopo:
 ### Primo incontro
 
 > **Nonna Ortica:** Quattro eroi, otto stivali infangati. Il tappeto era pulito.
-> **Nonna Ortica:** Siete nel Libro di Rovoscuro. Il drago lo legge, e chi c'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.
+> **Nonna Ortica:** Siete nel Libro di Rovoscuro, di F.K. Cola. Il drago lo legge, e chi c'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.
 > **Esau:** Come finisce il libro?
 > **Nonna Ortica:** Non finisce. Manca l'ultima pagina.
 > **Nonna Ortica:** Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.
@@ -180,7 +180,7 @@ Se Esau non è in piedi, al posto della sua domanda: *Resta da capire come finis
 Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di quanto venda.» La prima volta segna l'indizio (`indizio-ortica`). Le battute degli eroi a terra saltano; quella di Ludo serve anche Axel in piedi.
 
 **Prima che la Porta sia aperta**
-> **Nonna Ortica:** Il libro è la cronaca del villaggio. Il drago lo legge, su nella torre, e non arriva mai in fondo.
+> **Nonna Ortica:** Il libro è la cronaca del villaggio. L'ha scritto F.K. Cola. Il drago lo legge, su nella torre, e non arriva mai in fondo.
 > **Nonna Ortica:** L'ultima pagina l'ha strappata un goblin, Gozzo. Stava sotto il canale. Senza, il racconto non finisce e nessuno se ne va.
 > **Nonna Ortica:** Alla torre si va dalla Porta di Pietra. Servono tre sigilli: li hanno i tre capi.
 > **Axel:** Vi ringrazio. Recupereremo la pagina con la massima cura.
@@ -189,7 +189,7 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 **Porta aperta**
 > **Nonna Ortica:** La Porta è aperta: alla torre ci si arriva. Ma il drago legge, e senza l'ultima pagina il racconto non finisce.
 > **Nonna Ortica:** E finché non finisce, nessuno se ne va. La pagina l'ha strappata Gozzo, un goblin.
-> **Nonna Ortica:** Stava sotto il canale. La pagina cercatela laggiù.
+> **Nonna Ortica:** Stava sotto il canale. Oltre il ponte sono caduti gli alberi, e il muro ha un buco. Cercatela laggiù.
 > **Axel:** Scenderò per primo, se permettete. Grazie.
 > **Ludo:** Cadrai per primo.
 
@@ -888,8 +888,8 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un finale d'autore: trattato, l'oro
 
-> *Bandecus assume un copista di nome Fefi. Lo paga in anticipo, con i vostri soldi, e se ne va al tramonto.*
-> *Il finale di Fefi arriva per posta tre mesi dopo. È breve, onesto e pieno di macchie. Rovoscuro si sveglia lo stesso.*
+> *Bandecus parte al tramonto con il vostro oro. Va a cercare F.K. Cola, l'autore, per fargli scrivere altre storie.*
+> *Lo trova tre mesi dopo, in ritardo con tutte le consegne. Rovoscuro, Cola lo chiude in una riga. Il villaggio si sveglia lo stesso.*
 > *Il villaggio è libero. Il gruppo è al verde. Nonna Ortica fa credito, e lo fa pesare.*
 
 > **Axel:** «L'oro va e viene. Il nostro è andato. Ringrazio comunque chi lo ha portato.»
@@ -954,14 +954,14 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > *A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno ha fretta di riempirla.*
 
 > **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
-> **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che qualcuno lo scriva prima di lui.»
+> **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che F.K. Cola lo scriva prima che il drago lo trovi.»
 > **Sigrid:** «L'ho letta io, la pagina. Con la voce giusta si legge qualunque cosa.»
 > **Ludo:** «Se torna, siamo fuori.»
 
 ### Un'altra storia: ingannato, rivelazione
 
 > *Bandecus abbandona il libro a faccia in giù, che per un lettore è un insulto molto preciso.*
-> *Scrive all'autore una lettera di quaranta pagine. L'autore è morto da due secoli. La lettera torna indietro, con mora.*
+> *Scrive a F.K. Cola una lettera di quaranta pagine. Cola risponde con una cartolina: «Lo so.»*
 > *Il drago cerca un'altra storia, possibilmente già finita. Quella di Rovoscuro, intanto, ricomincia.*
 
 > **Axel:** «Mi è dispiaciuto rovinargli il finale. Gli ho mandato un biglietto. Senza anticipazioni.»
@@ -1024,7 +1024,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > **Bandecus:** State cercando di comprarmi. Almeno è un genere che conosco.
 
 **Riesce**
-> **Bandecus:** Con questo si paga un copista. Ne conosco uno, Fefi. Scriverà un finale, e io lo leggerò altrove.
+> **Bandecus:** Con questo si paga un autore. Troverò F.K. Cola, e gli farò scrivere altre storie.
 > *Il drago raccoglie le monete nel risvolto di un'ala. Non ne dimentica una.*
 > **Ludo:** Nemmeno una.
 
@@ -1153,9 +1153,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Non è firmata. È il suo difetto | -2 | **Bandecus:** Gli anonimi si sono sempre presi troppe libertà. *Il drago si sporge di un palmo.* |
+| Non è firmata. È il suo difetto | -2 | **Bandecus:** F.K. Cola firma solo le copertine. Le pagine le nega. *Il drago si sporge di un palmo.* |
 | Un monaco | 0 | **Bandecus:** Un monaco. Ne conosco. Scrivono molto e finiscono poco. |
-| Io | +1 | **Bandecus:** Voi. Che fortuna, avere l'autore qui. Di solito li cerco per anni. |
+| Io | +1 | **Bandecus:** Voi. Che fortuna. E io che cercavo un certo F.K. Cola. |
 | Lei | +2 | **Bandecus:** Io. Me ne ricorderei. Ricordo tutto quello che non ho finito. |
 
 > **Bandecus:** La carta sembra nuova.
@@ -1224,7 +1224,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Riesce**
 > *Qualcuno lo dice piano: «Finisce con una pagina bianca.»*
 > **Bandecus:** Bianca. Tre anni. Per una pagina bianca.
-> **Bandecus:** Con questo autore ho chiuso. Tenetevelo, il vostro libro.
+> **Bandecus:** Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro.
 > *Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.*
 
 **Fallisce**
