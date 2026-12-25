@@ -1,7 +1,7 @@
 import type { Answer, Parley, Speech } from '../../engine/parley';
 import type { HeroId } from '../heroes';
 
-// Trattare con Bandecus (ROADMAP 4.F). Dialoghi in docs/12-dialoghi.md.
+// Trattare con Bandecus (docs/archivio/ultima-pagina/ROADMAP.md, 4.F). Dialoghi in docs/12-dialoghi.md.
 // Chi è KO tace: l'integrazione toglie le sue righe. Per questo ogni blocco ha anche una riga del narratore o di
 // Bandecus, nessuno risponde a un eroe in modo da restare appeso, e ogni domanda finisce con Bandecus.
 

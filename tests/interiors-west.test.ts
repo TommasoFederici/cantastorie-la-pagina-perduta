@@ -10,7 +10,7 @@ const key = ({ x, y }: Cell) => `${x},${y}`;
 const cellOf = (k: string): Cell => { const [x, y] = k.split(',').map(Number); return { x: x!, y: y! }; };
 const world = new Grid(WORLD_MAP);
 
-/** Misure da ROADMAP 4.C e muri dell'edificio sulla mappa esterna: x0, y0, x1, y1. */
+/** Misure da docs/archivio/ultima-pagina/ROADMAP.md, 4.C e muri dell'edificio sulla mappa esterna: x0, y0, x1, y1. */
 /** Casse e scaffali che stavano in ogni edificio quando la mappa era una sola: i nomi con cui si salvano non cambiano. */
 const NAMES: Record<string, { crates: string[]; shelf: string[] }> = {
   'casa-mercante': { crates: ['35,16', '39,19'], shelf: ['36,16', '39,16'] },

@@ -1,6 +1,6 @@
 import type { Answer, Parley, Question, Speech } from '../../engine/parley';
 
-// Ingannare Bandecus (ROADMAP 4.F). Dialoghi in docs/12-dialoghi.md.
+// Ingannare Bandecus (docs/archivio/ultima-pagina/ROADMAP.md, 4.F). Dialoghi in docs/12-dialoghi.md.
 // Chi è KO tace: stesse regole di treat.ts.
 
 export type TrickId = 'finale-falso' | 'rivelazione' | 'registro';

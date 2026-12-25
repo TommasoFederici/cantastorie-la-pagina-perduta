@@ -172,7 +172,7 @@ describe('Bandecus contro quattro', () => {
 
 describe('bilanciamento di Bandecus', () => {
   const rate = (level: number) => groupRate('bandecus', DRAGON_LEVEL, level, true, dragonslayer, createRng(3), 1000, 2);
-  // Con oggetti personali, due infusi e gioco attento: le fasce di ROADMAP.md, 4.F.
+  // Con oggetti personali, due infusi e gioco attento: le fasce di docs/archivio/ultima-pagina/ROADMAP.md, 4.F.
   it.each([[10, 0, 0.6], [11, 0.75, 0.88], [12, 0.88, 0.96]])('livello %i: vittorie tra %f e %f', (level, low, high) => {
     const { rate: won, rounds, standing } = rate(level);
     console.log(`Bandecus, gruppo a ${level}: ${(won * 100).toFixed(1)}%, ${rounds.toFixed(1)} giri, ${standing.toFixed(1)} in piedi`);
