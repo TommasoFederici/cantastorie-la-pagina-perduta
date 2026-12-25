@@ -494,8 +494,6 @@ I file permessi a ogni task sono in `tasks.json`: vale quello, non il brief.
 - **Fai:** partita dal prologo a un finale, poi gli otto esiti da un salvataggio davanti a Bandecus. Salvataggi delle versioni 1, 2 e 3, schermo da telefono, Sigrid alla guida. Correzioni comprese.
 - **Accettazione:** nessun errore in console, nessun blocco. In `AVANZAMENTO.md` ciò che è stato provato con strumenti e ciò che non è verificato.
 
----
-
 **T42 · Sentiero naturale** · Opus · M · dopo T40, richiesto dall'utente
 - **Fai:** la salita ondeggiante di 2.6, con bordi e scarpate irregolari, vegetazione e rocce sparse. La mappa resta 34 × 46.
 - **Contratto con T43:** `TRAIL_TOWER = { area: [12, 1, 18, 12], door: { x: 15, y: 12 } }`.

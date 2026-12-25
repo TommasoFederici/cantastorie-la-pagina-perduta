@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). Fatto anche T24: M1, M2 e M3 sono nel gioco. Fatto T40. In corso T41, e T42 e T43: l'utente ha chiesto di rifare l'aspetto del sentiero e della torre prima di chiudere.
+**Roadmap finita: T01-T43 fatti** (25 dicembre 2026), sul ramo `roadmap/due-autori`, non unito a `main` né pubblicato. Il lavoro è fermo prima della M_alpha, che aspetta l'approvazione dell'utente.
 
 ## Ondate
 
@@ -17,17 +17,14 @@ La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è su
 | 3 | T22, T23, T25, T31 | fatto | fino a `91595c0` |
 | 4 | T24 | fatto | `7044b94` |
 | 5 | T40 | fatto | merge di `5de050d` |
-| 6 | T41, T42, T43 | in corso | |
+| 6 | T41, T42, T43 | fatto | `7231a4a`, `b3d4da2`, `632794d` |
 | M_alpha | A1-A5 | **ferma**: serve l'approvazione dell'utente e nessun todo aperto | |
 
 Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in browser.
 
 ## Agenti attivi
 
-| Task | Ramo | Commit di partenza | Note |
-|---|---|---|---|
-| T41 | `worktree-agent-*` | `3ae08a4` | un sotto-agente Opus |
-| T42, T43 | `worktree-agent-*` | commit di questo stato | due sotto-agenti Opus |
+Nessuno.
 
 ## Decisioni prese in autonomia
 
@@ -46,6 +43,12 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 - **T24, tasto premuto:** dopo la voce narrante il tasto rimasto giù non vale finché non lo si preme di nuovo.
 - **T24, bosco oltre la Porta:** fa parte della Piazza del Pozzo. La zona «Cortile della Torre» non c'è più.
 
+- **T43, torre:** tonda, 7 × 12 caselle, con torretta dal cono spezzato, corona crollata e stemma con l'occhio di drago. Dettagli scelti da noi: l'utente ha chiesto solo «torre senza stanza accanto» e «più elaborata».
+- **T42, salvataggi sul sentiero:** chi ha salvato in una casella che non c'è più riparte dal suo punto di risveglio. Riguarda solo partite fatte su questo ramo.
+- **T41, torre senza pagina:** un salvataggio vecchio dentro la torre senza l'ultima pagina riparte davanti alla Porta di Pietra.
+- **Terreno più veloce:** il sentiero nuovo raddoppiava il tempo di disegno. Ora il rumore resta in memoria: tutte le mappe sono identiche pixel per pixel e il villaggio si disegna in metà tempo.
+- **Sprite nuovi di Bandecus, dell'utente:** importati in battaglia, annoiato e offeso, e nel finale della biblioteca. I disegni hanno 64 quadretti per lato: l'importatore li porta a 104 × 92, la misura di prima. Soffio, respiro trattenuto e viso nell'ordine dei turni seguono la testa nuova. Sulla mappa e negli altri due finali resta il disegno di prima.
+
 ## Provato in browser
 
 Con un pilota che manda tasti al gioco vero e ne accelera il tempo. «Aiuto» vuol dire nemici a 1 PF.
@@ -56,7 +59,20 @@ Con un pilota che manda tasti al gioco vero e ne accelera il tempo. «Aiuto» vu
 - **Sentiero:** voce narrante due volte con ritorno davanti alla Porta; con la pagina, salita intera con i cinque oggetti, visione di Axel, pagina alla luce, ingresso nella torre. Da telefono (375 × 812) la strada si legge.
 - **Sentiero, prove del sotto-agente in Edge:** tasto premuto, eroe solo, eroe a terra, ricarica con l'amuleto sparito, sconfitta vera da Bandecus, vecchio cortile nelle versioni 1, 2 e 3.
 
+- **Partita intera (T41):** dal prologo a un finale, una sola e continua, senza aiuto, con Ludo alla guida, tre ricariche e i tre capi risparmiati. Fatta in Edge, prima dei disegni nuovi e della correzione al salvataggio.
+- **Otto esiti:** tutti arrivano al finale e al titolo. La battaglia è vinta senza aiuto; gli altri sette hanno il dado fissato alto. Le strade fallite hanno il dado fissato basso e finiscono tutte in combattimento.
+- **Consegna della pagina:** cinque squadre diverse, con eroi a terra e con la sola Sigrid in piedi.
+- **Salvataggi 1, 2 e 3:** 22 casi, ricavati da un salvataggio di oggi e non da file d'epoca.
+- **Movimento ridotto e telefono** (375 × 812 e 812 × 375, tocco emulato): voce, visioni, consegna, battaglia e menu a cinque voci.
+- **Sentiero e torre nuovi:** voce narrante due volte senza la pagina; con la pagina, salita intera con cartelli, cinque oggetti, amuleto che sparisce, pagina alla luce, falò con la veglia, ingresso e uscita dalla torre. Anche a 375 × 812.
+- **Bandecus nuovo:** battaglia vinta senza aiuto e battaglia persa, disegno annoiato e offeso, respiro trattenuto. Anche a 375 × 812.
+- Nessun errore in console in nessuna prova.
+
 ## Non verificato
+
+- un telefono vero, altri browser, il ritmo a velocità reale: le prove accelerano il tempo del gioco;
+- la partita intera rifatta dopo T42 e T43: riprovati solo salita, torre e battaglia;
+- una partita intera con una guida diversa da Ludo o con i capi cacciati.
 
 Ereditato dalla [roadmap precedente](docs/archivio/ultima-pagina/AVANZAMENTO.md):
 
@@ -64,6 +80,15 @@ Ereditato dalla [roadmap precedente](docs/archivio/ultima-pagina/AVANZAMENTO.md)
 - «Rimetti il cappotto» per la tutina, nel menu del gruppo.
 
 ## Da rivedere con l'utente
+
+**Disegni:** sentiero e torre nuovi, e Bandecus ingrandito.
+
+**Incongruenze lasciate com'erano**
+- Lo sfondo di battaglia `drawBackdrop` mostra ancora la torre con il corpo basso.
+- Nell'offerta «La parte migliore» si parla di «ultime sei pagine»; altrove ne manca una sola.
+- «Il drago si ferma con la pagina a mezz'aria» può sembrare l'ultima pagina, ma è quella del suo libro.
+- Il libro di Bandecus in battaglia ora è chiuso anche prima della mossa «Chiude il Libro».
+- `docs/07-nemici.md` non descrive i goblin né Gozzo.
 
 I testi nuovi, task per task. Qui solo quelli che non sono già alla lettera nella roadmap.
 
