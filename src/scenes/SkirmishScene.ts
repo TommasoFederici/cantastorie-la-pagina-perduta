@@ -6,9 +6,8 @@ import { Skirmish } from '../core/skirmish';
 import { heroTexture } from '../art/fighters';
 import { addTexture, Pix } from '../art/pixels';
 import { symbol } from '../art/uiArt';
-import { BOSS_IDS } from '../data/bosses';
 import type { FoeId } from '../data/creatures';
-import { createGang } from '../data/gangs';
+import { GROUPS, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { Auras } from '../fx/auras';
 import { GROUND, HOME } from '../fx/stage';
@@ -35,7 +34,9 @@ const SHADE = 0.62;
 const BAR_WIDTH = 24;
 /** Millisecondi per entrare nel duello e uscirne. */
 const STRIDE = 240;
-/** I gregari contano meno: i loro turni scorrono più in fretta. */
+/** Passo di chi attacca o si scansa restando in fila. */
+const LEAP = 10;
+/** I gregari contano meno: i loro turni scorrono più in fretta. Lo stesso per gli attacchi a più bersagli. */
 const PACE = { full: 0.85, follower: 0.55 };
 
 /** Un combattente nello schieramento, con la sua barra e i suoi stati. */
@@ -59,9 +60,10 @@ export class SkirmishScene extends BattleScene {
   constructor() { super('Skirmish'); }
 
   override create(data: BattleData): void {
-    const boss = BOSS_IDS.find((id) => id === data.foe)!;
-    this.battle = new Skirmish(data.session.party, createGang(boss, data.level), data.session.bag, data.rng, data.penalty);
-    this.setUp(data);
+    const group = GROUPS[data.foe as GroupId];
+    if (!group) throw new Error(`Gruppo sconosciuto: ${data.foe}`);
+    this.battle = new Skirmish(data.session.party, group.foes(data.level), data.session.bag, data.rng, data.penalty, group);
+    this.setUp(data, group.background);
     this.pace = PACE.full;
     this.aims.clear();
     addTexture(this, 'skirmish-shield', [symbol('guardia')]);
@@ -314,23 +316,51 @@ export class SkirmishScene extends BattleScene {
   protected override async play(event: BattleEvent, next: BattleEvent | undefined): Promise<void> {
     const { active, group } = event.view;
     const seat = group!.queue[0];
-    this.pace = seat?.side === 'enemy' && this.battle.foes[seat.index] !== this.battle.boss ? PACE.follower : PACE.full;
-    const acts = event.type === 'roll' || (event.type === 'text' && !!event.by) || (event.type === 'damage' && !!event.roll);
-    const facing = this.pair && this.pair.hero === active && this.pair.enemy === group!.foe;
+    this.pace = event.spread || (seat?.side === 'enemy' && this.battle.foes[seat.index] !== this.battle.boss) ? PACE.follower : PACE.full;
+    const acts = !event.spread && (event.type === 'roll' || (event.type === 'text' && !!event.by) || (event.type === 'damage' && !!event.roll));
+    const facing = !event.spread && this.pair && this.pair.hero === active && this.pair.enemy === group!.foe;
     if (acts && !facing) await this.faceOff(event.view);
     if (acts || (facing && !(event.type === 'text' && event.rout))) { await super.play(event, next); return; }
     // Riguarda qualcun altro, o tutti: si torna alla vista d'insieme.
     await this.fallIn();
+    if (event.type === 'roll') { await this.castAt(event); return; }
+    this.hud.clearDie();
+    if (event.type === 'text' && event.spread && event.by) this.lunge(event.by, event.by === 'hero' ? active : group!.foe, LEAP);
+    if (event.type === 'damage' && event.roll) {
+      this.hud.castFrom(event.side === 'hero' ? 'enemy' : 'hero');
+      this.hud.showDamage(event.roll);
+      this.hud.landDamage(event.roll, event.amount);
+      if (event.roll.crit) this.cameras.main.shake(200, 0.012);
+    }
     showDialog('', event.text);
     this.refresh(event.view);
     if (event.type === 'damage') {
       const rank = this.rank(event.side, event.side === 'hero' ? active : group!.foe);
       const [x, y] = rank.spot;
       if (event.view[event.side].hp > 0) this.blink(rank);
-      this.hud.pop(event.amount, x, false, y - GROUND);
+      this.hud.pop(event.amount, x, event.roll?.crit ?? false, y - GROUND);
     }
     if (event.type === 'text' && event.rout) this.rout();
     await this.wait(event.type === 'damage' ? TIME.impact : TIME.read);
+  }
+
+  /** Il d20 di un attacco a più bersagli: la freccia dice contro chi. */
+  private async castAt(event: Extract<BattleEvent, { type: 'roll' }>): Promise<void> {
+    const { active } = event.view;
+    this.hud.clearDie();
+    this.point('hero', active);
+    this.hud.castFrom(event.side);
+    await this.rolling(TIME.d20, () => this.hud.spin());
+    this.hud.land(event);
+    showDialog('', event.text);
+    if (event.outcome === 'miss') this.lunge('hero', active, -LEAP);
+    await this.wait(TIME.landed);
+    this.arrow.setVisible(false);
+  }
+  /** Un passo avanti, o indietro se `by` è negativo, e ritorno al proprio posto. */
+  private lunge(side: Side, index: number, by: number): void {
+    const { sprite, spot: [x] } = this.rank(side, index);
+    this.tweens.add({ targets: sprite, x: { from: x, to: x + (side === 'hero' ? by : -by) }, duration: 110, yoyo: true });
   }
 
   /** Lampeggia restando in fila. Fermato a metà lascerebbe il disegno sbiadito: l'opacità la rimette chi lo ferma o la fine. */

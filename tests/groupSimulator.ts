@@ -3,9 +3,8 @@ import { effectiveness } from '../src/core/fighter';
 import type { HeroState } from '../src/core/heroState';
 import type { Rng } from '../src/core/rng';
 import { Skirmish } from '../src/core/skirmish';
-import type { BossId } from '../src/data/bosses';
 import type { Enemy } from '../src/data/creatures';
-import { createGang } from '../src/data/gangs';
+import { GROUPS, type GroupId } from '../src/data/gangs';
 import { orderedParty } from './simulator';
 
 export type GroupPolicy = (battle: Skirmish) => GroupAction;
@@ -25,13 +24,14 @@ function strongest(battle: Skirmish, foe: Enemy): { index: number; value: number
 const strike = (battle: Skirmish, foe: Enemy): GroupAction => ({ type: 'move', index: strongest(battle, foe).index, target: battle.foes.indexOf(foe) });
 
 /** Mossa più forte sempre sul capo. */
-export const bossFirst: GroupPolicy = (battle) => strike(battle, battle.boss);
+export const bossFirst: GroupPolicy = (battle) => strike(battle, battle.lead);
 /** Mossa più forte sul nemico con meno PF. */
 export const weakFirst: GroupPolicy = (battle) => strike(battle, living(battle).reduce((a, b) => (b.hp < a.hp ? b : a)));
 
 /** Usa ciò che il gioco insegna: gregari con le mosse gratuite, combinazioni sul capo, infusi a chi sta peggio, guardia quando serve. */
 export const careful: GroupPolicy = (battle) => {
-  const { hero, boss, party, followers } = battle;
+  const { hero, lead: boss, party } = battle;
+  const followers = living(battle).filter((foe) => foe !== boss);
   const hurt = party.map((h, index) => ({ h, index })).filter(({ h }) => h.hp > 0 && h.hp < h.maxHp * 0.35).sort((a, b) => a.h.hp - b.h.hp)[0];
   if (hurt && battle.bag.items.infuso > 0) return { type: 'item', item: 'infuso', target: hurt.index };
   const move = (name: string, foe = boss): GroupAction | undefined => {
@@ -48,8 +48,9 @@ export const careful: GroupPolicy = (battle) => {
   return strike(battle, easy ? easy.foe : boss);
 };
 
-export function brawl(party: HeroState[], boss: BossId, level: number, rng: Rng, policy: GroupPolicy, bag: Bag = { coins: 0, items: { infuso: 0, miele: 0 } }) {
-  const battle = new Skirmish(party, createGang(boss, level), bag, rng);
+export function brawl(party: HeroState[], id: GroupId, level: number, rng: Rng, policy: GroupPolicy, bag: Bag = { coins: 0, items: { infuso: 0, miele: 0 } }) {
+  const group = GROUPS[id]!;
+  const battle = new Skirmish(party, group.foes(level), bag, rng, undefined, group);
   let hits = 0;
   // Quante volte si tira o si annuncia qualcosa: dà la durata a schermo.
   const count = (events: ReturnType<Skirmish['start']>) => { hits += events.filter(({ type }) => type === 'roll').length; };
@@ -62,7 +63,7 @@ export function brawl(party: HeroState[], boss: BossId, level: number, rng: Rng,
 }
 
 /** Medie su `runs` scontri del gruppo intero. */
-export function groupRate(boss: BossId, level: number, partyLevel: number, armed: boolean, policy: GroupPolicy, rng: Rng, runs = 400, infusi = 0) {
+export function groupRate(boss: GroupId, level: number, partyLevel: number, armed: boolean, policy: GroupPolicy, rng: Rng, runs = 400, infusi = 0) {
   const sum = { rate: 0, rounds: 0, hits: 0, standing: 0, left: 0 };
   for (let i = 0; i < runs; i += 1) {
     const r = brawl(orderedParty(i, partyLevel, armed), boss, level, rng, policy, { coins: 0, items: { infuso: infusi, miele: 0 } });
