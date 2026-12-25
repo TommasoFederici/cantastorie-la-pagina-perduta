@@ -99,6 +99,8 @@ export const PAGE_FOUND: readonly Line[] = [
 export const RING_FOUND: readonly Line[] = [
   ['', 'Dall\'orecchio di Gozzo si stacca l\'orecchino. Rotola fino ai vostri piedi: è un anello.'],
   ['Gozzo', 'È nostro! Ce l\'ha ragalato \'o dito \'e quaccheduno.'],
+  ['Gozzo', '\'O tessssoro mio!'],
+  ['Esau', 'Quattro esse. Ne bastava una.'],
 ];
 export const RING_ASK = { note: 'Infilare l\'anello. Che cosa può andare storto.', vanish: (name: string) => `${name} infila l'anello. Poi, semplicemente, non c'è più.`, back: (name: string) => `${name} ricompare nello stesso punto. L'anello ha smesso di brillare.` };
 /** Ciò che dicono gli altri mentre non lo si vede. */
@@ -109,6 +111,8 @@ export const RING_LINES: Record<HeroId, readonly Line[]> = {
   sigrid: [['Ludo', 'Sigrid è sparita. Si vedono solo i lividi degli altri.'], ['Axel', 'Sigrid, ti prego, non fare niente di brusco.'], ['', 'Qualcosa di brusco rovescia uno sgabello.']],
 };
 export const RING_NOTE = 'Un anello scarico. Prima faceva qualcosa.';
+/** Dopo l'anello: dalla caverna si esce solo dal canale. */
+export const WAY_OUT: Line = ['', 'Si esce da dove si è entrati: giù lungo il letto del fiume, fino al canale.'];
 
 export const CONFESSION: readonly Line[] = [
   ['Gozzo', 'L\'avimmo strappata nuje. Senza finale nun se more: ce pareva frubo.'],

@@ -4,7 +4,6 @@ import {
 } from '../src/data/cave';
 import { GROUPS } from '../src/data/gangs';
 import { MAPS } from '../src/data/maps';
-import { VILLAGE_POSTS, VILLAGE_SIGNS } from '../src/data/village';
 import { WORLD_MAP } from '../src/data/world';
 import { Grid, neighbour, type Cell } from '../src/engine/grid';
 import { checkMaps } from '../src/engine/maps';
@@ -41,24 +40,20 @@ describe('mappa della caverna', () => {
     for (const row of CAVE_ROWS) expect(row).toHaveLength(44);
   });
 
-  it('passaggi a posto, con la riva sopra il canale e il cortile della torre', () => {
+  it('passaggi a posto, con la riva sopra il canale come unica uscita', () => {
     expect(checkMaps([...MAPS.filter(({ id }) => id !== CAVE.id), CAVE])).toEqual([]);
     const world = new Grid(WORLD_MAP);
     expect(world.at({ x: 52, y: 40 })).toBe('canal');
-    const [canal, stairs] = CAVE.warps;
-    expect(canal?.to.cell).toEqual({ x: 52, y: 43 });
-    expect(stairs?.needs).toBe('gozzo');
-    const yard = stairs!.to.cell;
-    expect(world.isWalkable(yard)).toBe(true);
-    expect(world.at({ x: 52, y: 9 })).toBe('fire');
-    expect(adjacent(yard, { x: 52, y: 9 })).toBe(true);
-    expect(VILLAGE_POSTS.map(({ cell }) => key(cell))).not.toContain(key(yard));
-    expect(VILLAGE_SIGNS[key(yard)]).toBeUndefined();
+    expect(CAVE.warps).toHaveLength(1);
+    expect(CAVE.warps[0]!.to.cell).toEqual({ x: 52, y: 43 });
   });
 
   it('le posizioni stanno sulle caselle giuste', () => {
     expect([SHARP_ROCK, ...STASH].map((cell) => grid.at(cell))).toEqual(['sharpRock', 'crates', 'crates']);
-    expect(CAVE.warps.map(({ at }) => grid.at(at))).toEqual(['exit', 'exit']);
+    expect(CAVE.warps.map(({ at }) => grid.at(at))).toEqual(['exit']);
+    expect(cellsOf('exit')).toEqual([CAVE.warps[0]!.at]);
+    // Dove c'era la scala ora è roccia.
+    expect(grid.at({ x: 42, y: 5 })).toBe('rock');
     for (const cell of [ENTRY.cell, WAKE, ...WAKE_COMPANIONS, ...PASTOPERLUPI_ROUND]) expect(grid.isWalkable(cell), key(cell)).toBe(true);
     expect(ENTRY.cell).toEqual({ x: 37, y: 24 });
     for (const cell of WAKE_COMPANIONS) expect(Math.abs(cell.x - WAKE.x) + Math.abs(cell.y - WAKE.y)).toBe(1);
@@ -118,16 +113,16 @@ describe('mappa della caverna', () => {
     expect(beside(room!, [SHARP_ROCK])).toBe(true);
     expect([rooms!.has('20,8'), corridor!.has('20,8'), corridor!.has('34,16'), river!.has('34,16')]).toEqual([false, true, false, true]);
     expect([corridor!.has(key(ENTRY.cell)), river!.has(key(ENTRY.cell))]).toEqual([false, true]);
-    // La scala e la diga restano dietro Gozzo.
-    expect(CAVE.warps.map(({ at }) => river!.has(key(at)))).toEqual([true, false]);
+    // La diga resta dietro Gozzo; l'uscita sul canale è già raggiungibile.
+    expect(CAVE.warps.map(({ at }) => river!.has(key(at)))).toEqual([true]);
   });
 
   it('vinti tutti si raggiunge ogni casella camminabile', () => {
     expect(reach(WAKE, FIGHTS.length).size).toBe(all.length);
   });
 
-  it('rientrando dal canale non si arriva né al risveglio né alle scale', () => {
+  it('rientrando dal canale non si arriva né al risveglio né oltre la linea di Gozzo', () => {
     const seen = reach(ENTRY.cell, 0);
-    expect([seen.has(key(WAKE)), seen.has('42,5')]).toEqual([false, false]);
+    expect([seen.has(key(WAKE)), seen.has('36,8')]).toEqual([false, false]);
   });
 });

@@ -6,7 +6,7 @@ import { directionBetween, type Cell } from '../../core/grid';
 import { CAVE, FIGHTS, FLOOD_ROW, PASTOPERLUPI_ROUND, STASH, WAKE, WAKE_COMPANIONS, type CaveFight } from '../../data/cave';
 import {
   CAVE_AGAIN, CAVE_BEFORE, CAVE_DEFEAT, CAVE_WON, CONFESSION, FLOOD_WARNING, GOZZO_LATER, JAILER_LATER, JAILER_OUT, PAGE_FOUND, PHRASES, RING_ASK, RING_FOUND,
-  RING_LINES, ROPE, STUFF_BACK, STUFF_FIRST, STUFF_GONE, TALK, WAKING, type Phrase,
+  RING_LINES, ROPE, STUFF_BACK, STUFF_FIRST, STUFF_GONE, TALK, WAKING, WAY_OUT, type Phrase,
 } from '../../data/caveLines';
 import type { HeroId } from '../../data/heroes';
 import { TOWER_NOTE } from '../../data/village';
@@ -169,7 +169,7 @@ async function surrender(context: MapContext): Promise<void> {
   await Promise.all([context.talk([['', RING_ASK.vanish(name)], ...RING_LINES[wearer]]), director.pause(RING_MS)]);
   await context.tween(sprite, { alpha: 1 }, 350);
   session.opened.add(SPENT_RING);
-  await context.talk([['', RING_ASK.back(name)], ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.']]);
+  await context.talk([['', RING_ASK.back(name)], WAY_OUT, ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.']]);
 }
 
 // --- Cose e persone ---

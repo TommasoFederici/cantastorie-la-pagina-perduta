@@ -13,7 +13,7 @@ export const CAVE_ROWS: readonly string[] = [
   'MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^^^^^MM',
   'MMMMMMMMMMMMMMMMM;z;z;MMMMMMMMMMM^^^^^^^^MMM',
   'MMMMMMMMMMMMMMM;z;;;;;;z;MMMMMMMMHHHHHHHHMMM',
-  'MMMMMMMMMMMMMM;;;;;;;;;;;b;MMMMM;;;uuu;;;;xM',
+  'MMMMMMMMMMMMMM;;;;;;;;;;;b;MMMMM;;;uuu;;;;MM',
   'MMMMMMMMMMMMM;;;;;;;f;;;;;;;MMMf;;;uuu;;;;MM',
   'MMMMMMMMMMMMM;z;;;;;;;;;;;;;MMMM;;;uuu;;;bMM',
   'MMMMMMMMMMMMMM;;;;;;;;;;;;;;;;MM;;uuu;;;;;MM',
@@ -40,10 +40,8 @@ export const CAVE_ROWS: readonly string[] = [
 export const CAVE: MapDef = {
   id: 'caverna', name: 'Caverna sotto il canale', rows: CAVE_ROWS, dark: true, look: { ground: 'cave' },
   warps: [
-    // Si riesce sulla sponda sud del canale, in cima alla frana.
+    // L'unica uscita: si riesce sulla sponda sud del canale, in cima alla frana.
     { at: { x: 37, y: 25 }, to: { map: WORLD, cell: SOUTH_BANK, facing: 'down' } },
-    // La scala sale nel cortile della torre, di fianco al falò.
-    { at: { x: 42, y: 5 }, to: { map: WORLD, cell: { x: 51, y: 9 }, facing: 'down' }, needs: 'gozzo' satisfies GroupId },
   ],
 };
 

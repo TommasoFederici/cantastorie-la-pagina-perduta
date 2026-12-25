@@ -106,17 +106,27 @@ describe('caverna', () => {
     expect(fights).toEqual(['gozzo']);
     expect([LAST_PAGE, SPENT_RING, 'gozzo'].every((entry) => session.opened.has(entry))).toBe(true);
     expect(said).toContain(lines.RING_LINES[id][0]![1]);
+    // Le due battute seguono subito la riga di Gozzo sull'anello; alla fine il narratore indica la strada.
+    const ragalato = said.indexOf(lines.RING_FOUND[1]![1]);
+    expect(said.slice(ragalato + 1, ragalato + 3)).toEqual(['\'O tessssoro mio!', 'Quattro esse. Ne bastava una.']);
+    expect(said.indexOf(lines.WAY_OUT[1])).toBeGreaterThan(said.indexOf(lines.RING_ASK.back(session.party.find((hero) => hero.id === id)!.name)));
     expect(context.goblins.map((goblin) => goblin.id)).toEqual(['corazzato', 'sgherro', 'sgherro', 'corazzato', 'sgherro', 'sgherro', 'corazzato', 'sgherro', 'sgherro', 'gozzo']);
     await CAVE_FOLK.run({ x: 36, y: 6 }, context);
     expect(session.opened.has(GOZZO_CLUE)).toBe(true);
     expect(caveStep({ x: 36, y: 10 }, context)).toBeUndefined();
   });
-  it('dalla caverna si sale al cortile e senza la pagina la torre resta chiusa', () => {
-    const inside = placeKey({ map: 'torre', cell: { x: 17, y: 14 } });
-    const from = { map: CAVE.id, cell: { x: 36, y: 8 } };
-    expect(walk(gridsOf(), from, new Set(), new Set(['gozzo'])).has(inside)).toBe(false);
-    expect(walk(gridsOf(), from, new Set(), new Set(['gozzo', LAST_PAGE])).has(inside)).toBe(true);
-    // Chi è dentro esce sempre.
+  it('vinto Gozzo si esce a piedi dal canale, fino al ponte, e da nessuna parte si sale alla torre', () => {
+    const grids = gridsOf(); for (const cell of CAVE_WAY) grids.get('mondo')!.set(cell, 'path');
+    // Resta solo Gozzo, al suo posto: i suoi goblin se ne sono andati.
+    const gozzo = FIGHTS.at(-1)!.guards.find(({ id }) => id === 'gozzo')!.cell;
+    const seen = walk(grids, { map: CAVE.id, cell: { x: 36, y: 7 } }, new Set([placeKey({ map: CAVE.id, cell: gozzo })]), new Set(['porta-di-pietra', 'gozzo', LAST_PAGE]));
+    expect(seen.has(placeKey({ cell: SOUTH_BANK }))).toBe(true);
+    expect(seen.has(placeKey({ cell: { x: 52, y: 39 } }))).toBe(true);
+    // La Porta di Pietra qui è chiusa: se il cortile o la torre si raggiungessero, sarebbe per un passaggio dalla caverna.
+    expect([...seen].filter((key) => key.startsWith('torre:'))).toEqual([]);
+    expect(seen.has('mondo:51,9')).toBe(false);
+    expect(CAVE.warps.map(({ to }) => to)).toEqual([{ map: 'mondo', cell: SOUTH_BANK, facing: 'down' }]);
+    // Chi è dentro la torre esce sempre.
     expect(walk(gridsOf(), { map: 'torre', cell: { x: 17, y: 13 } }).has('mondo:47,7')).toBe(true);
   });
   it('i testi stanno nel riquadro e i personaggi hanno un disegno', () => {
