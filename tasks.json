@@ -10,7 +10,7 @@
       "files": ["src/data/cave.ts", "src/data/caveLines.ts", "src/scenes/map/cave.ts", "tests/cave.test.ts", "tests/cave-map.test.ts"] },
     { "id": "T20", "title": "Mappa del sentiero", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "fatto",
       "files": ["src/data/trail.ts", "tests/trail-map.test.ts"] },
-    { "id": "T21", "title": "Disegno della collina", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "in-corso",
+    { "id": "T21", "title": "Disegno della collina", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "fatto",
       "files": ["src/art/tiles/hill.ts", "tests/hill-art.test.ts"] },
     { "id": "T30", "title": "Testi del finale", "model": "sonnet", "wave": 2, "after": [], "state": "fatto",
       "files": ["src/data/finale.ts", "src/data/parley/treat.ts", "src/data/parley/trick.ts", "tests/treat.test.ts", "tests/trick.test.ts", "tests/finale.test.ts", "tests/story.test.ts"] },
