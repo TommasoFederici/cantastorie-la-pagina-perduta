@@ -4,7 +4,7 @@ import { INK, noise, Pix, type Ramp } from '../pixels';
 import { LEAF } from '../shared';
 import { blotch, mix } from '../terrain';
 
-// La torre di Bandecus vista da fuori: serre dal tetto di vetro e mastio. Ogni corpo è un disegno solo, ritagliato poi a caselle.
+// La torre di Bandecus vista da fuori: serre dal tetto di vetro, mastio e torre sulla collina. Ogni corpo è un disegno solo, ritagliato poi a caselle.
 
 const NIGHT = '#171128';
 const HOLE = '#1b1430';
@@ -298,12 +298,196 @@ function donjon(roof: Roof): Pix {
   return p;
 }
 
+// ---- Torre sulla collina ----
+
+// La torre dello sfondo di battaglia vista da vicino: fusto svasato, merli rotti dal lato del corpo basso, finestre verdi, miasma.
+
+/** Vetro acceso delle finestre: ombra, base, luce. Gli stessi verdi dello sfondo e delle feritoie. */
+const GREEN: Ramp = ['#4d7a48', '#8fae5a', '#c8e070'];
+/** Lastre del tetto crollato. */
+const ROOFING: Ramp = ['#231a38', '#3d2b58', '#5e437c'];
+
+/** Sfumatura a retino di un colore attorno a un punto, solo sul muro già disegnato. */
+function glow(p: Pix, cx: number, cy: number, rx: number, ry: number): void {
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y += 1) for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
+    const c = p.get(x, y); const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+    if (c && d <= 1 && (d < 0.5 || (x + y) % 2 === 0)) p.dot(mix(c, GREEN[1], d < 0.5 ? 0.3 : 0.2), x, y);
+  }
+}
+/** Finestra ad arco accesa di verde, `w` pari, col davanzale. */
+function greenWindow(p: Pix, cx: number, y: number, w: number, h: number): void {
+  const half = w / 2; const x = cx - half;
+  glow(p, cx, y + h / 2, w + 4, h * 0.9);
+  p.rect(INK, x - 2, y, w + 4, h + 1).rect(INK, x - 1, y - 2, w + 2, 2).rect(INK, x + 1, y - 3, w - 2, 1);
+  p.rect(KEEP.light, x - 1, y, 1, h).rect(KEEP.light, x + w, y, 1, h).rect(KEEP.rim, x, y - 2, w, 1);
+  p.rect(GREEN[1], x, y, w, h).rect(GREEN[1], x + 1, y - 1, w - 2, 1).rect(GREEN[2], x, y, half, Math.ceil(h / 2)).rect(GREEN[0], x, y + h - 2, w, 2);
+  p.rect(INK, cx, y - 1, 1, h + 1);
+  if (h > 9) p.rect(INK, x, y + Math.floor(h / 2), w, 1);
+  p.rect(KEEP.rim, x - 2, y + h + 1, w + 4, 1).rect(KEEP.dark, x - 2, y + h + 2, w + 4, 1);
+}
+/** La porta ad arco nella casella (`left`, `top`): stipiti chiari, un'anta chiusa e l'altra socchiusa sul lume. */
+function towerDoor(p: Pix, left: number, top: number): void {
+  const cx = left + 8;
+  const arch = (c: string, half: number, from: number) => p.rect(c, cx - half, top + from + 4, half * 2, 12 - from).rect(c, cx - half + 1, top + from + 2, half * 2 - 2, 2)
+    .rect(c, cx - half + 2, top + from + 1, half * 2 - 4, 1).rect(c, cx - half + 4, top + from, half * 2 - 8, 1);
+  arch(INK, 10, -7); arch(KEEP.rim, 9, -6);
+  for (const [x, y] of [[-9, 2], [-9, 8], [7, 2], [7, 8]] as const) p.rect(KEEP.light, cx + x, top + y, 2, 1);
+  p.rect('#e6e0ee', cx - 2, top - 6, 4, 3).dot(INK, cx - 1, top - 5).dot(INK, cx, top - 5); // chiave di volta
+  arch(INK, 7, -3);
+  arch(HOLE, 6, -2);
+  // anta chiusa a sinistra
+  p.rect(WOOD[2], cx - 6, top + 2, 8, 14).rect(WOOD[2], cx - 4, top, 6, 2).rect('#a87c5e', cx - 6, top + 2, 1, 14);
+  for (const a of [-3, 0]) p.rect(WOOD[1], cx + a, top + 1, 1, 15);
+  p.rect(IRON[0], cx - 6, top + 4, 7, 1).rect(IRON[0], cx - 6, top + 12, 7, 1).rect('#e0ae48', cx - 1, top + 8, 2, 2).dot('#fbe9a0', cx - 1, top + 8);
+  // lo spiraglio
+  p.rect('#c8402f', cx + 3, top + 9, 3, 7).rect('#f2a541', cx + 3, top + 12, 3, 4).rect('#fbe9a0', cx + 3, top + 14, 2, 2);
+}
+
+/** Una vela di miasma: macchia piatta a retino, solo dove non c'è già la torre. */
+function fumes(p: Pix, cx: number, cy: number, rx: number, ry: number): void {
+  for (let y = Math.floor(cy - ry); y <= cy + ry; y += 1) for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
+    if (x < 1 || x > p.w - 2 || y < 0 || p.get(x, y)) continue;
+    const d = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2;
+    if (d <= 0) continue;
+    const m = (0.15 + blotch(x, y * 2.2, 9, 481)) * Math.min(1, d * 1.3);
+    if (m > 0.78) p.dot((x + y) % 2 ? MIASMA : '#4d7a48', x, y);
+    else if (m > 0.5 ? (x + y) % 2 === 0 : m > 0.24 && x % 2 === 0 && y % 2 === 0) p.dot(m > 0.62 ? MIASMA : '#4d7a48', x, y);
+  }
+}
+
 /**
  * La torre sulla collina (`spire`), corpo basso compreso, su tutto l'ingombro: `roof.w * 16` × `roof.h * 16`, luce da in alto a sinistra.
- * `door` è la casella della porta contata dall'angolo in alto a sinistra dell'ingombro; va disegnata qui. I pixel vuoti lasciano vedere il terreno.
- * Provvisorio: il mastio.
+ * `door` è la casella della porta contata dall'angolo in alto a sinistra dell'ingombro; la torre le sta sopra e il corpo basso
+ * va dal lato con più posto. I pixel vuoti lasciano vedere il terreno.
  */
-function hillTower(roof: Roof, _door: Cell | undefined): Pix { return donjon(roof); }
+function hillTower(roof: Roof, door: Cell | undefined): Pix {
+  const W = roof.w * 16; const H = roof.h * 16;
+  const at = door ?? { x: Math.floor((roof.w - 1) / 2), y: roof.h - 1 };
+  const left = at.x * 16; const cx = left + 8; const base = (at.y + 1) * 16;
+  /** Verso del corpo basso: 1 a est, -1 a ovest. */
+  const side = W - cx >= cx ? 1 : -1;
+  const room = side > 0 ? W - cx : cx;
+  /** Mezza larghezza della corona, la parte più larga. */
+  const half = Math.max(14, Math.min(36, Math.min(cx, W - cx) - 1, room - 40));
+  const shaft = half - 4;
+  const top = Math.max(10, Math.min(22, Math.round(base * 0.15))); const tall = base - top;
+  const crown = top + Math.max(9, Math.round(tall * 0.13));
+  const p = new Pix(W, H);
+  const stone = new Pix(W, H); masonry(stone, 0, 0, W, H);
+  /** Copia un concio del muro, più in ombra o più in luce. */
+  const wall = (x: number, y: number, shade = 0) => {
+    const c = stone.get(x, y); if (c) p.dot(shade > 0 ? mix(c, NIGHT, shade) : shade < 0 ? mix(c, KEEP.rim, -shade) : c, x, y);
+  };
+
+  // il corpo basso, mezzo crollato: il tetto sale verso la torre
+  const wide = Math.max(0, Math.min(72, room - half - 1));
+  if (wide > 4) {
+    const low = Math.max(20, Math.min(38, Math.round(base * 0.27))); const eave = base - low;
+    const rise = Math.max(10, Math.min(30, Math.round(base * 0.22)));
+    const reach = half - 6 + wide + 6; // distanza dal centro della torre all'estremità
+    const x = (e: number) => (side > 0 ? cx + e : cx - 1 - e);
+    for (let e = shaft - 2; e <= reach; e += 1) {
+      const t = (e - shaft) / (reach - shaft); // 0 contro la torre, 1 in fondo
+      // due falde spezzate, con il bordo mangiato
+      let y = eave - Math.round(t < 0.45 ? rise * (1 - t * 0.55) : rise * 0.75 * (1 - (t - 0.45) / 0.55)) + Math.floor(noise(e >> 2, 1, 482) * 3);
+      y = Math.min(y, eave - 1);
+      if (e < reach) for (let v = y; v < eave + 3; v += 1) {
+        const row = Math.floor((v + 200) / 5); const u = (e + row * 4) % 9;
+        let c = ROOFING[side > 0 && t < 0.45 ? 1 : side < 0 ? 2 : 1];
+        if (noise(Math.floor((e + row * 4) / 9), row, 483) > 0.75) c = mix(c, KEEP.mid, 0.5);
+        if ((v + 200) % 5 === 4 || u === 0) c = ROOFING[0];
+        if (v < y + 2) c = v === y ? KEEP.light : ROOFING[2];
+        if (v >= eave) c = v === eave ? KEEP.rim : v === eave + 1 ? KEEP.mid : KEEP.gap; // gronda
+        p.dot(c, x(e), v);
+      }
+      // muro; in fondo lo spigolo è sbrecciato
+      if (e <= reach - 2) for (let v = eave + 3; v < base; v += 1) {
+        if (e > reach - 6 && v < eave + 3 + (e - reach + 6) * 2 && noise(e, v >> 2, 484) > 0.3) continue;
+        wall(x(e), v, v < eave + 6 || (side > 0 && e < half + 5) ? 0.4 : side > 0 ? 0.12 : -0.05);
+      }
+    }
+    // lo squarcio nel tetto, con le travi
+    const hx = x(Math.round(shaft + (reach - shaft) * 0.56)); const hy = eave - Math.round(rise * 0.34);
+    const hr = Math.min(10, wide * 0.18);
+    for (let v = -6; v <= 6; v += 1) for (let u = -12; u <= 12; u += 1) {
+      const d = Math.hypot(u / hr, v / Math.min(6, rise * 0.25)) + (noise(u >> 1, v >> 1, 485) - 0.5) * 0.7;
+      if (d < 1 && p.get(hx + u, hy + v)) p.dot(d > 0.78 ? ROOFING[0] : HOLE, hx + u, hy + v);
+    }
+    if (hr > 4) p.line(WOOD[1], [[hx - hr + 1, hy + 2], [hx + hr - 2, hy - 2]]).line(WOOD[2], [[hx - 1, hy - 4], [hx + 2, hy + 3]]);
+    const mx = x(Math.round(shaft + (reach - shaft) * 0.55));
+    greenWindow(p, mx, eave + Math.round(low * 0.3), 6, Math.max(6, Math.round(low * 0.28)));
+    p.rect(KEEP.dark, Math.min(x(shaft), x(reach - 2)), base - 4, reach - 1 - shaft, 4).rect(KEEP.light, Math.min(x(shaft), x(reach - 2)), base - 5, reach - 1 - shaft, 1);
+  }
+
+  // il fusto e la corona: `d` cresce verso il lato rotto
+  const flare = base - Math.round(tall * 0.2);
+  const edge = (y: number) => (y < crown ? half : y < crown + 3 ? shaft + 1 : y < flare ? shaft : shaft + Math.round(((y - flare) / (base - flare)) * 4));
+  /** Quota del muro davanti: intero da un lato, mangiato a scalini dall'altro. */
+  const rim = (d: number) => {
+    const from = half * 0.15;
+    if (d <= from) return top + 7;
+    return top + 7 + Math.min(Math.round(tall * 0.32), Math.floor((d - from) / 4) * 7 + Math.floor(noise(d >> 1, 2, 486) * 3));
+  };
+  for (let x = cx - half; x < cx + half; x += 1) {
+    const d = side * (x + 0.5 - cx); const east = (x + 0.5 - cx) / half;
+    const from = rim(d);
+    // dietro lo squarcio si vede il muro di fondo, al buio
+    if (d > half * 0.15 && d < half - 5) for (let y = Math.min(from, top + Math.round(tall * 0.15) + Math.floor(noise(x >> 2, 3, 487) * 9)); y < from; y += 1) wall(x, y, 0.55);
+    for (let y = from; y < base; y += 1) {
+      if (Math.abs(x + 0.5 - cx) > edge(y)) continue;
+      const curve = (x + 0.5 - cx) / edge(y);
+      wall(x, y, y >= crown && y < crown + 3 ? 0.45 : curve > 0.45 ? 0.34 : curve > 0.15 ? 0.14 : curve < -0.7 ? -0.3 : east < -0.3 ? -0.08 : 0);
+    }
+    p.dot(east < 0.3 ? KEEP.rim : KEEP.light, x, from);
+  }
+  // merli sul lato intero
+  const step = half > 26 ? 14 : 11; const toothW = half > 26 ? 9 : 7;
+  for (let d = -half; d + toothW <= half * 0.3 + 3; d += step) {
+    const x = side > 0 ? cx + d : cx - d - toothW;
+    p.rect(KEEP.mid, x, top, toothW, 8).rect(KEEP.light, x, top, toothW, 3).rect(KEEP.rim, x, top, toothW, 1).rect(KEEP.rim, x, top, 1, 7).rect(KEEP.dark, x + toothW - 2, top + 3, 2, 5);
+  }
+  // cornice della corona, spezzata dal lato del crollo, e beccatelli
+  for (let d = -half; d < half; d += 1) {
+    const x = side > 0 ? cx + d : cx - d - 1;
+    if (rim(d + 0.5) > crown - 4) continue;
+    p.dot(KEEP.rim, x, crown - 3).dot(KEEP.light, x, crown - 2).dot(KEEP.gap, x, crown - 1);
+  }
+  for (let x = cx - shaft + 2; x < cx + shaft - 4; x += 9) p.rect(KEEP.light, x, crown, 4, 2).rect(KEEP.mid, x + 1, crown + 2, 2, 2);
+  // una trave spezzata sporge dal crollo
+  const bx = cx + side * Math.round(half * 0.5); const by = rim(half * 0.5);
+  p.line(WOOD[0], [[bx - side * 5, by + 1], [bx + side * 5, by - 8]], 2).line(WOOD[2], [[bx - side * 5, by], [bx + side * 5, by - 9]]);
+  // conci sconnessi e una crepa
+  for (let i = 0; i < 9; i += 1) {
+    const x = cx - shaft + 3 + Math.floor(noise(i, 4, 488) * (shaft * 2 - 9)); const y = crown + 8 + Math.floor(noise(i, 5, 488) * (tall * 0.6));
+    p.rect(KEEP.gap, x, y, 4, 2).rect(KEEP.light, x, y + 2, 4, 1);
+  }
+  const kx = cx + side * Math.round(shaft * 0.55); const ky = rim(shaft * 0.55) + 1;
+  p.line(KEEP.gap, [[kx, ky], [kx - side * 3, ky + 7], [kx - side, ky + 12], [kx - side * 4, ky + 19]]);
+
+  // le due finestre alte: una in mezzo, l'altra più in basso dal lato intero
+  const doorTop = base - 23;
+  const lancet = Math.max(7, Math.round(tall * 0.11));
+  const first = crown + Math.max(7, Math.round(tall * 0.08));
+  const second = Math.max(first + lancet + 6, top + Math.round(tall * 0.5));
+  if (first + lancet < doorTop - 2) greenWindow(p, cx + side * 3, first, 6, lancet);
+  if (second + lancet < doorTop + (shaft > 24 ? 4 : -3)) greenWindow(p, cx - side * Math.round(shaft * 0.52), second, 6, lancet);
+
+  // zoccolo sporgente
+  for (let x = cx - shaft - 4; x < cx + shaft + 4; x += 1) p.rect(x % 11 === 0 ? KEEP.gap : KEEP.dark, x, base - 4, 1, 4).dot(KEEP.light, x, base - 5);
+  towerDoor(p, left, base - 16);
+  // sassi caduti ai piedi
+  for (const [d, w] of [[side * (shaft - 3), 7], [-side * (shaft - 1), 5], [side * (shaft + 6), 4]] as const) {
+    const x = cx + d - Math.floor(w / 2);
+    p.rect(INK, x - 1, base - 5, w + 2, 5).rect(KEEP.mid, x, base - 4, w, 3).rect(KEEP.rim, x, base - 4, w - 2, 1);
+  }
+  p.outline(INK);
+  p.each((_c, x, y) => { if (y === base - 1) p.dot(INK, x, y); });
+
+  // il miasma, sopra la cima e tra le rovine
+  fumes(p, cx, top - 1, half + 12, top);
+  fumes(p, cx + side * half * 0.6, top + 9, half * 0.5, 8);
+  return p;
+}
 
 const built = new Map<string, Pix>();
 /** Il disegno intero di un corpo della torre, fatto una volta sola. */
