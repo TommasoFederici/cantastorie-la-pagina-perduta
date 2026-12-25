@@ -2,12 +2,13 @@ import type { Dice, Essence, Fighter, Move, StatusKind } from '../core/fighter';
 import type { EncounterGroup } from '../core/encounters';
 import { BOSS_FOES, type BossId } from './bosses';
 import { CULTISTS, type CultistId } from './cultists';
+import { GOBLINS, type GoblinId } from './goblins';
 
 export type CreatureId = 'spinello' | 'radicante' | 'sporone' | 'minatore' | 'panettiere' | 'becchino' | 'ragno';
 
-export type FoeId = CreatureId | CultistId | BossId | 'bandecus';
+export type FoeId = CreatureId | CultistId | BossId | GoblinId | 'bandecus';
 /** Comportamenti particolari, risolti in core/battle.ts. */
-export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dress' | 'orders' | 'roots' | 'dragon';
+export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dress' | 'orders' | 'roots' | 'dragon' | 'courage' | 'pot' | 'plural';
 /** Scelte del giocatore che Bandecus commenta finché è annoiato. */
 export type Remark = 'move' | 'item' | 'switch' | 'hide' | 'crit' | 'fumble';
 
@@ -91,6 +92,8 @@ export interface Enemy extends Fighter {
   rooted: boolean;
   /** Suor Gramigna li ha già fatti ricrescere: succede una volta sola. */
   bloomed: boolean;
+  /** Il Corazzato ha ancora la pentola in testa. */
+  potted: boolean;
   /** Bandecus: seconda fase, fiato trattenuto, attacchi prima del prossimo soffio. */
   offended: boolean; inhaling: boolean; untilBreath: number;
   remarks: Partial<Record<Remark, string>>;
@@ -100,7 +103,7 @@ export interface Enemy extends Fighter {
   surprised?: boolean;
 }
 
-export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...BOSS_FOES };
+export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...GOBLINS, ...BOSS_FOES };
 
 export function createFoe(id: FoeId, level: number): Enemy {
   const c = FOES[id];
@@ -118,7 +121,7 @@ export function createFoe(id: FoeId, level: number): Enemy {
     skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
     recall: c.recall ? { ...attack, name: c.recall, bonusDice: [1, 8] } : undefined, remembering: false,
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
-    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
+    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, potted: c.trait === 'pot', offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
     status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
   };
 }

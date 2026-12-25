@@ -214,11 +214,11 @@ function miasma(): Pix[] {
 
 const missed = (s: Stage): boolean => s.result === 'miss';
 /** Fa partire i fotogrammi e poi toglie il disegno, senza aspettare. */
-function flash(s: Stage, sheet: string, x: number, y: number, list: readonly number[], ms: number, options?: PutOptions): void {
+export function flash(s: Stage, sheet: string, x: number, y: number, list: readonly number[], ms: number, options?: PutOptions): void {
   void s.frames(s.put(sheet, x, y, options), list, ms, false);
 }
 /** Gocce o fogli che saltano via dal colpo. */
-function scatter(s: Stage, sheet: string, x: number, y: number): void {
+export function scatter(s: Stage, sheet: string, x: number, y: number): void {
   for (const [dx, dy] of [[-20, -18], [-6, -28], [12, -24], [22, -8], [-24, 0]] as const) {
     const bit = s.put(sheet, x, y);
     void s.move(bit, { x: x + dx, y: y + dy }, 170, 'Quad.easeOut').then(() => s.move(bit, { y: y + dy + 22, alpha: 0 }, 180, 'Quad.easeIn'));
@@ -228,7 +228,7 @@ function scatter(s: Stage, sheet: string, x: number, y: number): void {
 const reach = (s: Stage): number => s.to.x - s.way * (missed(s) ? 30 : 6);
 
 /** Chi manca si ferma prima, così il colpo cade nel vuoto e non addosso a lui. */
-const lunge = (s: Stage, gap: number, ms: number): Promise<void> => s.dash(gap + (missed(s) ? 22 : 0), ms);
+export const lunge = (s: Stage, gap: number, ms: number): Promise<void> => s.dash(gap + (missed(s) ? 22 : 0), ms);
 
 /** Scatto e taglio. `step`: chi è troppo grosso per correre fa solo un passo. */
 const claw = (sheet: string, { gap = 40, step = 0, dy = 0 } = {}): MoveFx => ({ async play(s) {
@@ -242,7 +242,7 @@ const claw = (sheet: string, { gap = 40, step = 0, dy = 0 } = {}): MoveFx => ({ 
 } });
 
 /** Scatto e botta: stella, polvere e, se serve, gocce o fogli. */
-const bonk = ({ gap = 40, bits = '', dy = 0, lean = 0 } = {}): MoveFx => ({ async play(s) {
+export const bonk = ({ gap = 40, bits = '', dy = 0, lean = 0 } = {}): MoveFx => ({ async play(s) {
   // Il colpo cade dall'alto: piccolo caricamento e scatto.
   await s.move(s.user, { x: s.user.x - s.way * 6, y: s.user.y - 8 }, 90, 'Quad.easeOut');
   void s.move(s.user, { y: GROUND }, 120, 'Quad.easeIn');

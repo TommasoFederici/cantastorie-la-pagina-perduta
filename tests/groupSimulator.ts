@@ -71,3 +71,11 @@ export function groupRate(boss: GroupId, level: number, partyLevel: number, arme
   }
   return { rate: sum.rate / runs, rounds: sum.rounds / runs, hits: sum.hits / runs, standing: sum.standing / runs, left: sum.left / runs };
 }
+
+/** Contro i goblin: prima chi sta per cadere, mai chi è sparito se c'è altro da colpire, infusi a chi sta peggio. */
+export const tactical: GroupPolicy = (battle) => {
+  const hurt = battle.party.map((h, index) => ({ h, index })).filter(({ h }) => h.hp > 0 && h.hp < h.maxHp * 0.3).sort((a, b) => a.h.hp - b.h.hp)[0];
+  if (hurt && battle.bag.items.infuso > 0) return { type: 'item', item: 'infuso', target: hurt.index };
+  const seen = living(battle).filter(({ hidden }) => !hidden);
+  return strike(battle, (seen.length ? seen : living(battle)).reduce((a, b) => (b.hp < a.hp ? b : a)));
+};

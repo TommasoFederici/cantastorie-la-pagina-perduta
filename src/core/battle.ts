@@ -59,7 +59,7 @@ export interface EnemyView extends FighterView {
   /** Solo dopo che Esau l'ha contata. */
   defense: number | undefined;
   /** Variante del disegno. */
-  look: 'rovo' | 'ossa' | 'offeso' | 'riposo' | 'spoglia' | undefined;
+  look: 'rovo' | 'ossa' | 'offeso' | 'riposo' | 'spoglia' | 'spentolato' | 'svanito' | undefined;
 }
 /** Un posto nell'ordine dei turni: chi è, tra gli eroi o tra i nemici. */
 export interface Seat { side: Side; index: number }
@@ -78,6 +78,12 @@ type EventBody =
 /** Ogni evento porta con sé la situazione in quel momento: l'interfaccia la mostra e basta. */
 export type BattleEvent = EventBody & { view: View; /** Fa parte di un attacco a più bersagli. */ spread?: true | undefined };
 
+/** Difesa in più del Corazzato finché ha la pentola in testa. */
+export const POT = 3;
+/** Uno sgherro che ne ha un altro accanto colpisce meglio. */
+export const COURAGE = 2;
+/** Ogni quanti turni Gozzo sparisce. */
+export const VANISH_EVERY = 3;
 const SCARED_FOR = 2;
 const STATUS_TURNS: Record<Exclude<StatusKind, 'spaventato'>, number> = { avvelenato: Infinity, inFiamme: 3, avvinghiato: Infinity };
 const STATUS_TEXT: Record<StatusKind, string> = {
@@ -138,7 +144,7 @@ export const viewOf = (f: Fighter): FighterView => ({
   status: f.status?.kind, scared: f.scared > 0, hidden: f.hidden, furious: !!f.fury, targeted: false, shouting: false, effects: effectsOf(f),
 });
 const poisonOf = (f: Fighter): number => Math.max(1, Math.floor(f.maxHp / 10));
-export const defenseOf = (f: Fighter | Enemy): number => f.defense - (f.defenseDown?.amount ?? 0) + (f.brew?.id === 'corteccia' ? BREW_BONUS.corteccia : 0) + (('trait' in f && orderOf(f)?.defense) || 0);
+export const defenseOf = (f: Fighter | Enemy): number => f.defense - (f.defenseDown?.amount ?? 0) + (f.brew?.id === 'corteccia' ? BREW_BONUS.corteccia : 0) + (('trait' in f && orderOf(f)?.defense) || 0) + ('trait' in f && f.potted ? POT : 0);
 /** `defense`: assente finché Esau non l'ha contata. */
 export function enemyView(e: Enemy, defense: number | undefined): EnemyView {
   const left = e.dressEvery - (e.rounds % e.dressEvery);
@@ -146,9 +152,11 @@ export function enemyView(e: Enemy, defense: number | undefined): EnemyView {
     dress: e.trait === 'dress' ? `Poi ${titled(nextDress(e.essence!))}, ${left === 1 ? 'a fine turno' : `tra ${left} turni`}` : '', orders: orderOf(e)?.note ?? '',
     roots: e.rooted ? 'I rovi la curano' : 'Rovi spezzati', dragon: e.inhaling ? 'Trattiene il fiato' : '',
     sermon: e.page < PAGES.length ? `Sermone: pagina ${e.page}` : 'Sermone: la parte bella',
+    pot: e.potted ? 'Pentola in testa' : 'Senza pentola', plural: e.hidden ? 'Non c\'è. Dice lui' : '',
     fervor: e.shouting ? 'Urla: danni dimezzati' : e.hoarse ? 'Senza voce' : '',
   }[e.trait as string] ?? (e.remembering ? 'Sta per ricordarsi' : e.vials === undefined ? '' : e.vials ? `Fiale: ${e.vials}` : 'Fiale finite');
-  const look = e.trait === 'dress' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : e.trait === 'roots' && !e.rooted ? 'spoglia' : orderOf(e)?.name === 'Riposo' ? 'riposo' : undefined;
+  const look = e.trait === 'dress' && (e.essence === 'rovo' || e.essence === 'ossa') ? e.essence : e.offended ? 'offeso' : e.trait === 'roots' && !e.rooted ? 'spoglia' : orderOf(e)?.name === 'Riposo' ? 'riposo'
+    : e.trait === 'pot' && !e.potted ? 'spentolato' : e.trait === 'plural' && e.hidden ? 'svanito' : undefined;
   const view = viewOf(e);
   if (e.aiming) view.effects.push({ kind: 'mira' });
   if (e.stunned || e.surprised || e.lostThread) view.effects.push({ kind: 'bloccato', left: 1 });
@@ -325,6 +333,16 @@ export class Battle {
       return;
     }
     const attack = enemy.moves[0]!;
+    if (enemy.trait === 'plural') {
+      if (enemy.hidden) { this.useMove('enemy', { ...attack, name: 'Eccoci' }); return; }
+      if (enemy.rounds % VANISH_EVERY === VANISH_EVERY - 1) {
+        this.announce('enemy', 'Non Ci Siamo', `${enemy.name} si infila l'anello. «Non ci siamo. Smettete di guardarci.»`);
+        enemy.hidden = true;
+        this.say(`${enemy.name} sparisce alla vista.`);
+        return;
+      }
+    }
+    if (enemy.trait === 'courage') { this.useMove('enemy', { ...attack, hitBonus: this.courage() }); return; }
     if (enemy.trait === 'sermon') { this.preach(attack); return; }
     const order = orderOf(enemy)?.name;
     if (order === 'Riposo') { this.announce('enemy', 'Riposo', `${enemy.name} tira una boccata. Gli ordini sono ordini.`); return; }
@@ -364,6 +382,8 @@ export class Battle {
     this.useMove('enemy', useSpecial ? special : (held && enemy.drain) || attack);
   }
 
+  /** Quanto colpisce meglio uno sgherro in compagnia. */
+  protected courage(): number { return 0; }
   /** Sermone e Bastonata, a turno. Ogni pagina ascoltata porta alla successiva; se manca perde il filo. */
   private preach(blow: Move): void {
     const enemy = this.enemy;
@@ -556,6 +576,10 @@ export class Battle {
       }
     }
     if (move.steals && !this.stolen) this.steal(user);
+    if (outcome === 'crit' && target === this.enemy && this.enemy.potted) {
+      this.enemy.potted = false;
+      this.announce('enemy', 'Pentola Caduta', `La pentola vola via. Sotto, ${target.name} ha un bernoccolo e meno certezze.`);
+    }
     if (target.hp <= 0) return;
     this.lowerDefense(target, move);
     if (move.tires && target.fatigue < target.maxFatigue) {

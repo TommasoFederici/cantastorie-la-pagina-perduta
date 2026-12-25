@@ -1,5 +1,6 @@
 import type { BossId } from './bosses';
 import { createFoe, type Enemy, type FoeId } from './creatures';
+import type { GoblinId } from './goblins';
 
 export type GroupId = BossId | 'bandecus' | 'goblin-1' | 'goblin-2' | 'goblin-3' | 'gozzo';
 export interface GroupDef {
@@ -45,5 +46,28 @@ export function createGang(id: BossId, level: number): Enemy[] {
 }
 
 const gang = (id: BossId): GroupDef => ({ foes: (level) => createGang(id, level), led: true, background: 'battle-bg' });
+/** Correzioni ai PF e al Potere di una banda di goblin. */
+interface Tuning { hp: number; power: number }
+/** Il primo scontro si fa senza borsa né oggetti personali. */
+const BARE: Tuning = { hp: 1.2, power: 10 };
+const FULL: Tuning = { hp: 1.3, power: 11 };
+/** Con Gozzo i gregari contano meno: colpisce già lui. */
+const COURT: Tuning = { hp: 0.7, power: 4 };
+function goblins(level: number, ids: readonly GoblinId[], { hp, power }: Tuning): Enemy[] {
+  return ids.map((id, i) => {
+    const foe = createFoe(id, level);
+    if (id === 'gozzo') return foe;
+    foe.maxHp = foe.hp = Math.round(foe.maxHp * hp);
+    foe.power += power;
+    if (ids.indexOf(id) !== i) foe.name = `Altro ${foe.name}`;
+    return foe;
+  });
+}
+const band = (tuning: Tuning): GroupDef => ({ foes: (level) => goblins(level, ['sgherro', 'sgherro', 'corazzato'], tuning), led: false, background: 'battle-bg-cave' });
+
 /** Gli scontri che si giocano in gruppo. */
-export const GROUPS: Partial<Record<GroupId, GroupDef>> = { cocciniglia: gang('cocciniglia'), broumotto: gang('broumotto'), gramigna: gang('gramigna') };
+export const GROUPS: Partial<Record<GroupId, GroupDef>> = {
+  cocciniglia: gang('cocciniglia'), broumotto: gang('broumotto'), gramigna: gang('gramigna'),
+  'goblin-1': band(BARE), 'goblin-2': band(FULL), 'goblin-3': band(FULL),
+  gozzo: { foes: (level) => goblins(level, ['gozzo', 'sgherro', 'sgherro', 'corazzato'], COURT), led: true, background: 'battle-bg-cave' },
+};

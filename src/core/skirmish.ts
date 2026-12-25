@@ -1,5 +1,5 @@
 import type { Enemy } from '../data/creatures';
-import { Battle, defenseOf, enemyView, ITEMS, applyItem, orderOf, rootsHeal, viewOf, type Bag, type BattleEvent, type GroupAction, type ORDERS, type Seat, type View } from './battle';
+import { Battle, COURAGE, defenseOf, enemyView, ITEMS, applyItem, orderOf, rootsHeal, viewOf, type Bag, type BattleEvent, type GroupAction, type ORDERS, type Seat, type View } from './battle';
 import { clearFieldEffects, effectiveness, type Essence, type Fighter, type Move } from './fighter';
 import type { HeroState } from './heroState';
 import type { Rng } from './rng';
@@ -75,6 +75,7 @@ export class Skirmish extends Battle {
     const foes = this.foes.map((foe) => {
       const view = enemyView(foe, defense(foe));
       if (this.alone(foe)) return { ...view, note: 'Guardia: è solo' };
+      if (foe.trait === 'courage') return { ...view, note: this.accompanied(foe) ? 'Si fa coraggio' : 'Il coraggio era dell\'altro' };
       const aim = orderOf(foe)?.name === 'Carica' && this.party.find(({ id }) => id === foe.aiming);
       return aim ? { ...view, note: `Carica: punta ${aim.name}` } : view;
     });
@@ -237,6 +238,8 @@ export class Skirmish extends Battle {
       this.say('Un punto qui, uno là: anche i clienti cambiano abito.');
     }
   }
+  private accompanied(goblin: Enemy): boolean { return this.foes.some((foe) => foe !== goblin && foe.hp > 0 && foe.trait === 'courage'); }
+  protected override courage(): number { return this.accompanied(this.enemy) ? COURAGE : 0; }
   protected override get charge(): number { return CHARGE; }
   protected override defenseFor(f: Fighter | Enemy): number {
     const alone = 'trait' in f && this.alone(f) ? orderOf(f)!.defense : 0;
