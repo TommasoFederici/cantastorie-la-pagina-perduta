@@ -48,8 +48,8 @@ export const TALES: Record<Variant, Tale> = {
   oro: {
     ending: 'trattare',
     lines: [
-      'Bandecus assume un copista. Lo paga in anticipo, con i vostri soldi, e se ne va al tramonto.',
-      'Il finale arriva per posta tre mesi dopo. È breve, onesto e pieno di macchie. Rovoscuro si sveglia lo stesso.',
+      'Bandecus assume un copista di nome Fefi. Lo paga in anticipo, con i vostri soldi, e se ne va al tramonto.',
+      'Il finale di Fefi arriva per posta tre mesi dopo. È breve, onesto e pieno di macchie. Rovoscuro si sveglia lo stesso.',
       'Il villaggio è libero. Il gruppo è al verde. Nonna Ortica fa credito, e lo fa pesare.',
     ],
     last: {

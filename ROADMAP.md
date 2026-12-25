@@ -323,7 +323,7 @@ Per un altro gioco si tiene `engine/`, si tiene o si adatta `core/` e si riscriv
 
 **Oggi:** non esiste. Il canale è già in secca, e la diga dei goblin ne diventa il motivo.
 
-**Ingresso:** all'apertura della Porta di Pietra la terra trema e cede il muro del canale, in **52,40**, che si raggiunge dalla riva in 52,39. Il portone della torre resta chiuso finché manca la pagina.
+**Ingresso:** all'apertura della Porta di Pietra la terra trema, gli alberi della sponda sud cadono e cede il muro nord del canale. Passato il ponte, un tronco caduto (da 52,44 a 52,42) porta giù nel letto e si entra verso nord in **52,41** (indicazione dell'utente). Il portone della torre resta chiuso finché manca la pagina.
 
 **Mappa, 44 × 27.** Rivista su indicazione dell'utente: niente stanze, ma **grotte irregolari scavate nella roccia**, unite da cunicoli larghi una casella. Quasi spoglie: qualche fuoco, qualche cassa, delle brandine solo nella grotta più grande. La prigione è nuda. Vale `src/data/cave.ts`; i test controllano che sia tutto raggiungibile e nessuno scontro aggirabile.
 
@@ -516,7 +516,7 @@ Tre titoli, otto esiti. L'ultima frase resta dell'eroe che guida, e le sorti dei
 | Condizione | Finale | Cosa succede |
 |---|---|---|
 | Battaglia vinta | **L'ultima pagina** | Gli eroi scrivono il finale. I morti riposano, la strada si apre |
-| Trattato, oro | **Un finale d'autore** | Bandecus paga un copista e se ne va. Il villaggio è libero e il gruppo al verde |
+| Trattato, oro | **Un finale d'autore** | Bandecus paga un copista, Fefi, e se ne va. Il villaggio è libero e il gruppo al verde |
 | Trattato, pg | **Un finale d'autore** | Il pg legge per una stagione e torna in autunno. Quattro versioni, una per eroe |
 | Trattato, racconto | **Un finale d'autore** | Ogni autunno si va a raccontargli l'anno, con i dettagli |
 | Trattato, parte migliore | **Un finale d'autore** | Il libro finisce bene, soprattutto per il drago |

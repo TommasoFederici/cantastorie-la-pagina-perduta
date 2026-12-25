@@ -2,6 +2,8 @@
 
 Una mappa continua di **96 × 100 tile** da 16 px, pensata come un dungeon all'aperto: il villaggio occupa le 50 righe in alto, il prologo le 50 in basso, al centro. Un canale secco attraversa il villaggio da nord-ovest a sud-est e fa da riferimento per orientarsi. Un secondo tratto passa sotto il Ponte Rotto.
 
+**Caverna sotto il canale** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord. La scala dietro Gozzo sale nel cortile della torre.
+
 Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: servono quattro eroi e aver parlato con lei.
 
 ```

@@ -71,7 +71,7 @@ export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: Rea
       ['Bandecus', 'State cercando di comprarmi. Almeno è un genere che conosco.'],
     ],
     won: [
-      ['Bandecus', 'Con questo si paga un copista. Scriverà un finale, e io lo leggerò altrove.'],
+      ['Bandecus', 'Con questo si paga un copista. Ne conosco uno, Fefi. Scriverà un finale, e io lo leggerò altrove.'],
       ['', 'Il drago raccoglie le monete nel risvolto di un\'ala. Non ne dimentica una.'],
       ['Ludo', 'Nemmeno una.'],
     ],

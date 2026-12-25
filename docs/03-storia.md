@@ -65,21 +65,23 @@ La storia passa dal biglietto in Piazza, dalla porta della cripta, dallo scontro
 
 ## Finali
 
-| Finale | Condizione | Esito |
+| Titolo | Strada | Esiti |
 |---|---|---|
-| Combattere | Sempre disponibile | Battaglia in due fasi. Rovoscuro torna libero |
-| Trattare | Aver risparmiato almeno 2 capi su 3 | Bandecus se ne va, ma ogni autunno vuole sentirsi raccontare l'anno, con i dettagli |
-| Ingannare | Aver trovato il registro delle offerte | Bandecus scopre quanto la Congrega gli ha sottratto e se la prende con loro |
+| L'ultima pagina | Combattere, sempre possibile | Il finale lo scrivono gli eroi sulla pagina bianca |
+| Un finale d'autore | Trattare: tre domande, un'offerta, un tiro | Tutto l'oro, un lettore, un racconto ogni autunno, la parte migliore nel libro |
+| Un'altra storia | Ingannare: un trucco, tre domande, un tiro | Finale falso, rivelazione, registro della Congrega |
+
+Otto esiti in tutto, ognuno con il suo racconto e quattro ultime frasi, una per eroe.
 
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo. Con Suor Gramigna la scelta riguarda l'ultimo rovo, da ripiantare o bruciare: Graele si salva comunque. Il rovo conta come un capo.
 Il registro è in fondo al terzo tino della Filanda. Segna come pagate le quaranta tuniche: qualcuno si è tenuto i soldi di Madama Cocciniglia. Broumotto, una volta sconfitto, dice dove cercarlo: i furti non li sopporta.
 
-Trattare e ingannare richiedono anche una prova di d20. Se fallisce, si combatte. Come in battaglia, 20 riesce sempre e 1 fallisce sempre. Il numero da raggiungere non si mostra.
+Trattare e ingannare si tentano **una volta sola per partita** ciascuno. Ogni risposta sposta in segreto la difficoltà. Aiutano i capi risparmiati (trattare) e gli indizi avuti da Nonna Ortica e da Gozzo (ingannare). Se la prova fallisce si combatte:
 
-| Prova | Bonus | Da raggiungere | Riesce |
-|---|---|---|---|
-| Trattare, 2 capi risparmiati | +4 | 14 | 55% |
-| Trattare, 3 capi risparmiati | +6 | 14 | 65% |
-| Ingannare | +4 | 13 | 60% |
+- **tutto l'oro:** se non basta, le monete restano al gruppo;
+- **un lettore:** chi si è offerto va a terra e si combatte in tre;
+- **rivelazione:** Bandecus comincia offeso e con il fiato già trattenuto.
+
+Al giocatore non si dicono né la difficoltà né le conseguenze.
 
 La schermata finale racconta cosa succede a Rovoscuro e a ciascun capo, risparmiato o cacciato. L'ultima frase è dell'eroe scelto all'inizio.

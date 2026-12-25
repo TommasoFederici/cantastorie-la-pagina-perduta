@@ -19,17 +19,17 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 | 2 | T03, T04, T21, T30, T43 | fatta | `15f59ea` e merge seguenti |
 | 3 | T06, T31, T42 | fatta | `8bc846c` e precedenti |
 | 4 | T11, T12, T13, T14, T32, T40, T41 | fatta | merge fino a T40 |
-| 5 | T15 | da fare | |
-| 6 | T16 | da fare | |
-| 7 | T20, poi T22 | da fare | |
-| 8 | T44, T50, T52, T53 | da fare | |
-| 9 | T45, T51, T56 | da fare | |
-| 10 | T54 | da fare | |
-| 11 | T55 | da fare | |
+| 5 | T15 | fatta | `6d4d23c` |
+| 6 | T16 | fatta | `9e13aff` |
+| 7 | T20, poi T22 | fatta | `a9ac51e`, `8853d57` |
+| 8 | T44, T50, T52, T53 | fatta | `f80a08f`, `22fd12a`, `f56a524` |
+| 9 | T45, T51, T56 | fatta | `f80a08f`, `8a93244`, `982c254` |
+| 10 | T54 | fatta | `dfb711a` |
+| 11 | T55 | fatta | `dfb711a` |
 
 ## In corso
 
-Ondata 5: T15 (master), edifici collegati alla mappa esterna.
+Niente. Le ondate 1-11 (M0-M5) sono chiuse. **Ci si ferma qui, prima di T60 (M6)**, in attesa dell'utente.
 
 ## Decisioni prese in autonomia
 
@@ -39,6 +39,27 @@ Ondata 5: T15 (master), edifici collegati alla mappa esterna.
 - **Caverna a grotte irregolari**, quasi spoglia, brandine solo nella grotta grande, prigione nuda: indicazione data dall'utente durante il lavoro. La mappa di ROADMAP 4.D è stata riscritta (T41).
 - I goblin non hanno un'essenza. Gozzo, quando ricompare, attacca con vantaggio oltre ai 2d6 in più (T32).
 - Gli scontri dei goblin sono tarati su un giocatore attento: circa 97%, 96% e 90% di vittorie simulate. Con una strategia più ingenua si scende a 88%, 87% e 68% (T32).
+- **Bandecus** (T50): livello 12, 410 PF, Potere 8, due azioni per giro. Il Soffio vale 1,5 e arriva dopo un giro intero di preavviso. I colpi larghi si alternano.
+- **Goblin ridisegnati dall'utente:** le immagini stanno in `img/nemici_nuovi/` (fuori da git) e si importano con `python tools/import-sprites.py`. Il secondo `corazzato`, senza pentola, è stato rinominato `corazzato-spentolato`: due file con lo stesso nome bloccavano l'importazione.
+- **Ingresso della caverna** (indicazione dell'utente): la scossa butta giù gli alberi della sponda sud, un tronco porta nel letto del canale e si entra verso nord. L'inquadratura va a vedere la caduta.
+- La piena arriva dopo tre passi nella caverna. Dalla prigione ci si libera sempre, anche con i dadi peggiori (T44).
+- Chi perde nella caverna si risveglia nella prigione, slegato e curato. Finché la roba è sequestrata non si perdono monete. Dopo Gozzo la partita si salva da sola (T45).
+- Trattare e ingannare si tentano una volta sola per partita. Il vecchio requisito dei due capi risparmiati non c'è più: ogni capo risparmiato aiuta soltanto (T54).
+- Rivelare il finale e fallire fa cominciare Bandecus offeso, con il fiato già trattenuto: tutti hanno comunque un turno per ripararsi (T54).
+- Il copista del finale «oro» si chiama **Fefi** (indicazione dell'utente).
+- Si può riprendere un salvataggio fatto su una casella liberata, come la frana o la Porta di Pietra. Prima si ripartiva dall'ultimo riposo.
+
+## Provato in browser
+
+Partita nuova con Axel fino a Bandecus, a tappe e con ricaricamenti: prologo, tre capi, Porta di Pietra, scossa, tronco, piena, prigionia (tutti i tiri falliti), quattro scontri dei goblin, casse, pagina, anello, confessione di Gozzo, scala, cortile, torre. **I combattimenti sono stati vinti da uno strumento di prova** che cura gli eroi e porta i nemici a 1 PF.
+Tutti gli otto esiti visti fino in fondo, partendo da un salvataggio davanti a Bandecus. Visti anche la rivelazione fallita, il lettore bocciato con lo scontro in tre, le risposte di Nonna Ortica sul libro, le animazioni di Bandecus, la sconfitta in caverna e gli interni di mercante, filatori e frutteto.
+
+## Non verificato
+
+- **Difficoltà con una persona alla tastiera:** l'equilibrio di goblin e Bandecus è tarato solo con simulazioni.
+- «Rimetti il cappotto» per la tutina, nel menu del gruppo.
+- Il lettore è stato visto solo con Ludo; le altre tre versioni sono coperte dai test.
+- Un salvataggio fatto dentro la vecchia torre, possibile solo su questo ramo, riparte dall'ultimo riposo.
 
 ## Da rivedere con l'utente
 
@@ -46,3 +67,11 @@ Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
 
 - **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Noi siamo Gozzo. Tutti e uno.»), mosse («Gamba di Tavolo», «Mestolata», «Scettrata», «Non Ci Siamo», «Eccoci») e note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
 - **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
+- **Libro e trama** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
+- **Tutina** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
+- **Trattare e ingannare** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
+- **Caverna** (T44, T45, `src/data/caveLines.ts`): tutto, compresi Pastoperlupi, anello e Gozzo.
+- **Finali** (T55, `src/data/finale.ts`): tre titoli, otto racconti, trentadue ultime frasi.
+- **Scossa** (`src/data/village.ts`): le due frasi sugli alberi e sul buco.
+
+I testi della caverna e dei finali sono raccolti in `docs/12-dialoghi.md`.
