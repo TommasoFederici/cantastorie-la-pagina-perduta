@@ -418,12 +418,22 @@ export class Battle {
 
   /** Azioni del nemico tra l'annuncio del Soffio e il Soffio: ogni eroe deve avere un turno per ripararsi. */
   protected get windup(): number { return 1; }
+  private offend(): void {
+    this.enemy.offended = true;
+    this.enemy.moves = [{ ...this.enemy.moves[0]!, name: 'Artigliata Offesa' }];
+  }
+  /** Bandecus a cui hanno rivelato il finale: offeso da subito, e il primo Soffio è già in arrivo. Resta a tutti un turno per ripararsi. */
+  provoke(): void {
+    this.offend();
+    this.enemy.inhaling = true;
+    this.enemy.untilBreath = this.windup + 1;
+    this.enemy.intro = 'Il libro è già chiuso. Trattiene il fiato, e le pietre tremano: sta per soffiare!';
+  }
   /** Zampata e colpo largo a turno. Da offeso prende fiato, continua a colpire a bocca chiusa e poi soffia. */
   private dragonTurn(): void {
     const dragon = this.enemy;
     if (!dragon.offended && dragon.hp * 2 < dragon.maxHp) {
-      dragon.offended = true;
-      dragon.moves = [{ ...dragon.moves[0]!, name: 'Artigliata Offesa' }];
+      this.offend();
       this.say('Bandecus chiude il libro. «Adesso basta.»');
     }
     if (dragon.inhaling) {

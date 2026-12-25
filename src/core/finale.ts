@@ -1,26 +1,22 @@
 import { sparedCount } from '../data/bosses';
-import type { Rng } from './rng';
+import type { HeroState } from './heroState';
 import type { Session } from './session';
 
-export type Approach = 'trattare' | 'ingannare';
 export interface Check { die: number; bonus: number; target: number; success: boolean }
 
-const TARGET: Record<Approach, number> = { trattare: 14, ingannare: 13 };
-const LEDGER_BONUS = 4;
+/** Le due strade senza armi. Ognuna si tenta una volta sola per partita. */
+export type Approach = 'trattare' | 'ingannare';
+/** Ciò che si può sapere del libro prima di arrivare in fondo: ogni indizio aiuta a ingannare. */
+export const CLUES = ['indizio-ortica', 'indizio-gozzo'] as const;
 
-/** Motivo per cui la strada è chiusa, oppure undefined. */
-export function approachRefusal(approach: Approach, { bosses, ledger }: Session): string | undefined {
-  if (approach === 'trattare') return sparedCount(bosses) >= 2 ? undefined : 'Servono almeno due capi risparmiati.';
-  return ledger ? undefined : 'Serve il registro delle offerte.';
-}
-/** Trattare vale di più per ogni capo risparmiato, ingannare si appoggia ai numeri del registro. */
-export const approachBonus = (approach: Approach, { bosses }: Session): number => (approach === 'trattare' ? 2 * sparedCount(bosses) : LEDGER_BONUS);
-export const approachTarget = (approach: Approach): number => TARGET[approach];
+export const hasTried = ({ opened }: Session, approach: Approach): boolean => opened.has(`tentato-${approach}`);
+export const markTried = ({ opened }: Session, approach: Approach): void => { opened.add(`tentato-${approach}`); };
 
-/** Prova di d20: come in battaglia, 20 riesce sempre e 1 fallisce sempre. */
-export function tryApproach(approach: Approach, session: Session, rng: Rng): Check {
-  const die = 1 + Math.floor(rng() * 20);
-  const bonus = approachBonus(approach, session);
-  const target = TARGET[approach];
-  return { die, bonus, target, success: die === 20 || (die !== 1 && die + bonus >= target) };
-}
+/** Trattare vale di più per ogni capo risparmiato, ingannare per ogni indizio sul libro. `base`: l'offerta o il trucco. */
+export const treatBonus = ({ bosses }: Session, base: number): number => base + sparedCount(bosses);
+export const trickBonus = ({ opened }: Session, base: number): number => base + CLUES.filter((clue) => opened.has(clue)).length;
+
+/** Chi si può offrire come lettore: non chi guida, e solo chi è in piedi. */
+export const readers = ({ party }: Session): HeroState[] => party.slice(1).filter(({ hp }) => hp > 0);
+/** Il lettore bocciato non combatte. */
+export function strikeDown({ party }: Session, id: HeroState['id']): void { party.find((hero) => hero.id === id)!.hp = 0; }

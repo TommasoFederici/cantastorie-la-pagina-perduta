@@ -1,43 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { approachBonus, approachRefusal, approachTarget, tryApproach, type Approach } from '../src/core/finale';
-import { createSession, type Session } from '../src/core/session';
+import { hasTried, markTried, readers, strikeDown, treatBonus, trickBonus } from '../src/core/finale';
+import { decodeSave, encodeSave } from '../src/core/save';
+import { createSession, freeCaptive, type Session } from '../src/core/session';
 import { BOSS_IDS, BOSSES, LEDGER_HINT, LEDGER_LINES, type BossFates } from '../src/data/bosses';
 import type { Line } from '../src/data/dialogues';
-import { DRAGON_LINES, ENDINGS } from '../src/data/finale';
+import { DRAGON_LINES } from '../src/data/finale';
 import { HEROES } from '../src/data/heroes';
+import { START } from '../src/data/world';
 import { BORGIA_GRAVE, GATE_LINES, GATE_OPENING, GATE_WAITING, WELL_NOTE } from '../src/data/village';
 
-const at = (bosses: BossFates, ledger = false): Session => ({ ...createSession('axel'), bosses, ledger });
+const at = (bosses: BossFates): Session => ({ ...createSession('axel'), bosses });
 const spared = (count: number): BossFates => Object.fromEntries(BOSS_IDS.map((id, i) => [id, i < count ? 'spared' : 'banished']));
-/** I risultati del d20 che riescono. */
-const winning = (approach: Approach, session: Session) => Array.from({ length: 20 }, (_, i) => i + 1).filter((die) => {
-  const check = tryApproach(approach, session, () => (die - 0.5) / 20);
-  expect(check).toMatchObject({ die, bonus: approachBonus(approach, session), target: approachTarget(approach) });
-  return check.success;
-});
 
 describe('finali', () => {
-  it('per trattare servono almeno due capi risparmiati', () => {
-    expect([0, 1, 2, 3].map((n) => approachRefusal('trattare', at(spared(n), true)) === undefined)).toEqual([false, false, true, true]);
+  it('trattare vale +1 per ogni capo risparmiato', () => {
+    expect([0, 1, 2, 3].map((n) => treatBonus(at(spared(n)), 4))).toEqual([4, 5, 6, 7]);
   });
-  it('per ingannare serve il registro, e basta quello', () => {
-    expect(approachRefusal('ingannare', at(spared(3)))).toBeDefined();
-    expect(approachRefusal('ingannare', at(spared(0), true))).toBeUndefined();
+  it('ingannare vale +1 per ogni indizio sul libro', () => {
+    const session = at({});
+    expect(trickBonus(session, 5)).toBe(5);
+    session.opened.add('indizio-ortica');
+    expect(trickBonus(session, 5)).toBe(6);
+    session.opened.add('indizio-gozzo');
+    expect(trickBonus(session, 3)).toBe(5);
   });
-  it('bonus e probabilità: trattare 55% o 65%, ingannare 60%', () => {
-    const cases = [['trattare', 2, 4, 11], ['trattare', 3, 6, 13], ['ingannare', 0, 4, 12], ['ingannare', 3, 4, 12]] as const;
-    for (const [approach, count, bonus, faces] of cases) {
-      const session = at(spared(count), true);
-      expect(approachBonus(approach, session), approach).toBe(bonus);
-      expect(winning(approach, session), `${approach}, ${count} risparmiati`).toHaveLength(faces);
-    }
+  it('ogni strada si tenta una volta sola, e il salvataggio se ne ricorda', () => {
+    const session = at({});
+    markTried(session, 'trattare');
+    expect([hasTried(session, 'trattare'), hasTried(session, 'ingannare')]).toEqual([true, false]);
+    const back = decodeSave(encodeSave({ session, map: 'mondo', at: START, facing: 'up', respawnMap: 'mondo', respawn: START, savedAt: 1 }))!.session;
+    expect(hasTried(back, 'trattare')).toBe(true);
   });
-  it('1 fallisce e 20 riesce sempre', () => {
-    for (const approach of ['trattare', 'ingannare'] as const) for (const n of [0, 2, 3]) {
-      const dice = winning(approach, at(spared(n), true));
-      expect(dice).not.toContain(1);
-      expect(dice).toContain(20);
-    }
+  it('si offre chi è in piedi e non guida', () => {
+    const session = at({});
+    expect(readers(session)).toEqual([]);
+    for (const id of [...session.captives]) freeCaptive(session, id);
+    session.party[2]!.hp = 0;
+    expect(readers(session).map(({ id }) => id)).toEqual([session.party[1]!.id, session.party[3]!.id]);
+    strikeDown(session, session.party[1]!.id);
+    expect(readers(session)).toHaveLength(1);
   });
 });
 
@@ -63,14 +64,5 @@ describe('testi di capi e finali', () => {
     for (const [name, lines] of Object.entries(DRAGON_LINES)) check(name, lines);
     for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2), WELL_NOTE, BORGIA_GRAVE]) check('registro e porta', lines);
     for (const { id } of HEROES) { check(`porta ${id}`, GATE_LINES[id]); check(`apertura ${id}`, GATE_OPENING[id]); }
-  });
-  it('ogni finale ha titolo, racconto e una battuta diversa per ogni eroe', () => {
-    expect(Object.keys(ENDINGS).sort()).toEqual(['combattere', 'ingannare', 'trattare']);
-    for (const [id, { title, lines, last }] of Object.entries(ENDINGS)) {
-      expect(lines.length, id).toBeGreaterThan(0);
-      const words = HEROES.map((hero) => last[hero.id]);
-      for (const text of [title, ...lines, ...words]) expect(text?.trim(), id).toBeTruthy();
-      expect(new Set(words).size, id).toBe(HEROES.length);
-    }
   });
 });

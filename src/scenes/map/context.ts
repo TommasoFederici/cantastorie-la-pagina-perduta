@@ -9,7 +9,7 @@ import type { BossId } from '../../data/bosses';
 import type { CultistPost, Prison } from '../../data/camp';
 import type { FoeId } from '../../data/creatures';
 import type { Line } from '../../data/dialogues';
-import type { EndingId } from '../../data/finale';
+import type { Outcome } from '../../data/finale';
 import type { CaveGuard } from '../../data/cave';
 import type { GroupId } from '../../data/gangs';
 import { HEROES, type HeroId } from '../../data/heroes';
@@ -27,7 +27,7 @@ export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
 /** Chi abita qui e non si muove, per esempio Nonna Ortica. */
 export interface Resident { cell: Cell; sprite: Image }
 export interface Goblin { id: CaveGuard['id']; fight: GroupId; cell: Cell; sprite: Image }
-export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean }
+export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean; /** Bandecus comincia offeso e col fiato trattenuto. */ angry?: boolean | undefined }
 
 /** Chi e che cosa c'è sulla mappa in questo momento. */
 export interface MapCast {
@@ -79,7 +79,7 @@ export interface MapContext extends MapCast {
   addMember(id: HeroId, cell: Cell): void;
   place(texture: string, cell: Cell, frame?: number, depthBonus?: number): Image;
   tween(target: Image, to: { x?: number; y?: number; alpha?: number }, ms: number): Promise<void>;
-  end(ending: EndingId): void;
+  end(outcome: Outcome): void;
   toTitle(): void;
 }
 

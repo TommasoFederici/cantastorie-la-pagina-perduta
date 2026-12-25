@@ -18,7 +18,7 @@ import { openOn, type Entrance } from '../fx/entrance';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
-export interface BattleData { session: Session; /** In `SkirmishScene` è un gruppo. */ foe: FoeId | GroupId; level: number; rng: Rng; penalty: number; hint?: string | undefined; entrance?: Entrance | undefined; /** Chi ha vegliato all'ultimo falò. */ boon?: HeroId | undefined; surprise?: boolean | undefined }
+export interface BattleData { session: Session; /** In `SkirmishScene` è un gruppo. */ foe: FoeId | GroupId; level: number; rng: Rng; penalty: number; hint?: string | undefined; entrance?: Entrance | undefined; /** Chi ha vegliato all'ultimo falò. */ boon?: HeroId | undefined; surprise?: boolean | undefined; /** Bandecus comincia offeso. */ angry?: boolean | undefined }
 /** Chi usa una mossa fa un passo avanti; lo scatto serve alle mosse senza un'animazione propria. */
 const STEP = 10;
 const LUNGE = 22;
@@ -61,6 +61,7 @@ export class BattleScene extends Phaser.Scene {
   /** Campo, i due che combattono e interfaccia. La battaglia esiste già. */
   protected setUp(data: BattleData, background = 'battle-bg'): void {
     if (data.boon) this.battle.bless(data.boon);
+    if (data.angry) this.battle.provoke();
     if (data.surprise) this.battle.enemy.surprised = true;
     this.pause = undefined;
     this.spin = undefined;

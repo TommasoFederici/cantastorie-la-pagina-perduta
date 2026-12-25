@@ -55,6 +55,17 @@ describe('Bandecus contro quattro', () => {
       expect((at[1]! - at[0]!) % order.length).toBeGreaterThan(1);
     }
   });
+  it('se gli si rivela il finale comincia offeso, e prima del Soffio tutti hanno un turno', () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      const battle = new Skirmish(ALL.map((id) => createHero(id, DRAGON_LEVEL)), GROUPS.bandecus.foes(DRAGON_LEVEL), { coins: 0, items: { infuso: 0, miele: 0 } }, createRng(seed), 0, GROUPS.bandecus);
+      battle.provoke();
+      expect(battle.view().group!.foes[0]).toMatchObject({ look: 'offeso' });
+      const breath = () => events.some((e) => e.type === 'text' && e.move === 'Soffio di Miasma');
+      let events = battle.start(); const acted = new Set<number>();
+      while (!breath() && battle.phase === 'choose') { acted.add(battle.view().active); events = battle.actInGroup({ type: 'guard' }); }
+      expect(acted.size, `seme ${seed}`).toBe(4);
+    }
+  });
   it('da annoiato alterna Zampata su uno e Colpo di Coda su due', () => {
     const { act, log, battle } = lair(ALL, { aim: HIT });
     for (let i = 0; i < 12; i += 1) act();

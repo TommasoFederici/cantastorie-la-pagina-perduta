@@ -15,7 +15,7 @@ import type { BossId } from '../data/bosses';
 import { CAVE } from '../data/cave';
 import type { FoeId } from '../data/creatures';
 import { prologue, type Line } from '../data/dialogues';
-import type { EndingId } from '../data/finale';
+import type { Outcome } from '../data/finale';
 import { GROUPS, type GroupDef, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
@@ -303,7 +303,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     return check.success;
   }
 
-  async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise }: FightOptions = {}): Promise<Phase> {
+  async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise, angry }: FightOptions = {}): Promise<Phase> {
     const group = (GROUPS as Partial<Record<string, GroupDef>>)[foe];
     const curtain = entrance ?? (group?.led ? 'boss' : 'duel');
     // Il vantaggio del falò vale per una battaglia sola, comunque finisca.
@@ -320,7 +320,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
       this.battleOver = done;
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla, e nemmeno con la borsa sequestrata.
-      this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
+      this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, angry, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
     });
     this.regroup();
     return result;
@@ -334,7 +334,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
   }
 
-  end(ending: EndingId): void { this.scene.start('Ending', { ending, session: this.session }); }
+  end(outcome: Outcome): void { this.scene.start('Ending', { ...outcome, session: this.session }); }
   toTitle(): void { this.scene.start('Title'); }
 
   // --- Disegno ---
