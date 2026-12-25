@@ -10,10 +10,11 @@ import { createRng, type Rng } from '../core/rng';
 import { WORLD, type SavedGame } from '../core/save';
 import { createSession, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
-import { BOSS_IDS, type BossId } from '../data/bosses';
+import type { BossId } from '../data/bosses';
 import type { FoeId } from '../data/creatures';
 import type { Line } from '../data/dialogues';
 import type { EndingId } from '../data/finale';
+import { GROUPS, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
 import { HOUSES } from '../data/village';
@@ -41,9 +42,6 @@ const WALK_MS = 190;
 const RUN_MS = 105;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
-
-/** I tre capi si affrontano in gruppo. */
-const isBoss = (foe: FoeId): boolean => BOSS_IDS.some((id) => id === foe);
 
 /** Movimento, disegno e strumenti per gli eventi. Gli eventi stanno in `map/`, un file per argomento. */
 export class MapScene extends Phaser.Scene implements MapContext {
@@ -301,7 +299,9 @@ export class MapScene extends Phaser.Scene implements MapContext {
     return check.success;
   }
 
-  async fight(foe: FoeId, level: number, { hint, entrance = foe === 'bandecus' || isBoss(foe) ? 'boss' : 'duel', surprise }: FightOptions = {}): Promise<Phase> {
+  async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise }: FightOptions = {}): Promise<Phase> {
+    const group = GROUPS[foe as GroupId];
+    const curtain = entrance ?? (group?.led || foe === 'bandecus' ? 'boss' : 'duel');
     // Il vantaggio del falò vale per una battaglia sola, comunque finisca.
     const { boon } = this.session;
     delete this.session.boon;
@@ -310,13 +310,13 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (moving) {
       const { sprite } = this.members[0]!;
       // Va in campo il primo ancora in piedi, come in battaglia.
-      await closeOn(this, entrance, { hero: this.session.party.find((hero) => hero.hp > 0)!, foe }, sprite.x, sprite.y - 8);
+      await closeOn(this, curtain, { hero: this.session.party.find((hero) => hero.hp > 0)!, foe: group?.foes(level)[0]!.id ?? (foe as FoeId) }, sprite.x, sprite.y - 8);
     }
     const result = await new Promise<Phase>((done) => {
       this.battleOver = done;
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla.
-      this.scene.run(isBoss(foe) ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? entrance : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
+      this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
     });
     this.regroup();
     return result;

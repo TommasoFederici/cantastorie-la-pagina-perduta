@@ -10,6 +10,7 @@ import type { CultistPost, Prison } from '../../data/camp';
 import type { FoeId } from '../../data/creatures';
 import type { Line } from '../../data/dialogues';
 import type { EndingId } from '../../data/finale';
+import type { GroupId } from '../../data/gangs';
 import { HEROES, type HeroId } from '../../data/heroes';
 import type { Entrance } from '../../fx/entrance';
 import type { Option } from '../../ui/battleUi';
@@ -58,7 +59,7 @@ export interface MapContext extends MapCast {
   ask<T>(options: readonly Option<T>[], canCancel: boolean): Promise<T | undefined>;
   /** Un tiro davanti a tutti: si vedono il totale e l'esito, mai la difficoltà. */
   showRoll(check: Check, text?: string): Promise<boolean>;
-  fight(foe: FoeId, level: number, options?: FightOptions): Promise<Phase>;
+  fight(foe: FoeId | GroupId, level: number, options?: FightOptions): Promise<Phase>;
   defeat(): Promise<void>;
   /** Dissolvenza, cambio di mappa, dissolvenza. */
   travel(to: Warp['to']): Promise<void>;
