@@ -196,22 +196,6 @@ function halo(): Pix[] {
     return p.outline();
   });
 }
-/** Il soffio: nuvole di quattro verdi, sempre più grandi. */
-function miasma(): Pix[] {
-  return [6, 11, 17, 24].map((r, i) => {
-    const p = new Pix(56, 56);
-    const lumps: Point[] = Array.from({ length: 7 }, (_, k) => { const a = (k / 7) * Math.PI * 2 + i * 0.5; return [28 + Math.cos(a) * r * 0.68, 28 + Math.sin(a) * r * 0.6] as const; });
-    for (const [x, y] of lumps) p.ellipse(MOSS, x, y, r * 0.42, r * 0.4);
-    p.ellipse(MOSS, 28, 28, r * 0.75, r * 0.7);
-    for (const [x, y] of lumps) p.ellipse(LEAF, x - 1, y - 1.5, r * 0.34, r * 0.32);
-    p.ellipse(LEAF, 27, 27, r * 0.7, r * 0.62);
-    // Luce d'insieme in alto a sinistra, con pochi riccioli.
-    p.ellipse(LIME, 28 - r * 0.22, 28 - r * 0.28, r * 0.48, r * 0.34).ellipse(LIME, 28 + r * 0.3, 28 - r * 0.05, r * 0.24, r * 0.18);
-    p.ellipse(PALE, 28 - r * 0.34, 28 - r * 0.42, r * 0.22, r * 0.13).ellipse(MOSS, 28 + r * 0.12, 28 + r * 0.3, r * 0.3, r * 0.1);
-    return p;
-  });
-}
-
 const missed = (s: Stage): boolean => s.result === 'miss';
 /** Fa partire i fotogrammi e poi toglie il disegno, senza aspettare. */
 export function flash(s: Stage, sheet: string, x: number, y: number, list: readonly number[], ms: number, options?: PutOptions): void {
@@ -648,31 +632,6 @@ const prayer = (works: boolean): MoveFx => ({ async play(s) {
   await s.wait(60);
 } });
 
-const breath: MoveFx = { async play(s) {
-  // La bocca di Bandecus, rispetto ai suoi piedi.
-  const mouth = { x: s.from.x + s.way * 44, y: GROUND - 58 };
-  // Se manca, il getto passa alto, sopra la testa dell'eroe.
-  const goal = missed(s) ? { x: s.to.x + s.way * 30, y: 18 } : { x: s.to.x, y: s.to.y + 6 };
-  void s.shade(0.45, 200, 0x0c2410);
-  // Inspira: un grumo che si gonfia tra i denti.
-  const charge = s.put('foes-miasma', mouth.x, mouth.y, { still: true }).setScale(0.4);
-  await s.move(charge, { scaleX: 1.6, scaleY: 1.6 }, 220, 'Quad.easeOut');
-  charge.setVisible(false);
-  void Array.from({ length: 16 }, async (_, i) => {
-    await s.wait(i * 30);
-    const cloud = s.put('foes-miasma', mouth.x, mouth.y, { still: true });
-    const spread = [0, -12, 11, -5, 7, -16, 15, 2][i % 8]!;
-    // Le ultime si fermano prima: il getto resta pieno dalla bocca all'eroe.
-    const far = i < 8 ? 1 : 1 - (i - 7) * 0.085;
-    void s.frames(cloud, far > 0.7 && !missed(s) ? [0, 1, 2, 3] : [0, 1, 2], 75);
-    void s.move(cloud, { x: mouth.x + (goal.x - mouth.x) * far + (i % 3 - 1) * 6, y: mouth.y + (goal.y - mouth.y) * far + spread * far }, 340, 'Sine.easeOut');
-    // Dopo il contatto il fumo si disfa.
-    await s.wait(720 - i * 30);
-    void s.move(cloud, { alpha: 0, y: cloud.y - 10 }, 320);
-  });
-  await s.wait(missed(s) ? 620 : 680);
-} };
-
 export const foes: FxPack = {
   sheets: {
     'foes-knife': cuts(1, 34, 2.4, '#8fd0f8', 2),
@@ -709,7 +668,6 @@ export const foes: FxPack = {
     'foes-words': words,
     'foes-halo': halo,
     'foes-cry': cry,
-    'foes-miasma': miasma,
   },
   moves: {
     Rotolata: roll,
@@ -761,6 +719,5 @@ export const foes: FxPack = {
     'Sermone, la parte bella': sermon(10, true),
     'Filo Perso': dropped,
     'Da Capo': again,
-    'Soffio di Miasma': breath,
   },
 };

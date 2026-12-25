@@ -428,13 +428,25 @@ function bandecus(look?: 'offeso'): Pix {
   if (angry) wing(p, [[52, 56], [38, 40], [40, 8]], [[4, 5], [2, 28], [10, 48]], [30, 62]);
   else wing(p, [[52, 56], [34, 46], [42, 20]], [[4, 48], [12, 62], [24, 70]], [38, 68]);
   scales(p, [[60, 45], [58, 40], [62, 51], [60, 33], [57, 47]]);
-  // Libro sotto la zampa.
-  part(p, (l) => l.rect(COVER, 72, 80, 28, 10).rect(HORN[2]!, 74, 82, 26, 6));
-  p.line(HORN[1]!, [[75, 84], [99, 84]]).line(HORN[1]!, [[75, 86], [99, 86]]).rect(COVER, 72, 80, 3, 10).rect(WEB[2]!, 73, 80, 26, 1);
-  p.rect(GOLD, 91, 82, 2, 8);
-  part(p, (l) => tube(l, HIDE, curve([[57, 66, 9], [56, 78, 6], [68, 79, 4.6], [78, 77, 4.4]])));
-  scales(p, [[52, 63], [57, 60], [55, 69], [60, 66], [53, 76], [66, 78]]);
-  claws(p, 80, 78);
+  if (angry) {
+    // Libro chiuso sotto la zampa.
+    part(p, (l) => l.rect(COVER, 72, 80, 28, 10).rect(HORN[2]!, 74, 82, 26, 6));
+    p.line(HORN[1]!, [[75, 84], [99, 84]]).line(HORN[1]!, [[75, 86], [99, 86]]).rect(COVER, 72, 80, 3, 10).rect(WEB[2]!, 73, 80, 26, 1);
+    p.rect(GOLD, 91, 82, 2, 8);
+  } else {
+    // Libro aperto, in piedi davanti al muso: due pagine, righe a puntini, segnalibro.
+    part(p, (l) => l.poly(COVER, [[70, 70], [86, 74], [102, 69], [102, 85], [86, 90], [70, 86]]));
+    p.poly(HORN[3]!, [[72, 68], [79, 68], [85, 73], [85, 86], [72, 83]]).poly(HORN[3]!, [[87, 73], [93, 67], [100, 67], [100, 82], [87, 86]]);
+    p.line(HORN[1]!, [[72, 84], [85, 87]]).line(HORN[1]!, [[87, 87], [100, 83]]).rect(HORN[1]!, 85, 73, 1, 14).rect(HORN[0]!, 86, 74, 1, 14);
+    for (const row of [0, 3, 6, 9]) for (let x = 0; x < 9; x += 1) {
+      if ((x + row) % 4 === 3) continue;
+      p.dot(HORN[0]!, 74 + x, 72 + row + Math.floor(x / 4)).dot(HORN[0]!, 89 + x, 74 + row - Math.floor(x / 4));
+    }
+    p.line('#c8402f', [[88, 74], [91, 79], [91, 91]], 2);
+  }
+  part(p, (l) => tube(l, HIDE, curve(angry ? [[57, 66, 9], [56, 78, 6], [68, 79, 4.6], [78, 77, 4.4]] : [[57, 66, 9], [55, 78, 6], [61, 83, 4.6], [68, 83, 4]])));
+  scales(p, [[52, 63], [57, 60], [55, 69], [60, 66], [53, 76], ...(angry ? [[66, 78] as const] : [])]);
+  claws(p, angry ? 80 : 69, angry ? 78 : 83);
   dragonHead(p, hx, hy, angry);
   return p;
 }

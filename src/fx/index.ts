@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { addTexture } from '../art/pixels';
 import { axel } from './axel';
+import { dragon } from './dragon';
 import { entrance } from './entrance';
 import { esau } from './esau';
 import { foes } from './foes';
@@ -10,7 +11,7 @@ import { sigrid } from './sigrid';
 import type { FxPack, MoveFx } from './stage';
 import { status } from './status';
 
-const PACKS: readonly FxPack[] = [ludo, sigrid, axel, esau, foes, goblins, status, entrance];
+const PACKS: readonly FxPack[] = [ludo, sigrid, axel, esau, foes, goblins, dragon, status, entrance];
 
 export const SHEETS: FxPack['sheets'] = Object.assign({}, ...PACKS.map(({ sheets }) => sheets));
 

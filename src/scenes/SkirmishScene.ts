@@ -10,7 +10,8 @@ import type { FoeId } from '../data/creatures';
 import { GROUPS, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { Auras } from '../fx/auras';
-import { GROUND, HOME } from '../fx/stage';
+import { MOVE_FX } from '../fx';
+import { GROUND, HOME, Stage } from '../fx/stage';
 import type { Face, Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 import { BattleScene, TIME, type BattleData } from './BattleScene';
@@ -57,6 +58,8 @@ export class SkirmishScene extends BattleScene {
   /** Chi è fuori dallo schieramento, adesso. */
   private pair: Record<Side, number> | undefined;
   private pace = PACE.full;
+  /** Eroi presi di mira dall'attacco largo che si sta annunciando. */
+  private struck: number[] = [];
   /** Ultimo bersaglio di ogni eroe: il menu riparte da lì. */
   private readonly aims = new Map<number, number>();
 
@@ -68,6 +71,9 @@ export class SkirmishScene extends BattleScene {
     this.setUp(data, group.background);
     this.pace = PACE.full;
     this.aims.clear();
+    this.struck = [];
+    // Chiusa a metà di una mossa accelerata, la scena non deve restare veloce.
+    this.events.once('shutdown', () => this.stage?.landed());
     addTexture(this, 'skirmish-shield', [symbol('guardia')]);
     addTexture(this, 'skirmish-arrow', [new Pix(13, 9).poly('#f2a541', [[1, 1], [11, 1], [6, 7]]).line('#fbe9a0', [[2, 1], [10, 1]]).outline()]);
     this.veil = this.add.rectangle(0, 0, 240, 160, 0x0b0818).setOrigin(0).setAlpha(0).setDepth(LAYER.veil);
@@ -122,7 +128,19 @@ export class SkirmishScene extends BattleScene {
     this.leave();
   }
   private async tell(events: BattleEvent[]): Promise<void> {
-    for (const [i, event] of events.entries()) await this.play(event, events[i + 1]);
+    for (const [i, event] of events.entries()) {
+      this.struck = event.type === 'text' && event.spread && event.by === 'enemy' ? this.struckBy(events.slice(i + 1)) : [];
+      await this.play(event, events[i + 1]);
+    }
+  }
+  /** Chi è colpito dall'attacco largo appena annunciato: lo dicono i tiri e i danni che seguono. */
+  private struckBy(after: BattleEvent[]): number[] {
+    const struck = new Set<number>();
+    for (const event of after) {
+      if (!event.spread || (event.type === 'text' && event.by === 'enemy')) break;
+      if (event.type !== 'text') struck.add(event.view.active);
+    }
+    return [...struck];
   }
 
   // --- Scelte ---
@@ -320,14 +338,17 @@ export class SkirmishScene extends BattleScene {
     const seat = group!.queue[0];
     this.pace = event.spread || (seat?.side === 'enemy' && this.battle.foes[seat.index] !== this.battle.boss) ? PACE.follower : PACE.full;
     const acts = !event.spread && (event.type === 'roll' || (event.type === 'text' && !!event.by) || (event.type === 'damage' && !!event.roll));
-    const facing = !event.spread && this.pair && this.pair.hero === active && this.pair.enemy === group!.foe;
+    // Bandecus chiude il libro: si guarda tutto il campo.
+    const offends = this.battle.boss.trait === 'dragon' && !this.seen.group!.foes[0]!.look && group!.foes[0]!.look === 'offeso';
+    const facing = !offends && !event.spread && this.pair && this.pair.hero === active && this.pair.enemy === group!.foe;
     if (acts && !facing) await this.faceOff(event.view);
     if (acts || (facing && !(event.type === 'text' && event.rout))) { await super.play(event, next); return; }
     // Riguarda qualcun altro, o tutti: si torna alla vista d'insieme.
     await this.fallIn();
     if (event.type === 'roll') { await this.castAt(event); return; }
     this.hud.clearDie();
-    if (event.type === 'text' && event.spread && event.by) this.lunge(event.by, event.by === 'hero' ? active : group!.foe, LEAP);
+    const wide = event.type === 'text' && this.struck.length && event.move && MOVE_FX[event.move] ? event.move : undefined;
+    if (event.type === 'text' && event.spread && event.by && !wide) this.lunge(event.by, event.by === 'hero' ? active : group!.foe, LEAP);
     if (event.type === 'damage' && event.roll) {
       this.hud.castFrom(event.side === 'hero' ? 'enemy' : 'hero');
       this.hud.showDamage(event.roll);
@@ -335,7 +356,9 @@ export class SkirmishScene extends BattleScene {
       if (event.roll.crit) this.cameras.main.shake(200, 0.012);
     }
     showDialog('', event.text);
+    if (offends) await this.onField('Chiude il Libro', [], group!);
     this.refresh(event.view);
+    if (wide) await this.onField(wide, this.struck, group!);
     if (event.type === 'damage') {
       const rank = this.rank(event.side, event.side === 'hero' ? active : group!.foe);
       const [x, y] = rank.spot;
@@ -344,6 +367,28 @@ export class SkirmishScene extends BattleScene {
     }
     if (event.type === 'text' && event.rout) this.rout();
     await this.wait(event.type === 'damage' ? TIME.impact : TIME.read);
+    // Il buio del soffio e gli avanzi non restano sotto ai dadi che seguono.
+    if (wide || offends) this.clearStage();
+  }
+
+  /** Una mossa di Bandecus nella vista d'insieme: dal suo posto a quello di ogni bersaglio. */
+  private async onField(move: string, struck: readonly number[], group: GroupView): Promise<void> {
+    this.clearStage();
+    const boss = this.rank('enemy', 0);
+    const marks = struck.map((index) => this.rank('hero', index));
+    const [x, y] = boss.spot;
+    this.stage = new Stage(this, 'enemy', boss.sprite, (marks[0] ?? boss).sprite, 'hit', {
+      den: { x, y },
+      feet: marks.map(({ index, spot: [fx, fy] }) => ({ x: fx, y: fy, sheltered: group.heroes[index]!.guarding || group.heroes[index]!.hidden })),
+    });
+    await MOVE_FX[move]!.play(this.stage);
+    this.stage.landed();
+  }
+  /** Chi ha usato una mossa restando in fila torna al suo posto, anche se la si interrompe. */
+  protected override clearStage(): void {
+    const rank = this.ranks.find(({ sprite }) => sprite === this.stage?.user);
+    super.clearStage();
+    if (rank && !rank.gone) rank.sprite.setPosition(...rank.spot).setAngle(0).setScale(1);
   }
 
   /** Il d20 di un attacco a più bersagli: la freccia dice contro chi. */
