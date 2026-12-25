@@ -4,10 +4,12 @@ import { breakOne, bruise, decipher, doer, search, wasForced } from '../../core/
 import type { Cell } from '../../core/grid';
 import { LEDGER_LINES, LEDGER_VAT } from '../../data/bosses';
 import type { Line } from '../../data/dialogues';
+import { SUIT } from '../../data/outfits';
 import { HOUSES, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/village';
 import { zoneAt } from '../../data/zones';
 import { isOn, spotName } from '../../data/maps';
 import { same, type Interaction, type MapContext } from './context';
+import { dress } from './partyMenu';
 
 /** Cassa o scaffale: una volta sola, comunque vada. */
 async function rummage(key: string, loot: Loot, context: MapContext): Promise<void> {
@@ -53,6 +55,26 @@ async function readRune(key: string, rune: Rune, context: MapContext): Promise<v
   if (gains.brew) lines.push(['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
   await context.talk(lines);
 }
+
+/** La cassa della tutina: niente prova. Si può indossare subito, o più tardi dal menu del gruppo. */
+export const SUIT_CRATE: Interaction = {
+  id: 'tutina',
+  matches: (target, kind, context) => kind === 'crates' && nameAt(target, context) === SUIT.crate,
+  run: async (_target, context) => {
+    const { session: { looted, party } } = context;
+    if (looted.has(SUIT.crate)) { await context.talk([['', 'La cassa è vuota. Il cavallo non c\'era.']]); return; }
+    looted.add(SUIT.crate);
+    const standing = party.filter(({ hp }) => hp > 0).map(({ name }) => name);
+    const hero = party.find(({ id }) => id === SUIT.hero);
+    const awake = !!hero && hero.hp > 0;
+    // Senza Esau restano solo i fatti: gli altri rispondono a lui.
+    await context.talk(SUIT.found.filter(([who]) => !who || (awake && standing.includes(who))));
+    if (!awake) { await context.talk([['', 'La mettete nello zaino. È della misura di Esau.']]); return; }
+    const wear = await context.ask([{ label: 'Indossala', detail: SUIT.note, value: true }, { label: 'Non ora', detail: 'Si può cambiare idea dal menu del gruppo.', value: false }], true);
+    if (wear) dress(hero, true, context);
+    await context.talk([['', wear ? SUIT.wear : SUIT.keep]]);
+  },
+};
 
 const lootOf = (spot: string): Loot | undefined => LOOT[spot] ?? SHELVES[spot];
 const nameAt = (target: Cell, { map }: MapContext): string => spotName(map.id, target);

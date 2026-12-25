@@ -538,6 +538,22 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Nel finale, se cacciato**
 > *Graele veglia i morti senza bisogno di rovi. Axel le regge la lanterna. Prima o poi dirà qualcosa.*
 
+## La tutina
+
+**Da approvare.** Nel ripostiglio della Tintoria. La cassa si apre senza prova.
+
+> *Sotto i sacchi c'è una tutina rossa da fantino, piegata con cura. In tinta unita. Attillata.*
+> **Esau:** È della mia misura. È anche aerodinamica.
+> **Sigrid:** Si vede tutto.
+> **Esau:** Sì. È aderente.
+> **Ludo:** Il cavallo dov'è?
+
+- **Indossala:** *Esau la indossa.*
+- **Non ora:** *Esau la piega e la mette nello zaino, senza grinze.*
+- **Esau a terra:** *La mettete nello zaino. È della misura di Esau.*
+- **La cassa, dopo:** *La cassa è vuota. Il cavallo non c'era.*
+- **Menu di Esau:** Vesti la tutina / Rimetti il cappotto.
+
 ## Registro delle offerte
 
 **Da approvare.** Nel terzo tino della Filanda.
@@ -589,7 +605,7 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 |---|---|
 | Attacco | Attaccate. Ma certo. Nessuno apre mai con una domanda. |
 | Oggetto | Uno spuntino. Fate pure, io aspetto. Aspetto sempre. |
-| Cambio | Un cambio di cast a metà scena. Audace. |
+| Difendi | Vi difendete. Una pagina d'attesa. Di solito le salto. |
 | Ludo si nasconde | Vi vedo. No, un momento. Non vi vedo. |
 | Colpo critico | Questo l'ho sentito. Annoterò la data. |
 | 1 naturale | Lo rifareste più lentamente? Vorrei descriverlo bene. |

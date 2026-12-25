@@ -1,11 +1,19 @@
 import { applyItem, ITEMS, type ItemId } from '../../core/battle';
 import { BREW_IDS, BREWS, type BrewId } from '../../core/brews';
-import { MAX_LEVEL, xpToNext } from '../../core/heroState';
+import { MAX_LEVEL, xpToNext, type HeroState } from '../../core/heroState';
+import { heroTexture } from '../../art/fighters';
 import { BOSS_IDS, BOSSES } from '../../data/bosses';
 import { passiveLine, RELICS } from '../../data/heroCombat';
+import { SUIT } from '../../data/outfits';
 import { placeName } from '../../data/zones';
 import type { Option } from '../../ui/battleUi';
 import type { MapContext } from './context';
+
+/** Mette o toglie il vestito trovato, e lo si vede subito sulla mappa. */
+export function dress(hero: HeroState, on: boolean, { members }: Pick<MapContext, 'members'>): void {
+  if (on) hero.outfit = SUIT.id; else delete hero.outfit;
+  members.find(({ id }) => id === hero.id)?.sprite.setTexture(heroTexture('walk', hero));
+}
 
 export async function partyMenu(context: MapContext): Promise<void> {
   const { session } = context;
@@ -36,9 +44,12 @@ export async function partyMenu(context: MapContext): Promise<void> {
     }
     const hero = party[chosen]!;
     const rare: Option<ItemId | BrewId>[] = BREW_IDS.filter((id) => bag.brews?.[id]).map((id) => ({ label: `${BREWS[id].name} ×${bag.brews![id]}`, detail: BREWS[id].note, value: id, disabled: 'Si beve in battaglia.' }));
-    const item = await context.ask([...(Object.keys(ITEMS) as ItemId[]).map((id) => ({
+    const clothes: Option<'vesti'>[] = hero.id === SUIT.hero && session.looted.has(SUIT.crate)
+      ? [{ label: hero.outfit ? 'Rimetti il cappotto' : 'Vesti la tutina', detail: `${SUIT.name}. ${SUIT.note}`, value: 'vesti' }] : [];
+    const item = await context.ask<ItemId | BrewId | 'vesti'>([...(Object.keys(ITEMS) as ItemId[]).map((id) => ({
       label: `${ITEMS[id].name} ×${bag.items[id]}`, detail: `${ITEMS[id].note} Per ${hero.name}.`, value: id, disabled: bag.items[id] > 0 ? undefined : 'Finito.',
-    })), ...rare], true);
-    if (item && item in ITEMS) applyItem(bag, item as ItemId, hero);
+    })), ...clothes, ...rare], true);
+    if (item === 'vesti') dress(hero, !hero.outfit, context);
+    else if (item && item in ITEMS) applyItem(bag, item as ItemId, hero);
   }
 }

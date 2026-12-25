@@ -260,7 +260,7 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 
 ## Bandecus
 
-Livello 12, essenza Miasma, due fasi. PF 297, Mira +7, Potere 6, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
+Livello 12, essenza Miasma, due fasi, da solo contro quattro con **due azioni per giro**. PF 410, Mira +7, Potere 8, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
 
-1. **Annoiato:** attacchi semplici. Commenta le scelte del giocatore, una volta per tipo.
-2. **Offeso** (sotto metà PF): chiude il libro e trattiene subito il fiato. Il turno dopo usa il Soffio di Miasma, poi attacca due volte e ricomincia. Danni e difese in [05-combattimento](05-combattimento.md).
+1. **Annoiato:** alterna Zampata Svogliata (un eroe) e Colpo di Coda (due eroi, danno ×0,65). Commenta le scelte del giocatore, una volta per tipo.
+2. **Offeso** (sotto metà PF): chiude il libro e trattiene subito il fiato. Un giro dopo, quando ogni eroe ha avuto un turno, usa il Soffio di Miasma su tutti; poi attacca due volte e ricomincia. Gli attacchi sono Artigliata Offesa (un eroe) e Colpo d'Ala (due eroi, danno ×0,65, -1 Difesa per 2 turni). Danni e difese in [05-combattimento](05-combattimento.md).

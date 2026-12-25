@@ -5,6 +5,7 @@ import { WORLD } from '../src/core/save';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import { DRAGON, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL } from '../src/data/village';
 import { MAPS, spotName } from '../src/data/maps';
+import { SUIT } from '../src/data/outfits';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_MAP, POSTS, PRISONS, SIGNS } from '../src/data/world';
 import type { MapContext } from '../src/scenes/map/context';
 import { INTERACTIONS, interactionAt } from '../src/scenes/map/interactions';
@@ -38,7 +39,7 @@ describe('eventi della mappa', () => {
       ['sbarramento', outside(BARRIERS.flatMap(({ xs, y }) => xs.map((x) => ({ x, y }))))], ['rovi', outside(SHORTCUTS.flatMap(({ cells }) => cells))],
       ['cantina', outside([CELLAR_DOOR])], ['porta-capo', outside(BOSS_IDS.map((id) => BOSSES[id].door))], ['casa-chiusa', outside(HOUSES.map(({ door }) => door))],
       ['porta-di-pietra', outside([GATE])], ['bandecus', outside([DRAGON])], ['registro', outside([LEDGER_VAT])], ['pozzo', outside([WELL])],
-      ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', outside(Object.keys(SIGNS).map(cellOf))],
+      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', outside(Object.keys(SIGNS).map(cellOf))],
     ];
     const context = start();
     const contexts = new Map(MAPS.map(({ id }) => [id, start(id)]));

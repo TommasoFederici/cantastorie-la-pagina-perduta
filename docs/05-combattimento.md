@@ -118,20 +118,20 @@ Cambiando eroe, chi esce perde paura, Nascosto, Furia, cali e Avvinghiato.
 
 Le meccaniche di capi e Bandecus sono in [07-nemici](07-nemici.md). Il riquadro del nemico mostra la sua essenza e a che punto è la meccanica: turni al prossimo abito, ordine in corso, rovi vivi o spezzati, fiato trattenuto.
 
-**Soffio di Miasma.** Non tira per colpire: colpisce sempre chi è in campo, con **4d8 + Potere** di essenza Miasma.
+**Soffio di Miasma.** Non tira per colpire: colpisce sempre tutti gli eroi in piedi, con **4d8 + Potere** di essenza Miasma, ×1,5. Il danno si divide: ×0,4 a testa se sono in quattro, ×0,5 in tre, ×0,65 in due, pieno se ne resta uno.
 
-| Chi è in campo | Danno |
+| Chi lo riceve | Danno |
 |---|---|
 | Sigrid | ×0,75 |
 | Esau, Axel | ×1 |
 | Ludo | ×1,5 |
-| Chi è Nascosto | Dimezzato, oltre all'essenza |
+| Chi è Nascosto o in Difesa | Dimezzato, oltre all'essenza. I due effetti non si sommano |
 
-Il cambio si risolve prima del Soffio, quindi il turno di preavviso basta. Anche Dietro il Muretto arriva in tempo: Ludo è più veloce di Bandecus.
+Tra l'annuncio e il Soffio passa un giro intero: ogni eroe ha un turno per ripararsi, curarsi o attaccare.
 
 ## Scontri di gruppo
 
-I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/gangs.ts`. Schermo in `src/scenes/SkirmishScene.ts`. Bandecus resta da solo.
+I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/gangs.ts`. Schermo in `src/scenes/SkirmishScene.ts`. Anche Bandecus si affronta così: è solo, ma agisce due volte per giro.
 
 **Turni.** All'inizio ognuno tira 1d6 + Velocità; a parità decide un d20. L'ordine resta lo stesso per tutto lo scontro. Ogni azione è un duello tra un eroe e un nemico, con le regole di sempre. Stati e durate scattano alla fine del turno di chi li ha.
 
