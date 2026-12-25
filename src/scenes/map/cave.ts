@@ -9,10 +9,7 @@ import {
   RING_LINES, ROPE, STUFF_BACK, STUFF_FIRST, STUFF_GONE, TALK, WAKING, WAY_OUT, type Phrase,
 } from '../../data/caveLines';
 import type { HeroId } from '../../data/heroes';
-import { TOWER_NOTE } from '../../data/village';
-import { warpAt } from '../../engine/maps';
 import { same, spoken, type Interaction, type MapContext } from './context';
-import { outside } from './doors';
 import { partyMenu } from './partyMenu';
 
 export const LAST_PAGE = 'ultima-pagina';
@@ -197,10 +194,4 @@ export const STUFF: Interaction = {
   id: 'roba',
   matches: (target, _kind, { map }) => inCave(map) && STASH.some((cell) => same(cell, target)),
   async run(_target, context) { if (!context.session.stash) { await context.talk(STUFF_GONE); return; } recover(context.session); await context.talk(STUFF_BACK); },
-};
-/** Il portone della torre non si apre senza la pagina. */
-export const TOWER_DOOR: Interaction = {
-  id: 'portone',
-  matches: (target, kind, { map, session }) => { const needs = warpAt(map, target)?.needs; return outside(map) && kind === 'door' && !!needs && !session.opened.has(needs); },
-  run: (_target, context) => context.talk(TOWER_NOTE),
 };

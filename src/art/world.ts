@@ -24,8 +24,8 @@ const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'c
 const KEEP = { gap: '#241d38', dark: '#3a3150', mid: '#4d4366', light: '#655a82', rim: '#8a7fa8' };
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
 const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'mud', 'wheel']);
-/** La vasca del mulino, piena o asciutta. */
-const BASIN: ReadonlySet<TileKind> = new Set(['water', 'mud', 'wheel']);
+/** La vasca del mulino. */
+const BASIN: ReadonlySet<TileKind> = new Set(['mud', 'wheel']);
 const [, SOIL, SOIL_LIT] = MEADOW.soil;
 
 /** Quanto bosco si vede oltre le zone in cui si cammina: poco più di mezzo schermo. */
@@ -226,11 +226,6 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
     if (CANAL.has(kind)) {
       const depth = at(0, -1) !== undefined && at(0, -1) !== 'planks' && !CANAL.has(at(0, -1)!) ? 0 : at(0, -2) !== undefined && !CANAL.has(at(0, -2)!) ? 1 : 2;
       if (isMuddy(kind, at)) paintMud(spot);
-      else if (BASIN.has(kind)) each((px, py) => { // acqua ferma e torbida del mulino
-        const deep = blotch(px, py * 1.6, 22, 41);
-        const ripple = (py + Math.round(Math.sin(px / 5 + py) * 1.2)) % 6 === 0 && noise(px >> 3, py, 44) > 0.6;
-        return ripple ? '#5f8f86' : deep > 0.68 ? '#33584f' : deep < 0.32 ? '#1d3440' : '#274648';
-      });
       else each(canalBed); // fango secco e crepato
       if (depth === 0) {
         r('#9a94ae', 0, 0, 16, 1); r('#7d778f', 0, 1, 16, 2); r('#3a3448', 0, 3, 16, 8);

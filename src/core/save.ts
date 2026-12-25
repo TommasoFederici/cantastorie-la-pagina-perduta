@@ -72,8 +72,8 @@ function bagOf(value: unknown): Bag {
 }
 function stashOf(value: unknown): Stash { const { bag, armed } = object(value); return { bag: bagOf(bag), armed: list(armed).map(heroId) }; }
 
-/** Un edificio della mappa unica: chi era dentro si ritrova in `out`. Estremi compresi. */
-export interface Footprint { area: readonly [x1: number, y1: number, x2: number, y2: number]; out: Cell; /** Dove ci si risveglia ora, se era il punto di ritorno. */ rest?: { map: string; cell: Cell } }
+/** Un edificio della mappa unica: chi era dentro si ritrova in `out`. Estremi compresi. `always`: un luogo sparito dalla mappa esterna, che vale anche per i salvataggi della versione 3. */
+export interface Footprint { always?: boolean; area: readonly [x1: number, y1: number, x2: number, y2: number]; out: Cell; /** Dove ci si risveglia ora, se era il punto di ritorno. */ rest?: { map: string; cell: Cell } }
 const footprintAt = (at: Cell, buildings: readonly Footprint[]) => buildings.find(({ area: [x1, y1, x2, y2] }) => at.x >= x1 && at.x <= x2 && at.y >= y1 && at.y <= y2);
 /** Porta fuori chi ha salvato quando gli interni stavano sulla mappa esterna. */
 export const stepOutside = (at: Cell, buildings: readonly Footprint[]): Cell => footprintAt(at, buildings)?.out ?? at;
@@ -122,7 +122,10 @@ export function decodeSave(text: string, buildings: readonly Footprint[] = []): 
     if (line && (line.length !== party.length || party.some(({ id }) => !line.includes(id)))) return undefined;
     const dress = data.outfit === undefined ? {} : outfits(data.outfit);
     for (const hero of party) { const outfit = dress[hero.id]; if (outfit) hero.outfit = outfit; }
-    const place = (value: unknown) => (single ? stepOutside(cell(value), buildings) : cell(value));
+    const map = single ? WORLD : mapName(data.map);
+    const respawnMap = single ? WORLD : mapName(data.respawnMap);
+    const gone = single ? buildings : buildings.filter(({ always }) => always);
+    const place = (value: unknown, on: string) => (on === WORLD ? stepOutside(cell(value), gone) : cell(value));
     const rest = single ? footprintAt(cell(data.respawn), buildings)?.rest : undefined;
     return {
       session: {
@@ -131,8 +134,8 @@ export function decodeSave(text: string, buildings: readonly Footprint[] = []): 
         bag: bagOf(data.bag), ...(data.stash !== undefined && { stash: stashOf(data.stash) }),
         defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),
       },
-      map: single ? WORLD : mapName(data.map), at: place(data.at), facing: direction(data.facing),
-      respawnMap: rest?.map ?? (single ? WORLD : mapName(data.respawnMap)), respawn: rest?.cell ?? place(data.respawn), savedAt: whole(data.savedAt, 0),
+      map, at: place(data.at, map), facing: direction(data.facing),
+      respawnMap: rest?.map ?? respawnMap, respawn: rest?.cell ?? place(data.respawn, respawnMap), savedAt: whole(data.savedAt, 0),
     };
   } catch (error) {
     if (error instanceof BadSave || error instanceof SyntaxError) return undefined;

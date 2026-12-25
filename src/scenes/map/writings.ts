@@ -3,13 +3,15 @@ import { WORLD } from '../../core/save';
 import type { Line } from '../../data/dialogues';
 import { GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../../data/reading';
 import { BORGIA_GRAVE, EPITAPHS, VILLAGE_MAP } from '../../data/village';
+import { TRAIL_SIGNS } from '../../data/trail';
 import { ORTICA_MAP, SIGNS } from '../../data/world';
 import { spotName } from '../../data/maps';
 import type { Interaction, MapContext } from './context';
 
 /** Cose che si guardano e basta. */
 function describe(target: Cell, kind: TileKind | undefined, { session, map }: MapContext): readonly Line[] | undefined {
-  const sign = SIGNS[spotName(map.id, target)];
+  const spot = spotName(map.id, target);
+  const sign = SIGNS[spot] ?? TRAIL_SIGNS[spot];
   const readers = session.party.map(({ id }) => id);
   if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
   switch (kind) {

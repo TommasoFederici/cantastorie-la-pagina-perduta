@@ -9,19 +9,19 @@ import type { HeroId } from './heroes';
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
 // * rovi  N fango  - ponte in orizzontale  W ruota del mulino
 // r pietra runica  A tetto  O porta che dà su un interno, D se è chiusa
-// Della torre qui si vedono i tetti (mastio e serre) e il cortile; l'interno è in interiors/tower.ts.
+// Oltre la Porta di Pietra c'è solo bosco e un tratto di strada: il sentiero della torre è in trail.ts.
 export const VILLAGE_MAP: readonly string[] = [
   'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT.g.dd.g..g..AAAAAAAT.g..g..g.TTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT............AAADAAA..........TTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTT....TT....TTTTTT....TTTT',
-  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTT...........AAAAAAAAA.....TT',
-  'TT...,,.".""".........."""....TTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTT.AAAAAAA...AAAAAAAAA"""".TT',
-  'TT###,,########################TTAAAAAAAAAAAAAAOOAAAAAAAAAAAAAATTTTT..AAAAAAA...AAAAAAAAA"""..TT',
-  'TTT..,,..g."g""g."g""g".g......TTAAAAAAAAA.....,,.....AAAAAAAAATTTTT..AAAAAAA...AAAAAAAAA"""".TT',
-  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTAAAAAAAAA,,,,,,,,,,,,AAAAAAAAATTTTTT.AAAAAAA...AAAAAAAAA."""TTT',
-  'TTT......"g".g.."g""g""...,,...TTAAAAAAAAA...!.,,...f.AAAAAAAAATTTTTT.AAAAAAA...AAAADAAAA""""TTT',
-  'TT########################,,###TTAAAAAAAAA.....,,.....AAAAAAAAATTTTT..AAAOAAA.......,....""""TTT',
+  'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT.g.dd.g..g..AAAAAAAT.g..g..g.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT............AAADAAA..........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....TT....TTTTTT....TTTT',
+  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT...........AAAAAAAAA.....TT',
+  'TT...,,.".""".........."""....TTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT.AAAAAAA...AAAAAAAAA"""".TT',
+  'TT###,,########################TTTTTTTTTTTTTTTT,,,TTTTTTTTTTTTTTTTTT..AAAAAAA...AAAAAAAAA"""..TT',
+  'TTT..,,..g."g""g."g""g".g......TTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT..AAAAAAA...AAAAAAAAA"""".TT',
+  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTTT.AAAAAAA...AAAAAAAAA."""TTT',
+  'TTT......"g".g.."g""g""...,,...TTTTTTTTTTTTTTTT,,.TTTTTTTTTTTTTTTTTTT.AAAAAAA...AAAADAAAA""""TTT',
+  'TT########################,,###TTTTTTTTTTTTTTT.,,.TTTTTTTTTTTTTTTTTT..AAAOAAA.......,....""""TTT',
   'TT..."".g""......g."g""g..,,...##############GGGGGG################T....,,,,........,....."""TTT',
   'TT."g""""""g".,,,,,,,,,,,,,,...##############GGGGGG################T.""..,,,,,,,,,,,,.....""..TT',
   'TT.."".""."...,,..g"""."""."".rTTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
@@ -67,6 +67,8 @@ export const VILLAGE_MAP: readonly string[] = [
 export const GATE: Cell = { x: 45, y: 12 };
 /** Le caselle tra i battenti: si liberano quando la porta si apre. */
 export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
+/** Oltre la porta la strada entra nel bosco: da qui si passa al sentiero della torre. Quella più a nord si vede soltanto. */
+export const TRAIL_WAY: readonly Cell[] = [{ x: 47, y: 8 }, { x: 48, y: 8 }];
 /** Dove cede il muro nord del canale quando la Porta di Pietra si apre: passato il ponte, un tronco caduto porta giù dalla sponda sud e si entra verso nord. */
 export const LANDSLIDE: Cell = { x: 52, y: 41 };
 /** Il fondo del canale davanti al buco, e la sponda sud da cui ci si cala: è lì che si riesce. Finché gli alberi reggono, ce n'è uno anche lì. */
@@ -199,7 +201,6 @@ export const RUNES: Readonly<Record<string, Rune>> = {
 };
 
 export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
-  '45,9': 'TORRE DI BANDECUS. Pericolo: dieci su dieci, undici nei festivi. Si prega di non dare da mangiare alle piante. Nemmeno voi stessi.',
   '46,44': 'PIAZZA DEL POZZO. Pericolo: tre spaventi su dieci. Il mercato del giovedì è sospeso, come il giovedì.',
   '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Goccia, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
   '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
@@ -241,8 +242,6 @@ export const CANAL_FALLS: readonly Line[] = [
   ['', 'La terra trema. A sud della Piazza, sull\'altra sponda del canale, gli alberi cominciano a cadere.'],
   ['', 'Un pezzo di muro cede e scopre un buco nero. Un tronco caduto ci arriva proprio davanti.'],
 ];
-/** Il cartello del portone della torre, senza l'ultima pagina. */
-export const TOWER_NOTE: readonly Line[] = [['Cartello', 'SI RICEVE SOLO CON L\'ULTIMA PAGINA. Gli altri lascino un\'offerta e se stessi.']];
 
 /** Il biglietto di Graele al pozzo: lo si legge una volta sola, avvicinandosi. */
 export const WELL: Cell = { x: 47, y: 29 };

@@ -41,6 +41,7 @@ import { ambush, spotted } from './map/guards';
 import { interactionAt } from './map/interactions';
 import { partyMenu } from './map/partyMenu';
 import { drawParty } from './map/partyView';
+import { onTrailWithoutPage, trailStep, turnAway, watchLeader } from './map/trail';
 import { clearCell, closeMap, openMap } from './map/travel';
 import { type MapProps, placeImage } from './MapProps';
 
@@ -84,6 +85,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
   /** Una scena parlata o un menu è in corso: il gruppo non si muove. */
   private busy = false;
   private advance: (() => void) | undefined;
+  /** Tasto rimasto premuto da prima di una scena: non vale finché non lo si preme di nuovo. */
+  private stale: Direction | undefined;
   private battleOver: ((result: Phase) => void) | undefined;
 
   constructor() { super('Map'); }
@@ -106,6 +109,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.zone = undefined;
     this.busy = false;
     this.advance = undefined;
+    this.stale = undefined;
     this.battleOver = undefined;
     this.members = [];
     this.focus = undefined;
@@ -140,6 +144,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.enterZone();
     // Chi ha salvato da legato riprende da legato.
     if (isCaptive(this.session)) void this.script(() => captivity(this));
+    else if (onTrailWithoutPage(this)) void this.script(() => this.turnAway());
     if (!('leader' in data)) return;
 
     void this.script(() => this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf))));
@@ -183,7 +188,13 @@ export class MapScene extends Phaser.Scene implements MapContext {
   async travel({ map, cell, facing }: Warp['to']): Promise<void> {
     await this.director.fadeOut();
     this.arrive(map, cell, facing);
-    await this.director.fadeIn();
+    if (onTrailWithoutPage(this)) await this.turnAway();
+    else await this.director.fadeIn();
+  }
+  /** Chi tiene premuto il tasto non deve rientrare da solo. */
+  private async turnAway(): Promise<void> {
+    await turnAway(this);
+    this.stale = controls.direction;
   }
   /** Tutti sulla stessa casella: la fila si allunga ai primi passi. */
   arrive(map: string, cell: Cell, facing: Direction = 'down'): void {
@@ -222,7 +233,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
   private tryStep(): boolean {
     const tapped = controls.takeDirection();
     const direction = controls.direction ?? tapped;
-    if (!direction) return false;
+    if (direction !== this.stale || tapped) this.stale = undefined;
+    if (!direction || direction === this.stale) return false;
     const leader = this.members[0]!;
     leader.facing = direction;
     const next = neighbour(leader.to, direction);
@@ -246,7 +258,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const warp = warpAt(this.map, at);
     if (warp) { void this.script(() => this.travel(warp.to)); return; }
     this.enterZone();
-    const event = caveStep(at, this);
+    const event = caveStep(at, this) ?? trailStep(at, this);
     if (event) { void this.script(event); return; }
     if (this.graceSteps === 0) for (const guard of this.guards) {
       if (guard.post.asleep) continue;
@@ -356,6 +368,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   private draw(time: number): void {
     drawParty(this.members, this.session.party, this.progress, this.stepCount);
     const leader = this.members[0]!.sprite;
+    watchLeader(this);
     this.props.update(time, this.focus ?? this.members[0]!.to);
     if (this.focus) this.cameras.main.centerOn((this.focus.x + 0.5) * TILE, this.focus.y * TILE);
     else this.cameras.main.centerOn(leader.x, leader.y - 8);

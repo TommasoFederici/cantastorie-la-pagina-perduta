@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bookTalk, orticaWelcome, prologue, type Line } from '../src/data/dialogues';
 import { DRAGON_LINES, HAND_OVER } from '../src/data/finale';
 import { HEROES, type HeroId } from '../src/data/heroes';
-import { CANAL_FALLS, EPITAPHS, TOWER_NOTE } from '../src/data/village';
+import { TRAIL_SIGNS } from '../src/data/trail';
+import { CANAL_FALLS, EPITAPHS } from '../src/data/village';
 import { TEXT_GLYPHS } from '../src/ui/glyphs';
 
 const ALL = HEROES.map(({ id }) => id);
@@ -10,7 +11,7 @@ const PROGRESS = [[], ['porta-di-pietra'], ['porta-di-pietra', 'ultima-pagina']]
 const PARTIES: readonly (readonly HeroId[])[] = [ALL, [], ...ALL.map((id) => [id]), ...ALL.map((id) => ALL.filter((other) => other !== id))];
 const lines: readonly Line[] = [
   ...prologue('Axel', ['Esau', 'Sigrid', 'Ludo']), ...orticaWelcome(ALL), ...orticaWelcome([]),
-  ...PROGRESS.flatMap((opened) => bookTalk(opened, ALL)), ...CANAL_FALLS, ...TOWER_NOTE,
+  ...PROGRESS.flatMap((opened) => bookTalk(opened, ALL)), ...CANAL_FALLS, ...Object.values(TRAIL_SIGNS).map((text): Line => ['Cartello', text]),
   ...Object.values(DRAGON_LINES).flat(), ...Object.values(HAND_OVER).flat(), ...EPITAPHS.map((text): Line => ['Lapide', text]),
 ];
 const texts = lines.map(([, text]) => text);

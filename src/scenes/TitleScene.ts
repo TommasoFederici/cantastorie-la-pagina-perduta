@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { createBackdrops } from '../art/backdrops';
 import { createCaveArt } from '../art/caveBackdrop';
+import { createCurios } from '../art/curios';
 import { createFighters } from '../art/fighters';
 import { createWalkers } from '../art/walkers';
 import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
@@ -27,6 +28,7 @@ export class TitleScene extends Phaser.Scene {
     createBattleBackdrop(this);
     createBackdrops(this);
     createCaveArt(this);
+    createCurios(this);
     controls.flush();
     this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0xb8a8d0);
     this.menu = new ChoiceMenu();
