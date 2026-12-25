@@ -1,7 +1,7 @@
 {
   "base": "roadmap/due-autori",
   "tasks": [
-    { "id": "T01", "title": "Contratti condivisi", "model": "opus", "wave": 1, "after": [], "state": "da-fare",
+    { "id": "T01", "title": "Contratti condivisi", "model": "opus", "wave": 1, "after": [], "state": "in-corso",
       "files": ["src/engine/grid.ts", "src/engine/maps.ts", "src/art/world.ts", "src/art/tiles/mud.ts", "src/art/tiles/hill.ts", "src/art/tiles/roof.ts", "src/art/tiles/tower.ts", "src/art/tiles/interior.ts", "src/data/trail.ts", "src/scenes/MapScene.ts", "src/scenes/map/context.ts", "src/scenes/map/director.ts", "src/scenes/map/partyView.ts", "src/scenes/map/cast.ts", "docs/09-tecnica.md", "tests/tiles.test.ts", "tests/interactions.test.ts", "tests/cave.test.ts"] },
 
     { "id": "T10", "title": "Mulino asciutto", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "da-fare",
