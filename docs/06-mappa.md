@@ -75,7 +75,7 @@ Fuori e dentro il mulino non c'è acqua: c'è fango, con crepe, qualche asse e l
 
 ## Sentiero della Torre
 
-Mappa a parte, 34 × 46, da sud a nord. La strada è larga due caselle e sale a tornanti tra le scarpate: è l'unico percorso. Non ci sono scontri né erba alta. Il colore va dal verde del villaggio al viola della collina, con sempre più miasma.
+Mappa a parte, 34 × 46, da sud a nord. La strada sale a curve irregolari tra scarpate, arbusti e massi, larga da due a cinque caselle, con qualche slargo: è l'unico percorso. Non ci sono scontri né erba alta. Il colore va dal verde del villaggio al viola della collina, con sempre più miasma.
 
 | Dove | Cosa |
 |---|---|
@@ -91,7 +91,7 @@ Mappa a parte, 34 × 46, da sud a nord. La strada è larga due caselle e sale a 
 
 ## Torre di Bandecus
 
-Una torre alta e rovinata sulla collina, con un corpo basso di fianco, finestre verdi e il miasma sopra. Si vede da fuori solo dal sentiero. La porta è sempre aperta: chi arriva fin qui ha la pagina. L'uscita riporta davanti alla porta, sul sentiero.
+Una torre alta e rovinata sulla collina, sola, con la porta al centro, le finestre verdi e il miasma sopra. Si vede da fuori solo dal sentiero. La porta è sempre aperta: chi arriva fin qui ha la pagina. L'uscita riporta davanti alla porta, sul sentiero.
 
 | Parte | Contenuto |
 |---|---|

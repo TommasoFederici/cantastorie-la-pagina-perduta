@@ -6,7 +6,7 @@ import { haze, tower } from './backdrops';
 import { addTexture, INK, noise, Pix, type Ramp } from './pixels';
 import { blotch, mix, stones, TILE, tint, type PropArt, type Spot } from './terrain';
 import { CAVE_PROPS, drawCaveProps, paintCave, shadeCave } from './tiles/cave';
-import { hillTones, MEADOW, paintHill, shadeHill } from './tiles/hill';
+import { hillShape, hillTones, MEADOW, paintHill, shadeHill } from './tiles/hill';
 import { drawInteriorProps, INTERIOR_PROPS, paintInterior, shadeInterior } from './tiles/interior';
 import { canalBed, isMuddy, paintMud, shadeMud } from './tiles/mud';
 import { paintRoof, shadeRoof } from './tiles/roof';
@@ -44,7 +44,7 @@ export function visibleTiles(grid: Grid): (x: number, y: number) => boolean {
 export function drawGround(grid: Grid, look: MapLook = {}): Pix {
   const p = new Pix(grid.width * TILE, grid.height * TILE);
   const tiles: { x: number; y: number; kind: TileKind }[] = [];
-  const size = { w: p.w, h: p.h };
+  const size = { w: p.w, h: p.h, ...(look.hill && { shape: hillShape(grid) }) };
   const visible = visibleTiles(grid);
   for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) if (visible(x, y)) tiles.push({ x, y, kind: grid.at({ x, y })! });
 

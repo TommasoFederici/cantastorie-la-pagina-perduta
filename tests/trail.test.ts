@@ -3,14 +3,17 @@ import type { Direction } from '../src/core/grid';
 import { decodeSave, encodeSave, WORLD } from '../src/core/save';
 import { createSession, freeCaptive, regroup, type Session } from '../src/core/session';
 import { HEROES, type HeroId } from '../src/data/heroes';
-import { FOOTPRINTS, mapById, spotName } from '../src/data/maps';
+import { canStand, FOOTPRINTS, mapById, spotName } from '../src/data/maps';
+import { neighbour } from '../src/core/grid';
 import { CURIOS, LIGHT_ROW, TRAIL, TRAIL_ENTRY, TRAIL_PLACES } from '../src/data/trail';
+import { START } from '../src/data/world';
 import { amuletScene, curioLines, pageLines, VISIONS, voiceScene } from '../src/data/trailLines';
 import type { Curio, MapContext } from '../src/scenes/map/context';
 import { CURIO, onTrailWithoutPage, THROWN, trailStep, turnAway, watchLeader } from '../src/scenes/map/trail';
 
 vi.mock('../src/scenes/MapProps', () => ({ placeImage: (_scene: unknown, texture: string) => ({ texture, destroy() {} }) }));
 const { createCast } = await import('../src/scenes/map/cast');
+const { canResume } = await import('../src/scenes/map/doors');
 
 const IDS = HEROES.map(({ id }) => id);
 const team = (leader: HeroId, page = true): Session => { const s = createSession(leader); for (const id of [...s.captives]) freeCaptive(s, id); if (page) s.opened.add('ultima-pagina'); return s; };
@@ -145,7 +148,33 @@ describe('gli oggetti del sentiero', () => {
   });
   it('fuori dal sentiero non ce ne sono, e il falò in cima è quello del vecchio cortile', () => {
     expect(createCast(undefined as never, createSession('ludo'), 'torre').curios).toEqual([]);
-    expect(spotName(TRAIL.id, { x: 19, y: 11 })).toBe('51,9');
-    expect(TRAIL.rows[11]![19]).toBe('f');
+    expect(spotName(TRAIL.id, { x: 21, y: 14 })).toBe('51,9');
+    expect(TRAIL.rows[14]![21]).toBe('f');
+  });
+});
+
+describe('chi aveva salvato sul sentiero quando la strada era un\'altra', () => {
+  const saved = (at: { x: number; y: number }, respawn: { x: number; y: number }) =>
+    decodeSave(encodeSave({ session: team('axel'), map: TRAIL.id, at, facing: 'up', respawnMap: TRAIL.id, respawn, savedAt: 0 }), FOOTPRINTS)!;
+  /** Dove si riprende: lo stesso ordine di `MapScene.create`, senza schermo. */
+  const resumed = ({ map, at, respawnMap, respawn }: ReturnType<typeof saved>) => {
+    const rest = canStand(respawnMap, respawn) ? { map: respawnMap, cell: respawn } : { map: WORLD, cell: START };
+    return canResume(map, at, new Set()) ? { map, cell: at } : rest;
+  };
+  /** Si può fare almeno un passo, senza finire addosso a un oggetto. */
+  const free = (map: string, cell: { x: number; y: number }) => (['up', 'down', 'left', 'right'] as const).some((way) => {
+    const next = neighbour(cell, way);
+    return canStand(map, next) && !(map === TRAIL.id && CURIOS.some(({ cell: { x, y } }) => x === next.x && y === next.y));
+  });
+  it('riprende sempre da un punto da cui si cammina, in qualunque casella avesse salvato o riposato', () => {
+    for (let y = 0; y < TRAIL.rows.length; y += 1) for (let x = 0; x < TRAIL.rows[0]!.length; x += 1) {
+      const now = resumed(saved({ x, y }, { x, y }));
+      expect(canStand(now.map, now.cell), `${x},${y}`).toBe(true);
+      expect(free(now.map, now.cell), `${x},${y}`).toBe(true);
+      expect(now.map, `${x},${y}`).toBe(canStand(TRAIL.id, { x, y }) ? TRAIL.id : WORLD);
+    }
+  });
+  it('chi sta dove oggi c\'è un oggetto ne esce con un passo', () => {
+    for (const { cell } of CURIOS) expect(free(TRAIL.id, cell)).toBe(true);
   });
 });

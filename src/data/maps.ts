@@ -71,7 +71,7 @@ export const canStand = (id: string, cell: Cell): boolean => { const map = mapBy
 const SPOTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries(INTERIORS.map(({ map, spots }) => [map.id, spots])),
   // Il falò è quello che stava nel cortile: una veglia già fatta resta fatta.
-  [TRAIL.id]: { '19,11': '51,9' },
+  [TRAIL.id]: { '21,14': '51,9' },
 };
 /** Il nome con cui i salvataggi ricordano una casella. */
 export const spotName = (map: string, { x, y }: Cell): string => (map === WORLD ? `${x},${y}` : SPOTS[map]?.[`${x},${y}`] ?? `${map}:${x},${y}`);
