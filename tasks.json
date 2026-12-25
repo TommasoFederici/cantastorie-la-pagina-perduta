@@ -24,9 +24,9 @@
     { "id": "T31", "title": "Scelte del finale", "model": "opus", "wave": 3, "after": ["T01", "T30"], "state": "fatto",
       "files": ["src/scenes/map/dragon.ts", "src/core/finale.ts", "tests/endings.test.ts", "tests/finale.test.ts"] },
 
-    { "id": "T24", "title": "Integrazione del sentiero", "model": "opus", "wave": 4, "after": ["T10", "T11", "T20", "T21", "T22", "T23", "T25"], "state": "in-corso",
+    { "id": "T24", "title": "Integrazione del sentiero", "model": "opus", "wave": 4, "after": ["T10", "T11", "T20", "T21", "T22", "T23", "T25"], "state": "fatto",
       "files": ["src/data/*.ts", "src/data/interiors/tower.ts", "src/core/save.ts", "src/storage.ts", "src/art/world.ts", "src/scenes/*.ts", "src/scenes/map/*.ts", "tools/preview-art.mjs", "tests/*.ts"] },
-    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T24", "T31"], "state": "da-fare",
+    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T24", "T31"], "state": "in-corso",
       "files": ["README.md", "docs/*.md"] },
     { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "da-fare",
       "files": ["src/**", "tests/**", "docs/*.md", "README.md"] }
