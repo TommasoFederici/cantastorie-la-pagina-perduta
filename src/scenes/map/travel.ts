@@ -17,7 +17,7 @@ export interface LoadedMap { map: MapDef; grid: Grid; props: MapProps; cast: Omi
 /** Terreno e arredi nascono dalla mappa intatta, poi si toglie ciò che il gruppo ha già aperto. Il terreno si disegna una volta sola. */
 export function openMap(scene: Phaser.Scene, map: MapDef, session: Session): LoadedMap {
   const grid = new Grid(map.rows);
-  createGround(scene, `ground-${map.id}`, grid);
+  createGround(scene, `ground-${map.id}`, grid, map.look);
   const ground = scene.add.image(0, 0, `ground-${map.id}`).setOrigin(0);
   const props = new MapProps(scene, grid);
   for (const { id, map: where, cells } of passages()) if (where === map.id && session.opened.has(id)) for (const cell of cells) clearCell(grid, props, cell);

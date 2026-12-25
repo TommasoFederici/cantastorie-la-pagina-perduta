@@ -7,6 +7,17 @@ export interface Warp {
   /** Voce di `session.opened` necessaria per passare. */
   needs?: string;
 }
+export type RoofStyle = 'straw' | 'tiles' | 'slate';
+/** Ingombro di un edificio visto da fuori: le caselle di tetto e la porta. */
+export interface Roof { style: RoofStyle; x: number; y: number; w: number; h: number }
+/** Ciò che i simboli non dicono: materiali e atmosfera. */
+export interface MapLook {
+  /** Pavimento di un interno, o fondo di caverna. Se manca, si è all'aperto. */
+  ground?: 'wood' | 'stone' | 'earth' | 'cave';
+  /** Stanza abbandonata: colori freddi. */
+  cold?: boolean;
+  roofs?: readonly Roof[];
+}
 export interface MapDef {
   id: string;
   name: string;
@@ -14,6 +25,7 @@ export interface MapDef {
   warps: readonly Warp[];
   /** Visibilità ridotta attorno a chi guida. */
   dark?: boolean;
+  look?: MapLook;
 }
 
 const same = (a: Cell, b: Cell): boolean => a.x === b.x && a.y === b.y;

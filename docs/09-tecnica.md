@@ -69,6 +69,21 @@ Quelli del prologo sono in cima a `camp.ts`. Il villaggio aggiunge:
 | `P` | Aiuola | `m` | Offerte ammucchiate |
 | `B` | Bandecus | | |
 
+Edifici visti da fuori, caverna e interni (in grassetto le caselle in cui si cammina):
+
+| Simbolo | Casella | Simbolo | Casella | Simbolo | Casella |
+|---|---|---|---|---|---|
+| `A` | Tetto | `a` | Tavolo (in fila si unisce) | `y` | Filatoio |
+| `O` | **Porta** | `i` | Sedia | `q` | Macina, larga 2 |
+| `M` | Roccia | `C` | Camino acceso | `S` | Sarcofago, largo 2 |
+| `;` | **Terra di caverna** | `K` | Camino spento | `F` | Candela |
+| `u` | **Letto del fiume** | `n` | Botte | `X` | Specchio |
+| `H` | Diga | `L` | Libreria | `+` | **Tappeto** |
+| `s` | Roccia tagliente | `E` | Letto doppio, largo 2 | `U` | **Stuoia d'uscita** |
+| `x` | **Uscita** | `l` | Bancone (in fila si unisce) | `j` | Manichino |
+
+Gli arredi larghi 2 si scrivono con due simboli affiancati (`EE`). Pareti e pavimento di un interno sono `#` e `_`: il materiale lo dice `MapDef.look` (`ground`: `wood`, `stone`, `earth` o `cave`; `cold` per le stanze abbandonate). Lo stile di ogni tetto è in `look.roofs`. I disegni sono in `src/art/tiles/`.
+
 Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengono spostate da `world.ts`.
 
 ## Anteprima dei disegni

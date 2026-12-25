@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|mappa|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|walkers|props|relics|seals|dragon|ground|world|mappa|stanze:modulo|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -41,6 +41,20 @@ else if (what === 'world' || what === 'mappa') { // la mappa intera con gli arre
     for (const [id, pix] of Object.entries(art.drawRelics())) stamp(pix, RELIC_SPOTS[id].cell.x * 16 + 8, RELIC_SPOTS[id].cell.y * 16 + 16);
   }
   sprites = [ground]; columns = 1; scale = 1;
+}
+else if (what?.startsWith('stanze:')) { // tutte le mappe esportate da un modulo, con gli arredi: stanze:src/data/interiors/west.ts
+  const { Grid } = await load('/src/core/grid.ts'); const art = await load('/src/art/world.ts'); const { propFrame } = await load('/src/art/terrain.ts'); const props = art.drawProps();
+  const maps = Object.values(await load('/' + what.slice(7))).flat().map((v) => v?.map ?? v).filter((v) => v?.rows);
+  sprites = maps.map(({ rows, look }) => {
+    const grid = new Grid(rows); const ground = art.drawGround(grid, look);
+    for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
+      const kind = grid.at({ x, y }); const prop = art.PROPS[kind]; if (!prop) continue;
+      const frame = propFrame(prop, kind, x, y, (a, b) => grid.at({ x: a, y: b })); if (frame === undefined) continue;
+      const pix = props[prop.key][frame]; const cx = x * 16 + 8 + (prop.dx ?? (prop.wide ? 8 : 0));
+      pix.each((c, a, b) => ground.dot(c, Math.round(cx - pix.w / 2) + a, y * 16 + 16 - pix.h + b));
+    }
+    return ground;
+  }); columns = 3; scale = 2;
 }
 else if (what === 'ground') {
   const { Grid } = await load('/src/core/grid.ts'); const { CAMP_MAP } = await load('/src/data/camp.ts');

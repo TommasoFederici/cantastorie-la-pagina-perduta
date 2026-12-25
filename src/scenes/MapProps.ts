@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { PROPS, TILE, visibleTiles } from '../art/world';
+import { propFrame } from '../art/terrain';
 import type { Cell, Grid, TileKind } from '../core/grid';
 import { BOSS_IDS, type BossFates } from '../data/bosses';
 
@@ -16,7 +17,7 @@ export function placeImage(scene: Phaser.Scene, key: string, cell: Cell, frame =
 export class MapProps {
   private readonly byCell = new Map<string, Phaser.GameObjects.Image>();
   private readonly chunks = new Map<string, Phaser.GameObjects.Image[]>();
-  private readonly fires: Phaser.GameObjects.Image[] = [];
+  private readonly moving: { image: Phaser.GameObjects.Image; ms: number; frames: number }[] = [];
   private readonly gate: { cell: Cell; image: Phaser.GameObjects.Image } | undefined;
   private readonly dragon: Phaser.GameObjects.Image | undefined;
   private shown = new Set<string>();
@@ -36,10 +37,11 @@ export class MapProps {
       if ((kind === 'well' || kind === 'doubleGrave') && grid.at({ x: x - 1, y }) !== kind) add(placeImage(scene, kind, { x, y }, 0, 0, TILE / 2), { x, y });
       const prop = PROPS[kind];
       if (!prop || !visible(x, y)) continue;
-      const frame = prop.frames ? (x * 7 + y * 13) % prop.frames : 0;
+      const frame = propFrame(prop, kind, x, y, (a, b) => grid.at({ x: a, y: b }));
+      if (frame === undefined) continue;
       // L'erba copre i piedi di chi ci cammina dentro.
-      const image = placeImage(scene, prop.key, { x, y }, frame, kind === 'tallGrass' ? 0.06 : 0, prop.dx ?? 0);
-      if (kind === 'fire') this.fires.push(image);
+      const image = placeImage(scene, prop.key, { x, y }, frame, kind === 'tallGrass' ? 0.06 : 0, prop.dx ?? (prop.wide ? TILE / 2 : 0));
+      if (prop.animate) this.moving.push({ image, ms: prop.animate, frames: prop.frames ?? 2 });
       add(image, { x, y });
     }
     // Porta di Pietra e Bandecus sono un disegno solo, dall'angolo in basso a sinistra.
@@ -67,7 +69,7 @@ export class MapProps {
       const { cell: { x, y }, image } = this.gate;
       image.setAlpha(around.y < y - 1 && around.y > y - 7 && around.x >= x - 1 && around.x <= x + 6 ? 0.35 : 1);
     }
-    this.fires.forEach((fire) => fire.setFrame(Math.floor(time / 220) % 2));
+    for (const { image, ms, frames } of this.moving) image.setFrame(Math.floor(time / ms) % frames);
     const cx = Math.floor(around.x / CHUNK); const cy = Math.floor(around.y / CHUNK);
     if (this.centre === `${cx},${cy}`) return;
     this.centre = `${cx},${cy}`;

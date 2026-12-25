@@ -11,17 +11,24 @@ export const DELTA: Record<Direction, Cell> = {
 export type TileKind = 'ground' | 'path' | 'tallGrass' | 'tree' | 'wall' | 'canal' | 'bridge' | 'floor' | 'sign'
   | 'palisade' | 'barrier' | 'lockedDoor' | 'tent' | 'fire' | 'crates' | 'planks' | 'cauldron' | 'shelf' | 'bed' | 'block'
   | 'well' | 'gate' | 'vat' | 'cloth' | 'grave' | 'doubleGrave' | 'fruitTree' | 'bramble' | 'water' | 'bridgeAcross' | 'wheel'
-  | 'keep' | 'tile' | 'planter' | 'hoard' | 'dragon' | 'rune';
+  | 'keep' | 'tile' | 'planter' | 'hoard' | 'dragon' | 'rune'
+  | 'roof' | 'door' | 'rock' | 'cave' | 'riverbed' | 'dam' | 'sharpRock' | 'exit'
+  | 'table' | 'chair' | 'hearth' | 'coldHearth' | 'barrel' | 'bookcase' | 'rug' | 'doubleBed' | 'counter' | 'mannequin' | 'spinningWheel' | 'millstone'
+  | 'sarcophagus' | 'candle' | 'mirror' | 'mat';
 
-const SYMBOLS: Record<string, TileKind> = {
+export const SYMBOLS: Readonly<Record<string, TileKind>> = {
   '.': 'ground', ',': 'path', '"': 'tallGrass', T: 'tree', '#': 'wall',
   '~': 'canal', '=': 'bridge', _: 'floor', '!': 'sign', 
   '|': 'palisade', '/': 'barrier', D: 'lockedDoor', t: 'tent', f: 'fire', b: 'crates', p: 'planks',
   k: 'cauldron', h: 'shelf', e: 'bed', '%': 'block',
   w: 'well', G: 'gate', v: 'vat', c: 'cloth', g: 'grave', d: 'doubleGrave', o: 'fruitTree', '*': 'bramble', '^': 'water', '-': 'bridgeAcross', W: 'wheel',
   V: 'keep', ':': 'tile', P: 'planter', m: 'hoard', B: 'dragon', r: 'rune',
+  A: 'roof', O: 'door', M: 'rock', ';': 'cave', u: 'riverbed', H: 'dam', s: 'sharpRock', x: 'exit',
+  a: 'table', i: 'chair', C: 'hearth', K: 'coldHearth', n: 'barrel', L: 'bookcase', '+': 'rug', E: 'doubleBed', l: 'counter', j: 'mannequin', y: 'spinningWheel',
+  q: 'millstone', S: 'sarcophagus', F: 'candle', X: 'mirror', U: 'mat',
 };
-const WALKABLE: ReadonlySet<TileKind> = new Set(['ground', 'path', 'tallGrass', 'bridge', 'bridgeAcross', 'floor', 'planks', 'tile']);
+const WALKABLE: ReadonlySet<TileKind> = new Set(['ground', 'path', 'tallGrass', 'bridge', 'bridgeAcross', 'floor', 'planks', 'tile',
+  'door', 'cave', 'riverbed', 'exit', 'rug', 'mat']);
 
 export class Grid {
   readonly width: number;

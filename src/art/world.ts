@@ -1,54 +1,20 @@
 import type * as Phaser from 'phaser';
 import type { Grid, TileKind } from '../core/grid';
+import type { MapLook } from '../engine/maps';
 import type { HeroId } from '../data/heroes';
 import { haze, tower } from './backdrops';
 import { addTexture, INK, noise, Pix, type Ramp } from './pixels';
+import { blotch, mix, stones, TILE, tint, type PropArt, type Spot } from './terrain';
+import { CAVE_PROPS, drawCaveProps, paintCave, shadeCave } from './tiles/cave';
+import { drawInteriorProps, INTERIOR_PROPS, paintInterior, shadeInterior } from './tiles/interior';
+import { paintRoof, shadeRoof } from './tiles/roof';
 
-export const TILE = 16;
+export { TILE };
 const WOOD: Ramp = ['#4b3340', '#80594a', '#a87c5e'];
 const CANDLE = '#f2a541';
 
-/** Rumore morbido: macchie larghe circa `size` pixel. */
-function blotch(x: number, y: number, size: number, salt: number): number {
-  const gx = Math.floor(x / size); const gy = Math.floor(y / size);
-  const fx = x / size - gx; const fy = y / size - gy;
-  const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy);
-  const top = noise(gx, gy, salt) * (1 - u) + noise(gx + 1, gy, salt) * u;
-  const low = noise(gx, gy + 1, salt) * (1 - u) + noise(gx + 1, gy + 1, salt) * u;
-  return top * (1 - v) + low * v;
-}
-const mixes = new Map<string, string>();
-/** Porta un colore verso un altro: serve per ombre e aloni piatti. */
-function mix(from: string, to: string, t: number): string {
-  const key = from + to + t;
-  let out = mixes.get(key);
-  if (!out) {
-    const channel = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
-    out = `#${[1, 3, 5].map((i) => Math.round(channel(from, i) * (1 - t) + channel(to, i) * t).toString(16).padStart(2, '0')).join('')}`;
-    mixes.set(key, out);
-  }
-  return out;
-}
-function tint(p: Pix, to: string, t: number, cx: number, cy: number, rx: number, ry: number, inside: (x: number, y: number) => boolean = () => true): void {
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y += 1) for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
-    const c = p.get(x, y);
-    if (c && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && inside(x, y)) p.dot(mix(c, to, t), x, y);
-  }
-}
-/** Pietre irregolari: distanza dal bordo tra due pietre e identità della più vicina. */
-function stones(x: number, y: number, size: number, salt: number): { edge: number; id: number; dy: number } {
-  const gx = Math.floor(x / size); const gy = Math.floor(y / size);
-  let first = 99; let second = 99; let id = 0; let dy = 0;
-  for (let j = -1; j <= 1; j += 1) for (let i = -1; i <= 1; i += 1) {
-    const sx = (gx + i + 0.15 + noise(gx + i, gy + j, salt) * 0.7) * size; const sy = (gy + j + 0.15 + noise(gx + i, gy + j, salt + 1) * 0.7) * size;
-    const d = Math.hypot(x - sx, y - sy);
-    if (d < first) { second = first; first = d; id = noise(gx + i, gy + j, salt + 2); dy = y - sy; } else if (d < second) second = d;
-  }
-  return { edge: second - first, id, dy };
-}
-
 const FLOORED: ReadonlySet<TileKind> = new Set(['floor', 'cauldron', 'shelf', 'bed', 'lockedDoor']);
-const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor', 'tile']);
+const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor', 'tile', 'door']);
 /** Torre di Bandecus: caselle lastricate, e vicini davanti ai quali le lastre non si sgretolano. */
 const PAVED: ReadonlySet<TileKind> = new Set(['tile', 'planter', 'hoard', 'dragon']);
 const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'path', 'wall']);
@@ -65,14 +31,14 @@ const FRINGE = 9;
 export function visibleTiles(grid: Grid): (x: number, y: number) => boolean {
   const seen = new Uint8Array(grid.width * grid.height);
   for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
-    if (grid.at({ x, y }) === 'tree') continue;
+    if (grid.at({ x, y }) === 'tree' || grid.at({ x, y }) === 'rock') continue;
     for (let b = Math.max(0, y - FRINGE); b <= Math.min(grid.height - 1, y + FRINGE); b += 1) seen.fill(1, b * grid.width + Math.max(0, x - FRINGE), b * grid.width + Math.min(grid.width, x + FRINGE + 1));
   }
   return (x, y) => seen[y * grid.width + x] === 1;
 }
 
 /** Disegna tutto il terreno in una sola texture, tenendo conto delle caselle vicine. */
-export function drawGround(grid: Grid): Pix {
+export function drawGround(grid: Grid, look: MapLook = {}): Pix {
   const p = new Pix(grid.width * TILE, grid.height * TILE);
   const tiles: { x: number; y: number; kind: TileKind }[] = [];
   const visible = visibleTiles(grid);
@@ -88,7 +54,7 @@ export function drawGround(grid: Grid): Pix {
     return (kind === 'block' || kind === 'crates') && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => { const k = grid.at({ x: x + dx, y: y + dy }); return k !== undefined && FLOORED.has(k); });
   };
   for (const t of tiles) {
-    if (indoor.has(id(t.x, t.y)) || !isRoom(t.x, t.y)) continue;
+    if (look.ground || indoor.has(id(t.x, t.y)) || !isRoom(t.x, t.y)) continue;
     const room = { homely: false, x1: t.x, x2: t.x, y1: t.y, y2: t.y };
     const queue = [t as { x: number; y: number }];
     indoor.set(id(t.x, t.y), room);
@@ -123,6 +89,8 @@ export function drawGround(grid: Grid): Pix {
       }
       return d;
     };
+    const spot: Spot = { p, x, y, kind, look, at, r, each, inset };
+    if (paintRoof(spot) || paintInterior(spot) || paintCave(spot)) continue;
     const room = indoor.get(id(x, y));
 
     if (kind === 'wall') {
@@ -357,7 +325,7 @@ export function drawGround(grid: Grid): Pix {
 
   // Ombre a terra e aloni di luce.
   const night = '#171128';
-  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'keep' && k !== undefined && !CANAL.has(k); };
+  const outside = (px: number, py: number) => { const k = grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) }); return k !== 'wall' && k !== 'keep' && k !== 'roof' && k !== 'door' && k !== 'rock' && k !== undefined && !CANAL.has(k); };
   if (lair.x1 < Infinity) { // letto di monete e coperte, più largo di chi ci dorme
     const paved = (px: number, py: number) => PAVED.has(grid.at({ x: Math.floor(px / 16), y: Math.floor(py / 16) })!);
     tint(p, night, 0.5, lairX, lairY + 5, 53, 25, paved);
@@ -374,6 +342,8 @@ export function drawGround(grid: Grid): Pix {
   }
   for (const { x, y, kind } of tiles) {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
+    const shade = { p, x, y, kind, look, at: (dx: number, dy: number) => grid.at({ x: x + dx, y: y + dy }) };
+    if (shadeRoof(shade) || shadeInterior(shade) || shadeCave(shade)) continue;
     if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
     else if (kind === 'tent') tint(p, night, 0.45, cx + 10, cy - 1, 19, 6, outside);
     else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'rune' || kind === 'doubleGrave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);
@@ -402,18 +372,19 @@ export function drawGround(grid: Grid): Pix {
   return p;
 }
 
-export function createGround(scene: Phaser.Scene, key: string, grid: Grid): void {
+export function createGround(scene: Phaser.Scene, key: string, grid: Grid, look?: MapLook): void {
   // Il terreno di partenza è sempre lo stesso: basta disegnarlo una volta.
   if (scene.textures.exists(key)) return;
-  addTexture(scene, key, [drawGround(grid)]);
+  addTexture(scene, key, [drawGround(grid, look)]);
 }
 
 /** Oggetti in piedi: ancorati alla base della casella, in ordine di profondità. */
-export const PROPS: Partial<Record<TileKind, { key: string; dx?: number; frames?: number }>> = {
+export const PROPS: Partial<Record<TileKind, PropArt>> = {
+  ...INTERIOR_PROPS, ...CAVE_PROPS,
   vat: { key: 'vat', frames: 3 }, cloth: { key: 'cloth', frames: 3 }, grave: { key: 'grave', frames: 4 }, fruitTree: { key: 'fruit-tree', frames: 2 },
   rune: { key: 'rune' }, bramble: { key: 'bramble' }, wheel: { key: 'wheel' }, planter: { key: 'planter', frames: 3 }, hoard: { key: 'hoard', frames: 3 },
   tree: { key: 'tree', frames: 3 }, tallGrass: { key: 'grass', frames: 3 }, sign: { key: 'sign' }, palisade: { key: 'palisade' }, barrier: { key: 'barrier' },
-  tent: { key: 'tent', dx: 8 }, fire: { key: 'fire', frames: 2 }, crates: { key: 'crates' }, cauldron: { key: 'cauldron' }, shelf: { key: 'shelf' }, bed: { key: 'bed' }, lockedDoor: { key: 'door' },
+  tent: { key: 'tent', dx: 8 }, fire: { key: 'fire', frames: 2, animate: 220 }, crates: { key: 'crates' }, cauldron: { key: 'cauldron' }, shelf: { key: 'shelf' }, bed: { key: 'bed' }, lockedDoor: { key: 'door' },
 };
 
 type Tones = readonly [string, string, string, string];
@@ -513,7 +484,7 @@ const hoard = (kind: number): Pix => {
 };
 
 export function drawProps(): Record<string, Pix[]> {
-  const out: Record<string, Pix[]> = {};
+  const out: Record<string, Pix[]> = { ...drawInteriorProps(), ...drawCaveProps() };
   out.tree = [tree(0), tree(1), tree(2)];
   out.grass = [grass(0), grass(1), grass(2)];
   out.fire = [fire(0), fire(1)];
