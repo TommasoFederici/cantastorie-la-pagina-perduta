@@ -1,0 +1,71 @@
+import { ITEMS, type ItemId } from '../../core/battle';
+import { BREWS } from '../../core/brews';
+import { breakOne, bruise, decipher, doer, search, wasForced } from '../../core/checks';
+import type { Cell } from '../../core/grid';
+import { LEDGER_LINES, LEDGER_VAT } from '../../data/bosses';
+import type { Line } from '../../data/dialogues';
+import { HOUSES, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/village';
+import { zoneAt } from '../../data/zones';
+import { keyOf, same, type Interaction, type MapContext } from './context';
+
+/** Cassa o scaffale: una volta sola, comunque vada. */
+async function rummage(key: string, loot: Loot, context: MapContext): Promise<void> {
+  const { session, rng } = context;
+  if (session.looted.has(key)) { await context.talk([['', 'Già frugata. Resta la polvere, che lasciate per educazione.']]); return; }
+  const { hero, bonus } = doer(session.party, 'investigare');
+  await context.talk([['', `${hero.name} fruga. Prova: d20 + ${bonus}.`]]);
+  const smashed = HOUSES.some(({ id, crate }) => crate === key && wasForced(session, id));
+  const { check, result, gains } = search(session, key, smashed ? breakOne(loot) : loot, rng);
+  await context.showRoll(check, { ragno: 'Qualcosa si muove, e ha più gambe di voi.', trappola: 'Clic. Non è un bel clic.', poco: 'La prova fallisce.', bottino: 'La prova riesce!', raro: 'Colpo di fortuna!' }[result]);
+  if (result === 'ragno') {
+    const [min] = zoneAt(context.members[0]!.to)!.levels;
+    if (await context.fight('ragno', min) === 'lost') await context.defeat();
+    return;
+  }
+  if (result === 'trappola') { await context.talk([['', `Una trappola per topi, taglia unica. ${hero.name} perde ${bruise(hero, rng, 'trap')} PF.`]]); return; }
+  const found = [...(gains.coins ? [`${gains.coins} monete`] : []), ...(Object.entries(gains.items) as [ItemId, number][]).filter(([, count]) => count > 0).map(([item, count]) => `${ITEMS[item].name} ×${count}`)];
+  const lines: Line[] = [['', result === 'poco' ? 'Solo spiccioli. Il resto, se c\'era, è rimasto ben nascosto.' : loot.text]];
+  if (smashed && result !== 'poco') lines.push(['', 'Qualcosa si è rotto quando la porta è caduta. Nessuno guarda Sigrid.']);
+  if (found.length) lines.push(['', `Ottieni: ${found.join(', ')}.`]);
+  if (gains.brew) lines.push(['', BREWS[gains.brew].found], ['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
+  await context.talk(lines);
+}
+
+/** Una runa già toccata non brilla più. */
+export function dim(key: string, { props }: Pick<MapContext, 'props'>): void {
+  const [x, y] = key.split(',').map(Number);
+  props.at({ x: x!, y: y! })?.setTint(0x6a6a88);
+}
+async function readRune(key: string, rune: Rune, context: MapContext): Promise<void> {
+  const { session, rng } = context;
+  if (session.looted.has(key)) { await context.talk([['', 'La runa è spenta. La pietra ha detto tutto quello che aveva da dire.']]); return; }
+  const { hero, bonus } = doer(session.party, 'decifrare');
+  await context.talk([['', `Una pietra incisa, tiepida. ${hero.name} prova a leggerla. Prova: d20 + ${bonus}.`]]);
+  const { check, gains } = decipher(session, key, rune, rng);
+  await context.showRoll(check);
+  dim(key, context);
+  // Le battute sono di Axel: se è a terra resta solo il narratore.
+  const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => !who));
+  if (!check.success) { await context.talk([...mine(rune.missed), ['', `${hero.name} perde ${bruise(hero, rng, 'rune')} PF.`]]); return; }
+  const lines: Line[] = [...mine(rune.read), ['', 'Un calore gentile passa da uno all\'altro: la Fatica svanisce.']];
+  if (gains.coins) lines.push(['', `Ottieni: ${gains.coins} monete.`]);
+  if (gains.brew) lines.push(['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
+  await context.talk(lines);
+}
+
+const lootAt = (target: Cell): Loot | undefined => LOOT[keyOf(target)] ?? SHELVES[keyOf(target)];
+export const LOOT_SPOT: Interaction = {
+  id: 'cassa',
+  matches: (target) => !!lootAt(target),
+  run: (target, context) => rummage(keyOf(target), lootAt(target)!, context),
+};
+export const RUNE: Interaction = {
+  id: 'runa',
+  matches: (target) => !!RUNES[keyOf(target)],
+  run: (target, context) => readRune(keyOf(target), RUNES[keyOf(target)]!, context),
+};
+export const LEDGER: Interaction = {
+  id: 'registro',
+  matches: (target, _kind, { session }) => !session.ledger && same(target, LEDGER_VAT),
+  run: (_target, context) => { context.session.ledger = true; return context.talk(LEDGER_LINES); },
+};

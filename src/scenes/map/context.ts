@@ -1,0 +1,79 @@
+import type * as Phaser from 'phaser';
+import type { Phase } from '../../core/battle';
+import type { Check } from '../../core/finale';
+import type { Cell, Direction, Grid, TileKind } from '../../core/grid';
+import type { Rng } from '../../core/rng';
+import type { Session } from '../../core/session';
+import type { BossId } from '../../data/bosses';
+import type { CultistPost, Prison } from '../../data/camp';
+import type { FoeId } from '../../data/creatures';
+import type { Line } from '../../data/dialogues';
+import type { EndingId } from '../../data/finale';
+import { HEROES, type HeroId } from '../../data/heroes';
+import type { Entrance } from '../../fx/entrance';
+import type { Option } from '../../ui/battleUi';
+import type { MapProps } from '../MapProps';
+import type { Director } from './director';
+
+type Image = Phaser.GameObjects.Image;
+export interface Member { id: HeroId; sprite: Image; from: Cell; to: Cell; facing: Direction }
+export interface Guard { post: CultistPost; cell: Cell; sprite: Image; sleep: Image | undefined }
+export interface Chief { id: BossId; sprite: Image }
+export interface Relic { id: HeroId; cell: Cell; sprite: Image }
+export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
+export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean }
+
+/** Chi e che cosa c'è sulla mappa in questo momento. */
+export interface MapCast {
+  /** Il gruppo in fila: il primo guida. */
+  members: Member[];
+  guards: Guard[];
+  captives: Captive[];
+  relics: Relic[];
+  /** Capi da affrontare o risparmiati. */
+  chiefs: Chief[];
+}
+
+/** Ciò che un evento della mappa può leggere e fare. Lo realizza `MapScene`. */
+export interface MapContext extends MapCast {
+  readonly session: Session;
+  readonly rng: Rng;
+  readonly grid: Grid;
+  readonly props: Pick<MapProps, 'at' | 'setGate'>;
+  readonly director: Director;
+  /** Con chi si è già parlato da quando si è aperto il gioco: la seconda volta si taglia corto. */
+  readonly met: Set<BossId | 'bandecus'>;
+  /** Dove ci si risveglia dopo una sconfitta. */
+  respawn: Cell;
+  /** Passi durante i quali le guardie non notano il gruppo. */
+  graceSteps: number;
+
+  talk(lines: readonly Line[]): Promise<void>;
+  ask<T>(options: readonly Option<T>[], canCancel: boolean): Promise<T | undefined>;
+  /** Un tiro davanti a tutti: si vedono il totale e l'esito, mai la difficoltà. */
+  showRoll(check: Check, text?: string): Promise<boolean>;
+  fight(foe: FoeId, level: number, options?: FightOptions): Promise<Phase>;
+  defeat(): Promise<void>;
+  /** Falso se il browser non permette di salvare. */
+  save(): boolean;
+  /** Libera le caselle e nasconde ciò che le occupava. */
+  openCells(cells: readonly Cell[]): void;
+  /** PF pieni, Fatica a zero e fila rimessa in ordine. */
+  restoreAll(): void;
+  addMember(id: HeroId, cell: Cell): void;
+  place(texture: string, cell: Cell, frame?: number, depthBonus?: number): Image;
+  tween(target: Image, to: { x?: number; y?: number; alpha?: number }, ms: number): Promise<void>;
+  end(ending: EndingId): void;
+  toTitle(): void;
+}
+
+export interface Interaction {
+  id: string;
+  /** La prima che risponde vince: l'ordine dell'elenco conta. */
+  matches(target: Cell, kind: TileKind | undefined, context: MapContext): boolean;
+  run(target: Cell, context: MapContext): Promise<void>;
+}
+
+export const same = (a: Cell, b: Cell): boolean => a.x === b.x && a.y === b.y;
+export const keyOf = ({ x, y }: Cell): string => `${x},${y}`;
+export const nameOf = (id: HeroId): string => HEROES.find((hero) => hero.id === id)!.name;

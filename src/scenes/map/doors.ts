@@ -1,0 +1,114 @@
+import { attempt, bruise, doer, hasKey, jam, jammed, openLock, type Skill } from '../../core/checks';
+import type { EncounterGroup } from '../../core/encounters';
+import type { Cell } from '../../core/grid';
+import { BOSS_IDS, BOSSES, type BossId } from '../../data/bosses';
+import type { Barrier } from '../../data/camp';
+import { GATEWAY, HOUSES, SHORTCUTS, type LockedHouse, type Shortcut } from '../../data/village';
+import { BARRIERS, CELLAR_DOOR } from '../../data/world';
+import { zoneAt } from '../../data/zones';
+import { same, type Interaction, type MapContext } from './context';
+import { ambush } from './guards';
+
+const CELLAR = 'cantina';
+export const STONE_GATE = 'porta-di-pietra';
+export const doorId = (id: BossId): string => `porta-${id}`;
+
+/** Tutto ciò che si apre una volta per tutte, con il nome usato nei salvataggi. */
+export const passages = (): { id: string; cells: readonly Cell[] }[] => [
+  ...BARRIERS.map(({ id, xs, y }) => ({ id, cells: xs.map((x) => ({ x, y })) })),
+  ...SHORTCUTS,
+  { id: CELLAR, cells: [CELLAR_DOOR] },
+  ...BOSS_IDS.map((id) => ({ id: doorId(id), cells: [BOSSES[id].door] })),
+  ...HOUSES.map(({ id, door }) => ({ id, cells: [door] })),
+  { id: STONE_GATE, cells: GATEWAY },
+];
+
+async function pushBarrier(barrier: Barrier, context: MapContext): Promise<void> {
+  const { session, props } = context;
+  const count = session.party.length;
+  if (count < barrier.heroes) {
+    await context.talk([['', `Tronchi pesanti. Servono almeno ${barrier.heroes} persone, e siete ${count === 1 ? 'una' : count}.`]]);
+    return;
+  }
+  if (barrier.id === 'tronchi-villaggio' && !session.metOrtica) {
+    await context.talk([['', 'Dalla casa sotto la palizzata arriva una voce: «Prima vi fate vedere da me. Poi andate a farvi rovinare».']]);
+    return;
+  }
+  const cells = barrier.xs.map((x) => ({ x, y: barrier.y }));
+  await Promise.all(cells.map((cell, i) => { const image = props.at(cell)!; return context.tween(image, { x: image.x + (i ? 14 : -14), alpha: 0 }, 450); }));
+  context.openCells(cells);
+  session.opened.add(barrier.id);
+  await context.talk([['', `In ${count} i tronchi si spostano. Il sentiero è libero.`]]);
+}
+
+async function clearBrambles(shortcut: Shortcut, context: MapContext): Promise<void> {
+  if (context.members[0]!.facing !== shortcut.push) { await context.talk([['', "Rovi vivi, e di cattivo umore. Dall'altro lato i rami sembrano secchi."]]); return; }
+  await Promise.all(shortcut.cells.map((cell) => context.tween(context.props.at(cell)!, { alpha: 0 }, 450)));
+  context.openCells(shortcut.cells);
+  context.session.opened.add(shortcut.id);
+  await context.talk([['', 'Da questa parte i rami sono secchi e si spezzano. La scorciatoia resta aperta.']]);
+}
+
+async function openCellar(context: MapContext): Promise<void> {
+  if (!context.session.defeated.has('balestriere')) { await context.talk([['', 'Chiusa a chiave. Dentro qualcuno si schiarisce la voce.']]); return; }
+  await context.tween(context.props.at(CELLAR_DOOR)!, { alpha: 0 }, 300);
+  context.openCells([CELLAR_DOOR]);
+  context.session.opened.add(CELLAR);
+  await context.talk([['', 'La chiave gira. La cantina è aperta.']]);
+}
+
+/** Casa chiusa: chiave, arnesi o spalla. */
+async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
+  const { id, name, door, target, note } = house;
+  const { session, rng, director } = context;
+  const key = hasKey(session, house);
+  await context.talk([['', key ? `Chiusa. Avete la chiave: ${name}.` : note]]);
+  const way = (skill: Skill) => { const { hero, bonus } = doer(session.party, skill); return `${hero.name}: d20 + ${bonus}.`; };
+  const chosen = await context.ask<'chiave' | Skill>([
+    { label: 'Chiave', detail: 'Si apre e basta.', value: 'chiave', disabled: key ? undefined : 'Non ce l\'avete.' },
+    { label: 'Scassina', detail: way('scassinare'), value: 'scassinare', disabled: jammed(session, id) ? 'Serratura bloccata.' : undefined },
+    { label: 'Abbatti', detail: `${way('abbattere')} Farà rumore.`, value: 'abbattere' },
+  ], true);
+  if (!chosen) return;
+  if (chosen !== 'chiave') {
+    const check = attempt(session.party, chosen, target, rng);
+    if (!await context.showRoll(check)) {
+      if (chosen === 'scassinare') { jam(session, id); await context.talk([['', 'Qualcosa si spezza nella serratura. Restano la chiave, o le maniere forti.']]); return; }
+      const lost = bruise(check.hero, rng, 'door');
+      await context.talk([['', `La porta regge. ${check.hero.name}${lost ? ` perde ${lost} PF e` : ''} sostiene che stia per cedere.`], ['', 'Il rumore, intanto, ha attirato qualcuno.']]);
+      const groups = Object.keys(zoneAt(context.members[0]!.to)!.encounters!).filter((group) => group !== 'ragni') as EncounterGroup[];
+      await ambush(groups[Math.floor(rng() * groups.length)]!, context, 'duel');
+      return;
+    }
+  }
+  const forced = chosen === 'abbattere';
+  if (forced) director.shake(200, 0.01);
+  await context.tween(context.props.at(door)!, { alpha: 0 }, forced ? 120 : 300);
+  context.openCells([door]);
+  openLock(session, id, forced);
+  await context.talk([['', chosen === 'chiave' ? 'La chiave gira. La porta è aperta.' : forced ? 'La porta cade. Dentro, qualcosa di fragile smette di esserlo.' : 'Uno scatto, e la porta si apre. Senza un graffio.']]);
+}
+
+const barrierAt = ({ x, y }: Cell) => BARRIERS.find((barrier) => barrier.y === y && barrier.xs.includes(x));
+export const BARRIER: Interaction = {
+  id: 'sbarramento',
+  matches: (target, kind) => kind === 'barrier' && !!barrierAt(target),
+  run: (target, context) => pushBarrier(barrierAt(target)!, context),
+};
+const shortcutAt = (target: Cell) => SHORTCUTS.find(({ cells }) => cells.some((cell) => same(cell, target)));
+export const BRAMBLES: Interaction = {
+  id: 'rovi',
+  matches: (target, kind) => kind === 'bramble' && !!shortcutAt(target),
+  run: (target, context) => clearBrambles(shortcutAt(target)!, context),
+};
+export const CELLAR_LOCK: Interaction = {
+  id: 'cantina',
+  matches: (target, kind) => kind === 'lockedDoor' && same(target, CELLAR_DOOR),
+  run: (_target, context) => openCellar(context),
+};
+const houseAt = (target: Cell) => HOUSES.find(({ door }) => same(door, target));
+export const HOUSE_DOOR: Interaction = {
+  id: 'casa-chiusa',
+  matches: (target, kind) => kind === 'lockedDoor' && !!houseAt(target),
+  run: (target, context) => tryDoor(houseAt(target)!, context),
+};
