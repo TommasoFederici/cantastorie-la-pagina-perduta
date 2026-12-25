@@ -24,7 +24,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     bonus: 4,
     plea: [
       ['', 'L\'ultima pagina si alza davanti agli occhi del drago, dal lato giusto per non fargliela vedere.'],
-      ['Bandecus', 'L\'avete trovata. Prima di ascoltare, permettetemi qualche domanda.'],
+      ['Bandecus', 'Volete leggermela voi? Prima di ascoltare, permettetemi qualche domanda.'],
     ],
     parley: parley(
       {
@@ -72,9 +72,10 @@ export const TRICKS: Record<TrickId, Trick> = {
       ['Bandecus', 'C\'è un seguito. Si capisce benissimo. Devo trovarlo.'],
       ['Esau', 'Nessuno ha detto che esiste.'],
       ['', 'Il drago non sente più: sta già scegliendo quali libri portarsi.'],
+      ['', 'Della pagina si è già dimenticato. Resta a voi.'],
     ],
     lost: [
-      ['Bandecus', 'La pagina è bianca. La vedo da qui, in controluce.'],
+      ['Bandecus', 'La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.'],
       ['', 'Il drago chiude il libro senza segnare il punto e si alza. Si combatte.'],
     ],
   },
@@ -130,7 +131,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     won: [
       ['', 'Qualcuno lo dice piano: «Finisce con una pagina bianca.»'],
       ['Bandecus', 'Bianca. Tre anni. Per una pagina bianca.'],
-      ['Bandecus', 'Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro.'],
+      ['Bandecus', 'Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro: non ho più voglia neanche di scriverlo.'],
       ['', 'Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.'],
     ],
     lost: [
@@ -197,10 +198,11 @@ export const TRICKS: Record<TrickId, Trick> = {
       ['Bandecus', 'Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.'],
       ['Sigrid', 'Ci dispiace per la mucca.'],
       ['Bandecus', 'Con permesso. Devo parlare con il mio personale.'],
+      ['', 'Parte senza chiedere della pagina. Resta a voi.'],
     ],
     lost: [
       ['Bandecus', 'Revisori. Con quelle facce.'],
-      ['Bandecus', 'Il registro lo leggerò dopo. Con calma. Da solo.'],
+      ['Bandecus', 'Il registro lo leggerò dopo. Prima la pagina.'],
       ['', 'Il drago lo chiude, lo mette da parte e si alza. Si combatte.'],
     ],
   },

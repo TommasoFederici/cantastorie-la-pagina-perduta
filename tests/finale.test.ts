@@ -4,7 +4,7 @@ import { decodeSave, encodeSave } from '../src/core/save';
 import { createSession, freeCaptive, type Session } from '../src/core/session';
 import { BOSS_IDS, BOSSES, LEDGER_HINT, LEDGER_LINES, type BossFates } from '../src/data/bosses';
 import type { Line } from '../src/data/dialogues';
-import { DRAGON_LINES } from '../src/data/finale';
+import { DRAGON_LINES, HAND_OVER, TALES, taleLines } from '../src/data/finale';
 import { HEROES } from '../src/data/heroes';
 import { START } from '../src/data/world';
 import { BORGIA_GRAVE, GATE_LINES, GATE_OPENING, GATE_WAITING, WELL_NOTE } from '../src/data/village';
@@ -61,8 +61,41 @@ describe('testi di capi e finali', () => {
     expect(new Set(BOSS_IDS.map((id) => BOSSES[id].seal)).size).toBe(3);
   });
   it('drago, registro e Porta di Pietra', () => {
-    for (const [name, lines] of Object.entries(DRAGON_LINES)) check(name, lines);
+    for (const [name, lines] of Object.entries({ ...DRAGON_LINES, ...HAND_OVER })) check(name, lines);
     for (const lines of [LEDGER_LINES, LEDGER_HINT.missing, LEDGER_HINT.found, GATE_WAITING(1), GATE_WAITING(2), WELL_NOTE, BORGIA_GRAVE]) check('registro e porta', lines);
     for (const { id } of HEROES) { check(`porta ${id}`, GATE_LINES[id]); check(`apertura ${id}`, GATE_OPENING[id]); }
+  });
+});
+
+describe('la pagina bianca', () => {
+  const texts = (lines: readonly Line[]) => lines.map(([, text]) => text);
+  /** Ciò che resta quando ogni eroe è a terra. */
+  const unheard = (lines: readonly Line[]) => texts(lines.filter(([who]) => who === '' || who === 'Bandecus')).join(' ');
+  const scene = [...HAND_OVER.before, ...HAND_OVER.fallen, ...HAND_OVER.after];
+
+  it('righe entro 150 caratteri', () => {
+    for (const [, text] of [...Object.values(DRAGON_LINES).flat(), ...scene]) expect(text.length, text).toBeLessThanOrEqual(150);
+    for (const variant of Object.keys(TALES) as (keyof typeof TALES)[]) {
+      for (const text of taleLines({ ending: TALES[variant].ending, variant, reader: 'axel' })) expect(text.length, text).toBeLessThanOrEqual(150);
+    }
+  });
+  it('all\'incontro chiede la pagina, senza sapere che è bianca', () => {
+    for (const lines of [DRAGON_LINES.before, DRAGON_LINES.beforeWithoutEsau]) {
+      expect(unheard(lines)).toMatch(/ultima pagina.*Datemela\.$/);
+      expect(texts(lines).join(' ')).not.toMatch(/bianc/i);
+    }
+    expect(DRAGON_LINES.beforeWithoutEsau.map(([who]) => who)).not.toContain('Esau');
+  });
+  it('prima di combattere si sa perché, anche con gli eroi a terra', () => {
+    expect(unheard(DRAGON_LINES.fight)).toMatch(/È bianca\..*Allora lo scrivo io\..*muoiono tutti/);
+    expect(unheard(DRAGON_LINES.fightKnown)).toContain('penna');
+  });
+  it('la consegna si capisce anche con gli eroi a terra, e la pagina torna indietro', () => {
+    expect(unheard(scene)).toMatch(/È bianca\..*«Morirono tutti\.».*No\. Frettoloso\..*Vi rialzate\..*torna nel vostro zaino.*Restituitela/);
+  });
+  it('il racconto della battaglia non presenta la pagina bianca come una sorpresa', () => {
+    expect(TALES.battaglia.lines[0]).toContain('È ancora bianca, e la penna è vostra.');
+    expect(TALES.battaglia.lines).toHaveLength(4);
+    expect(TALES.battaglia.lines.join(' ')).not.toContain('Lo è sempre stata');
   });
 });

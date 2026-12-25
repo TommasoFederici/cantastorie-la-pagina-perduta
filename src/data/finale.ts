@@ -13,16 +13,50 @@ export const DRAGON_LINES = {
   before: [
     ['', 'Su un letto di offerte, un drago verde tiene aperto un libro con un\'unghia. Non alza gli occhi.'],
     ['Bandecus', 'Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.'],
-    ['Bandecus', 'Fatemi indovinare. Siete qui per il villaggio, per la gloria, o perché vi hanno detto di non venire.'],
-    ['Esau', 'Per il libro. Che ci avessero detto di non venire è vero, ma non è il motivo.'],
-    ['Bandecus', 'Una risposta precisa. Non ne ricevevo una da decenni. Dunque: che cosa volete fare?'],
+    ['Bandecus', 'E avete portato la mia ultima pagina. La sento da qui: sa di goblin.'],
+    ['Esau', '«Mia» non è esatto.'],
+    ['Bandecus', 'Una precisazione. Non ne ricevevo una da decenni. Datemela.'],
+  ],
+  // Se Esau è a terra: nessuno precisa, e Bandecus non può rispondergli.
+  beforeWithoutEsau: [
+    ['', 'Su un letto di offerte, un drago verde tiene aperto un libro con un\'unghia. Non alza gli occhi.'],
+    ['Bandecus', 'Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.'],
+    ['Bandecus', 'E avete portato la mia ultima pagina. La sento da qui: sa di goblin.'],
+    ['Bandecus', 'Nessuna obiezione? Datemela.'],
   ],
   again: [['Bandecus', 'Ancora voi. Ero a metà capitolo. Sono sempre a metà capitolo.']],
   leave: [['Bandecus', 'Chiudete la porta. Entra il villaggio.']],
-  fight: [['Sigrid', 'Finalmente.'], ['Bandecus', 'Che scelta tradizionale. Attenti alle pietre: sono antiche.']],
+  fight: [
+    ['', 'La pagina si apre davanti al drago. È bianca.'],
+    ['Sigrid', 'Il finale lo scriviamo noi.'],
+    ['Bandecus', 'Bianca. Allora lo scrivo io. Ne ho uno pronto: muoiono tutti. È un classico.'],
+    ['Ludo', 'Noi compresi?'],
+    ['Bandecus', 'Voi soprattutto.'],
+    ['', 'Il drago posa il libro. Per la prima volta in tre anni sembra sveglio.'],
+  ],
+  /** Quando sa già che la pagina è bianca. */
+  fightKnown: [['Bandecus', 'La pagina. E la penna, già che ci siete.'], ['Sigrid', 'Vieni a prenderle.']],
   won: [
     ['Bandecus', 'Finale prevedibile. Lo avrei scritto meglio.'],
     ['', 'Il drago chiude gli occhi. Il miasma sale dal tetto sfondato come un sospiro e si disperde.'],
+  ],
+} satisfies Record<string, readonly Line[]>;
+
+/** «Dategli la pagina». Tra `before` e `fallen` cadono tutti, solo per scena: pausa e buio. Con `after` torna la luce. */
+export const HAND_OVER = {
+  before: [
+    ['', 'La pagina passa dalle vostre mani ai suoi artigli. La gira. La rigira. La annusa.'],
+    ['Bandecus', 'È bianca. Meglio: ho sempre voluto scrivere.'],
+    ['', 'Intinge un\'unghia nell\'inchiostro.'],
+    ['Bandecus', '«Morirono tutti.» Punto.'],
+  ],
+  fallen: [['Bandecus', 'No. Frettoloso.']],
+  after: [
+    ['', 'Qualcosa viene cancellato con cura. Vi rialzate.'],
+    ['Esau', 'Siamo morti per nove secondi.'],
+    ['Ludo', 'Questa la riprendo io.'],
+    ['', 'La pagina torna nel vostro zaino prima che il drago se ne accorga.'],
+    ['Bandecus', 'Restituitela. Ci stavo prendendo gusto.'],
   ],
 } satisfies Record<string, readonly Line[]>;
 
@@ -33,8 +67,8 @@ export const TALES: Record<Variant, Tale> = {
   battaglia: {
     ending: 'combattere',
     lines: [
-      'All\'alba il libro è ancora aperto. L\'ultima pagina torna al suo posto, e combacia.',
-      'È bianca. Lo è sempre stata. Il finale lo scrive chi ce l\'ha in mano.',
+      'All\'alba il libro è ancora aperto. L\'ultima pagina torna al suo posto, e combacia. È ancora bianca, e la penna è vostra.',
+      'Il finale lo scrive chi ce l\'ha in mano.',
       'Esau detta i fatti, Axel aggiunge i ringraziamenti, Ludo toglie le parole di troppo. Sigrid controlla la calligrafia, tenendo il foglio al contrario.',
       'I morti tornano a letto. La strada, oltre il ponte, porta di nuovo da qualche parte.',
     ],
@@ -71,7 +105,7 @@ export const TALES: Record<Variant, Tale> = {
   racconto: {
     ending: 'trattare',
     lines: [
-      'Bandecus se ne va al tramonto, con il libro sotto un\'ala e senza salutare nessuno.',
+      'Bandecus se ne va al tramonto, con il libro sotto un\'ala, senza l\'ultima pagina e senza salutare nessuno.',
       'Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.',
       'Sul calendario di Nonna Ortica c\'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».',
     ],
@@ -102,7 +136,7 @@ export const TALES: Record<Variant, Tale> = {
     lines: [
       'Bandecus parte la notte stessa, verso la prima biblioteca della lista. Cerca il seguito.',
       'Il seguito non esiste. I bibliotecari, che sono gente prudente, gli dicono che è in prestito.',
-      'A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno ha fretta di riempirla.',
+      'A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno di voi ha fretta di riempirla.',
     ],
     last: {
       axel: '«Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»',

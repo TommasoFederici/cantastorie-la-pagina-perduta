@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goldBonus, OFFER_BONUS, OFFERS, TREAT, type Scene } from '../src/data/parley/treat';
+import { goldBonus, OFFER_BONUS, OFFERS, TREAT, TREAT_KNOWN, type Scene } from '../src/data/parley/treat';
 import { HEROES } from '../src/data/heroes';
 import { parleyTarget, rollParley, type Parley, type Speech } from '../src/engine/parley';
 import { DISPLAY_GLYPHS, TEXT_GLYPHS } from '../src/ui/glyphs';
@@ -14,6 +14,7 @@ const offers = Object.values(OFFERS);
 const blocks: (readonly Speech[])[] = [
   ...scenes.flatMap(({ plea, won, lost }) => [plea, won, lost]),
   ...TREAT.questions.flatMap(({ ask, answers }) => [ask, ...answers.map(({ reply }) => reply)]),
+  TREAT_KNOWN.questions[2]!.ask,
 ];
 const answers = TREAT.questions.flatMap((question) => question.answers);
 const texts = [...blocks.flat().map(([, text]) => text), ...answers.map(({ text }) => text), ...offers.flatMap(({ label, detail }) => [label, detail])];
@@ -45,6 +46,23 @@ describe('trattare con Bandecus', () => {
     expect(Object.keys(OFFERS.lettore.readers).sort()).toEqual(HEROES.map(({ id }) => id).sort());
     for (const { id, name } of HEROES) expect(OFFERS.lettore.readers[id].lost.at(-1)![1]).toMatch(new RegExp(`${name} non si rialza\\. Si combatte in tre\\.$`));
     for (const { lost } of scenes) { expect(lost.at(-1)![0]).toBe(''); expect(lost.at(-1)![1]).toMatch(/Si combatte( in tre)?\.$/); }
+  });
+  it('alla terza domanda la pagina è bianca, e lui ha già il suo finale', () => {
+    for (const { questions } of [TREAT, TREAT_KNOWN]) {
+      const ask = questions[2]!.ask.filter(([who]) => who === '' || who === 'Bandecus').map(([, text]) => text).join(' ');
+      expect(ask).toMatch(/bianca\..*da scrivere.*muoiono tutti.*che finale mi proponete\?$/i);
+    }
+    // Stesse risposte e stessi numeri: cambia solo la domanda, e chi lo sa già non la riscopre.
+    expect(TREAT_KNOWN.questions.map(({ answers }) => answers)).toEqual(TREAT.questions.map(({ answers }) => answers));
+    expect([TREAT_KNOWN.base, TREAT_KNOWN.min, TREAT_KNOWN.max]).toEqual([TREAT.base, TREAT.min, TREAT.max]);
+    expect(TREAT_KNOWN.questions[2]!.ask.map(([, text]) => text).join(' ')).not.toMatch(/si apre|Dunque/);
+  });
+  it('chi fallisce sente perché si combatte; chi riesce, di chi è la pagina', () => {
+    const told = (lines: readonly Speech[]) => lines.filter(([who]) => who === 'Bandecus').map(([, text]) => text).join(' ');
+    for (const { lost } of scenes) expect(told(lost)).toMatch(/finale.*muoiono tutti/i);
+    for (const { won } of [OFFERS.racconto, ...Object.values(OFFERS.lettore.readers)]) expect(told(won)).toMatch(/La pagina tenetela/);
+    expect(told(OFFERS.parte.won)).toContain('scrivete voi');
+    expect(told(OFFERS.oro.won)).toMatch(/F\.K\. Cola: il finale lo scriverà lui/);
   });
   it('l\'oro vale a soglie, le altre offerte un bonus fisso', () => {
     expect([0, 99, 100, 249, 250, 449, 450, 649, 650, 2000].map(goldBonus)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
