@@ -15,7 +15,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 | Ondata | Task | Stato | Commit |
 |---|---|---|---|
-| 1 | T01, T02, T05 | da fare | |
+| 1 | T01, T02, T05 | fatta | `94aee17` |
 | 2 | T03, T04, T21, T30, T43 | da fare | |
 | 3 | T06, T31, T42 | da fare | |
 | 4 | T11, T12, T13, T14, T32, T40, T41 | da fare | |
@@ -29,7 +29,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Ondata 1: T01 e T02 li fa il master sul ramo principale della roadmap; T05 è di un sotto-agente Sonnet in un worktree.
+Ondata 2: T03 e T21 uniti. T30 (Opus, ramo `task/t30`) e T04 (Haiku, ramo `task/t04`) sono di sotto-agenti in worktree; T43 lo fa il master.
 
 ## Decisioni prese in autonomia
 
