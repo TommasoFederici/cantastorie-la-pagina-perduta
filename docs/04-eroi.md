@@ -1,6 +1,6 @@
 # Eroi
 
-Riferimenti visivi in `img/img_ref/`. Tutti i numeri sono provvisori: si tarano nella tappa 2.
+Riferimenti visivi in `img/img_ref/`. I numeri sono tarati col simulatore: vedi [05-combattimento](05-combattimento.md).
 
 | Eroe | Concetto | Essenza | Ruolo | Dettagli da tenere nello sprite |
 |---|---|---|---|---|

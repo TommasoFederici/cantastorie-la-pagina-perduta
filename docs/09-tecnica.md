@@ -146,12 +146,13 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 ## Salvataggi
 
-`localStorage`, uno spazio, con numero di versione (ora 3). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. I finali non salvano.
+`localStorage`, uno spazio, con numero di versione (ora 3). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. I finali non salvano.
 
 | Si salva | Dettagli |
 |---|---|
 | Eroi | Livello, esperienza, PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
 | Borsa | Monete, oggetti e pozioni rare |
+| Vestiti e roba sequestrata (`outfit`, `stash`) | La tutina di Esau; borsa e oggetti personali in mano ai goblin. Facoltativi |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, serrature bloccate e porte sfondate, casse e scaffali frugati, rune lette, chiavi rubate, veglie fatte, incontro con Nonna Ortica |
 | Voci del finale e del sentiero (in `opened`) | `pagina-bianca`: vista alla luce. `pagina-rivelata`: Bandecus sa che è bianca. `pagina-consegnata`. `voce-sentiero`: la voce si è già sentita. `amuleto-gettato` |
 | Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |
@@ -162,7 +163,7 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. I salvataggi delle versioni 1 e 2 si leggono ancora. In quelli della 1 non ci sono capi battuti né registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
 
-Chi aveva salvato nel vecchio cortile della torre, con qualsiasi versione, riparte davanti alla Porta di Pietra. Il falò del sentiero si salva con il nome di quello del cortile: una veglia già fatta resta fatta.
+Chi aveva salvato nel vecchio cortile della torre, con qualsiasi versione, riparte davanti alla Porta di Pietra. Lo stesso vale per chi era dentro la torre senza l'ultima pagina, che prima del sentiero era possibile. Il falò del sentiero si salva con il nome di quello del cortile: una veglia già fatta resta fatta.
 
 Da fare: esportazione e importazione tramite codice testuale, per passare da PC a telefono (tappa 6).
 

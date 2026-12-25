@@ -14,6 +14,8 @@ import type { Session, Stash } from './session';
 export const SAVE_VERSION = 3;
 /** La mappa esterna, l'unica fino alla versione 2. */
 export const WORLD = 'mondo';
+/** L'interno della torre di Bandecus. */
+const TOWER = 'torre';
 
 export interface SavedGame {
   session: Session;
@@ -126,15 +128,18 @@ export function decodeSave(text: string, buildings: readonly Footprint[] = []): 
     const respawnMap = single ? WORLD : mapName(data.respawnMap);
     const gone = single ? buildings : buildings.filter(({ always }) => always);
     const place = (value: unknown, on: string) => (on === WORLD ? stepOutside(cell(value), gone) : cell(value));
+    const opened = new Set([...strings(data.opened)].map(doorNow));
+    // Prima del sentiero si entrava nella torre anche senza la pagina: ora non si può, e Bandecus parlerebbe di una pagina che non c'è.
+    const early = map === TOWER && !opened.has('ultima-pagina') ? gone.find(({ always }) => always) : undefined;
     const rest = single ? footprintAt(cell(data.respawn), buildings)?.rest : undefined;
     return {
       session: {
         party, captives, metOrtica: data.metOrtica === true,
         bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true, ...(data.boon !== undefined && { boon: heroId(data.boon) }), ...(line && { line }),
         bag: bagOf(data.bag), ...(data.stash !== undefined && { stash: stashOf(data.stash) }),
-        defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),
+        defeated: strings(data.defeated), opened, looted: strings(data.looted),
       },
-      map, at: place(data.at, map), facing: direction(data.facing),
+      map: early ? WORLD : map, at: early?.out ?? place(data.at, map), facing: direction(data.facing),
       respawnMap: rest?.map ?? respawnMap, respawn: rest?.cell ?? place(data.respawn, respawnMap), savedAt: whole(data.savedAt, 0),
     };
   } catch (error) {

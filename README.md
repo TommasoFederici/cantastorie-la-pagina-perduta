@@ -43,11 +43,11 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test (oggi 811), `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 812), `npm run build` crea il sito statico in `dist/`.
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu. Su telefono compaiono i controlli a schermo.
 
-Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
+Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
 
 ## Documenti
 

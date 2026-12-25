@@ -142,9 +142,13 @@ describe('salvataggi', () => {
       expect(saved(cell, { x: 47, y: 24 })).toMatchObject({ at: GATE_FRONT, respawn: { x: 47, y: 24 } });
     }
     if (version < 3) return;
-    // Le stesse coordinate su un'altra mappa non c'entrano, e chi è dentro la torre ci resta.
+    // Le stesse coordinate su un'altra mappa non c'entrano, e chi è dentro la torre con la pagina ci resta.
     const inside = { x: 32, y: 7 };
-    expect(saved(inside, inside, { map: 'torre', respawnMap: 'caverna' })).toMatchObject({ map: 'torre', at: inside, respawnMap: 'caverna', respawn: inside });
+    expect(saved(inside, inside, { map: 'torre', respawnMap: 'caverna', opened: ['ultima-pagina'] })).toMatchObject({ map: 'torre', at: inside, respawnMap: 'caverna', respawn: inside });
+  });
+  it('chi era nella torre senza la pagina riparte dalla Porta di Pietra, e si risveglia dove prima', () => {
+    const back = decodeSave(tampered((d) => { d.map = 'torre'; d.at = { x: 17, y: 5 }; }), FOOTPRINTS);
+    expect(back).toMatchObject({ map: 'mondo', at: GATE_FRONT, respawnMap: 'mondo', respawn: START });
   });
   it('la versione 3 non sposta chi sta in altri punti della mappa esterna, nemmeno dove prima c\'erano gli interni', () => {
     const at = { x: 84, y: 7 };
