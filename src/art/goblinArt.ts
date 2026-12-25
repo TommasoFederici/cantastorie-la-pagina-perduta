@@ -1,3 +1,4 @@
+import { IMPORTED } from './imported';
 import { INK, noise, Pix, type Point, type Ramp } from './pixels';
 import { WOOD } from './shared';
 import { withImported } from './withImported';
@@ -266,15 +267,32 @@ function gozzo(): Pix {
   return p;
 }
 
+/** Il corazzato importato senza la pentola: stessa figura, col cranio pelato al suo posto. */
+function potless(): Pix {
+  const from = IMPORTED.corazzato!; const p = Pix.of(from);
+  const [ink, light, mid, dark] = [0, 9, 6, 18].map((i) => from.colors[i]!) as [string, string, string, string];
+  const skin = new Set([light, mid]);
+  const out = new Pix(p.w, p.h);
+  // Via la pentola: restano la mazza a sinistra e la punta dell'orecchio a destra.
+  p.each((c, x, y) => { if (y >= 22 || x < 15 || (x > 50 && y > 15) || (x > 48 && y > 18 && skin.has(c))) out.dot(c, x, y); });
+  out.ellipse(ink, 36, 22, 14, 13).ellipse(mid, 36, 22.5, 12.8, 12.3).ellipse(light, 32, 17, 6.5, 5).ellipse(mid, 34, 19.5, 6.5, 4.6);
+  p.each((c, x, y) => { if (y >= 23) out.dot(c, x, y); });
+  for (let y = 12; y < 24; y += 1) for (let x = 44; x < 50; x += 1) if (out.get(x, y) === mid && x > 45 + (y - 12) * -0.25 + 2) out.dot(dark, x, y);
+  // Il segno del bordo, un bernoccolo e tre peli.
+  out.line(dark, [[25, 21], [47, 21]]).ellipse(ink, 39, 9.5, 3.6, 3.2).ellipse('#ae7a5a', 39, 10, 2.4, 2.4).dot('#d0b7a0', 38, 9);
+  return out.line(ink, [[31, 10], [29, 6]]).line(ink, [[33, 9], [33, 5]]).line(ink, [[28, 12], [25, 9]]);
+}
+
 /** Gozzo sparito: resta il contorno, a retino, e gli occhi. Niente trasparenze parziali. */
-function vanished(figure: Pix): Pix {
+function vanished(figure: Pix, eyes?: (x: number, y: number) => boolean): Pix {
   const p = new Pix(figure.w, figure.h);
   const outside = (x: number, y: number): boolean => !figure.get(x, y);
   const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const;
   figure.each((c, x, y) => {
     // Bordo spesso 2 px: così il retino regge anche sulle diagonali.
     const edge = near.some(([dx, dy]) => near.some(([ex, ey]) => outside(x + dx + ex, y + dy + ey)));
-    if (c === EYE) p.dot(EYE, x, y);
+    if (eyes?.(x, y)) p.dot(DIM.has(c) ? PUPIL : EYE, x, y);
+    else if (c === EYE) p.dot(EYE, x, y);
     else if (c === PUPIL) p.dot(PUPIL, x, y);
     else if (edge && (x + y) % 2 === 0) p.dot(PLUM[2], x, y);
   });
@@ -289,5 +307,9 @@ export const DRAWN_GOBLINS = {
   gozzo,
 } satisfies Record<string, () => Pix>;
 const used = withImported(DRAWN_GOBLINS);
+if (IMPORTED.corazzato && !IMPORTED['corazzato-spentolato']) used['corazzato-spentolato'] = potless;
+/** Occhi di Gozzo nell'immagine importata, e i suoi colori scuri. */
+const importedEyes = (x: number, y: number): boolean => y > 16 && y < 20 && ((x > 21 && x < 27) || (x > 30 && x < 36));
+const DIM: ReadonlySet<string> = new Set([0, 8, 19].map((i) => IMPORTED.gozzo?.colors[i] ?? INK));
 /** Quelli del gioco: l'immagine importata, se c'è. Gozzo svanito nasce sempre da Gozzo. */
-export const GOBLIN_ART = { ...used, 'gozzo-svanito': () => vanished(used.gozzo()) } satisfies Record<string, () => Pix>;
+export const GOBLIN_ART = { ...used, 'gozzo-svanito': () => vanished(used.gozzo(), IMPORTED.gozzo && importedEyes) } satisfies Record<string, () => Pix>;

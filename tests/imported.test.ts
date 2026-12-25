@@ -25,9 +25,9 @@ describe('Sprite importati', () => {
   it.each(PAIRS)('%s poggia a terra dove poggiava il disegno da codice', (_, used, drawn) => {
     expect(Math.abs(bottom(used()) - bottom(drawn()))).toBeLessThanOrEqual(2);
   });
-  it('ogni immagine importata ha un personaggio, e mancano solo Bandecus e i goblin', () => {
+  it('ogni immagine importata ha un personaggio, e mancano solo Bandecus e il corazzato senza pentola', () => {
     const names = PAIRS.map(([id]) => id);
     expect(Object.keys(IMPORTED).filter((id) => !names.includes(id))).toEqual([]);
-    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso', ...Object.keys(DRAWN_GOBLINS)]);
+    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso', 'corazzato-spentolato']);
   });
 });
