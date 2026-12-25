@@ -202,6 +202,7 @@ Chi ha combattuto riceve l'esperienza piena, gli altri eroi in squadra la metà.
 ## Sconfitta
 
 Quando tutta la squadra è KO, il gruppo si risveglia da Nonna Ortica, curato e con il 10% di monete in meno. Sigilli e oggetti restano.
+Nella caverna si risveglia invece nella prigione dei goblin, slegato. Finché la roba è sequestrata non si perdono monete.
 Nel prologo si riparte invece dall'ultimo compagno liberato, senza perdere nulla.
 
 ## Prima verifica dei numeri
