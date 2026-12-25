@@ -15,10 +15,23 @@ const INITIATIVE = 6;
 
 const to = (name: string): string => `a${name.startsWith('A') ? 'd' : ''} ${name}`;
 
+/** Regole dello scontro. `led`: caduto il primo nemico gli altri scappano. `turns`: azioni del primo nemico per giro. */
+export interface Rules { led?: boolean; turns?: number }
+
+/** Dà al primo nemico altri turni, a distanza regolare dal suo e lontani tra loro se c'è chi li separa. */
+function encore(order: readonly Seat[], turns: number): Seat[] {
+  const first = order.findIndex(({ side, index }) => side === 'enemy' && index === 0);
+  const seat = order[first]!;
+  const others = order.filter((other) => other !== seat);
+  // Quante volte agisce prima di ognuno degli altri: il giro è un cerchio, tranne che per il posto tirato.
+  const gaps = Array.from({ length: turns }, (_, i) => (i ? (first + Math.floor((i * others.length) / turns)) % others.length : first));
+  return [...others, undefined].flatMap((other, gap) => [...gaps.filter((at) => at === gap).map(() => ({ ...seat })), ...(other ? [other] : [])]);
+}
+
 /**
  * Scontro di gruppo: tutti in campo, uno alla volta secondo l'iniziativa. Ogni azione resta un duello:
  * `active` e `enemy` indicano l'eroe e il nemico coinvolti in quel momento, il resto lo fa `Battle`.
- * Il primo dei nemici è il capo: caduto lui, gli altri scappano.
+ * Con `led` il primo dei nemici è il capo: caduto lui, gli altri scappano. Senza, si vince quando cadono tutti.
  */
 export class Skirmish extends Battle {
   /** Ordine dei turni, uguale per tutto lo scontro. */
@@ -32,18 +45,22 @@ export class Skirmish extends Battle {
   private readonly waiting = new Map<number, GroupAction & { type: 'move' }>();
   /** Chi è già caduto e annunciato. */
   private readonly down = new Set<Fighter>();
+  private readonly led: boolean;
 
-  constructor(party: HeroState[], readonly foes: readonly Enemy[], bag: Bag, rng: Rng, penalty = 0.1) {
+  constructor(party: HeroState[], readonly foes: readonly Enemy[], bag: Bag, rng: Rng, penalty = 0.1, { led = true, turns = 1 }: Rules = {}) {
     super(party, foes[0]!, bag, rng, penalty);
-    for (const hero of party) if (hero.hp <= 0) this.down.add(hero);
-    this.order = [
+    this.led = led;
+    party.forEach((hero, index) => { if (hero.hp > 0) this.fought.add(index); else this.down.add(hero); });
+    this.order = encore([
       ...party.flatMap((hero, index) => (hero.hp > 0 ? [{ side: 'hero' as const, index, speed: hero.speed }] : [])),
       ...foes.map((foe, index) => ({ side: 'enemy' as const, index, speed: foe.speed })),
     ].map(({ side, index, speed }) => ({ side, index, score: speed + this.d(INITIATIVE), tie: this.d(20) }))
-      .sort((a, b) => b.score - a.score || b.tie - a.tie).map(({ side, index }) => ({ side, index }));
+      .sort((a, b) => b.score - a.score || b.tie - a.tie).map(({ side, index }) => ({ side, index })), turns);
   }
 
   get boss(): Enemy { return this.foes[0]!; }
+  /** Il primo nemico ancora in piedi: con un capo è sempre lui. */
+  get lead(): Enemy { return this.foes.find(({ hp }) => hp > 0) ?? this.boss; }
   /** Gregari ancora in piedi. */
   get followers(): Enemy[] { return this.foes.slice(1).filter(({ hp }) => hp > 0); }
 
@@ -127,7 +144,7 @@ export class Skirmish extends Battle {
     const move = this.hero.moves[index]!;
     this.felledClose = false;
     // Il bersaglio può essere caduto mentre si prendeva la rincorsa.
-    this.enemy = this.foes[target]?.hp ? this.foes[target]! : this.boss;
+    this.enemy = this.foes[target]?.hp ? this.foes[target]! : this.lead;
     const outcome = this.useMove('hero', move);
     if (move.splash && (outcome === 'hit' || outcome === 'crit')) this.scatter(move);
   }
@@ -145,7 +162,7 @@ export class Skirmish extends Battle {
     this.struck.delete(this.hero.id);
     if (this.hero.hp > 0) this.upkeep('hero');
     // Contano i turni di Esau, chiunque abbia davanti.
-    if (this.boss.hp > 0) this.study();
+    if (this.lead.hp > 0) this.study();
     this.sweep();
   }
 
@@ -162,7 +179,7 @@ export class Skirmish extends Battle {
       if (side === 'enemy') this.foeTurn(this.foes[index]!);
       else {
         this.active = index;
-        this.enemy = this.boss;
+        this.enemy = this.lead;
         const pending = this.waiting.get(index);
         if (!pending) { this.guarding.delete(this.hero.id); return; }
         this.waiting.delete(index);
@@ -182,6 +199,8 @@ export class Skirmish extends Battle {
     // Prima si vede chi è caduto, poi il capo pensa al turno dopo.
     this.sweep();
     if (this.phase !== 'choose') return;
+    // Con più azioni per giro, stati e fine turno contano una volta sola: all'ultima.
+    if (this.queue.slice(1).some(({ side, index }) => side === 'enemy' && this.foes[index] === foe)) return;
     if (foe.hp > 0) this.upkeep('enemy');
     if (foe.hp > 0) this.bossRound();
     this.sweep();
@@ -192,6 +211,16 @@ export class Skirmish extends Battle {
     const seen = standing.filter(({ hidden }) => !hidden);
     const pool = seen.length ? seen : standing;
     return pool.find(({ id }) => id === foe.aiming) ?? (foe.drain && pool.find(({ status }) => status?.kind === 'avvinghiato')) ?? pool[Math.floor(this.rng() * pool.length)]!;
+  }
+
+  /** Il bersaglio scelto e altri a caso, in ordine di fila. Chi è nascosto sfugge, tranne agli attacchi che prendono tutti. */
+  protected override reach({ targets = 1 }: Move): number[] {
+    const standing = this.party.flatMap(({ hp }, index) => (hp > 0 ? [index] : []));
+    const seen = standing.filter((index) => !this.party[index]!.hidden);
+    const pool = (targets < 4 && seen.length ? seen : standing).filter((index) => index !== this.active);
+    const hit = [this.active];
+    while (hit.length < targets && pool.length) hit.push(...pool.splice(Math.floor(this.rng() * pool.length), 1));
+    return hit.sort((a, b) => a - b);
   }
 
   protected override bossRound(): void {
@@ -223,7 +252,7 @@ export class Skirmish extends Battle {
   /** Chi è caduto in questo turno, da una parte e dall'altra, e se lo scontro è finito. */
   private sweep(): void {
     const { active, enemy } = this;
-    for (const foe of this.foes) if (foe.hp <= 0 && foe !== this.boss && !this.down.has(foe)) {
+    for (const foe of this.foes) if (foe.hp <= 0 && !(this.led && foe === this.boss) && !this.down.has(foe)) {
       this.down.add(foe);
       this.enemy = foe;
       this.say(`${foe.name} è al tappeto!`);
@@ -239,7 +268,10 @@ export class Skirmish extends Battle {
       this.knockOut();
     });
     this.active = active;
-    if (this.boss.hp <= 0) {
+    if (!this.led && this.lead.hp <= 0) {
+      this.phase = 'won';
+      this.collect(this.foes);
+    } else if (this.led && this.boss.hp <= 0) {
       this.enemy = this.boss;
       if (this.followers.length) this.emit({ type: 'text', rout: true, text: this.followers.length > 1 ? 'Senza un capo, gli altri scappano.' : `Senza un capo, ${this.followers[0]!.name} scappa.` });
       for (const hero of this.party) clearFieldEffects(hero);

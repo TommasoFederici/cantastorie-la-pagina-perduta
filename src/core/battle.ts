@@ -1,7 +1,7 @@
 import { GRAELE_WAKES } from '../data/bosses';
 import type { Enemy, Remark } from '../data/creatures';
 import { BREW_BONUS, BREWS, type BrewId } from './brews';
-import { clearFieldEffects, effectiveness, type Dice, type Essence, type Fighter, type Move, type Passive, type StatusKind } from './fighter';
+import { clearFieldEffects, effectiveness, SPREAD, type Dice, type Essence, type Fighter, type Move, type Passive, type StatusKind } from './fighter';
 import { gainXp, type HeroState } from './heroState';
 import type { HeroId } from '../data/heroes';
 import type { Rng } from './rng';
@@ -76,7 +76,7 @@ type EventBody =
   | { type: 'damage'; side: Side; amount: number; roll?: DamageRoll | undefined; text: string; passive?: Passive | undefined }
   | { type: 'switch'; text: string };
 /** Ogni evento porta con sé la situazione in quel momento: l'interfaccia la mostra e basta. */
-export type BattleEvent = EventBody & { view: View };
+export type BattleEvent = EventBody & { view: View; /** Fa parte di un attacco a più bersagli. */ spread?: true | undefined };
 
 const SCARED_FOR = 2;
 const STATUS_TURNS: Record<Exclude<StatusKind, 'spaventato'>, number> = { avvelenato: Infinity, inFiamme: 3, avvinghiato: Infinity };
@@ -161,7 +161,9 @@ export class Battle {
   phase: Phase = 'choose';
   active: number;
   protected events: BattleEvent[] = [];
-  private readonly fought = new Set<number>();
+  protected readonly fought = new Set<number>();
+  /** È in corso un attacco a più bersagli. */
+  private spreading = false;
   private stolen = false;
   private petrified = false;
   /** Eroi colpiti in questo turno. */
@@ -261,7 +263,7 @@ export class Battle {
   protected d(sides: number): number { return 1 + Math.floor(this.rng() * sides); }
   private throwDice([count, sides]: Dice): DamageRoll['rolls'] { return Array.from({ length: count }, () => ({ sides, value: this.d(sides) })); }
   protected sum(dice: Dice): number { return total(this.throwDice(dice)); }
-  protected emit(event: EventBody): void { this.events.push({ ...event, view: this.view() }); }
+  protected emit(event: EventBody): void { this.events.push({ ...event, view: this.view(), spread: this.spreading || undefined }); }
   /** `passive`: la passiva dell'eroe che ha appena fatto effetto. */
   protected say(text: string, passive?: Passive): void { this.emit({ type: 'text', text, passive }); }
   protected announce(by: Side, move: string, text = `${this.fighter(by).name} usa ${move}!`, passive?: Passive): void { this.emit({ type: 'text', text, by, move, passive }); }
@@ -442,11 +444,19 @@ export class Battle {
     if (f.powerDown && --f.powerDown.turns <= 0) f.powerDown = undefined;
   }
 
+  /** Eroi colpiti da una mossa nemica, per indice. Nel duello è sempre quello in campo. */
+  protected reach(_move: Move): number[] { return [this.active]; }
+
+  /**
+   * Annuncia e risolve una mossa. Per colpire più eroi basta che la mossa di un nemico abbia `targets`:
+   * un tiro e un danno a testa. Restituisce l'esito contro l'eroe scelto per primo.
+   */
   protected useMove(side: Side, move: Move): Outcome | undefined {
     const user = this.fighter(side);
     const other: Side = side === 'hero' ? 'enemy' : 'hero';
-    const target = this.fighter(other);
-    if (user.hp <= 0 || target.hp <= 0) return undefined;
+    if (user.hp <= 0 || this.fighter(other).hp <= 0) return undefined;
+    const targets = side === 'enemy' && move.dice ? this.reach(move) : [this.active];
+    this.spreading = targets.length > 1;
     // Chi è stato stancato in questo turno usa lo stesso la mossa scelta, ma non supera il massimo.
     user.fatigue = Math.min(user.maxFatigue, user.fatigue + move.cost);
     this.announce(side, move.name);
@@ -458,12 +468,31 @@ export class Battle {
       return undefined;
     }
 
+    const main = this.active;
+    const blow = { ...move, dice: move.dice, damageFactor: (move.damageFactor ?? 1) * SPREAD[targets.length as keyof typeof SPREAD] };
+    let outcome: Outcome | undefined;
+    for (const [i, index] of targets.entries()) {
+      // Un Contropiede può averlo abbattuto a metà.
+      if (user.hp <= 0) break;
+      this.active = index;
+      const result = this.blow(side, blow, i === targets.length - 1);
+      if (index === main) outcome = result;
+    }
+    this.active = main;
+    this.spreading = false;
+    return outcome;
+  }
+
+  /** Un colpo contro un bersaglio. `last`: chiude l'attacco e consuma ciò che dura un certo numero di attacchi. */
+  private blow(side: Side, move: Move & { dice: Dice }, last: boolean): Outcome {
+    const user = this.fighter(side);
+    const other: Side = side === 'hero' ? 'enemy' : 'hero';
+    const target = this.fighter(other);
     const sneaky = user.hidden;
     const { outcome, die } = move.sureHit ? { outcome: 'hit' as const, die: 0 } : this.rollToHit(side, user, target, move);
-    user.hidden = false;
     const power = this.powerOf(user);
     const wasScared = target.scared > 0;
-    this.tire(user);
+    if (last) { user.hidden = false; this.tire(user); }
 
     if (outcome === 'fumble' && move.fumbleDice) this.hurt(side, this.sum(move.fumbleDice), 'La magia sfugge di mano.');
     const hit = outcome === 'hit' || outcome === 'crit';
@@ -691,9 +720,13 @@ export class Battle {
     this.phase = 'won';
     this.say(`${this.enemy.name} è al tappeto!`);
     this.burst();
-    const { lesson } = this.enemy;
-    const xp = this.enemy.level * 10 * (lesson ?? this.enemy.reward);
-    const coins = this.enemy.level * 3 * this.enemy.reward * this.purse;
+    this.collect([this.enemy]);
+  }
+  /** Esperienza e monete di chi è stato battuto, poi si lascia il campo. */
+  protected collect(beaten: readonly Enemy[]): void {
+    const lesson = beaten.some((foe) => foe.lesson);
+    const xp = beaten.reduce((sum, foe) => sum + foe.level * 10 * (foe.lesson ?? foe.reward), 0);
+    const coins = beaten.reduce((sum, foe) => sum + foe.level * 3 * foe.reward, 0) * this.purse;
     this.bag.coins += coins;
     this.say(`Ottieni ${xp} punti esperienza e ${coins} monete.`);
     this.party.forEach((hero, index) => {

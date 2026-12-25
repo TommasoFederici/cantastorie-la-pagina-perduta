@@ -1,6 +1,16 @@
 import type { BossId } from './bosses';
 import { createFoe, type Enemy, type FoeId } from './creatures';
 
+export type GroupId = BossId | 'bandecus' | 'goblin-1' | 'goblin-2' | 'goblin-3' | 'gozzo';
+export interface GroupDef {
+  foes: (level: number) => Enemy[];
+  /** Vero: caduto il primo, gli altri scappano. Falso: si vince quando cadono tutti. */
+  led: boolean;
+  background: 'battle-bg' | 'battle-bg-tower' | 'battle-bg-cave';
+  /** Azioni del primo nemico per giro. */
+  turns?: number;
+}
+
 /** `hp` e `power` correggono i numeri comuni: i gregari cadono in uno o due colpi. */
 interface Follower { foe: FoeId; name?: string; hp: number; power: number }
 interface Gang { followers: readonly Follower[]; /** PF del capo rispetto allo scontro da solo. */ bossHp: number;
@@ -33,3 +43,7 @@ export function createGang(id: BossId, level: number): Enemy[] {
     return follower;
   })];
 }
+
+const gang = (id: BossId): GroupDef => ({ foes: (level) => createGang(id, level), led: true, background: 'battle-bg' });
+/** Gli scontri che si giocano in gruppo. */
+export const GROUPS: Partial<Record<GroupId, GroupDef>> = { cocciniglia: gang('cocciniglia'), broumotto: gang('broumotto'), gramigna: gang('gramigna') };

@@ -8,6 +8,7 @@ import { heroTexture } from '../art/fighters';
 import { walkerFrame } from '../art/walkers';
 import { createFoe, type FoeId } from '../data/creatures';
 import { PASSIVES } from '../data/heroCombat';
+import type { GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { Auras } from '../fx/auras';
 import { MOVE_FX } from '../fx';
@@ -17,7 +18,7 @@ import { openOn, type Entrance } from '../fx/entrance';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
-export interface BattleData { session: Session; foe: FoeId; level: number; rng: Rng; penalty: number; hint?: string | undefined; entrance?: Entrance | undefined; /** Chi ha vegliato all'ultimo falò. */ boon?: HeroId | undefined; surprise?: boolean | undefined }
+export interface BattleData { session: Session; /** In `SkirmishScene` è un gruppo. */ foe: FoeId | GroupId; level: number; rng: Rng; penalty: number; hint?: string | undefined; entrance?: Entrance | undefined; /** Chi ha vegliato all'ultimo falò. */ boon?: HeroId | undefined; surprise?: boolean | undefined }
 /** Chi usa una mossa fa un passo avanti; lo scatto serve alle mosse senza un'animazione propria. */
 const STEP = 10;
 const LUNGE = 22;
@@ -48,7 +49,7 @@ export class BattleScene extends Phaser.Scene {
   constructor(key = 'Battle') { super(key); }
 
   create(data: BattleData): void {
-    const foe = createFoe(data.foe, data.level);
+    const foe = createFoe(data.foe as FoeId, data.level);
     this.battle = new Battle(data.session.party, foe, data.session.bag, data.rng, data.penalty);
     this.setUp(data);
     this.bench = this.battle.party.map((hero, i) => this.add.image(10 + i * 13, GROUND - 14 + (i % 2) * 4, heroTexture('walk', hero), walkerFrame('right', 0)).setOrigin(0.5, 1).setDepth(DEPTH.bench));
@@ -58,7 +59,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Campo, i due che combattono e interfaccia. La battaglia esiste già. */
-  protected setUp(data: BattleData): void {
+  protected setUp(data: BattleData, background = data.foe === 'bandecus' ? 'battle-bg-tower' : 'battle-bg'): void {
     if (data.boon) this.battle.bless(data.boon);
     if (data.surprise) this.battle.enemy.surprised = true;
     this.pause = undefined;
@@ -69,9 +70,9 @@ export class BattleScene extends Phaser.Scene {
     this.blinks = {};
     this.fallen = {};
 
-    this.add.image(0, 0, data.foe === 'bandecus' ? 'battle-bg-tower' : 'battle-bg').setOrigin(0);
+    this.add.image(0, 0, this.textures.exists(background) ? background : 'battle-bg').setOrigin(0);
     this.hero = this.add.image(HOME.hero, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1).setDepth(DEPTH.fighter);
-    this.enemy = this.add.image(HOME.enemy, GROUND, `fight-${data.foe}`).setOrigin(0.5, 1).setFlipX(true).setDepth(DEPTH.fighter);
+    this.enemy = this.add.image(HOME.enemy, GROUND, `fight-${this.battle.enemy.id}`).setOrigin(0.5, 1).setFlipX(true).setDepth(DEPTH.fighter);
     this.auras = { hero: new Auras(this, this.hero, 1, data.foe === 'ragno'), enemy: new Auras(this, this.enemy, -1) };
 
     this.hud = new BattleHud();
@@ -189,7 +190,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Fa passare il tempo con i numeri che scorrono. */
-  private async rolling(ms: number, spin: () => void): Promise<void> {
+  protected async rolling(ms: number, spin: () => void): Promise<void> {
     this.spin = spin;
     await this.wait(ms);
     this.spin = undefined;

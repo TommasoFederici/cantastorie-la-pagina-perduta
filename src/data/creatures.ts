@@ -20,7 +20,7 @@ export interface Foe {
   remarks?: Record<Remark, string>;
   attack: string;
   bonusVsGrappled?: Dice;
-  special?: { name: string; dice: Dice; inflicts: StatusKind };
+  special?: { name: string; dice: Dice; inflicts: StatusKind; targets?: 1 | 2 | 4 };
   skipChance?: number; reward?: number;
   /** Colpo con 1d8 in più, il turno dopo averne saltato uno. */
   recall?: string;
