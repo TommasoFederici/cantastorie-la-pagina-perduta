@@ -65,13 +65,13 @@ Tutti gli otto esiti visti fino in fondo, partendo da un salvataggio davanti a B
 
 Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
 
-- **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Nuje simmo Gozzo. Tutti e uno.»), mosse («Gamba di Tavolo», «Mestolata», «Scettrata», «Non Ci Siamo», «Eccoci») e note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
+- **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Nuje simmo Gozzo. Tutti e uno.»), ~~mosse~~ **riviste con l'utente** («Bastonata», «Mazzata», «Accettata», «Nun Ce Simmo», «Stammo Ccà»); restano le note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
 - **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
 - ~~Libro e trama~~ **rivisti con l'utente** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
 - ~~Tutina~~ **approvata** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
 - ~~Trattare e ingannare~~ **rivisti con l'utente** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
 - ~~Caverna~~ **rivista con l'utente**, goblin con parlata storta e un po' napoletana (T44, T45, `src/data/caveLines.ts`): tutto, compresi Pastoperlupi, anello e Gozzo.
 - ~~Finali~~ **rivisti con l'utente** (T55, `src/data/finale.ts`): tre titoli, otto racconti, trentadue ultime frasi.
-- **Scossa** (`src/data/village.ts`): le due frasi sugli alberi e sul buco.
+- ~~Scossa~~ **rivista con l'utente** (`src/data/village.ts`): le due frasi sugli alberi e sul buco.
 
 I testi della caverna e dei finali sono raccolti in `docs/12-dialoghi.md`.

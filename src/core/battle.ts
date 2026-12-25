@@ -338,9 +338,9 @@ export class Battle {
     }
     const attack = enemy.moves[0]!;
     if (enemy.trait === 'plural') {
-      if (enemy.hidden) { this.useMove('enemy', { ...attack, name: 'Eccoci' }); return; }
+      if (enemy.hidden) { this.useMove('enemy', { ...attack, name: 'Stammo Ccà' }); return; }
       if (enemy.rounds % VANISH_EVERY === VANISH_EVERY - 1) {
-        this.announce('enemy', 'Non Ci Siamo', `${enemy.name} si toglie l'orecchino e lo mette al dito. «Nun ce simmo. Nun guradate.»`);
+        this.announce('enemy', 'Nun Ce Simmo', `${enemy.name} si toglie l'orecchino e lo mette al dito. «Nun ce simmo. Nun guradate.»`);
         enemy.hidden = true;
         this.say(`${enemy.name} sparisce alla vista.`);
         return;

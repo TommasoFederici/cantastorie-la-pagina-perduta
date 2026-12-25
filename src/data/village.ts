@@ -239,7 +239,7 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
 /** La frana che apre la caverna, quando si apre la Porta di Pietra. */
 export const CANAL_FALLS: readonly Line[] = [
   ['', 'La terra trema. A sud della Piazza, sull\'altra sponda del canale, gli alberi cominciano a cadere.'],
-  ['', 'Un pezzo di muro cede. Dietro c\'è un buco nero, e un tronco caduto che ci arriva davanti.'],
+  ['', 'Un pezzo di muro cede e scopre un buco nero. Un tronco caduto ci arriva proprio davanti.'],
 ];
 /** Il cartello del portone della torre, senza l'ultima pagina. */
 export const TOWER_NOTE: readonly Line[] = [['Cartello', 'SI RICEVE SOLO CON L\'ULTIMA PAGINA. Gli altri lascino un\'offerta e se stessi.']];

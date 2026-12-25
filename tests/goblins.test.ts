@@ -7,6 +7,8 @@ import { GROUPS, type GroupId } from '../src/data/gangs';
 import { GOBLIN_LEVEL } from '../src/data/goblins';
 import { HEROES } from '../src/data/heroes';
 import { MOVE_FX } from '../src/fx';
+import { foes as foeFx } from '../src/fx/foes';
+import { goblins as goblinFx } from '../src/fx/goblins';
 import { groupRate, tactical, weakFirst } from './groupSimulator';
 
 type Roll = Extract<BattleEvent, { type: 'roll' }>;
@@ -50,10 +52,10 @@ describe('goblin', () => {
       const events = lap();
       for (const e of events) if (e.type === 'text' && e.by === 'enemy' && e.view.enemy.id === 'gozzo' && e.move) seen.push(e.move);
       const blow = events.find((e) => e.type === 'damage' && e.roll && e.view.enemy.id === 'gozzo' && e.side === 'hero') as Extract<BattleEvent, { type: 'damage' }> | undefined;
-      if (seen.at(-1) === 'Eccoci' && blow) expect(blow.roll!.rolls).toHaveLength(5);
+      if (seen.at(-1) === 'Stammo Ccà' && blow) expect(blow.roll!.rolls).toHaveLength(5);
       if (gozzo.hidden) { expect(battle.view().group!.foes[0]!.look).toBe('svanito'); expect(hit(0).bonus).toBeLessThan(battle.party[0]!.aim); }
     }
-    expect(seen.join(' ')).toContain('Scettrata Scettrata Non Ci Siamo Eccoci Scettrata Non Ci Siamo');
+    expect(seen.join(' ')).toContain('Accettata Accettata Nun Ce Simmo Stammo Ccà Accettata Nun Ce Simmo');
   });
   it('senza capo si combatte fino all\'ultimo; caduto Gozzo gli altri scappano', () => {
     const one = fight('goblin-2');
@@ -66,7 +68,9 @@ describe('goblin', () => {
     expect(battle.phase).toBe('won');
   });
   it('ogni mossa ha la sua animazione', () => {
-    for (const move of ['Gamba di Tavolo', 'Mestolata', 'Scettrata', 'Pentola Caduta', 'Non Ci Siamo', 'Eccoci']) expect(MOVE_FX[move]).toBeDefined();
+    for (const move of ['Bastonata', 'Mazzata', 'Accettata', 'Pentola Caduta', 'Nun Ce Simmo', 'Stammo Ccà']) expect(MOVE_FX[move]).toBeDefined();
+    // Due pacchetti con lo stesso nome si coprirebbero a vicenda.
+    expect(Object.keys(goblinFx.moves).filter((move) => move in foeFx.moves)).toEqual([]);
   });
 });
 

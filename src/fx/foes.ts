@@ -683,7 +683,8 @@ export const foes: FxPack = {
     'Mazza Chiodata': bonk({ dy: -4 }),
     Fervore: fervour,
     'Senza Voce': hoarse,
-    Bastonata: bonk({ gap: 44 }),
+    // Il bastone del Predicatore, o la clava dello Sgherro, che perde schegge.
+    Bastonata: { play: (s) => bonk(s.user.texture.key === 'fight-sgherro' ? { bits: 'goblin-splinter' } : { gap: 44 }).play(s) },
     'Bastone di Comando': bonk({ gap: 48, dy: -10, lean: 14 }),
     Carica: charge,
     Riposo: rest,
