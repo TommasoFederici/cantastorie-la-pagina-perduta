@@ -102,6 +102,7 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 | `walkers` | Personaggi sulla mappa |
 | `props`, `relics`, `seals` | Arredi, oggetti personali, sigilli |
 | `ground`, `world` | Terreno del prologo, mappa intera con gli arredi |
+| `stanze:<modulo>` | Tutte le mappe esportate da un modulo, con gli arredi (`stanze:src/data/interiors/west.ts`) |
 | `backdrop`, `torre` | Sfondi di battaglia |
 | `endings` | Immagini dei finali |
 | `fx:ludo`, `fx:sigrid`, `fx:axel`, `fx:esau`, `fx:foes`, `fx:status` | Disegni delle mosse e degli stati |

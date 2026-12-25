@@ -29,7 +29,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Ondata 3: T06 lo fa il master; T31 (`task/t31`) e T42 (`task/t42`) sono di sotto-agenti Sonnet in worktree.
+Ondata 3: T06 e T42 uniti; manca T31 (`task/t31`, sotto-agente Sonnet in worktree). Ondata 4 già partita: T11 (`task/t11`) e T12 (`task/t12`), poi T13, T14, T40, T41 e, dopo T31, T32 (master).
 
 ## Decisioni prese in autonomia
 
