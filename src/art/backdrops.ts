@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
-import type { EndingId } from '../data/finale';
-import { addTexture, INK, noise, Pix, type Point, type Ramp } from './pixels';
+import { bands, drawEndings, mist } from './endingArt';
+import { addTexture, noise, Pix, type Point, type Ramp } from './pixels';
 
 const W = 240; const H = 160;
 const CANDLE = '#f2a541';
@@ -25,52 +25,10 @@ function tint(p: Pix, to: string, t: number, cx: number, cy: number, rx: number,
     if (c && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) p.dot(mix(c, to, t), x, y);
   }
 }
-/** Fasce di colore con passaggio a retino. */
-function bands(p: Pix, colors: readonly string[], from: number, to: number): void {
-  const order = [0, 2, 3, 1];
-  for (let y = from; y < to; y += 1) for (let x = 0; x < W; x += 1) {
-    const level = ((y - from) / (to - from)) * (colors.length - 1); const base = Math.floor(level);
-    p.dot(colors[Math.min(colors.length - 1, base + ((level - base) * 4 > order[(x % 2) + (y % 2) * 2]! + 0.5 ? 1 : 0))]!, x, y);
-  }
-}
-function ridge(p: Pix, c: string, base: number, tall: number, size: number, salt: number, edge?: string): void {
-  for (let x = 0; x < W; x += 1) {
-    const y = Math.round(base - blotch(x, 0, size, salt) * tall);
-    p.rect(c, x, y, 1, 120 - y);
-    if (edge) p.dot(edge, x, y);
-  }
-}
-function mist(p: Pix, c: string, from: number, to: number, salt: number, t = 0.4, floor = 0.5): void {
-  for (let y = from; y < to; y += 1) for (let x = 0; x < W; x += 1) {
-    const fade = Math.min(1, (y - from) / 6, (to - y) / 6);
-    const m = blotch(x, y * 3, 36, salt) * fade;
-    if (m > floor + 0.12 || (m > floor && (x + y) % 2 === 0)) p.dot(mix(p.get(x, y)!, c, t), x, y);
-  }
-}
-function soil(p: Pix, tones: readonly string[], from: number, blade: string): void {
-  for (let y = from; y < H; y += 1) for (let x = 0; x < W; x += 1) p.dot(tones[Math.max(0, Math.min(4, Math.floor((y - from) / 15 + blotch(x, y * 2.5, 22, 19) * 1.6 - 0.6)))]!, x, y);
-  for (let x = 0; x < W; x += 1) { const h = Math.floor(noise(x >> 1, 9) * 3); p.rect(tones[0]!, x, from - h, 1, h + 1); }
-  for (let i = 0; i < 110; i += 1) {
-    const y = from + 4 + Math.floor(noise(i, 3) * (H - from - 8)); const x = Math.floor(noise(i, 4) * W); const c = p.get(x, y)!;
-    p.rect(mix(c, i % 2 ? blade : '#171128', 0.2), x, y, 2 + Math.floor((y - from) / 16));
-    if (i % 5 === 0) p.line(mix(c, blade, 0.45), [[x, y], [x - 1, y - 2]]).line(mix(c, blade, 0.45), [[x + 2, y], [x + 3, y - 3]]);
-  }
-}
-/** Tratto pieno di due pixel. */
-const thin = (p: Pix, c: string, pts: readonly Point[]): Pix => p.line(c, pts).line(c, pts.map(([x, y]) => [x, y + 1] as const)).line(c, pts.map(([x, y]) => [x + 1, y] as const));
-const stamp = (p: Pix, s: Pix, x: number, y: number): void => s.each((c, i, j) => p.dot(c, x + i, y + j));
 function moon(p: Pix, cx: number, cy: number, r: number, light: string, sea: string): void {
   p.ellipse(light, cx, cy, r - 0.4, r - 0.4).ellipse(sea, cx + r * 0.3, cy - r * 0.2, r * 0.3, r * 0.24).ellipse(sea, cx - r * 0.35, cy + r * 0.35, r * 0.22, r * 0.18).dot(sea, cx - r * 0.4, cy - r * 0.4);
 }
 
-interface HouseTones { wall: string; side: string; roof: string; edge: string; window: string }
-function house(p: Pix, x: number, base: number, w: number, h: number, t: HouseTones): void {
-  const y = base - h; const roof = Math.round(w * 0.45);
-  p.rect(t.roof, x + w - 6, y - roof - 1, 3, roof);
-  p.rect(t.wall, x, y, w, h).rect(t.side, x, y, Math.floor(w * 0.35), h);
-  p.poly(t.roof, [[x - 2, y + 1], [x + w / 2, y - roof], [x + w + 2, y + 1]]).line(t.edge, [[x + w / 2, y - roof], [x + w + 1, y]]);
-  p.rect(t.window, x + Math.floor(w * 0.5), y + 4, 3, 4).rect(t.roof, x + 3, base - 7, 4, 7);
-}
 interface TowerTones { wall: string; shade: string; light: string; line: string; window: string }
 /** La torre di Bandecus vista da fuori: `cx, by` è il centro della base. La cupola magica che la chiude è invisibile. */
 export function tower(p: Pix, cx: number, by: number, w: number, h: number, t: TowerTones): void {
@@ -101,109 +59,6 @@ export function haze(p: Pix, c: string, cx: number, cy: number, rx: number, ry: 
   }
 }
 
-/** I quattro di spalle, piedi sull'ultima riga. In ordine: Esau, Sigrid, Ludo, Axel. */
-function heroesFromBehind(): Record<'esau' | 'sigrid' | 'ludo' | 'axel', Pix> {
-  const make = (h: number) => new Pix(24, h);
-  const esau = make(36);
-  thin(thin(esau, '#5a50a8', [[8, 6], [5, 4], [5, 1]]), '#5a50a8', [[14, 6], [17, 4], [17, 1]]).rect('#2a2030', 7, 31, 4, 4).rect('#2a2030', 13, 31, 4, 4)
-    .poly('#4a3344', [[6, 15], [18, 15], [20, 32], [4, 32]]).poly('#5f4354', [[7, 15], [12, 15], [11, 31], [6, 31]]).line('#33222f', [[12, 18], [12, 31]])
-    .rect('#d0bc98', 4, 31, 16, 2).line('#4a3344', [[6, 17], [4, 25]], 4).line('#4a3344', [[18, 17], [20, 25]], 4)
-    .rect('#d0bc98', 3, 25, 3, 2).rect('#d0bc98', 18, 25, 3, 2).rect('#6d5cd0', 3, 27, 3, 2).rect('#6d5cd0', 18, 27, 3, 2)
-    .rect('#d0bc98', 7, 14, 10, 2).rect('#b8323a', 8, 13, 8, 2)
-    .ellipse('#2f2a66', 12, 9, 4, 4.5).rect('#463e8a', 9, 6, 3, 3).dot('#6d5cd0', 7, 10).dot('#6d5cd0', 17, 10)
-    .rect('#f2c04a', 16, 1, 3, 2)
-    .dot('#2f2a66', 9, 3).dot('#2f2a66', 12, 3).dot('#2f2a66', 14, 3).dot('#2f2a66', 7, 7).dot('#2f2a66', 17, 8).rect('#2f2a66', 10, 13, 1, 1).dot('#2f2a66', 14, 13);
-  const sigrid = make(35);
-  sigrid.rect('#d89a7c', 7, 25, 4, 6).rect('#d89a7c', 13, 25, 4, 6).rect('#d8ccb0', 6, 28, 5, 2).rect('#d8ccb0', 13, 28, 5, 2).rect('#6a4630', 6, 30, 5, 4).rect('#6a4630', 13, 30, 5, 4)
-    .rect('#d89a7c', 7, 12, 10, 11).rect('#7a5236', 7, 13, 10, 4).poly('#b8aa8e', [[6, 21], [18, 21], [19, 27], [15, 26], [12, 28], [9, 26], [5, 27]]).rect('#3c2a28', 7, 20, 10, 2)
-    .line('#e0a386', [[5, 14], [3, 20], [4, 24]], 3).line('#e0a386', [[19, 14], [21, 20], [20, 24]], 3).rect('#6a4630', 2, 20, 4, 3).rect('#6a4630', 18, 20, 4, 3)
-    .ball(['#9c8e78', '#d0c4a8', '#f1e8d6'], 5, 12, 3.6, 3).ball(['#9c8e78', '#d0c4a8', '#f1e8d6'], 19, 12, 3.6, 3)
-    .ellipse('#2a2034', 12, 6, 5, 5.4).poly('#2a2034', [[7, 6], [17, 6], [18, 17], [15, 21], [13, 19], [10, 22], [6, 17]])
-    .line('#54465e', [[9, 4], [8, 16]]).line('#54465e', [[13, 3], [13, 17]]).line('#3e3248', [[15, 6], [16, 16]]);
-  const ludo = make(24);
-  ludo.rect('#5a3c2c', 7, 19, 4, 4).rect('#5a3c2c', 13, 19, 4, 4).line('#8a5a3c', [[6, 13], [4, 18]], 3).line('#8a5a3c', [[18, 13], [20, 18]], 3)
-    .poly('#2f2e3c', [[7, 10], [17, 10], [20, 19], [16, 21], [12, 19], [8, 21], [4, 19]]).line('#4a4b5c', [[9, 11], [7, 19]]).line('#191722', [[14, 12], [15, 19]]).rect('#5d7090', 7, 10, 10, 2)
-    .poly('#d49a72', [[16, 6], [20, 3], [17, 9]]).ellipse('#a87840', 12, 6, 5, 4.6);
-  for (const [x, y] of [[8, 4], [11, 2], [14, 4], [10, 6], [13, 7], [15, 7], [9, 8]] as const) ludo.rect('#d8ac62', x, y, 2, 1).dot('#7c5430', x + 1, y + 1);
-  const axel = make(34);
-  axel.rect('#1c1626', 8, 29, 4, 4).rect('#1c1626', 13, 29, 4, 4)
-    .poly('#2c2438', [[7, 12], [17, 12], [18, 20], [22, 30], [15, 29], [12, 31], [9, 29], [2, 30], [6, 20]]).line('#4a3e58', [[8, 14], [6, 27]]).line('#1c1626', [[12, 18], [12, 29]])
-    .line('#e0a83c', [[2, 30], [9, 29], [12, 31], [15, 29], [22, 30]]).line('#2c2438', [[6, 14], [4, 21]], 4).line('#2c2438', [[18, 14], [20, 21]], 4).rect('#e0a83c', 3, 20, 3, 1).rect('#e0a83c', 19, 20, 3, 1)
-    .rect('#e8bc98', 3, 22, 3, 2).rect('#e8bc98', 19, 22, 3, 2).poly('#3a3048', [[2, 14], [6, 10], [18, 10], [22, 14]]).line('#e0a83c', [[2, 14], [6, 11]]).line('#e0a83c', [[22, 14], [18, 11]])
-    .ellipse('#b83228', 12, 6, 4.8, 5).poly('#b83228', [[7, 6], [17, 6], [18, 16], [14, 20], [12, 18], [9, 20], [6, 16]])
-    .line('#e8604a', [[9, 3], [8, 16]]).line('#e8604a', [[13, 3], [12, 15]]).line('#8a2228', [[15, 5], [16, 16]]);
-  return { esau: esau.outline(), sigrid: sigrid.outline(), ludo: ludo.outline(), axel: axel.outline() };
-}
-function placeHeroes(p: Pix, xs: readonly [number, number, number, number], ys: readonly [number, number, number, number], shade: string, lean: number): void {
-  const h = heroesFromBehind();
-  (['esau', 'sigrid', 'ludo', 'axel'] as const).forEach((id, i) => {
-    const x = xs[i]!; const y = ys[i]!;
-    for (let k = 0; k < 14; k += 1) tint(p, shade, 0.16, x + lean * k * 1.2, y + k * 0.5, 7, 2);
-    stamp(p, h[id], x - 12, y - h[id].h + 1);
-  });
-}
-
-/** Bandecus in volo verso destra, con il libro sotto l'ala o con la lista tra gli artigli. */
-function flyingDragon(cargo: 'libro' | 'lista'): Pix {
-  const p = new Pix(116, 72);
-  const skin: Ramp = ['#2c6a47', '#4b904d', '#93c060']; const belly = '#d8cc8c'; const horn = '#e8e0cc'; // gli stessi toni della battaglia
-  const wing = (points: readonly Point[], wrist: Point, tips: readonly Point[], fill: string, lit: string, bone: string) => {
-    p.poly(fill, points);
-    tips.forEach((tip, i) => { const next = tips[i + 1]; if (next && i % 2 === 0) p.poly(lit, [wrist, [tip[0] + 2, tip[1] + 2], [(tip[0] + next[0]) / 2 + 5, (tip[1] + next[1]) / 2]]); });
-    for (const tip of tips) p.line(bone, [wrist, tip]);
-  };
-  // ala lontana
-  wing([[63, 34], [70, 10], [98, 3], [91, 12], [95, 20], [84, 21], [84, 29], [74, 34]], [70, 10], [[98, 3], [95, 20], [84, 29]], '#3a2145', '#492a50', '#1b463d');
-  p.line('#1b463d', [[64, 34], [70, 10]], 3);
-  // coda
-  p.limb(skin, [[44, 41], [32, 46], [20, 45], [11, 39]], 6).limb(skin, [[20, 45], [11, 39], [5, 38]], 4).poly(skin[1], [[7, 36], [0, 31], [1, 39], [0, 45], [8, 41]]);
-  // zampe posteriori raccolte
-  p.limb([skin[0], '#3b7040', '#5c9048'], [[46, 44], [37, 50], [29, 50]], 5).line(horn, [[28, 49], [25, 50]]).line(horn, [[28, 51], [25, 53]]);
-  // corpo e collo
-  p.ball(skin, 55, 40, 17, 9).poly(belly, [[42, 46], [56, 47], [72, 42], [66, 48], [54, 50]]);
-  for (let x = 46; x < 70; x += 4) p.line('#a0a458', [[x, 46], [x + 1, 49]]);
-  p.limb(skin, [[67, 38], [78, 39], [86, 33], [92, 27]], 9); thin(p, belly, [[70, 42], [80, 42], [88, 36]]);
-  // testa: muso lungo, corna all'indietro, occhio giallo
-  p.ball(skin, 95, 25, 7, 5.6).poly(skin[1], [[96, 21], [110, 25], [112, 29], [96, 30]]).poly(skin[2], [[96, 21], [108, 24], [98, 24]])
-    .poly(skin[0], [[95, 30], [109, 31], [106, 33], [95, 33]]).line(INK, [[99, 29], [111, 30]]).dot(INK, 109, 26);
-  thin(p, '#b8a878', [[95, 19], [90, 13], [84, 11]]); thin(p, horn, [[92, 19], [86, 16], [79, 16]]);
-  p.rect('#e0a63c', 85, 15, 2, 3).rect('#fbe08a', 98, 24, 3, 2).dot(INK, 100, 25).line(skin[0], [[97, 22], [102, 23]]).poly('#8a4a72', [[90, 29], [84, 30], [91, 33]]);
-  for (const [x, y] of [[88, 26], [82, 32], [75, 33], [48, 31], [40, 36], [32, 41], [23, 40], [15, 38]] as const) p.poly('#8a4a72', [[x - 2, y + 2], [x - 2, y - 3], [x + 3, y + 2]]);
-  if (cargo === 'libro') p.poly('#7e2430', [[45, 38], [62, 34], [65, 47], [48, 51]]).poly('#f1e8d6', [[48, 48], [64, 44], [65, 47], [49, 51]]).line('#7e2430', [[48, 51], [65, 48]]).line('#c8505a', [[46, 39], [61, 35]]).rect('#f2c04a', 53, 40, 4, 3);
-  // ala vicina
-  wing([[64, 37], [58, 9], [28, 2], [33, 12], [16, 16], [27, 23], [19, 31], [34, 31], [46, 38]], [58, 9], [[28, 2], [16, 16], [19, 31], [40, 35]], '#5e315c', '#7a4068', '#4b904d');
-  p.line(skin[0], [[64, 37], [58, 9]], 4).line(skin[2], [[63, 35], [57, 9]], 1).line(horn, [[58, 9], [61, 4]], 2);
-  if (cargo === 'libro') p.limb(skin, [[68, 43], [65, 49], [59, 48]], 4).line(horn, [[58, 46], [55, 46]]).line(horn, [[58, 49], [55, 50]]);
-  else {
-    // il registro aperto in lista: carta lunga che sventola
-    const strip: Point[] = [[75, 48], [68, 52], [60, 52], [52, 56], [43, 55], [35, 59], [27, 57]];
-    for (let i = 0; i + 1 < strip.length; i += 1) { const [a, b] = strip[i]!; const [c, d] = strip[i + 1]!; p.poly(i % 2 ? '#d8cba8' : '#f1e8d6', [[a, b], [c, d], [c, d + 6], [a, b + 6]]); for (let k = 0.2; k < 0.9; k += 0.3) { const x = a + (c - a) * k; const y = b + (d - b) * k; p.line('#8a7a68', [[x, y + 1], [x, y + 4]]); } }
-    p.limb(skin, [[68, 43], [74, 46], [77, 50]], 4).line(horn, [[77, 51], [75, 54]]).line(horn, [[79, 50], [79, 53]]).rect('#7e2430', 74, 46, 4, 2);
-  }
-  return p.outline();
-}
-
-/** Cultista che scappa verso destra col sacco in spalla. */
-function runner(step: number, sack: boolean): Pix {
-  const p = new Pix(22, 21); const robe: Ramp = ['#36683e', '#549048', '#8cc05c'];
-  const legs: Point[][] = step ? [[[10, 14], [6, 17], [3, 16]], [[12, 14], [15, 16], [14, 19]]] : [[[10, 14], [8, 18], [5, 19]], [[12, 14], [16, 15], [18, 18]]];
-  for (const leg of legs) thin(p, '#7a5648', leg);
-  p.poly(robe[1], [[9, 7], [14, 7], [15, 15], [11, 16], [4, 15], [7, 11]]).poly(robe[0], [[9, 8], [10, 8], [9, 15], [4, 15]]).line(robe[2], [[13, 8], [14, 14]]).rect('#c8a878', 9, 11, 6);
-  p.poly(robe[1], [[7, 9], [6, 5], [3, 1], [11, 1], [17, 5], [16, 9]]).line(robe[2], [[7, 1], [11, 1], [15, 4]]).rect('#1a1428', 11, 4, 5, 4).rect('#fbe9a0', 14, 5, 1, 2).dot('#fbe9a0', 12, 5);
-  if (sack) p.ball(['#6e5038', '#a47c50', '#d0aa70'], 5, 8, 4, 4).line('#6e5038', [[8, 5], [12, 10]]).dot(GOLD[2], 1, 11);
-  else thin(thin(p, robe[2], [[13, 9], [17, 7], [18, 3]]), robe[1], [[9, 9], [4, 7], [3, 3]]).rect('#e8bc98', 18, 1, 2, 2).rect('#e8bc98', 3, 1, 2, 2);
-  return p.outline();
-}
-/** Mucca sdraiata, muso verso destra: guarda e non si scompone. */
-function cow(): Pix {
-  const p = new Pix(42, 28); const hide: Ramp = ['#a89c94', '#dcd2c0', '#f6eedc'];
-  p.ball(hide, 17, 17, 14, 8).rect(hide[0], 6, 22, 24, 3).ellipse('#4a3a44', 12, 14, 4.5, 4).ellipse('#4a3a44', 22, 18, 4, 3).ellipse('#4a3a44', 6, 20, 2, 2.4)
-    .rect(hide[1], 25, 22, 9, 3).rect('#4a3340', 33, 22, 3, 3).rect(hide[1], 8, 23, 8, 2).rect('#4a3340', 15, 23, 3, 2)
-    .line('#c8bca8', [[4, 16], [2, 21], [4, 24]]).rect('#4a3a44', 2, 23, 3, 3)
-    .poly(hide[1], [[25, 13], [29, 7], [35, 7], [35, 17], [28, 20]]).rect(hide[2], 29, 6, 7, 9).rect('#4a3a44', 29, 6, 3, 5).rect('#e0a0a0', 28, 14, 9, 5).rect('#b87078', 30, 16, 1, 1).rect('#b87078', 34, 16, 1, 1).line('#b87078', [[30, 18], [34, 18]])
-    .rect(INK, 30, 11, 2, 1).rect(INK, 34, 11, 2, 1).rect('#d0a0a0', 25, 7, 4, 2).rect('#d0a0a0', 36, 7, 4, 2).line('#e4d8ac', [[29, 5], [28, 2]]).line('#e4d8ac', [[35, 5], [36, 2]]).rect(GOLD[1], 28, 20, 3, 3).dot(GOLD[2], 28, 20);
-  return p.outline();
-}
 function coin(p: Pix, x: number, y: number): void { p.rect(GOLD[1], x, y, 2, 2).dot(GOLD[2], x, y).dot(GOLD[0], x + 1, y + 1); }
 
 /** Pianta carnivora: stelo curvo e testa a tagliola. */
@@ -315,85 +170,7 @@ export function drawTowerBackdrop(): Pix {
   return p;
 }
 
-function drawFight(): Pix {
-  const p = new Pix(W, H);
-  bands(p, ['#5f7aa8', '#7e93b8', '#a8abc0', '#d8bcb4', '#f0c898', '#f8dca0'], 0, 86);
-  // sole basso e raggi piatti
-  tint(p, '#fff0c0', 0.2, 194, 58, 44, 36); tint(p, '#fff0c0', 0.3, 194, 58, 27, 23); p.ellipse('#fff4cc', 194, 58, 12, 12);
-  for (const [x, y, w] of [[22, 38, 34], [34, 41, 40], [150, 40, 30], [142, 43, 28], [206, 34, 24], [70, 50, 18]] as const) p.rect('#e8ccc4', x, y, w, 1).rect('#f8e4cc', x + 4, y - 1, w - 10, 1);
-  for (const [x, y] of [[150, 34], [158, 30], [166, 35]] as const) p.line('#5a5478', [[x - 3, y - 1], [x - 1, y - 2], [x, y], [x + 1, y - 2], [x + 3, y - 1]]);
-  ridge(p, '#a49ab0', 78, 20, 54, 5, '#c8b4b4');
-  p.poly('#7f8f88', [[66, 92], [94, 64], [104, 60], [138, 60], [148, 64], [182, 92]]).line('#d0c89c', [[138, 60], [148, 64], [176, 88]]);
-  tower(p, 118, 64, 15, 44, { wall: '#a49c9c', shade: '#807a90', light: '#e4d4b8', line: '#686278', window: '#4e4a66' });
-  ridge(p, '#6d8a70', 88, 14, 40, 8, '#a8b47c');
-  mist(p, '#f4e4cc', 64, 90, 15, 0.45, 0.52);
-  const tones: HouseTones = { wall: '#c8a88c', side: '#94788a', roof: '#6e4c64', edge: '#f0b888', window: '#5a4a6a' };
-  for (const [x, w, h] of [[30, 17, 13], [178, 16, 12]] as const) house(p, x, 89, w, h, { wall: '#b4a09c', side: '#8c8094', roof: '#7a6680', edge: '#e0b8a0', window: '#645878' });
-  for (const [x, w, h] of [[3, 23, 18], [50, 21, 16], [196, 21, 17], [222, 22, 15]] as const) house(p, x, 93, w, h, tones);
-  // fumo di camino, finalmente quello della colazione
-  for (let i = 0; i < 9; i += 1) p.ball(['#c4b4bc', '#e0d0cc', '#f4e8dc'], 67 + Math.sin(i * 0.9) * 2 - i * 0.8, 67 - i * 3.6, 1.5 + i * 0.3, 1.4 + i * 0.25);
-  soil(p, ['#8aa266', '#789458', '#668450', '#54724a', '#446042'], 91, '#c8cc7c');
-  // strada che scende dal villaggio
-  for (let y = 88; y < H; y += 1) { const t = (y - 88) / 72; const cx = 120 + Math.sin(t * 2.6) * 7 - t * 4; const half = 20 + t * 58; for (let x = Math.floor(cx - half); x <= cx + half; x += 1) { const e = Math.abs(x - cx) / half + (blotch(x, y * 2, 7, 27) - 0.5) * 0.18; if (e < 1) p.dot(e > 0.9 ? '#8c8258' : mix(blotch(x, y * 3, 14, 28) > 0.55 ? '#c4a47c' : '#b89874', '#6e5a5c', t * 0.5), x, y); } }
-  for (let i = 0; i < 30; i += 1) { const y = 98 + noise(i, 44) * 58; const x = 118 + (noise(i, 45) - 0.5) * (y - 84) * 1.5; p.rect(i % 2 ? '#8e7464' : '#d8bc90', x, y, 3); }
-  mist(p, '#f4ecd0', 82, 98, 21, 0.4, 0.54);
-  // staccionata
-  for (const [a, b] of [[4, 62], [180, 236]] as const) { p.line('#6e4c50', [[a, 98], [b, 98]]).line('#b08870', [[a, 97], [b, 97]]); for (let x = a; x <= b; x += 11) p.rect('#7c5858', x, 94, 2, 9).rect('#d0a080', x + 1, 94, 1, 8); }
-  placeHeroes(p, [87, 110, 132, 154], [104, 103, 105, 104], '#3e3a50', -1);
-  return p;
-}
-
-function drawTreaty(): Pix {
-  const p = new Pix(W, H);
-  bands(p, ['#3a2a60', '#5a3a74', '#8a4c7c', '#c4646c', '#ee9058', '#f8c470'], 0, 92);
-  tint(p, '#ffe09a', 0.18, 188, 74, 58, 44); tint(p, '#ffe09a', 0.24, 188, 74, 36, 28); p.ellipse('#ffe8a4', 188, 74, 17, 17);
-  for (const [x, y, w] of [[8, 42, 46], [28, 45, 40], [66, 58, 34], [8, 66, 40], [206, 40, 30], [196, 43, 26], [150, 82, 70]] as const) p.rect('#a8566e', x, y, w, 1).rect('#f0a070', x + 5, y + 1, w - 12, 1);
-  ridge(p, '#8a4a70', 90, 12, 46, 5, '#e08a68'); ridge(p, '#643a64', 97, 12, 34, 9, '#b8606a');
-  // Rovoscuro laggiù, piccola, con la torre vuota
-  tower(p, 217, 95, 8, 25, { wall: '#5c3a62', shade: '#472c54', light: '#b06a72', line: '#3c264a', window: '#33203f' });
-  for (const [x, w, h] of [[132, 9, 6], [146, 10, 7], [160, 8, 5], [206, 10, 7], [220, 9, 6]] as const) { p.rect('#4a2f58', x, 97 - h, w, h).poly('#40284e', [[x - 1, 98 - h], [x + w / 2, 93 - h], [x + w + 1, 98 - h]]).line('#c86c68', [[x + w / 2, 93 - h], [x + w, 97 - h]]); p.rect('#f8c470', x + 3, 98 - h, 2, 2); }
-  mist(p, '#d88878', 82, 100, 15, 0.35, 0.5);
-  // il colle in primo piano, più alto a sinistra
-  const top = (x: number) => Math.round(103 + Math.max(0, x - 96) * 0.1 + Math.max(0, x - 150) * 0.03 + blotch(x, 0, 18, 33) * 2);
-  const tones = ['#5a5a50', '#4a4e4a', '#3e4244', '#32363e', '#282a38'];
-  for (let x = 0; x < W; x += 1) { const y0 = top(x); for (let y = y0; y < H; y += 1) p.dot(tones[Math.max(0, Math.min(4, Math.floor((y - y0) / 12 + blotch(x, y * 2.5, 22, 19) * 1.6 - 0.6)))]!, x, y); p.dot('#c08a5c', x, y0); if (noise(x, 7) > 0.6) p.rect('#7c6a54', x, y0 - 2, 1, 2); }
-  for (let i = 0; i < 80; i += 1) { const x = Math.floor(noise(i, 4) * W); const y = top(x) + 5 + Math.floor(noise(i, 3) * 48); if (y < H) p.rect(mix(p.get(x, y)!, i % 2 ? '#b08a60' : '#171128', 0.2), x, y, 3); }
-  placeHeroes(p, [20, 43, 65, 87], [105, 105, 106, 105], '#1b1430', -1);
-  stamp(p, flyingDragon('libro'), 104, 31);
-  return p;
-}
-
-function drawTrick(): Pix {
-  const p = new Pix(W, H);
-  bands(p, ['#171330', '#211c44', '#2c2856', '#3c3868', '#50507a', '#5f6a80'], 0, 88);
-  for (let i = 0; i < 44; i += 1) p.dot(i % 4 ? '#8a84b8' : '#f1e8d6', noise(i, 1) * W, noise(i, 2) * 62);
-  tint(p, '#8f8cb8', 0.14, 34, 46, 27, 25); tint(p, '#8f8cb8', 0.18, 34, 46, 19, 18); moon(p, 34, 46, 12, '#efe0b4', '#d8c698');
-  ridge(p, '#38365e', 84, 18, 50, 5, '#50507a');
-  tower(p, 208, 77, 11, 34, { wall: '#3c3a60', shade: '#2f2c50', light: '#5c5f84', line: '#282444', window: '#8fae5a' });
-  p.poly('#38365e', [[186, 90], [197, 77], [226, 77], [239, 90]]);
-  ridge(p, '#2c2c4e', 90, 12, 34, 8);
-  const tones: HouseTones = { wall: '#3c3858', side: '#302c4c', roof: '#28243f', edge: '#66648a', window: CANDLE };
-  for (const [x, w, h] of [[4, 18, 13], [36, 15, 11], [66, 17, 12], [152, 16, 12], [192, 17, 11]] as const) house(p, x, 89, w, h, tones);
-  mist(p, '#6f8a8c', 72, 92, 15, 0.35, 0.5);
-  soil(p, ['#40645c', '#365650', '#2c4746', '#23393c', '#1b2c33'], 86, '#7fa070');
-  // ombra del drago sul prato
-  tint(p, '#101426', 0.3, 118, 94, 40, 4);
-  // la Congrega in fuga: verso destra, verso sinistra, inciampando
-  const run = (x: number, y: number, right: boolean, step: number, sack: boolean) => {
-    tint(p, '#101426', 0.35, x + 11, y + 20, 9, 2);
-    const r = runner(step, sack); stamp(p, right ? r : r.mirrored(), x, y);
-    if (sack) for (let i = 0; i < 4; i += 1) coin(p, right ? x - 3 - i * 5 : x + 23 + i * 5, y + 12 + Math.round(6 * Math.min(1, i * 0.5)) - (i === 1 ? 4 : 0));
-  };
-  run(148, 80, true, 0, false); run(72, 80, false, 1, false);
-  run(46, 84, false, 0, true); run(176, 84, true, 1, true); run(211, 82, true, 0, true); run(110, 86, true, 1, true);
-  tint(p, '#101426', 0.35, 21, 104, 20, 3); stamp(p, cow(), 1, 79);
-  stamp(p, flyingDragon('lista'), 62, 25);
-  return p;
-}
-
-export function drawEndings(): Record<EndingId, Pix> {
-  return { combattere: drawFight(), trattare: drawTreaty(), ingannare: drawTrick() };
-}
+export { drawEndings };
 
 export function createBackdrops(scene: Phaser.Scene): void {
   addTexture(scene, 'battle-bg-tower', [drawTowerBackdrop()]);
