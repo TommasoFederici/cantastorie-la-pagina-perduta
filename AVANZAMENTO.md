@@ -81,7 +81,7 @@ Ereditato dalla [roadmap precedente](docs/archivio/ultima-pagina/AVANZAMENTO.md)
 
 ## Da rivedere con l'utente
 
-**Disegni:** sentiero e torre nuovi, e Bandecus ingrandito.
+**Disegni:** sentiero, torre e Bandecus nuovi approvati dall'utente il 25 dicembre 2026.
 
 **Incongruenze lasciate com'erano**
 - Lo sfondo di battaglia `drawBackdrop` mostra ancora la torre con il corpo basso.
