@@ -3,6 +3,7 @@ import { PROPS, TILE, visibleTiles } from '../art/world';
 import { propFrame } from '../art/terrain';
 import type { Cell, Grid, TileKind } from '../core/grid';
 import { BOSS_IDS, type BossFates } from '../data/bosses';
+import { LANDSLIDE } from '../data/village';
 
 const OPEN_GATE = 8;
 /** Lato dei riquadri in cui si raggruppano gli arredi, in caselle. */
@@ -20,6 +21,7 @@ export class MapProps {
   private readonly moving: { image: Phaser.GameObjects.Image; ms: number; frames: number }[] = [];
   private readonly gate: { cell: Cell; image: Phaser.GameObjects.Image } | undefined;
   private readonly dragon: Phaser.GameObjects.Image | undefined;
+  private readonly landslide: Phaser.GameObjects.Image | undefined;
   private shown = new Set<string>();
   private centre = '';
 
@@ -49,6 +51,8 @@ export class MapProps {
       for (let y = grid.height - 1; y >= 0; y -= 1) for (let x = 0; x < grid.width; x += 1) if (grid.at({ x, y }) === kind) return { x, y };
       return undefined;
     };
+    // Il muro del canale crollato: sotto c'è l'ingresso della caverna. Si vede da quando si apre la porta.
+    if (grid.at(LANDSLIDE) === 'canal') { this.landslide = placeImage(scene, 'landslide', LANDSLIDE).setAlpha(0); add(this.landslide, LANDSLIDE); }
     const gate = corner('gate'); const dragon = corner('dragon');
     if (gate) { this.gate = { cell: gate, image: placeImage(scene, 'gate', gate, 0, 0, 2.5 * TILE) }; add(this.gate.image, gate); }
     if (dragon) { this.dragon = placeImage(scene, 'dragon', dragon, 0, 0, 1.5 * TILE); add(this.dragon, dragon); }
@@ -59,6 +63,7 @@ export class MapProps {
 
   /** Accende gli incavi dei capi battuti; aperta, la porta ha un fotogramma suo. */
   setGate(fates: BossFates, open: boolean): void {
+    this.landslide?.setAlpha(open ? 1 : 0);
     this.gate?.image.setFrame(open ? OPEN_GATE : BOSS_IDS.reduce((mask, id, i) => mask | (fates[id] ? 1 << i : 0), 0));
   }
 

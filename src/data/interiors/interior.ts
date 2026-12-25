@@ -8,6 +8,8 @@ export interface Interior {
   door: Cell;
   /** Seconda casella di un portone doppio: porta nello stesso posto. */
   alsoDoor?: Cell;
+  /** Voce di `session.opened` senza cui non si entra. */
+  needs?: string;
   /** Dove si arriva entrando: la casella sopra la stuoia, rivolti in su. */
   entry: Cell;
   /** Stuoia d'uscita. */

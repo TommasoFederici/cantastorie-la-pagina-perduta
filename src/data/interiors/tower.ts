@@ -29,7 +29,7 @@ export const TOWER: readonly Interior[] = [{
     warps: [{ at: exit, to: { map: 'mondo', cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }],
   },
   // Il portone è doppio.
-  door, alsoDoor: { x: 48, y: 6 },
+  door, alsoDoor: { x: 48, y: 6 }, needs: 'ultima-pagina',
   entry: { x: exit.x, y: exit.y - 1 }, exit,
   spots: { '1,1': '34,2', '34,1': '61,2' },
   people: {},

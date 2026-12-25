@@ -67,6 +67,8 @@ export const VILLAGE_MAP: readonly string[] = [
 export const GATE: Cell = { x: 45, y: 12 };
 /** Le caselle tra i battenti: si liberano quando la porta si apre. */
 export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
+/** Dove cede il muro del canale quando la Porta di Pietra si apre: da lì si scende nella caverna. */
+export const LANDSLIDE: Cell = { x: 52, y: 40 };
 /** Angolo in basso a sinistra di Bandecus, largo 4 caselle, nella mappa `DRAGON_MAP`. */
 export const DRAGON: Cell = { x: 16, y: 3 };
 export const DRAGON_MAP = 'torre';

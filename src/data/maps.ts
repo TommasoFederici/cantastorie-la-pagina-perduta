@@ -2,10 +2,12 @@ import { WORLD } from '../core/save';
 import type { Footprint } from '../core/save';
 import { Grid, type Cell } from '../engine/grid';
 import type { MapDef, RoofStyle } from '../engine/maps';
+import { CAVE, ENTRY } from './cave';
 import { EAST } from './interiors/east';
 import type { Interior } from './interiors/interior';
 import { TOWER } from './interiors/tower';
 import { WEST } from './interiors/west';
+import { LANDSLIDE } from './village';
 import { ORTICA_DOOR, ORTICA_MAP, WORLD_MAP } from './world';
 
 export const INTERIORS: readonly Interior[] = [...WEST, ...EAST, ...TOWER];
@@ -40,9 +42,14 @@ export const FOOTPRINTS: readonly Footprint[] = INTERIORS.flatMap(({ map: { id }
 /** Tutte le mappe del gioco. La prima è quella esterna. */
 export const MAPS: MapDef[] = [
   { id: WORLD, name: 'Rovoscuro', rows: WORLD_MAP,
-    warps: INTERIORS.flatMap(({ map: { id }, door, alsoDoor, entry }) => [door, ...(alsoDoor ? [alsoDoor] : [])].map((at) => ({ at, to: { map: id, cell: entry, facing: 'up' as const } }))),
+    warps: [
+      ...INTERIORS.flatMap(({ map: { id }, door, alsoDoor, needs, entry }) => [door, ...(alsoDoor ? [alsoDoor] : [])]
+        .map((at) => ({ at, to: { map: id, cell: entry, facing: 'up' as const }, ...(needs && { needs }) }))),
+      { at: LANDSLIDE, to: ENTRY, needs: 'porta-di-pietra' },
+    ],
     look: { roofs: Object.keys(BUILDINGS).flatMap(wings).map(({ style, area: [x, y, x2, y2] }) => ({ style, x, y, w: x2 - x + 1, h: y2 - y + 1 })) } },
   ...INTERIORS.map(({ map }) => map),
+  CAVE,
 ];
 export const mapById = (id: string): MapDef | undefined => MAPS.find((map) => map.id === id);
 /** Una posizione salvata vale se la sua mappa esiste ancora e ci si può stare. */

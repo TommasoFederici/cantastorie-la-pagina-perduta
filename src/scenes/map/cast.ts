@@ -1,8 +1,9 @@
 import type * as Phaser from 'phaser';
-import { walkerFrame } from '../../art/walkers';
+import { KO_FRAME, walkerFrame } from '../../art/walkers';
 import type { Cell } from '../../core/grid';
 import type { Session } from '../../core/session';
 import { BOSS_IDS, BOSSES } from '../../data/bosses';
+import { CAVE, FIGHTS, PASTOPERLUPI_ROUND } from '../../data/cave';
 import { HEROES } from '../../data/heroes';
 import { isOn } from '../../data/maps';
 import { RELIC_SPOTS } from '../../data/village';
@@ -31,16 +32,21 @@ export function createCast(scene: Phaser.Scene, session: Session, map: string): 
       .map(({ id }) => ({ id, cell: RELIC_SPOTS[id].cell, sprite: placeImage(scene, `relic-${id}`, RELIC_SPOTS[id].cell) })),
     chiefs: BOSS_IDS.filter((id) => at(BOSSES[id]) && (BOSSES[id].freed || session.bosses[id] !== 'banished'))
       .map((id) => ({ id, sprite: placeImage(scene, `walk-${(session.bosses[id] && BOSSES[id].freed) ?? id}`, BOSSES[id].cell, walkerFrame('down', 0)) })),
+    // Vinto lo scontro restano solo Gozzo, che si è arreso, e il carceriere.
+    goblins: map !== CAVE.id ? [] : FIGHTS.flatMap(({ id: fight, guards }) => guards.filter(({ id }) => id === 'gozzo' || !session.opened.has(fight))
+      .map(({ id, cell, facing }) => ({ id, fight, cell, sprite: placeImage(scene, `walk-${id}`, cell, walkerFrame(facing, 0)) }))),
+    jailer: map !== CAVE.id ? undefined : { cell: PASTOPERLUPI_ROUND[0]!, sprite: placeImage(scene, 'walk-pastoperlupi', PASTOPERLUPI_ROUND[0]!, session.opened.has('guardia-svenuta') ? KO_FRAME : walkerFrame('down', 0)) },
   };
 }
 
 /** Una casella con qualcuno, o con un oggetto ancora da prendere. */
-export const isTaken = (cell: Cell, { residents, guards, captives, relics, chiefs }: Omit<MapCast, 'members'>): boolean => residents.some((resident) => same(resident.cell, cell))
+export const isTaken = (cell: Cell, { residents, guards, captives, relics, chiefs, goblins, jailer }: Omit<MapCast, 'members'>): boolean => residents.some((resident) => same(resident.cell, cell))
   || guards.some((guard) => same(guard.cell, cell)) || captives.some(({ prison }) => same(prison.cell, cell))
-  || relics.some((relic) => same(relic.cell, cell)) || chiefs.some(({ id }) => same(BOSSES[id].cell, cell));
+  || relics.some((relic) => same(relic.cell, cell)) || chiefs.some(({ id }) => same(BOSSES[id].cell, cell))
+  || goblins.some((goblin) => same(goblin.cell, cell)) || (!!jailer && same(jailer.cell, cell));
 /** Toglie dalla scena tutti tranne il gruppo. */
-export function clearCast({ residents, guards, captives, relics, chiefs }: Omit<MapCast, 'members'>): void {
-  for (const { sprite } of [...residents, ...guards, ...relics, ...chiefs]) sprite.destroy();
+export function clearCast({ residents, guards, captives, relics, chiefs, goblins, jailer }: Omit<MapCast, 'members'>): void {
+  for (const { sprite } of [...residents, ...guards, ...relics, ...chiefs, ...goblins, ...(jailer ? [jailer] : [])]) sprite.destroy();
   for (const { sleep } of guards) sleep?.destroy();
   for (const { parts } of captives) for (const part of parts) part.destroy();
 }

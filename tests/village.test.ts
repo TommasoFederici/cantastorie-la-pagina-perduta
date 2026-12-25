@@ -99,7 +99,8 @@ describe('villaggio', () => {
   it('con la Porta di Pietra aperta si raggiunge tutta la Torre, fino a Bandecus', () => {
     const grids = openWorld({ gate: true });
     const grid = grids.get(WORLD)!;
-    const open = reach(grids, fixed);
+    const open = walk(grids, { cell: START }, fixed, new Set(['ultima-pagina']));
+    expect(reach(grids, fixed).has(placeKey({ map: 'torre', cell: { x: 17, y: 14 } })), 'senza l\'ultima pagina').toBe(false);
     const left = cellsOf('gate').filter((k) => grid.at(cellOf(k)) === 'gate');
     expect(left).toHaveLength(4);
     for (const k of left) expect(open.has(out(cellOf(k))), k).toBe(false);
@@ -199,8 +200,9 @@ describe('edifici', () => {
   it('le mappe e i passaggi sono a posto, e ogni interno riporta davanti alla sua porta', () => {
     expect(checkMaps(MAPS)).toEqual([]);
     expect(INTERIORS.map(({ map }) => map.id).sort()).toEqual(Object.keys(BUILDINGS).sort());
-    for (const { map, door, alsoDoor, entry, exit } of INTERIORS) {
-      for (const at of [door, ...(alsoDoor ? [alsoDoor] : [])]) expect(MAPS[0]!.warps, map.id).toContainEqual({ at, to: { map: map.id, cell: entry, facing: 'up' } });
+    for (const { map, door, alsoDoor, needs, entry, exit } of INTERIORS) {
+      expect(needs, map.id).toBe(map.id === 'torre' ? 'ultima-pagina' : undefined);
+      for (const at of [door, ...(alsoDoor ? [alsoDoor] : [])]) expect(MAPS[0]!.warps, map.id).toContainEqual({ at, to: { map: map.id, cell: entry, facing: 'up' }, ...(needs && { needs }) });
       expect(map.warps, map.id).toEqual([{ at: exit, to: { map: WORLD, cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }]);
     }
   });

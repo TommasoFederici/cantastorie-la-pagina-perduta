@@ -42,12 +42,15 @@ export const CAVE: MapDef = {
     // Il canale: si risale sulla riva, sopra la frana.
     { at: { x: 37, y: 25 }, to: { map: WORLD, cell: { x: 52, y: 39 }, facing: 'up' } },
     // La scala sale nel cortile della torre, di fianco al falò.
-    { at: { x: 42, y: 5 }, to: { map: WORLD, cell: { x: 51, y: 9 }, facing: 'down' }, needs: 'gozzo' },
+    { at: { x: 42, y: 5 }, to: { map: WORLD, cell: { x: 51, y: 9 }, facing: 'down' }, needs: 'gozzo' satisfies GroupId },
   ],
 };
 
 /** Dove si arriva scendendo dal canale. */
 export const ENTRY: Warp['to'] = { map: CAVE.id, cell: { x: 37, y: 24 }, facing: 'up' };
+
+/** Risalendo il letto del fiume, da questa riga in su arriva la piena. */
+export const FLOOD_ROW = 21;
 
 /** Dove il gruppo si risveglia legato, e dove torna se perde. */
 export const WAKE: Cell = { x: 6, y: 19 };

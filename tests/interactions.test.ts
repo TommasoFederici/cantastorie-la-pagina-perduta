@@ -3,6 +3,7 @@ import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
+import { CAVE, FIGHTS, PASTOPERLUPI_ROUND, STASH } from '../src/data/cave';
 import { DRAGON, DRAGON_MAP, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL } from '../src/data/village';
 import { MAPS, spotName } from '../src/data/maps';
 import { SUIT } from '../src/data/outfits';
@@ -22,6 +23,8 @@ function start(id = WORLD): MapContext {
     guards: POSTS.filter(here).map((post) => ({ post, cell: post.cell })),
     captives: session.captives.map((id, i) => ({ id, prison: PRISONS[i]! })).filter(({ prison }) => here(prison)),
     relics: Object.entries(RELIC_SPOTS).filter(([, spot]) => here(spot)).map(([id, { cell }]) => ({ id, cell })),
+    goblins: id === CAVE.id ? FIGHTS.flatMap(({ id: fight, guards }) => guards.map((guard) => ({ ...guard, fight }))) : [],
+    jailer: id === CAVE.id ? { cell: PASTOPERLUPI_ROUND[0] } : undefined,
     chiefs: BOSS_IDS.filter((id) => here(BOSSES[id])).map((id) => ({ id })),
   } as unknown as MapContext;
 }
@@ -39,6 +42,8 @@ describe('eventi della mappa', () => {
       ['sbarramento', outside(BARRIERS.flatMap(({ xs, y }) => xs.map((x) => ({ x, y }))))], ['rovi', outside(SHORTCUTS.flatMap(({ cells }) => cells))],
       ['cantina', outside([CELLAR_DOOR])], ['porta-capo', outside(BOSS_IDS.map((id) => BOSSES[id].door))], ['casa-chiusa', outside(HOUSES.map(({ door }) => door))],
       ['porta-di-pietra', outside([GATE])], ['bandecus', [{ map: DRAGON_MAP, cell: DRAGON }]], ['registro', outside([LEDGER_VAT])], ['pozzo', outside([WELL])],
+      ['goblin', FIGHTS.flatMap(({ guards }) => guards.map(({ cell }) => ({ map: CAVE.id, cell })))], ['carceriere', [{ map: CAVE.id, cell: PASTOPERLUPI_ROUND[0]! }]],
+      ['roba', STASH.map((cell) => ({ map: CAVE.id, cell }))], ['portone', outside([{ x: 47, y: 6 }, { x: 48, y: 6 }])],
       ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', outside(Object.keys(SIGNS).map(cellOf))],
     ];
     const context = start();

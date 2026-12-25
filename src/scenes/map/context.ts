@@ -10,6 +10,7 @@ import type { CultistPost, Prison } from '../../data/camp';
 import type { FoeId } from '../../data/creatures';
 import type { Line } from '../../data/dialogues';
 import type { EndingId } from '../../data/finale';
+import type { CaveGuard } from '../../data/cave';
 import type { GroupId } from '../../data/gangs';
 import { HEROES, type HeroId } from '../../data/heroes';
 import type { Entrance } from '../../fx/entrance';
@@ -25,6 +26,7 @@ export interface Relic { id: HeroId; cell: Cell; sprite: Image }
 export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
 /** Chi abita qui e non si muove, per esempio Nonna Ortica. */
 export interface Resident { cell: Cell; sprite: Image }
+export interface Goblin { id: CaveGuard['id']; fight: GroupId; cell: Cell; sprite: Image }
 export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean }
 
 /** Chi e che cosa c'è sulla mappa in questo momento. */
@@ -37,6 +39,9 @@ export interface MapCast {
   relics: Relic[];
   /** Capi da affrontare o risparmiati. */
   chiefs: Chief[];
+  goblins: Goblin[];
+  /** Pastoperlupi, nella prigione della caverna. */
+  jailer: Resident | undefined;
 }
 
 /** Ciò che un evento della mappa può leggere e fare. Lo realizza `MapScene`. */
@@ -48,7 +53,7 @@ export interface MapContext extends MapCast {
   readonly props: Pick<MapProps, 'at' | 'setGate'>;
   readonly director: Director;
   /** Con chi si è già parlato da quando si è aperto il gioco: la seconda volta si taglia corto. */
-  readonly met: Set<BossId | 'bandecus'>;
+  readonly met: Set<BossId | GroupId>;
   /** Dove ci si risveglia dopo una sconfitta. */
   respawn: Cell;
   respawnMap: string;
@@ -63,6 +68,8 @@ export interface MapContext extends MapCast {
   defeat(): Promise<void>;
   /** Dissolvenza, cambio di mappa, dissolvenza. */
   travel(to: Warp['to']): Promise<void>;
+  /** Tutti sulla stessa casella, senza dissolvenze. */
+  arrive(map: string, cell: Cell, facing?: Direction): void;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
   /** Libera le caselle e nasconde ciò che le occupava. */
@@ -84,4 +91,6 @@ export interface Interaction {
 }
 
 export const same = (a: Cell, b: Cell): boolean => a.x === b.x && a.y === b.y;
+/** Toglie le battute di chi è a terra: chi è KO tace. */
+export const spoken = (lines: readonly Line[], party: Session['party']): Line[] => lines.filter(([who]) => !party.some(({ name, hp }) => name === who && hp <= 0));
 export const nameOf = (id: HeroId): string => HEROES.find((hero) => hero.id === id)!.name;

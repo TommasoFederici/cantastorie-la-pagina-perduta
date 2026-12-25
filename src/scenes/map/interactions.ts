@@ -1,5 +1,6 @@
 import type { Cell, TileKind } from '../../core/grid';
 import { CAPTIVE, FIRE, ORTICA_VISIT, RELIC, WELL_GAME } from './camp';
+import { CAVE_FOLK, JAILER, STUFF, TOWER_DOOR } from './cave';
 import { CHIEF, CHIEF_DOOR, GATE_DOOR } from './chiefs';
 import type { Interaction, MapContext } from './context';
 import { BARRIER, BRAMBLES, CELLAR_LOCK, HOUSE_DOOR } from './doors';
@@ -10,9 +11,9 @@ import { LOOK } from './writings';
 
 /** Tutto ciò che risponde al tasto A, in ordine: prima le persone, poi i passaggi, poi le cose. */
 export const INTERACTIONS: readonly Interaction[] = [
-  GUARD, CAPTIVE, CHIEF, RELIC, ORTICA_VISIT,
-  BARRIER, BRAMBLES, CELLAR_LOCK, CHIEF_DOOR, HOUSE_DOOR, GATE_DOOR,
-  DRAGON_TALK, LEDGER, FIRE, WELL_GAME, SUIT_CRATE, LOOT_SPOT, RUNE, LOOK,
+  GUARD, CAPTIVE, CHIEF, RELIC, ORTICA_VISIT, CAVE_FOLK, JAILER,
+  BARRIER, BRAMBLES, CELLAR_LOCK, CHIEF_DOOR, HOUSE_DOOR, GATE_DOOR, TOWER_DOOR,
+  DRAGON_TALK, LEDGER, FIRE, WELL_GAME, SUIT_CRATE, STUFF, LOOT_SPOT, RUNE, LOOK,
 ];
 export const interactionAt = (target: Cell, kind: TileKind | undefined, context: MapContext): Interaction | undefined =>
   INTERACTIONS.find((interaction) => interaction.matches(target, kind, context));

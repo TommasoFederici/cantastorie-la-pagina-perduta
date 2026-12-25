@@ -49,6 +49,14 @@ export function arm(hero: HeroState): void {
   Object.assign(hero, statsAt(hero.id, hero.level, true));
 }
 
+/** Glielo toglie: PF e Fatica restano, entro il massimo. */
+export function disarm(hero: HeroState): void {
+  hero.armed = false;
+  Object.assign(hero, statsAt(hero.id, hero.level, false));
+  hero.hp = Math.min(hero.hp, hero.maxHp);
+  hero.fatigue = Math.min(hero.fatigue, hero.maxFatigue);
+}
+
 /** Assegna esperienza e restituisce i messaggi di crescita. */
 export function gainXp(hero: HeroState, amount: number): string[] {
   const messages: string[] = [];

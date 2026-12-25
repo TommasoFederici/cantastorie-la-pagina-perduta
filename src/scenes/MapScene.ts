@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { heroTexture } from '../art/fighters';
 import type { Phase } from '../core/battle';
+import { isCaptive } from '../core/captivity';
 import { EncounterTracker } from '../core/encounters';
 import { restore } from '../core/fighter';
 import type { Check } from '../core/finale';
@@ -11,6 +12,7 @@ import { WORLD, type SavedGame } from '../core/save';
 import { createSession, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import type { BossId } from '../data/bosses';
+import { CAVE } from '../data/cave';
 import type { FoeId } from '../data/creatures';
 import { prologue, type Line } from '../data/dialogues';
 import type { EndingId } from '../data/finale';
@@ -28,8 +30,9 @@ import { writeSave } from '../storage';
 import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { wellNote } from './map/camp';
+import { captivity, caveDefeat, caveStep } from './map/cave';
 import { isTaken } from './map/cast';
-import { nameOf, type Captive, type Chief, type FightOptions, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
+import { nameOf, type Captive, type Chief, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import type { Darkness } from './map/darkness';
 import { createDirector, type Director } from './map/director';
 import { ambush, spotted } from './map/guards';
@@ -58,7 +61,9 @@ export class MapScene extends Phaser.Scene implements MapContext {
   captives: Captive[] = [];
   relics: Relic[] = [];
   chiefs: Chief[] = [];
-  met = new Set<BossId | 'bandecus'>();
+  goblins: Goblin[] = [];
+  jailer: Resident | undefined;
+  met = new Set<BossId | GroupId>();
   respawn: Cell = START;
   respawnMap = WORLD;
   graceSteps = 0;
@@ -126,6 +131,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
       hidePlace();
     });
     this.enterZone();
+    // Chi ha salvato da legato riprende da legato.
+    if (isCaptive(this.session)) void this.script(() => captivity(this));
     if (!('leader' in data)) return;
 
     void this.script(() => this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf))));
@@ -151,7 +158,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
         // Se il movimento continua, il tempo avanzato passa al passo dopo: niente scatti.
         if (!this.busy && this.tryStep()) this.progress = extra;
       }
-    } else if (controls.take('menu')) void this.script(() => partyMenu(this));
+    } else if (controls.take('menu')) void this.script(async () => { await partyMenu(this); });
     else if (controls.take('confirm')) this.interact();
     else this.tryStep();
     controls.take('cancel');
@@ -172,7 +179,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     await this.director.fadeIn();
   }
   /** Tutti sulla stessa casella: la fila si allunga ai primi passi. */
-  private arrive(map: string, cell: Cell, facing: Direction = 'down'): void {
+  arrive(map: string, cell: Cell, facing: Direction = 'down'): void {
     if (map !== this.map.id) this.loadMap(map);
     for (const member of this.members) { member.from = cell; member.to = cell; member.facing = facing; }
     this.enterZone();
@@ -232,6 +239,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const warp = warpAt(this.map, at);
     if (warp) { void this.script(() => this.travel(warp.to)); return; }
     this.enterZone();
+    const event = caveStep(at, this);
+    if (event) { void this.script(event); return; }
     if (this.graceSteps === 0) for (const guard of this.guards) {
       if (guard.post.asleep) continue;
       const path = lineOfSight(guard.cell, guard.post.facing, at, (cell) => this.isFree(cell));
@@ -310,8 +319,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const result = await new Promise<Phase>((done) => {
       this.battleOver = done;
       this.scene.sleep();
-      // Prima di conoscere Nonna Ortica la sconfitta non costa nulla.
-      this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica ? 0.1 : 0 });
+      // Prima di conoscere Nonna Ortica la sconfitta non costa nulla, e nemmeno con la borsa sequestrata.
+      this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
     });
     this.regroup();
     return result;
@@ -319,6 +328,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   async defeat(): Promise<void> {
     this.restoreAll();
+    if (this.map.id === CAVE.id) { await caveDefeat(this); return; }
     this.arrive(this.respawnMap, this.respawn);
     if (this.session.metOrtica) await this.talk([['Nonna Ortica', 'Di nuovo. Vi ho ricuciti. Le macchie sul tappeto restano vostre.']]);
     else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
