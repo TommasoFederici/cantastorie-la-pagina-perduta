@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEST } from '../src/data/interiors/west';
-import { ORTICA, PRISONS, WORLD_MAP } from '../src/data/world';
+import { MAPS } from '../src/data/maps';
+import { WORLD_MAP } from '../src/data/world';
 import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from '../src/engine/grid';
 import { checkMaps } from '../src/engine/maps';
 
@@ -10,6 +11,17 @@ const cellOf = (k: string): Cell => { const [x, y] = k.split(',').map(Number); r
 const world = new Grid(WORLD_MAP);
 
 /** Misure da ROADMAP 4.C e muri dell'edificio sulla mappa esterna: x0, y0, x1, y1. */
+/** Casse e scaffali che stavano in ogni edificio quando la mappa era una sola: i nomi con cui si salvano non cambiano. */
+const NAMES: Record<string, { crates: string[]; shelf: string[] }> = {
+  'casa-mercante': { crates: ['35,16', '39,19'], shelf: ['36,16', '39,16'] },
+  'casa-libri': { crates: ['62,16', '57,20', '62,20'], shelf: ['61,16'] },
+  'casa-segreti': { crates: ['35,34'], shelf: ['37,34'] },
+  'casa-cuscini': { crates: ['63,33'], shelf: ['58,33'] },
+  'casa-frutteto': { crates: ['4,25', '8,27'], shelf: [] },
+  magazzino: { crates: ['24,39', '18,42'], shelf: ['18,39', '19,39'] },
+  ortica: { crates: ['40,56'], shelf: ['35,55', '39,55', '40,55'] },
+  cantina: { crates: [], shelf: [] },
+};
 const PLAN: Record<string, { size: [number, number]; walls: [number, number, number, number] }> = {
   'casa-mercante': { size: [11, 9], walls: [34, 15, 40, 20] },
   'casa-libri': { size: [12, 10], walls: [56, 15, 63, 21] },
@@ -28,7 +40,7 @@ function cells(grid: Grid): Cell[] {
 describe('interni ovest', () => {
   it('sono le otto mappe, con passaggi validi verso il mondo', () => {
     expect(WEST.map(({ map }) => map.id)).toEqual(Object.keys(PLAN));
-    expect(checkMaps([{ id: 'mondo', name: 'Rovoscuro', rows: WORLD_MAP, warps: [] }, ...WEST.map(({ map }) => map)])).toEqual([]);
+    expect(checkMaps(MAPS)).toEqual([]);
   });
   it('hanno piante diverse tra loro', () => {
     expect(new Set(WEST.map(({ map }) => map.rows.join('\n').replace(/[^#_U+]/g, 'o'))).size).toBe(WEST.length);
@@ -50,16 +62,16 @@ describe('interni ovest', () => {
     });
     it('esce sotto la porta di quell\'edificio', () => {
       expect([door.y, door.x > x0 && door.x < x1]).toEqual([y1, true]);
-      const kind = world.at(door);
-      const opening = kind === 'floor' && [-1, 1].every((dx) => world.at({ x: door.x + dx, y: door.y }) === 'wall');
-      expect(kind === 'lockedDoor' || opening).toBe(true);
+      expect(['door', 'lockedDoor']).toContain(world.at(door));
+      for (const dx of [-1, 1]) expect(world.at({ x: door.x + dx, y: door.y })).toBe('roof');
       expect(world.isWalkable(neighbour(door, 'down'))).toBe(true);
       expect(map.warps).toEqual([{ at: exit, to: { map: 'mondo', cell: neighbour(door, 'down'), facing: 'down' } }]);
     });
     it('conserva tutte le casse e gli scaffali di oggi, e nessun altro', () => {
-      const today = cells(world).filter((c) => c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1 && ['crates', 'shelf'].includes(world.at(c)!));
-      expect(Object.values(spots).sort()).toEqual(today.map(key).sort());
-      for (const [inside, name] of Object.entries(spots)) expect(grid.at(cellOf(inside)), name).toBe(world.at(cellOf(name)));
+      const { crates, shelf } = NAMES[id]!;
+      expect(Object.values(spots).sort()).toEqual([...crates, ...shelf].sort());
+      for (const name of Object.values(spots)) { const c = cellOf(name); expect(c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1, name).toBe(true); }
+      for (const [inside, name] of Object.entries(spots)) expect(grid.at(cellOf(inside)), name).toBe(crates.includes(name) ? 'crates' : 'shelf');
       const here = cells(grid).filter((c) => ['crates', 'shelf'].includes(grid.at(c)!));
       expect(here.map(key).sort()).toEqual(Object.keys(spots).sort());
     });
@@ -88,8 +100,6 @@ describe('interni ovest', () => {
   });
 
   it('tiene dentro chi oggi sta in quegli edifici', () => {
-    const inside = (c: Cell) => Object.values(PLAN).some(({ walls: [x0, y0, x1, y1] }) => c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1);
-    const today = [...(inside(ORTICA) ? ['ortica'] : []), ...PRISONS.filter(({ cell }) => inside(cell)).map(({ guard }) => guard)];
-    expect(WEST.flatMap(({ people }) => Object.keys(people))).toEqual(today);
+    expect(WEST.flatMap(({ people }) => Object.keys(people))).toEqual(['ortica', 'balestriere']);
   });
 });

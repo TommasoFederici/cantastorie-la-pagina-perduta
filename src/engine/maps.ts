@@ -45,7 +45,8 @@ export function checkMaps(maps: readonly MapDef[]): string[] {
     for (const [i, { at, to }] of map.warps.entries()) {
       const name = `${map.id} ${at.x},${at.y}`;
       if (map.warps.findIndex((other) => same(other.at, at)) !== i) errors.push(`${name}: due passaggi sulla stessa casella`);
-      if (!grid.isWalkable(at)) errors.push(`${name}: non ci si può mettere piede`);
+      // Una porta chiusa si aprirà.
+      if (!grid.isWalkable(at) && grid.at(at) !== 'lockedDoor') errors.push(`${name}: non ci si può mettere piede`);
       const target = maps.find(({ id }) => id === to.map);
       if (!target) { errors.push(`${name}: porta a una mappa che non esiste, ${to.map}`); continue; }
       const where = `${name}: arriva in ${to.map} ${to.cell.x},${to.cell.y}`;

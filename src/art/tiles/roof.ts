@@ -11,7 +11,8 @@ export const ROOFS: Record<RoofStyle, readonly [string, string, string, string]>
   tiles: ['#3d2b58', '#5e437c', '#8a65a4', '#231a38'],
   slate: ['#353b50', '#4a5268', '#5b6478', '#2a2438'],
 };
-const covered = (kind: TileKind | undefined): boolean => kind === 'roof' || kind === 'door';
+const isDoor = (kind: TileKind | undefined): boolean => kind === 'door' || kind === 'lockedDoor';
+const covered = (kind: TileKind | undefined): boolean => kind === 'roof' || isDoor(kind);
 
 /** L'edificio di questa casella: dai dati della mappa o, se mancano, contando le caselle vicine. */
 export function roofOf({ x, y, look, at }: Pick<Spot, 'x' | 'y' | 'look' | 'at'>): Roof {
@@ -271,8 +272,8 @@ export function paintRoof(spot: Spot): boolean {
     const c = hole(style, house, u, v, px, py) ?? slope(style, house, u, v, px, py);
     return shadowed(house, u, v) ? mix(c, NIGHT, 0.4) : c;
   });
-  if (kind === 'door') doorway(spot, style);
-  else if (spot.at(0, 1) === 'door') porch(spot, style, -16);
+  if (isDoor(kind)) doorway(spot, style);
+  else if (isDoor(spot.at(0, 1))) porch(spot, style, -16);
   return true;
 }
 /** Ombra a terra sotto la facciata e sul fianco a est; davanti alla porta, il gradino. */
@@ -282,7 +283,7 @@ export function shadeRoof({ p, x, y, kind, at }: ShadeSpot): boolean {
   const south = !covered(at(0, 1));
   if (south) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) shade(x * 16 + a, y * 16 + 16 + b, b < 2 ? 0.45 : 0.25);
   if (!covered(at(1, 0))) for (let b = covered(at(0, -1)) ? 0 : 5; b < (south ? 19 : 16); b += 1) for (let a = 0; a < 3; a += 1) shade(x * 16 + 16 + a, y * 16 + b, a < 2 ? 0.4 : 0.22);
-  if (kind === 'door' && south && at(0, 1) !== undefined) {
+  if (isDoor(kind) && south && at(0, 1) !== undefined) {
     const top = y * 16 + 16; const left = x * 16;
     p.rect(STONE[2], left + 2, top, 12, 1); p.rect(STONE[1], left + 2, top + 1, 12, 1); p.rect(STONE[0], left + 2, top + 2, 12, 1);
   }

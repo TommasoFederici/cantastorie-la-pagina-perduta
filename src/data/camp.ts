@@ -5,19 +5,19 @@ import type { Line } from './dialogues';
 // Prologo: Campo della Congrega (sud), Ponte Rotto e casa di Nonna Ortica (nord).
 // . terra  , sentiero  " erba alta  T albero  # muro  _ interno  ~ canale  = ponte  ! cartello
 // | palizzata  / sbarramento  D porta chiusa  t tenda  f fuoco  b casse  p assi  k calderone
-// h scaffale  e letto  % ingombro
+// h scaffale  e letto  % ingombro  A tetto  O porta che dà su un interno
 export const CAMP_MAP: readonly string[] = [
   'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
   'T..................,,..................T',
   'T||||||||||||||||||//||||||||||||||||||T',
   'T..................,,..................T',
-  'T.....########....!,,..."""""""""""....T',
-  'T.....#hk__hh#.....,,.T.""""""""""".T..T',
-  'T.....#_____b#..T..,,..."""""""""""....T',
-  'T.....#______#.....,,..."""""""""""....T',
-  'T..T..#e_____#.....,,..."""""""""""....T',
-  'T.....#%_____#.....,,..."""""""""""....T',
-  'T.....####_###.....,,..."""""""""""....T',
+  'T.....AAAAAAAA....!,,..."""""""""""....T',
+  'T.....AAAAAAAA.....,,.T.""""""""""".T..T',
+  'T.....AAAAAAAA..T..,,..."""""""""""....T',
+  'T.....AAAAAAAA.....,,..."""""""""""....T',
+  'T..T..AAAAAAAA.....,,..."""""""""""....T',
+  'T.....AAAAAAAA.....,,..."""""""""""....T',
+  'T.....AAAAOAAA.....,,..."""""""""""....T',
   'T.........,,,,,,,,,,,..................T',
   'T...T..........T...,,..T............T..T',
   'T.................!,,..................T',
@@ -38,12 +38,12 @@ export const CAMP_MAP: readonly string[] = [
   'T||||||||||||||||||//||||||||||||||||||T',
   'T..................,,..................T',
   'T..T..........T....,,..""""""""""......T',
-  'T....#######b......,,..""""""""""..T...T',
-  'T....#_____#.......,,..""""""""""......T',
-  'T....#_____#....T..,,..""""""""""......T',
-  'T....#_____#.T.....,,..""""""""""......T',
-  'T....#_____#.......,,..""""""""""...T..T',
-  'T....###D###.......,,..""""""""""......T',
+  'T....AAAAAAAb......,,..""""""""""..T...T',
+  'T....AAAAAAA.......,,..""""""""""......T',
+  'T....AAAAAAA....T..,,..""""""""""......T',
+  'T....AAAAAAA.T.....,,..""""""""""......T',
+  'T....AAAAAAA.......,,..""""""""""...T..T',
+  'T....AAADAAA.......,,..""""""""""......T',
   'T.......,,,,,,,,,,,,,..f...............T',
   'T................!.,,....b.t%....t%....T',
   'T..................,,..................T',
@@ -61,9 +61,10 @@ export const CAMP_MAP: readonly string[] = [
 
 export const CAMP_START: Cell = { x: 19, y: 45 };
 export const CELLAR_DOOR: Cell = { x: 8, y: 36 };
-export const ORTICA: Cell = { x: 10, y: 6 };
+/** Nel suo interno. */
+export const ORTICA: Cell = { x: 5, y: 3 };
 /** Punto di ritorno dopo una sconfitta, una volta conosciuta Nonna Ortica. */
-export const ORTICA_DOOR: Cell = { x: 10, y: 8 };
+export const ORTICA_DOOR: Cell = { x: 6, y: 8 };
 
 /** Sbarramenti sul sentiero: servono abbastanza eroi per spostarli. */
 export interface Barrier { id: string; y: number; xs: readonly [number, number]; heroes: number }
@@ -78,7 +79,7 @@ export const BARRIERS: readonly Barrier[] = [
 export interface Prison { map?: string; cell: Cell; guard: string; respawn: Cell; caged: boolean }
 export const PRISONS: readonly Prison[] = [
   { cell: { x: 10, y: 44 }, guard: 'novizio', respawn: { x: 10, y: 45 }, caged: true },
-  { cell: { x: 8, y: 33 }, guard: 'balestriere', respawn: { x: 8, y: 34 }, caged: false },
+  { map: 'cantina', cell: { x: 4, y: 2 }, guard: 'balestriere', respawn: { x: 4, y: 3 }, caged: false },
   { cell: { x: 13, y: 20 }, guard: 'predicatore', respawn: { x: 13, y: 21 }, caged: false },
 ];
 

@@ -3,7 +3,8 @@ import { arm, createHero, gainXp, xpToNext } from '../src/core/heroState';
 import { decodeSave, encodeSave, SAVE_VERSION, stepOutside, type SavedGame } from '../src/core/save';
 import { createSession, freeCaptive } from '../src/core/session';
 import { BOSS_IDS } from '../src/data/bosses';
-import { START } from '../src/data/world';
+import { canStand, FOOTPRINTS, MAPS } from '../src/data/maps';
+import { ORTICA_DOOR, ORTICA_MAP, START } from '../src/data/world';
 
 function prologue(): SavedGame {
   const session = createSession('ludo');
@@ -110,6 +111,19 @@ describe('salvataggi', () => {
     expect([old.at, old.respawn]).toEqual([sartoria.out, { x: 38, y: 58 }]);
     const inside = { ...old, map: 'sartoria', at: { x: 82, y: 6 } };
     expect(decodeSave(encodeSave(inside), [sartoria])).toEqual(inside);
+  });
+  it('con gli edifici veri, chi era dentro sta davanti alla porta e da Nonna Ortica ci si risveglia in casa', () => {
+    const game = decodeSave(ONE_MAP, FOOTPRINTS)!;
+    expect([game.map, game.at]).toEqual(['mondo', { x: 84, y: 10 }]);
+    expect([game.respawnMap, game.respawn]).toEqual([ORTICA_MAP, ORTICA_DOOR]);
+    expect(canStand(game.respawnMap, game.respawn)).toBe(true);
+    // Dalla mappa unica non si resta mai dentro un tetto.
+    const data = JSON.parse(ONE_MAP);
+    MAPS[0]!.rows.forEach((row, y) => [...row].forEach((symbol, x) => {
+      if (symbol !== 'A' && symbol !== 'O' && symbol !== 'D') return;
+      data.at = { x, y };
+      expect(canStand('mondo', decodeSave(JSON.stringify(data), FOOTPRINTS)!.at), `${x},${y}`).toBe(true);
+    }));
   });
   it('mappa, tutina e roba sequestrata tornano identiche', () => {
     const game: SavedGame = { ...village(), map: 'caverna', respawnMap: 'ortica' };

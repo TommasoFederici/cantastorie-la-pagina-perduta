@@ -58,7 +58,7 @@ const lootOf = (spot: string): Loot | undefined => LOOT[spot] ?? SHELVES[spot];
 const nameAt = (target: Cell, { map }: MapContext): string => spotName(map.id, target);
 export const LOOT_SPOT: Interaction = {
   id: 'cassa',
-  matches: (target, _kind, context) => !!lootOf(nameAt(target, context)),
+  matches: (target, kind, context) => (kind === 'crates' || kind === 'shelf') && !!lootOf(nameAt(target, context)),
   run: (target, context) => rummage(nameAt(target, context), lootOf(nameAt(target, context))!, context),
 };
 export const RUNE: Interaction = {

@@ -39,6 +39,6 @@ export function closeMap({ props, ground, darkness }: Pick<LoadedMap, 'props' | 
 
 /** Libera una casella e nasconde ciò che la occupava. */
 export function clearCell(grid: Grid, props: MapProps, cell: { x: number; y: number }): void {
-  grid.set(cell, grid.at(cell) === 'lockedDoor' ? 'floor' : 'path');
+  grid.set(cell, grid.at(cell) === 'lockedDoor' ? 'door' : 'path');
   props.at(cell)?.setAlpha(0);
 }

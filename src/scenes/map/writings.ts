@@ -3,7 +3,7 @@ import { WORLD } from '../../core/save';
 import type { Line } from '../../data/dialogues';
 import { GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../../data/reading';
 import { BORGIA_GRAVE, EPITAPHS, VILLAGE_MAP } from '../../data/village';
-import { SIGNS } from '../../data/world';
+import { ORTICA_MAP, SIGNS } from '../../data/world';
 import { spotName } from '../../data/maps';
 import type { Interaction, MapContext } from './context';
 
@@ -20,9 +20,10 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
     case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
     case 'doubleGrave': return BORGIA_GRAVE;
     case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
-    case 'shelf': return map.id !== WORLD || target.y < VILLAGE_MAP.length ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
-    // Nel campo le casse sono solo arredo.
-    case 'crates': return map.id !== WORLD || target.y < VILLAGE_MAP.length ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
+    // Quelli di Nonna Ortica sono pieni, e nessuno osa.
+    case 'shelf': return map.id !== ORTICA_MAP ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
+    // Nel campo e da Nonna Ortica le casse sono solo arredo.
+    case 'crates': return map.id !== ORTICA_MAP && (map.id !== WORLD || target.y < VILLAGE_MAP.length) ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
     default: return undefined;
   }
 }

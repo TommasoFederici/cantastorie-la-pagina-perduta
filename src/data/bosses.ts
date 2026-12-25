@@ -51,7 +51,7 @@ export interface Boss {
 /** Dialoghi in docs/12-dialoghi.md. */
 export const BOSSES: Record<BossId, Boss> = {
   cocciniglia: {
-    seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, cell: { x: 84, y: 6 },
+    seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, map: 'sartoria', cell: { x: 6, y: 2 },
     doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['', 'Da dentro, uno scatto di forbici. La porta è accostata: dalla fessura esce un filo verde.']],
     before: [
       ['Madama Cocciniglia', 'Pulitevi i piedi. Siete qui per pagare?'],
@@ -76,7 +76,7 @@ export const BOSSES: Record<BossId, Boss> = {
     fate: { spared: 'Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.', banished: 'Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.' },
   },
   broumotto: {
-    seal: 'Sigillo della Ruota', door: { x: 88, y: 42 }, cell: { x: 88, y: 39 },
+    seal: 'Sigillo della Ruota', door: { x: 88, y: 42 }, map: 'caserma', cell: { x: 6, y: 2 },
     doorLines: [['Cartello', 'CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.'], ['', 'Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto.']],
     before: [
       ['Broumotto', 'In ritardo. Schiena dritta, mento su.'],
@@ -95,7 +95,7 @@ export const BOSSES: Record<BossId, Boss> = {
     fate: { spared: 'Broumotto comanda la guardia di Rovoscuro. I novizi ora tengono il falcetto dal verso giusto. Quasi tutti.', banished: 'Broumotto addestra le guardie di un\'altra valle. Da quelle parti nessuno arriva più in ritardo.' },
   },
   gramigna: {
-    seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, cell: { x: 17, y: 1 },
+    seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, map: 'cripta', cell: { x: 6, y: 2 },
     doorLines: [
       ['', 'Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.'],
       ['Axel', 'È Graele.'],

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_IDS, BOSSES } from '../src/data/bosses';
+import { BOSS_IDS } from '../src/data/bosses';
 import { EAST } from '../src/data/interiors/east';
-import { LOOT, RELIC_SPOTS, SHELVES } from '../src/data/village';
-import { POSTS, WORLD_MAP } from '../src/data/world';
+import { MAPS } from '../src/data/maps';
+import { WORLD_MAP } from '../src/data/world';
 import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from '../src/engine/grid';
 import { checkMaps } from '../src/engine/maps';
 
@@ -13,22 +13,15 @@ const world = new Grid(WORLD_MAP);
 const SIZES: Record<string, readonly [number, number]> = { tintoria: [13, 10], sartoria: [14, 11], 'casa-filatori': [10, 8], mulino: [15, 11], caserma: [13, 10], cripta: [13, 12] };
 const BARE: ReadonlySet<TileKind> = new Set(['wall', 'floor', 'mat', 'rug']);
 
-/** Le caselle dentro l'edificio sulla mappa esterna: dalla porta in su, fino ai muri. */
-function footprint(door: Cell): Set<string> {
-  const seen = new Set([key(neighbour(door, 'up'))]);
-  for (const k of seen) for (const d of DIRS) {
-    const next = neighbour(cellOf(k), d);
-    if (world.at(next) !== 'wall' && key(next) !== key(door)) seen.add(key(next));
-    expect(seen.size).toBeLessThan(80);
-  }
-  return seen;
-}
-/** Chi e cosa oggi sta sulla mappa esterna, per id. */
-const today: readonly (readonly [string, Cell])[] = [
-  ...BOSS_IDS.map((id) => [id, BOSSES[id].cell] as const),
-  ...POSTS.map(({ id, cell }) => [id, cell] as const),
-  ...Object.entries(RELIC_SPOTS).map(([id, { cell }]) => [id, cell] as const),
-];
+/** Cosa stava in ogni edificio quando la mappa era una sola: i nomi con cui si salva non cambiano. */
+const BEFORE: Record<string, { crates: string[]; shelf: string[]; people: string[] }> = {
+  tintoria: { crates: ['75,6', 'tutina'], shelf: ['71,6'], people: ['axel'] },
+  sartoria: { crates: [], shelf: [], people: ['cocciniglia'] },
+  'casa-filatori': { crates: ['92,15'], shelf: ['88,15'], people: [] },
+  mulino: { crates: ['83,37'], shelf: ['79,37'], people: ['esau', 'mulino-avvelenatrice'] },
+  caserma: { crates: [], shelf: [], people: ['broumotto'] },
+  cripta: { crates: [], shelf: [], people: ['gramigna'] },
+};
 const tiles = (grid: Grid): (readonly [Cell, TileKind])[] => Array.from({ length: grid.width * grid.height }, (_, i) => {
   const cell = { x: i % grid.width, y: Math.floor(i / grid.width) };
   return [cell, grid.at(cell)!] as const;
@@ -46,31 +39,29 @@ describe('interni di Filanda, Mulino e Cimitero', () => {
   it('porte, entrate e uscite combaciano', () => {
     for (const { map, door, entry, exit } of EAST) {
       const grid = new Grid(map.rows);
-      const opening = world.at(door) === 'floor' && world.at(neighbour(door, 'left')) === 'wall' && world.at(neighbour(door, 'right')) === 'wall';
-      expect(world.at(door) === 'lockedDoor' || opening, map.id).toBe(true);
+      expect(['door', 'lockedDoor'], map.id).toContain(world.at(door));
+      for (const side of ['left', 'right'] as const) expect(world.at(neighbour(door, side)), map.id).toBe('roof');
       expect(world.isWalkable(neighbour(door, 'down')), map.id).toBe(true);
       expect(grid.at(exit)).toBe('mat');
       expect(entry).toEqual(neighbour(exit, 'up'));
       expect(map.warps).toEqual([{ at: exit, to: { map: 'mondo', cell: neighbour(door, 'down'), facing: 'down' } }]);
     }
-    expect(checkMaps([{ id: 'mondo', name: 'Rovoscuro', rows: WORLD_MAP, warps: [] }, ...EAST.map(({ map }) => map)])).toEqual([]);
+    expect(checkMaps(MAPS)).toEqual([]);
   });
   it('casse e scaffali sono quelli di oggi, tutti, più la tutina', () => {
-    for (const { map, door, spots } of EAST) {
+    for (const { map, spots } of EAST) {
       const grid = new Grid(map.rows);
-      const inside = footprint(door);
-      const old = [...Object.keys(LOOT), ...Object.keys(SHELVES)].filter((k) => inside.has(k));
-      expect(Object.values(spots).sort(), map.id).toEqual([...old, ...(map.id === 'tintoria' ? ['tutina'] : [])].sort());
-      for (const [at, name] of Object.entries(spots)) expect(grid.at(cellOf(at)), `${map.id} ${name}`).toBe(name === 'tutina' ? 'crates' : world.at(cellOf(name)));
+      const { crates, shelf } = BEFORE[map.id]!;
+      expect(Object.values(spots).sort(), map.id).toEqual([...crates, ...shelf].sort());
+      for (const [at, name] of Object.entries(spots)) expect(grid.at(cellOf(at)), `${map.id} ${name}`).toBe(crates.includes(name) ? 'crates' : 'shelf');
       // Ogni cassa o scaffale che si vede si può anche frugare.
       const shown = tiles(grid).filter(([, kind]) => kind === 'crates' || kind === 'shelf').map(([cell]) => key(cell));
       expect(shown.sort(), map.id).toEqual(Object.keys(spots).sort());
     }
   });
   it('persone e oggetti sono quelli di oggi', () => {
-    for (const { map, door, people } of EAST) {
-      const inside = footprint(door);
-      expect(Object.keys(people).sort(), map.id).toEqual(today.filter(([, cell]) => inside.has(key(cell))).map(([id]) => id).sort());
+    for (const { map, people } of EAST) {
+      expect(Object.keys(people).sort(), map.id).toEqual(BEFORE[map.id]!.people);
       const grid = new Grid(map.rows);
       for (const [id, { cell }] of Object.entries(people)) expect(grid.isWalkable(cell), id).toBe(true);
     }

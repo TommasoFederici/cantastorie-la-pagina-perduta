@@ -1,49 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { Battle } from '../src/core/battle';
-import { Grid, neighbour, type Cell, type Direction } from '../src/core/grid';
 import { createHero } from '../src/core/heroState';
 import { createRng } from '../src/core/rng';
 import { createSession, freeCaptive } from '../src/core/session';
 import { lineOfSight } from '../src/core/sight';
-import { BARRIERS, CAMP_MAP, CAMP_SIGNS, CAMP_START, CELLAR_DOOR, CULTIST_POSTS, ORTICA, PRISONS } from '../src/data/camp';
+import { WORLD } from '../src/core/save';
+import { BARRIERS, CAMP_MAP, CAMP_SIGNS, CULTIST_POSTS } from '../src/data/camp';
 import { createFoe } from '../src/data/creatures';
 import { RESCUES } from '../src/data/dialogues';
 import { HEROES } from '../src/data/heroes';
-
-const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
-const key = (c: Cell) => `${c.x},${c.y}`;
-function reach(grid: Grid): Set<string> {
-  const seen = new Set([key(CAMP_START)]);
-  const queue: Cell[] = [CAMP_START];
-  for (let cell = queue.pop(); cell; cell = queue.pop()) for (const d of DIRS) {
-    const next = neighbour(cell, d);
-    if (grid.isWalkable(next) && !seen.has(key(next))) { seen.add(key(next)); queue.push(next); }
-  }
-  return seen;
-}
-const near = (seen: Set<string>, cell: Cell) => DIRS.some((d) => seen.has(key(neighbour(cell, d))));
+import { BARRIERS as LOGS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, ORTICA_MAP, POSTS, PRISONS, START } from '../src/data/world';
+import { cellKey, gridsOf, near, walk } from './walk';
 
 describe('prologo', () => {
   it('si completa in ordine: ogni zona si apre solo col compagno precedente', () => {
-    const grid = new Grid(CAMP_MAP);
+    const grids = gridsOf();
+    const grid = grids.get(WORLD)!;
+    const reach = () => walk(grids, { cell: START });
+    const ortica = { map: ORTICA_MAP, cell: ORTICA };
     for (let i = 0; i < 3; i += 1) {
-      const guard = CULTIST_POSTS.find((post) => post.id === PRISONS[i]!.guard)!;
-      expect(near(reach(grid), guard.cell), `guardia ${i}`).toBe(true);
-      if (i === 1) { expect(near(reach(grid), PRISONS[1]!.cell)).toBe(false); grid.set(CELLAR_DOOR, 'floor'); }
-      expect(near(reach(grid), PRISONS[i]!.cell), `prigione ${i}`).toBe(true);
+      const guard = POSTS.find((post) => post.id === PRISONS[i]!.guard)!;
+      expect(near(reach(), guard), `guardia ${i}`).toBe(true);
+      if (i === 1) { expect(near(reach(), PRISONS[1]!)).toBe(false); grid.set(CELLAR_DOOR, 'door'); }
+      expect(near(reach(), PRISONS[i]!), `prigione ${i}`).toBe(true);
       const nextPrison = PRISONS[i + 1];
-      if (nextPrison) expect(near(reach(grid), CULTIST_POSTS.find((p) => p.id === nextPrison.guard)!.cell)).toBe(false);
-      const barrier = BARRIERS[i]!;
+      if (nextPrison) expect(near(reach(), POSTS.find((p) => p.id === nextPrison.guard)!)).toBe(false);
+      expect(near(reach(), ortica)).toBe(false);
+      const barrier = LOGS[i]!;
       expect(barrier.heroes).toBe(i + 2);
       for (const x of barrier.xs) grid.set({ x, y: barrier.y }, 'path');
     }
-    expect(near(reach(grid), ORTICA)).toBe(true);
+    expect(near(reach(), ortica)).toBe(true);
   });
   it('posiziona tutti su caselle libere e ha un testo per ogni cartello', () => {
-    const grid = new Grid(CAMP_MAP);
-    for (const cell of [CAMP_START, ORTICA, ...CULTIST_POSTS.map((p) => p.cell), ...PRISONS.flatMap((p) => [p.cell, p.respawn])]) {
-      expect(grid.isWalkable(cell), key(cell)).toBe(true);
-    }
+    const grids = gridsOf();
+    const places = [{ cell: START }, { map: ORTICA_MAP, cell: ORTICA }, { map: ORTICA_MAP, cell: ORTICA_DOOR }, ...POSTS, ...PRISONS.flatMap((p) => [p, { ...p, cell: p.respawn }])];
+    for (const { map = WORLD, cell } of places) expect(grids.get(map)!.isWalkable(cell), `${map} ${cellKey(cell)}`).toBe(true);
+    expect(BARRIERS).toHaveLength(LOGS.length);
     const signs: string[] = [];
     CAMP_MAP.forEach((row, y) => [...row].forEach((s, x) => { if (s === '!') signs.push(`${x},${y}`); }));
     expect(signs.sort()).toEqual(Object.keys(CAMP_SIGNS).sort());

@@ -1,4 +1,5 @@
 import { decodeSave, encodeSave, type SavedGame } from './core/save';
+import { FOOTPRINTS } from './data/maps';
 
 const KEY = 'rovoscuro.salvataggio';
 
@@ -11,5 +12,5 @@ export function writeSave(game: SavedGame): boolean {
 export function readSave(): SavedGame | 'none' | 'broken' {
   let text: string | null;
   try { text = localStorage.getItem(KEY); } catch { return 'none'; }
-  return text === null ? 'none' : decodeSave(text) ?? 'broken';
+  return text === null ? 'none' : decodeSave(text, FOOTPRINTS) ?? 'broken';
 }
