@@ -31,9 +31,9 @@ describe('Sprite importati', () => {
     expect(paper(DRAWN_BOSSES.bandecus())).toBeGreaterThan(100);
     expect(paper(DRAWN_BOSSES.bandecus('offeso'))).toBeLessThan(20);
   });
-  it('ogni immagine importata ha un personaggio, e mancano solo Bandecus e il corazzato senza pentola', () => {
+  it('ogni immagine importata ha un personaggio, e manca solo Bandecus', () => {
     const names = PAIRS.map(([id]) => id);
     expect(Object.keys(IMPORTED).filter((id) => !names.includes(id))).toEqual([]);
-    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso', 'corazzato-spentolato']);
+    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso']);
   });
 });
