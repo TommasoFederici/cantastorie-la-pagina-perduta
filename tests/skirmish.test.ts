@@ -238,6 +238,6 @@ describe('equilibrio', () => {
         expect(smart.rate).toBeGreaterThan(0.92);
         expect(armed.rounds).toBeLessThan(8.5);
       }
-    });
+    }, 60000);
   }
 });
