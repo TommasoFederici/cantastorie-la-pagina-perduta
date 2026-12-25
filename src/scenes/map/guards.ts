@@ -15,7 +15,7 @@ const FLEE_GRACE_STEPS = 6;
 export async function ambush(group: EncounterGroup, context: MapContext, entrance: Entrance = 'grass'): Promise<void> {
   const { rng } = context;
   const ids = creaturesIn(group);
-  const [min, max] = zoneAt(context.members[0]!.to)!.levels;
+  const [min, max] = zoneAt(context.members[0]!.to, context.map.id)!.levels;
   const level = min + Math.floor(rng() * (max - min + 1));
   if (await context.fight(ids[Math.floor(rng() * ids.length)]!, level, { entrance }) === 'lost') await context.defeat();
 }

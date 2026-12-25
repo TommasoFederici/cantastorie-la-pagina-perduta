@@ -4,15 +4,17 @@ import { ITEMS, type ItemId } from '../../core/battle';
 import { directionBetween, type Cell } from '../../core/grid';
 import { arm } from '../../core/heroState';
 import { STAKES, wager, WELL_CHEAT } from '../../core/pastimes';
+import { WORLD } from '../../core/save';
 import { freeCaptive } from '../../core/session';
 import { VIGILS } from '../../data/campfire';
 import { RESCUES, type Line } from '../../data/dialogues';
 import { RELICS } from '../../data/heroCombat';
 import { HEROES, type HeroId } from '../../data/heroes';
+import { spotName } from '../../data/maps';
 import { RELIC_SPOTS, WELL, WELL_NOTE } from '../../data/village';
-import { ORTICA, ORTICA_DOOR } from '../../data/world';
+import { ORTICA, ORTICA_DOOR, ORTICA_MAP } from '../../data/world';
 import type { Option } from '../../ui/battleUi';
-import { keyOf, nameOf, same, type Captive, type Interaction, type MapContext, type Relic } from './context';
+import { nameOf, same, type Captive, type Interaction, type MapContext, type Relic } from './context';
 
 /** Biglietto già letto, salvato insieme ai passaggi aperti. */
 const NOTE = 'biglietto-graele';
@@ -33,6 +35,7 @@ async function rescue(captive: Captive, context: MapContext): Promise<void> {
   context.addMember(captive.id, cell);
   context.restoreAll();
   context.respawn = respawn;
+  context.respawnMap = context.map.id;
   const count = session.party.length;
   await context.talk([
     ['', `${nameOf(captive.id)} si unisce al gruppo! Tutti riprendono fiato.`],
@@ -45,6 +48,7 @@ async function visitOrtica(context: MapContext): Promise<void> {
   if (!session.metOrtica) {
     session.metOrtica = true;
     context.respawn = ORTICA_DOOR;
+    context.respawnMap = ORTICA_MAP;
     await context.talk([
       ['Nonna Ortica', 'Quattro eroi, otto stivali infangati. Il tappeto era pulito.'],
       ['Nonna Ortica', 'Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.'],
@@ -90,7 +94,7 @@ async function rest(target: Cell, context: MapContext): Promise<void> {
   const { party, opened } = session;
   context.restoreAll();
   await context.talk([['', 'Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica.']]);
-  const spot = `falo-${keyOf(target)}`;
+  const spot = `falo-${spotName(context.map.id, target)}`;
   const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));
   if (party.length < HEROES.length || opened.has(spot) || session.boon || !awake.length) return;
   const chosen = await context.ask<HeroId>(awake.map(({ id }) => ({ label: VIGILS[id].label, detail: VIGILS[id].detail, value: id })), true);
@@ -123,9 +127,9 @@ async function gamble(context: MapContext): Promise<void> {
 }
 
 /** Il biglietto di Graele al pozzo, finché ha senso cercarla. Si legge da solo, avvicinandosi: undefined se non è il momento. */
-export function wellNote({ x, y }: Cell, { session }: MapContext): readonly Line[] | undefined {
+export function wellNote({ x, y }: Cell, { session, map }: MapContext): readonly Line[] | undefined {
   const near = Math.max(Math.abs(x - WELL.x), Math.abs(y - WELL.y)) <= NOTE_DISTANCE;
-  if (!near || session.party.length < HEROES.length || session.bosses.gramigna || session.opened.has(NOTE)) return undefined;
+  if (map.id !== WORLD || !near || session.party.length < HEROES.length || session.bosses.gramigna || session.opened.has(NOTE)) return undefined;
   session.opened.add(NOTE);
   return WELL_NOTE;
 }
@@ -144,7 +148,7 @@ export const RELIC: Interaction = {
 };
 export const ORTICA_VISIT: Interaction = {
   id: 'ortica',
-  matches: (target) => same(target, ORTICA),
+  matches: (target, _kind, { map }) => map.id === ORTICA_MAP && same(target, ORTICA),
   run: (_target, context) => visitOrtica(context),
 };
 export const FIRE: Interaction = { id: 'falo', matches: (_target, kind) => kind === 'fire', run: rest };

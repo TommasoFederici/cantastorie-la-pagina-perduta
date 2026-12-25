@@ -3,7 +3,7 @@ import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
 import { DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY } from '../../data/village';
 import { same, type Chief, type Interaction, type MapContext } from './context';
-import { doorId, STONE_GATE } from './doors';
+import { doorId, outside, STONE_GATE } from './doors';
 
 async function openBossDoor(id: BossId, context: MapContext): Promise<void> {
   const { door, doorLines } = BOSSES[id];
@@ -82,7 +82,7 @@ export const CHIEF: Interaction = {
 const doorAt = (target: Cell) => BOSS_IDS.find((id) => same(BOSSES[id].door, target));
 export const CHIEF_DOOR: Interaction = {
   id: 'porta-capo',
-  matches: (target, kind) => kind === 'lockedDoor' && !!doorAt(target),
+  matches: (target, kind, { map }) => outside(map) && kind === 'lockedDoor' && !!doorAt(target),
   run: (target, context) => openBossDoor(doorAt(target)!, context),
 };
 export const GATE_DOOR: Interaction = {

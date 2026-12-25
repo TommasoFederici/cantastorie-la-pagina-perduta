@@ -75,7 +75,7 @@ export const BARRIERS: readonly Barrier[] = [
 ];
 
 /** Le tre prigioni, nell'ordine in cui si raggiungono. */
-export interface Prison { cell: Cell; guard: string; respawn: Cell; caged: boolean }
+export interface Prison { map?: string; cell: Cell; guard: string; respawn: Cell; caged: boolean }
 export const PRISONS: readonly Prison[] = [
   { cell: { x: 10, y: 44 }, guard: 'novizio', respawn: { x: 10, y: 45 }, caged: true },
   { cell: { x: 8, y: 33 }, guard: 'balestriere', respawn: { x: 8, y: 34 }, caged: false },
@@ -84,7 +84,7 @@ export const PRISONS: readonly Prison[] = [
 
 export interface CultistPost {
   /** Unico sulla mappa: chi è sconfitto non torna. */
-  id: string; foe: CultistId; cell: Cell; facing: Direction; level: number; asleep?: boolean;
+  id: string; foe: CultistId; map?: string; cell: Cell; facing: Direction; level: number; asleep?: boolean;
   before: readonly Line[]; after: readonly Line[]; hint?: string;
 }
 export const CULTIST_POSTS: readonly CultistPost[] = [

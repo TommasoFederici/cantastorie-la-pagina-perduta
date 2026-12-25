@@ -109,7 +109,7 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
 ];
 
 /** Dove sono finiti gli oggetti personali e chi li tiene. */
-export interface RelicSpot { cell: Cell; guardian?: { foe: 'ragno' | 'becchino'; level: number }; before: readonly Line[]; found: readonly Line[] }
+export interface RelicSpot { map?: string; cell: Cell; guardian?: { foe: 'ragno' | 'becchino'; level: number }; before: readonly Line[]; found: readonly Line[] }
 export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
   ludo: { cell: { x: 4, y: 45 }, guardian: { foe: 'ragno', level: 5 },
     before: [['', "L'arco è appeso al centro di una ragnatela. La proprietaria è in casa."]],

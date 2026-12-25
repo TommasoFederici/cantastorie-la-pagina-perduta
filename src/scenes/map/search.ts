@@ -6,7 +6,8 @@ import { LEDGER_LINES, LEDGER_VAT } from '../../data/bosses';
 import type { Line } from '../../data/dialogues';
 import { HOUSES, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/village';
 import { zoneAt } from '../../data/zones';
-import { keyOf, same, type Interaction, type MapContext } from './context';
+import { isOn, spotName } from '../../data/maps';
+import { same, type Interaction, type MapContext } from './context';
 
 /** Cassa o scaffale: una volta sola, comunque vada. */
 async function rummage(key: string, loot: Loot, context: MapContext): Promise<void> {
@@ -18,7 +19,7 @@ async function rummage(key: string, loot: Loot, context: MapContext): Promise<vo
   const { check, result, gains } = search(session, key, smashed ? breakOne(loot) : loot, rng);
   await context.showRoll(check, { ragno: 'Qualcosa si muove, e ha più gambe di voi.', trappola: 'Clic. Non è un bel clic.', poco: 'La prova fallisce.', bottino: 'La prova riesce!', raro: 'Colpo di fortuna!' }[result]);
   if (result === 'ragno') {
-    const [min] = zoneAt(context.members[0]!.to)!.levels;
+    const [min] = zoneAt(context.members[0]!.to, context.map.id)!.levels;
     if (await context.fight('ragno', min) === 'lost') await context.defeat();
     return;
   }
@@ -32,7 +33,7 @@ async function rummage(key: string, loot: Loot, context: MapContext): Promise<vo
 }
 
 /** Una runa già toccata non brilla più. */
-export function dim(key: string, { props }: Pick<MapContext, 'props'>): void {
+export function dim(key: string, props: MapContext['props']): void {
   const [x, y] = key.split(',').map(Number);
   props.at({ x: x!, y: y! })?.setTint(0x6a6a88);
 }
@@ -43,7 +44,7 @@ async function readRune(key: string, rune: Rune, context: MapContext): Promise<v
   await context.talk([['', `Una pietra incisa, tiepida. ${hero.name} prova a leggerla. Prova: d20 + ${bonus}.`]]);
   const { check, gains } = decipher(session, key, rune, rng);
   await context.showRoll(check);
-  dim(key, context);
+  dim(key, context.props);
   // Le battute sono di Axel: se è a terra resta solo il narratore.
   const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => !who));
   if (!check.success) { await context.talk([...mine(rune.missed), ['', `${hero.name} perde ${bruise(hero, rng, 'rune')} PF.`]]); return; }
@@ -53,19 +54,20 @@ async function readRune(key: string, rune: Rune, context: MapContext): Promise<v
   await context.talk(lines);
 }
 
-const lootAt = (target: Cell): Loot | undefined => LOOT[keyOf(target)] ?? SHELVES[keyOf(target)];
+const lootOf = (spot: string): Loot | undefined => LOOT[spot] ?? SHELVES[spot];
+const nameAt = (target: Cell, { map }: MapContext): string => spotName(map.id, target);
 export const LOOT_SPOT: Interaction = {
   id: 'cassa',
-  matches: (target) => !!lootAt(target),
-  run: (target, context) => rummage(keyOf(target), lootAt(target)!, context),
+  matches: (target, _kind, context) => !!lootOf(nameAt(target, context)),
+  run: (target, context) => rummage(nameAt(target, context), lootOf(nameAt(target, context))!, context),
 };
 export const RUNE: Interaction = {
   id: 'runa',
-  matches: (target) => !!RUNES[keyOf(target)],
-  run: (target, context) => readRune(keyOf(target), RUNES[keyOf(target)]!, context),
+  matches: (target, _kind, context) => !!RUNES[nameAt(target, context)],
+  run: (target, context) => readRune(nameAt(target, context), RUNES[nameAt(target, context)]!, context),
 };
 export const LEDGER: Interaction = {
   id: 'registro',
-  matches: (target, _kind, { session }) => !session.ledger && same(target, LEDGER_VAT),
+  matches: (target, _kind, { session, map }) => !session.ledger && isOn(map.id, {}) && same(target, LEDGER_VAT),
   run: (_target, context) => { context.session.ledger = true; return context.talk(LEDGER_LINES); },
 };

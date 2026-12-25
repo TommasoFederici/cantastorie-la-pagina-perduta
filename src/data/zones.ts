@@ -1,9 +1,13 @@
 import type { EncounterTable } from '../core/encounters';
 import type { Cell } from '../core/grid';
+import { WORLD } from '../core/save';
+import { mapById } from './maps';
 import { CAMP_OFFSET } from './world';
 
 export interface Zone {
   id: string; name: string;
+  /** Mappa in cui si trova; se manca, quella esterna. */
+  map?: string;
   /** Rettangolo in caselle, estremi compresi. */
   area: readonly [x1: number, y1: number, x2: number, y2: number];
   levels: readonly [min: number, max: number];
@@ -25,5 +29,7 @@ export const ZONES: readonly Zone[] = [
   { id: 'torre', name: 'Torre di Bandecus', area: [31, 0, 66, 10], levels: [10, 12], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
 ];
 
-export const zoneAt = ({ x, y }: Cell): Zone | undefined =>
-  ZONES.find(({ area: [x1, y1, x2, y2] }) => x >= x1 && x <= x2 && y >= y1 && y <= y2);
+export const zoneAt = ({ x, y }: Cell, map: string = WORLD): Zone | undefined =>
+  ZONES.find(({ map: where = WORLD, area: [x1, y1, x2, y2] }) => where === map && x >= x1 && x <= x2 && y >= y1 && y <= y2);
+/** Nome del luogo per il giocatore: la zona, altrimenti la mappa. */
+export const placeName = (map: string, cell: Cell): string => zoneAt(cell, map)?.name ?? mapById(map)?.name ?? 'Rovoscuro';

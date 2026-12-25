@@ -3,7 +3,7 @@ import { BREW_IDS, BREWS, type BrewId } from '../../core/brews';
 import { MAX_LEVEL, xpToNext } from '../../core/heroState';
 import { BOSS_IDS, BOSSES } from '../../data/bosses';
 import { passiveLine, RELICS } from '../../data/heroCombat';
-import { zoneAt } from '../../data/zones';
+import { placeName } from '../../data/zones';
 import type { Option } from '../../ui/battleUi';
 import type { MapContext } from './context';
 
@@ -18,7 +18,7 @@ export async function partyMenu(context: MapContext): Promise<void> {
     }));
     options.push(
       { label: `Sigilli ${seals.length}/${BOSS_IDS.length}`, value: 'seals', detail: `${seals.join(', ') || 'Nessuno, per ora'}.${session.ledger ? ' Nello zaino: il registro delle offerte.' : ''}` },
-      { label: 'Salva', detail: `${zoneAt(context.members[0]!.to)?.name ?? 'Rovoscuro'} · Monete: ${bag.coins}. Sostituisce il salvataggio precedente.`, value: 'save' },
+      { label: 'Salva', detail: `${placeName(context.map.id, context.members[0]!.to)} · Monete: ${bag.coins}. Sostituisce il salvataggio precedente.`, value: 'save' },
       { label: 'Esci', detail: 'Torna al titolo. Da lì si continua o si ricomincia.', value: 'title' },
     );
     const chosen = await context.ask(options, true);

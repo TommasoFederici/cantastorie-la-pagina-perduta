@@ -3,6 +3,7 @@ import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import { DRAGON, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL } from '../src/data/village';
+import { MAPS } from '../src/data/maps';
 import { BARRIERS, CELLAR_DOOR, ORTICA, POSTS, PRISONS, SIGNS, WORLD_MAP } from '../src/data/world';
 import type { MapContext } from '../src/scenes/map/context';
 import { INTERACTIONS, interactionAt } from '../src/scenes/map/interactions';
@@ -12,7 +13,7 @@ const cellOf = (key: string): Cell => { const [x, y] = key.split(',').map(Number
 function start(): MapContext {
   const session = createSession('ludo');
   return {
-    session, grid: new Grid(WORLD_MAP),
+    session, map: MAPS[0], grid: new Grid(WORLD_MAP),
     guards: POSTS.map((post) => ({ post, cell: post.cell })),
     captives: session.captives.map((id, i) => ({ id, prison: PRISONS[i] })),
     relics: Object.entries(RELIC_SPOTS).map(([id, { cell }]) => ({ id, cell })),

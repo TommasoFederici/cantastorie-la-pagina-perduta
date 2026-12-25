@@ -5,7 +5,7 @@ import { createWalkers } from '../art/walkers';
 import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
 import { createFx } from '../fx';
 import { HEROES } from '../data/heroes';
-import { zoneAt } from '../data/zones';
+import { placeName } from '../data/zones';
 import { controls } from '../input/controls';
 import { readSave } from '../storage';
 import { ChoiceMenu, type Option } from '../ui/battleUi';
@@ -46,7 +46,7 @@ export class TitleScene extends Phaser.Scene {
     else if (save !== 'none') {
       const leader = save.session.party[0]!;
       const when = new Date(save.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      options.unshift({ label: 'Continua', detail: `${HEROES.find(({ id }) => id === leader.id)!.name}, livello ${leader.level} · ${zoneAt(save.at)?.name ?? 'Rovoscuro'} · ${when}`, value: 'continue' });
+      options.unshift({ label: 'Continua', detail: `${HEROES.find(({ id }) => id === leader.id)!.name}, livello ${leader.level} · ${placeName(save.map, save.at)} · ${when}`, value: 'continue' });
     }
     for (;;) {
       const chosen = await this.menu.ask(options, false);

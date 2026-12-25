@@ -1,13 +1,15 @@
 import type { Cell, TileKind } from '../../core/grid';
+import { WORLD } from '../../core/save';
 import type { Line } from '../../data/dialogues';
 import { GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../../data/reading';
 import { BORGIA_GRAVE, EPITAPHS, VILLAGE_MAP } from '../../data/village';
 import { SIGNS } from '../../data/world';
-import { keyOf, type Interaction, type MapContext } from './context';
+import { spotName } from '../../data/maps';
+import type { Interaction, MapContext } from './context';
 
 /** Cose che si guardano e basta. */
-function describe(target: Cell, kind: TileKind | undefined, { session }: MapContext): readonly Line[] | undefined {
-  const sign = SIGNS[keyOf(target)];
+function describe(target: Cell, kind: TileKind | undefined, { session, map }: MapContext): readonly Line[] | undefined {
+  const sign = SIGNS[spotName(map.id, target)];
   const readers = session.party.map(({ id }) => id);
   if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
   switch (kind) {
@@ -18,9 +20,9 @@ function describe(target: Cell, kind: TileKind | undefined, { session }: MapCont
     case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
     case 'doubleGrave': return BORGIA_GRAVE;
     case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
-    case 'shelf': return target.y < VILLAGE_MAP.length ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
+    case 'shelf': return map.id !== WORLD || target.y < VILLAGE_MAP.length ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
     // Nel campo le casse sono solo arredo.
-    case 'crates': return target.y < VILLAGE_MAP.length ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
+    case 'crates': return map.id !== WORLD || target.y < VILLAGE_MAP.length ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
     default: return undefined;
   }
 }

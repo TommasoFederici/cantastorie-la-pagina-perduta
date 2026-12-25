@@ -34,7 +34,7 @@ export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
 };
 
 export interface Boss {
-  seal: string; door: Cell; cell: Cell; doorLines: readonly Line[];
+  seal: string; /** Sulla mappa esterna. */ door: Cell; /** Mappa di `cell`. */ map?: string; cell: Cell; doorLines: readonly Line[];
   before: readonly Line[]; again: readonly Line[]; beaten: readonly Line[];
   spared: readonly Line[]; banished: readonly Line[];
   /** Se resta al suo posto e gli si parla di nuovo. */

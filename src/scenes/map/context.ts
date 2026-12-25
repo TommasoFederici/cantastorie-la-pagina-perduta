@@ -2,6 +2,7 @@ import type * as Phaser from 'phaser';
 import type { Phase } from '../../core/battle';
 import type { Check } from '../../core/finale';
 import type { Cell, Direction, Grid, TileKind } from '../../core/grid';
+import type { MapDef, Warp } from '../../engine/maps';
 import type { Rng } from '../../core/rng';
 import type { Session } from '../../core/session';
 import type { BossId } from '../../data/bosses';
@@ -21,12 +22,15 @@ export interface Guard { post: CultistPost; cell: Cell; sprite: Image; sleep: Im
 export interface Chief { id: BossId; sprite: Image }
 export interface Relic { id: HeroId; cell: Cell; sprite: Image }
 export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
+/** Chi abita qui e non si muove, per esempio Nonna Ortica. */
+export interface Resident { cell: Cell; sprite: Image }
 export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean }
 
 /** Chi e che cosa c'è sulla mappa in questo momento. */
 export interface MapCast {
   /** Il gruppo in fila: il primo guida. */
   members: Member[];
+  residents: Resident[];
   guards: Guard[];
   captives: Captive[];
   relics: Relic[];
@@ -38,6 +42,7 @@ export interface MapCast {
 export interface MapContext extends MapCast {
   readonly session: Session;
   readonly rng: Rng;
+  readonly map: MapDef;
   readonly grid: Grid;
   readonly props: Pick<MapProps, 'at' | 'setGate'>;
   readonly director: Director;
@@ -45,6 +50,7 @@ export interface MapContext extends MapCast {
   readonly met: Set<BossId | 'bandecus'>;
   /** Dove ci si risveglia dopo una sconfitta. */
   respawn: Cell;
+  respawnMap: string;
   /** Passi durante i quali le guardie non notano il gruppo. */
   graceSteps: number;
 
@@ -54,6 +60,8 @@ export interface MapContext extends MapCast {
   showRoll(check: Check, text?: string): Promise<boolean>;
   fight(foe: FoeId, level: number, options?: FightOptions): Promise<Phase>;
   defeat(): Promise<void>;
+  /** Dissolvenza, cambio di mappa, dissolvenza. */
+  travel(to: Warp['to']): Promise<void>;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
   /** Libera le caselle e nasconde ciò che le occupava. */
@@ -75,5 +83,4 @@ export interface Interaction {
 }
 
 export const same = (a: Cell, b: Cell): boolean => a.x === b.x && a.y === b.y;
-export const keyOf = ({ x, y }: Cell): string => `${x},${y}`;
 export const nameOf = (id: HeroId): string => HEROES.find((hero) => hero.id === id)!.name;

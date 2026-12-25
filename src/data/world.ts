@@ -1,4 +1,5 @@
 import type { Cell } from '../core/grid';
+import { WORLD } from '../core/save';
 import * as camp from './camp';
 import { VILLAGE_MAP, VILLAGE_POSTS, VILLAGE_SIGNS } from './village';
 
@@ -17,6 +18,7 @@ export const WORLD_MAP: readonly string[] = [...VILLAGE_MAP, ...camp.CAMP_MAP.ma
 
 export const START = move(camp.CAMP_START);
 export const CELLAR_DOOR = move(camp.CELLAR_DOOR);
+export const ORTICA_MAP: string = WORLD;
 export const ORTICA = move(camp.ORTICA);
 export const ORTICA_DOOR = move(camp.ORTICA_DOOR);
 export const BARRIERS: readonly camp.Barrier[] = camp.BARRIERS.map((b) => ({ ...b, y: b.y + CAMP_OFFSET.y, xs: [b.xs[0] + CAMP_OFFSET.x, b.xs[1] + CAMP_OFFSET.x] }));

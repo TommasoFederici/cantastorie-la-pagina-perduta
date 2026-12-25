@@ -1,12 +1,10 @@
 import * as Phaser from 'phaser';
 import { heroTexture } from '../art/fighters';
-import { KO_FRAME, walkerFrame } from '../art/walkers';
-import { createGround, TILE } from '../art/world';
 import type { Phase } from '../core/battle';
 import { EncounterTracker } from '../core/encounters';
 import { restore } from '../core/fighter';
 import type { Check } from '../core/finale';
-import { directionBetween, Grid, neighbour, type Cell } from '../core/grid';
+import { directionBetween, neighbour, type Cell, type Direction, type Grid } from '../core/grid';
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
 import { WORLD, type SavedGame } from '../core/save';
@@ -18,24 +16,26 @@ import type { Line } from '../data/dialogues';
 import type { EndingId } from '../data/finale';
 import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
-import { HOUSES, RUNES } from '../data/village';
-import { START, WORLD_MAP } from '../data/world';
-import { zoneAt } from '../data/zones';
+import { HOUSES } from '../data/village';
+import { canStand, mapById } from '../data/maps';
+import { START } from '../data/world';
+import { placeName, zoneAt } from '../data/zones';
+import { warpAt, type MapDef, type Warp } from '../engine/maps';
 import { closeOn, plain } from '../fx/entrance';
 import { controls } from '../input/controls';
 import { writeSave } from '../storage';
 import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { wellNote } from './map/camp';
-import { createCast, isTaken } from './map/cast';
-import { nameOf, type Captive, type Chief, type FightOptions, type Guard, type MapContext, type Member, type Relic } from './map/context';
+import { isTaken } from './map/cast';
+import { nameOf, type Captive, type Chief, type FightOptions, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import { createDirector, type Director } from './map/director';
-import { passages, STONE_GATE } from './map/doors';
 import { ambush, spotted } from './map/guards';
 import { interactionAt } from './map/interactions';
 import { partyMenu } from './map/partyMenu';
-import { dim } from './map/search';
-import { MapProps, placeImage } from './MapProps';
+import { drawParty } from './map/partyView';
+import { clearCell, closeMap, openMap } from './map/travel';
+import { type MapProps, placeImage } from './MapProps';
 
 const WALK_MS = 190;
 const RUN_MS = 105;
@@ -47,22 +47,26 @@ const isBoss = (foe: FoeId): boolean => BOSS_IDS.some((id) => id === foe);
 
 /** Movimento, disegno e strumenti per gli eventi. Gli eventi stanno in `map/`, un file per argomento. */
 export class MapScene extends Phaser.Scene implements MapContext {
+  map!: MapDef;
   grid!: Grid;
   session!: Session;
   rng!: Rng;
   props!: MapProps;
   director!: Director;
   members: Member[] = [];
+  residents: Resident[] = [];
   guards: Guard[] = [];
   captives: Captive[] = [];
   relics: Relic[] = [];
   chiefs: Chief[] = [];
   met = new Set<BossId | 'bandecus'>();
   respawn: Cell = START;
+  respawnMap = WORLD;
   graceSteps = 0;
   private encounters!: EncounterTracker;
   private die: Die | undefined;
   private zone: string | undefined;
+  private ground: Phaser.GameObjects.Image | undefined;
   private lantern!: Phaser.GameObjects.Image;
   private menu!: ChoiceMenu;
   /** Avanzamento del passo in corso, da 0 a 1; undefined da fermi. */
@@ -77,7 +81,6 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   create(data: MapData): void {
     const save = 'save' in data ? data.save : undefined;
-    this.grid = new Grid(WORLD_MAP);
     this.rng = createRng(Date.now());
     this.encounters = new EncounterTracker(this.rng);
     this.session = 'save' in data ? data.save.session : createSession(data.leader);
@@ -86,9 +89,11 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.menu = new ChoiceMenu();
     this.director = createDirector(this, () => this.members);
     this.progress = undefined;
-    this.stepCount = 0;
-    this.graceSteps = 0;
-    this.respawn = save && this.grid.isWalkable(save.respawn) ? save.respawn : START;
+    this.stepCount = this.graceSteps = 0;
+    const safe = save && canStand(save.respawnMap, save.respawn);
+    this.respawn = safe ? save.respawn : START;
+    this.respawnMap = safe ? save.respawnMap : WORLD;
+    this.ground = undefined;
     this.zone = undefined;
     this.busy = false;
     this.advance = undefined;
@@ -98,21 +103,14 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.die = undefined;
     controls.flush();
 
-    // Terreno e arredi nascono dalla mappa intatta, poi si toglie ciò che il gruppo ha già aperto.
     // Case frugate quando non erano ancora chiuse.
     for (const { id, crate } of HOUSES) if (this.session.looted.has(crate)) this.session.opened.add(id);
-    createGround(this, 'ground', this.grid);
-    this.add.image(0, 0, 'ground').setOrigin(0);
-    this.props = new MapProps(this, this.grid);
-    for (const { id, cells } of passages()) if (this.session.opened.has(id)) this.openCells(cells);
-    for (const key of Object.keys(RUNES)) if (this.session.looted.has(key)) dim(key, this);
-    const at = save && this.grid.isWalkable(save.at) ? save.at : this.respawn;
+    const known = save && canStand(save.map, save.at);
+    this.loadMap(known ? save.map : this.respawnMap);
+    const at = known ? save.at : this.respawn;
     for (const { id } of this.session.party) this.addMember(id, at);
     if (save) this.members[0]!.facing = save.facing;
-    Object.assign(this, createCast(this, this.session));
-    this.props.setGate(this.session.bosses, this.session.opened.has(STONE_GATE));
     this.lantern = this.add.image(0, 0, 'lantern').setDepth(1000);
-    this.cameras.main.setBounds(0, 0, this.grid.width * TILE, this.grid.height * TILE);
     this.draw(0);
 
     const onWake = (_systems: unknown, wake: { result: Phase }) => {
@@ -169,12 +167,25 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   // --- Mappa e gruppo ---
 
-  openCells(cells: readonly Cell[]): void {
-    for (const cell of cells) {
-      this.grid.set(cell, this.grid.at(cell) === 'lockedDoor' ? 'floor' : 'path');
-      this.props.at(cell)?.setAlpha(0);
-    }
+  /** Cambia mappa: il gruppo resta in scena, tutto il resto si rifà. */
+  private loadMap(id: string): void {
+    if (this.ground) closeMap({ props: this.props, ground: this.ground }, this);
+    const { cast, ...loaded } = openMap(this, mapById(id)!, this.session);
+    Object.assign(this, loaded, cast);
   }
+  async travel({ map, cell, facing }: Warp['to']): Promise<void> {
+    await this.director.fadeOut();
+    this.arrive(map, cell, facing);
+    await this.director.fadeIn();
+  }
+  /** Tutti sulla stessa casella: la fila si allunga ai primi passi. */
+  private arrive(map: string, cell: Cell, facing: Direction = 'down'): void {
+    if (map !== this.map.id) this.loadMap(map);
+    for (const member of this.members) { member.from = cell; member.to = cell; member.facing = facing; }
+    this.enterZone();
+    this.draw(this.time.now);
+  }
+  openCells(cells: readonly Cell[]): void { for (const cell of cells) clearCell(this.grid, this.props, cell); }
   addMember(id: HeroId, cell: Cell): void {
     this.members.push({ id, sprite: this.add.image(0, 0, heroTexture('walk', this.session.party.find((hero) => hero.id === id)!)).setOrigin(0.5, 1), from: cell, to: cell, facing: 'down' });
   }
@@ -184,7 +195,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
   save(): boolean {
     const leader = this.members[0]!;
-    return writeSave({ session: this.session, map: WORLD, at: leader.to, facing: leader.facing, respawnMap: WORLD, respawn: this.respawn, savedAt: Date.now() });
+    return writeSave({ session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() });
   }
 
   /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */
@@ -196,7 +207,10 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   // --- Movimento ---
 
-  private isFree(cell: Cell): boolean { return this.grid.isWalkable(cell) && !isTaken(cell, this); }
+  private isFree(cell: Cell): boolean {
+    const needs = warpAt(this.map, cell)?.needs;
+    return this.grid.isWalkable(cell) && !isTaken(cell, this) && (!needs || this.session.opened.has(needs));
+  }
 
   private tryStep(): boolean {
     const tapped = controls.takeDirection();
@@ -222,6 +236,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     for (const member of this.members) member.from = member.to;
     if (this.graceSteps > 0) this.graceSteps -= 1;
     const at = this.members[0]!.to;
+    const warp = warpAt(this.map, at);
+    if (warp) { void this.script(() => this.travel(warp.to)); return; }
     this.enterZone();
     if (this.graceSteps === 0) for (const guard of this.guards) {
       if (guard.post.asleep) continue;
@@ -230,20 +246,17 @@ export class MapScene extends Phaser.Scene implements MapContext {
     }
     const note = wellNote(at, this);
     if (note) { void this.script(() => this.talk(note)); return; }
-    const found = this.encounters.step(this.grid.at(at) === 'tallGrass' && !!zoneAt(at)?.encounters, zoneAt(at)?.encounters);
+    const encounters = zoneAt(at, this.map.id)?.encounters;
+    const found = this.encounters.step(this.grid.at(at) === 'tallGrass' && !!encounters, encounters);
     if (found) void this.script(() => ambush(found, this));
   }
 
   private enterZone(): void {
-    const zone = zoneAt(this.members[0]!.to);
-    if (!zone || zone.id === this.zone) return;
-    this.zone = zone.id;
-    showPlace(zone.name);
-  }
-
-  private teleport(cell: Cell): void {
-    for (const member of this.members) { member.from = cell; member.to = cell; member.facing = 'down'; }
-    this.enterZone();
+    const { to } = this.members[0]!;
+    const zone = zoneAt(to, this.map.id)?.id ?? (this.map.id === WORLD ? undefined : this.map.id);
+    if (!zone || zone === this.zone) return;
+    this.zone = zone;
+    showPlace(placeName(this.map.id, to));
   }
 
   private interact(): void {
@@ -311,7 +324,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   async defeat(): Promise<void> {
     this.restoreAll();
-    this.teleport(this.respawn);
+    this.arrive(this.respawnMap, this.respawn);
     if (this.session.metOrtica) await this.talk([['Nonna Ortica', 'Di nuovo. Vi ho ricuciti. Le macchie sul tappeto restano vostre.']]);
     else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
   }
@@ -327,19 +340,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
 
   private draw(time: number): void {
-    const t = this.progress ?? 0;
-    this.members.forEach((member, index) => {
-      const x = Phaser.Math.Linear(member.from.x, member.to.x, t);
-      const y = Phaser.Math.Linear(member.from.y, member.to.y, t);
-      const walking = this.progress !== undefined && member.from !== member.to;
-      const frame = walking && t < 0.6 ? 1 + ((this.stepCount + index) % 2) : 0;
-      const ko = this.session.party[index]!.hp <= 0;
-      member.sprite
-        .setPosition(Math.round((x + 0.5) * TILE), Math.round((y + 1) * TILE))
-        .setFrame(ko ? KO_FRAME : walkerFrame(member.facing, frame))
-        // Chi sta più in basso copre gli altri; a parità, chi è più avanti nel gruppo.
-        .setDepth(1 + y + (this.members.length - index) * 0.01);
-    });
+    drawParty(this.members, this.session.party, this.progress, this.stepCount);
     const leader = this.members[0]!.sprite;
     this.props.update(time, this.members[0]!.to);
     this.cameras.main.centerOn(leader.x, leader.y - 8);
