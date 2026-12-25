@@ -1,3 +1,4 @@
+import type { OutfitId } from '../core/heroState';
 import type { HeroId } from '../data/heroes';
 import { INK, Pix, type Point, type Ramp } from './pixels';
 import { STEEL } from './shared';
@@ -54,21 +55,49 @@ function ember(p: Pix, x: number, y: number): void {
 }
 function bolt(p: Pix, outer: string, inner: string, points: readonly Point[]): void { p.line(outer, points, 2.4).line(inner, points); }
 
-// Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
-/** `armed`: con l'oggetto personale ritrovato. */
-export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
-  esau(armed = false) {
-    const p = new Pix(64, 64);
-    const coat: Ramp = ['#2b1f2b', '#46333f', '#6d5260']; const hair = ['#1f1b38', '#332d58'] as const;
-    const skin: Ramp = ['#43368f', '#6a5acd', '#9a8cf2']; const wool = ['#a89680', '#e2d5bd'] as const;
-    const pants: Ramp = [hair[0], hair[1], hair[1]];
-    const violet = '#7a4cff'; const glow = '#ecdcff'; const gold = '#e0ae48';
-    const shirt = ['#1b3a4c', '#2d5c70'] as const; const horn: Ramp = [hair[0], '#5b5078', '#9285b2']; const metal = STEEL[1];
-    // Pelo: una fascia liscia con pochi ciuffi chiari
-    const curls = (q: Pix, from: Point, to: Point, n: number): void => {
-      q.line(wool[0], [from, to], 3.6);
-      for (let k = 0.5; k < n; k += 2) q.rect(wool[1], from[0] + ((to[0] - from[0]) * k) / n - 1, from[1] + ((to[1] - from[1]) * k) / n - 1, 2, 1);
-    };
+/** La tutina da fantino di Esau: rosso in tinta unita, attillato, nella posa del disegno col cappotto. */
+function jockeyBody(p: Pix, skin: Ramp): void {
+  const red: Ramp = ['#8c2a3a', '#c8402f', '#e0644a'];
+  const boots: Ramp = ['#33222c', '#5c3f3c', '#7e5a4c'];
+  const [dark, mid, light] = red;
+  // Gambe aderenti: coscia piena, ginocchio e caviglia stretti
+  part(p, (q) => { tube(q, red, [[30, 40, 4.6], [26, 47, 3.2], [24.5, 50, 3.4], [23.5, 55, 2.2]]); boot(q, boots, 20, 53); });
+  part(p, (q) => { tube(q, red, [[35, 40, 4.6], [39, 47, 3.2], [40, 50, 3.4], [39.5, 55, 2.2]]); boot(q, boots, 36, 53); });
+  // Collo nudo
+  part(p, (q) => q.poly(skin[1], [[29, 17], [37, 17], [36, 24], [30, 24]]).poly(skin[0], [[34, 19], [37, 17], [36, 24], [34, 24]]));
+  // Busto: spalle larghe che scendono a V sui fianchi stretti
+  part(p, (q) => {
+    q.poly(mid, [[29, 21], [33, 23], [37, 21], [43, 23], [45, 27], [41, 30], [39, 36], [39, 42], [36, 44], [33, 42], [30, 44], [27, 42], [27, 36], [25, 30], [21, 27], [23, 23]]);
+    q.poly(dark, [[43, 23], [45, 27], [41, 30], [39, 36], [39, 42], [36, 44], [37, 36], [39, 30]]);
+    q.line(light, [[28, 22], [24, 24], [23, 26]]).line(light, [[26, 27], [30, 27]]).line(light, [[28, 32], [29, 40]]);
+    q.line(dark, [[27, 30], [31, 30]]).line(dark, [[35, 30], [39, 30]]).line(dark, [[33, 26], [33, 35]]);
+  });
+  // Braccio alto che lancia e braccio basso con il palmo in su, maniche fino al polso
+  part(p, (q) => tube(q, red, [[42, 25, 3.6], [46, 28, 2.8], [50, 31, 2.6], [52, 26, 2.8], [53, 21, 1.8]]));
+  part(p, (q) => tube(q, skin, [[53, 20, 2], [53, 17, 2.4]]));
+  p.line(skin[1], [[51, 16], [49, 13]]).line(skin[2], [[53, 15], [53, 11]]).line(skin[1], [[55, 16], [57, 13]]);
+  part(p, (q) => tube(q, red, [[23, 25, 3.6], [19, 29, 2.8], [15, 34, 2.6], [15, 38, 2.8], [14.5, 42, 1.8]]));
+  part(p, (q) => tube(q, skin, [[14, 43, 2], [13, 46, 2.4]]));
+  p.line(skin[1], [[12, 47], [10, 50]]).line(skin[2], [[14, 48], [14, 51]]).line(skin[1], [[16, 47], [18, 49]]);
+  // Colletto della tutina
+  part(p, (q) => q.line(mid, [[29, 22], [33, 24], [37, 22]], 2));
+}
+
+/** `fantino`: la tutina rossa al posto di cappotto e foulard. Posa, mani, testa e magia sono le stesse. */
+function drawEsau(armed: boolean, outfit?: OutfitId): Pix {
+  const p = new Pix(64, 64);
+  const coat: Ramp = ['#2b1f2b', '#46333f', '#6d5260']; const hair = ['#1f1b38', '#332d58'] as const;
+  const skin: Ramp = ['#43368f', '#6a5acd', '#9a8cf2']; const wool = ['#a89680', '#e2d5bd'] as const;
+  const pants: Ramp = [hair[0], hair[1], hair[1]];
+  const violet = '#7a4cff'; const glow = '#ecdcff'; const gold = '#e0ae48';
+  const shirt = ['#1b3a4c', '#2d5c70'] as const; const horn: Ramp = [hair[0], '#5b5078', '#9285b2']; const metal = STEEL[1];
+  // Pelo: una fascia liscia con pochi ciuffi chiari
+  const curls = (q: Pix, from: Point, to: Point, n: number): void => {
+    q.line(wool[0], [from, to], 3.6);
+    for (let k = 0.5; k < n; k += 2) q.rect(wool[1], from[0] + ((to[0] - from[0]) * k) / n - 1, from[1] + ((to[1] - from[1]) * k) / n - 1, 2, 1);
+  };
+  if (outfit) jockeyBody(p, skin);
+  else {
     // Interno del cappotto, gambe, busto
     part(p, (q) => q.poly(coat[0], [[23, 26], [42, 26], [47, 54], [17, 54]]));
     part(p, (q) => { tube(q, pants, [[29, 41, 4.5], [25, 48, 3.8]]); boot(q, coat, 20, 47); });
@@ -104,47 +133,53 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     part(p, (q) => { q.line(wool[0], [[24, 27], [28, 24]], 3).line(wool[0], [[38, 24], [42, 27]], 3); curls(q, [22, 25], [29, 21], 4); curls(q, [37, 21], [44, 25], 4); curls(q, [23, 28], [27, 26], 2); curls(q, [39, 26], [43, 28], 2); });
     part(p, (q) => q.poly('#8c2a2e', [[27, 18], [40, 18], [41, 22], [35, 30], [28, 23]]).line('#c8484a', [[28, 20], [33, 22], [39, 20]]).line('#c8484a', [[30, 24], [34, 26]]));
     p.dot(gold, 35, 31).rect('#c8484a', 35, 32, 1, 2); // ciondolo
-    // Corna grandi e ricurve, con gli anelli; la destra ha la punta d'oro lavorata. Poi la testa
-    part(p, (q) => {
-      tube(q, horn, [[29, 10, 2.6], [23, 9, 2.4], [20, 5, 1.8], [21, 1, 0.7]]);
-      for (const l of [[[26, 8], [26, 12]], [[23, 8], [22, 11]], [[21, 6], [19, 8]], [[21, 4], [18, 4]]] as const) q.line(horn[0], l);
-    });
-    part(p, (q) => {
-      tube(q, horn, [[37, 10, 2.6], [43, 9, 2.4], [46, 6, 2]]);
-      for (const l of [[[40, 8], [40, 12]], [[43, 8], [44, 11]]] as const) q.line(horn[0], l);
-      tube(q, ['#a8762c', gold, wool[1]], [[46, 6, 2.1], [46, 3, 1.5], [44, 0, 0.7]]);
-      q.line('#a8762c', [[44, 6], [48, 7]]).dot('#a8762c', 46, 4);
-    });
-    part(p, (q) => stamp(q, 25, 2, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: skin[0], k: INK, e: glow }, [
-      '.......H........',
-      '...H..HH..HH....',
-      '...HH.HHHHHH.H..',
-      '....HHHjjHHHHH..',
-      '.HHHHjjHHHHHHHH.',
-      '..HjHHHHjjHHHhh.',
-      '.HHHHHjjHHHHHHh.',
-      'HHHHHjHHHHHhHHhh',
-      '.HHhHHHHHhhbbHhh',
-      '..HhHHHhbbccbHh.',
-      'a.hbcckkbbbkkb..',
-      'baahbbeeebbeee..',
-      '.baabcbeebcbea..',
-      '..aabccbbbcaab..',
-      '...abbbbbbbbb...',
-      '...aabbaaab.....',
-      '....aabbbbb.....',
-      '.....aaaaa......',
-    ]));
-    // Magia, senza contorno
-    bolt(p, violet, glow, [[53, 13], [50, 9], [54, 6], [52, 2]]); bolt(p, violet, glow, [[57, 13], [59, 9], [58, 6]]);
-    if (armed) { // il teschio delle maledizioni, piccolo e sospeso accanto alla mano
-      part(p, (q) => stamp(q, 1, 45, { a: '#8c8474', b: wool[0], c: wool[1], k: '#1b1430', v: '#b48cff' }, [
-        '..cccc..', '.cccccb.', 'cccccccb', 'ckkcckkb', 'ckvccvkb', 'cckcckca', '.cckkcb.', '..cbcb..', '..a.a...']));
-      p.line(violet, [[11, 51], [9, 55], [5, 56], [2, 58]]).line(violet, [[10, 45], [8, 42], [4, 42]]).dot(glow, 9, 55).dot(glow, 4, 57).dot(glow, 8, 42).dot(violet, 7, 59);
-    } else bolt(p, violet, glow, [[9, 51], [6, 54], [10, 56], [7, 60]]);
-    if (!armed) p.dot(violet, 8, 45);
-    return p;
-  },
+  }
+  // Corna grandi e ricurve, con gli anelli; la destra ha la punta d'oro lavorata. Poi la testa
+  part(p, (q) => {
+    tube(q, horn, [[29, 10, 2.6], [23, 9, 2.4], [20, 5, 1.8], [21, 1, 0.7]]);
+    for (const l of [[[26, 8], [26, 12]], [[23, 8], [22, 11]], [[21, 6], [19, 8]], [[21, 4], [18, 4]]] as const) q.line(horn[0], l);
+  });
+  part(p, (q) => {
+    tube(q, horn, [[37, 10, 2.6], [43, 9, 2.4], [46, 6, 2]]);
+    for (const l of [[[40, 8], [40, 12]], [[43, 8], [44, 11]]] as const) q.line(horn[0], l);
+    tube(q, ['#a8762c', gold, wool[1]], [[46, 6, 2.1], [46, 3, 1.5], [44, 0, 0.7]]);
+    q.line('#a8762c', [[44, 6], [48, 7]]).dot('#a8762c', 46, 4);
+  });
+  part(p, (q) => stamp(q, 25, 2, { a: skin[0], b: skin[1], c: skin[2], h: hair[0], H: hair[1], j: skin[0], k: INK, e: glow }, [
+    '.......H........',
+    '...H..HH..HH....',
+    '...HH.HHHHHH.H..',
+    '....HHHjjHHHHH..',
+    '.HHHHjjHHHHHHHH.',
+    '..HjHHHHjjHHHhh.',
+    '.HHHHHjjHHHHHHh.',
+    'HHHHHjHHHHHhHHhh',
+    '.HHhHHHHHhhbbHhh',
+    '..HhHHHhbbccbHh.',
+    'a.hbcckkbbbkkb..',
+    'baahbbeeebbeee..',
+    '.baabcbeebcbea..',
+    '..aabccbbbcaab..',
+    '...abbbbbbbbb...',
+    '...aabbaaab.....',
+    '....aabbbbb.....',
+    '.....aaaaa......',
+  ]));
+  // Magia, senza contorno
+  bolt(p, violet, glow, [[53, 13], [50, 9], [54, 6], [52, 2]]); bolt(p, violet, glow, [[57, 13], [59, 9], [58, 6]]);
+  if (armed) { // il teschio delle maledizioni, piccolo e sospeso accanto alla mano
+    part(p, (q) => stamp(q, 1, 45, { a: '#8c8474', b: wool[0], c: wool[1], k: '#1b1430', v: '#b48cff' }, [
+      '..cccc..', '.cccccb.', 'cccccccb', 'ckkcckkb', 'ckvccvkb', 'cckcckca', '.cckkcb.', '..cbcb..', '..a.a...']));
+    p.line(violet, [[11, 51], [9, 55], [5, 56], [2, 58]]).line(violet, [[10, 45], [8, 42], [4, 42]]).dot(glow, 9, 55).dot(glow, 4, 57).dot(glow, 8, 42).dot(violet, 7, 59);
+  } else bolt(p, violet, glow, [[9, 51], [6, 54], [10, 56], [7, 60]]);
+  if (!armed) p.dot(violet, 8, 45);
+  return p;
+}
+
+// Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
+/** `armed`: con l'oggetto personale ritrovato. */
+export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
+  esau: (armed = false) => drawEsau(armed),
   sigrid(armed = false) {
     const p = new Pix(64, 64);
     const skin: Ramp = ['#b06f58', '#e0a386', '#f8cfb2']; const hair: Ramp = ['#17121f', '#2b2338', '#575082'];
@@ -350,4 +385,9 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
     for (const [x, y] of [[53, 35], [4, 40]] as const) part(p, (q) => stamp(q, x, y, { m: coat[1], l: coat[2], d: coat[0] }, ['l.....l', 'lmlmlmd', '.mmmdd.', '..mdd..']));
     return p;
   },
+};
+
+/** Disegni con un vestito diverso, per nome di texture: `fight-<nome>` e `fight-<nome>-armed`. */
+export const OUTFIT_ART: Record<'esau-fantino', (armed?: boolean) => Pix> = {
+  'esau-fantino': (armed = false) => drawEsau(armed, 'fantino'),
 };
