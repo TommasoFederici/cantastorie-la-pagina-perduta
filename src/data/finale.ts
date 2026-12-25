@@ -63,7 +63,7 @@ export const TALES: Record<Variant, Tale> = {
     ending: 'trattare', lines: [],
     last: {
       axel: '«Gli abbiamo preparato una torta di bentornato. Poi una seconda. La prima l\'ha assaggiata Sigrid.»',
-      esau: '«Una stagione dura novantuno giorni. È tornato il novantunesimo. Ho apprezzato.»',
+      esau: '«Una stagione dura novantuno giorni. Il ritorno è stato il novantunesimo. Ho apprezzato.»',
       sigrid: '«Senza uno di noi il campo era troppo grande. Ma non l\'ho detto a nessuno. Neanche adesso.»',
       ludo: '«In quattro si mangia peggio. Va bene così.»',
     },
@@ -151,7 +151,7 @@ export const READERS: Record<HeroId, readonly string[]> = {
   sigrid: [
     'Sigrid resta alla torre per una stagione. Tiene il libro aperto davanti a sé, sempre alla stessa pagina.',
     'Ne escono quarantuno storie. In tutte c\'è un cinghiale. Bandecus non ha mai chiesto a che capitolo fossero.',
-    'In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca del volume secondo. Quello coi cinghiali.',
+    'In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca di F.K. Cola. Vuole sapere che fine hanno fatto i cinghiali.',
   ],
   ludo: [
     'Ludo resta alla torre per una stagione. Finisce il libro in due giorni. Poi giocano a carte.',

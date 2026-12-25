@@ -4,7 +4,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## Regole del lavoro autonomo
 
-- Si lavora solo sul ramo `roadmap/ultima-pagina`. Niente merge su `main`, niente push, nessun comando su server remoti.
+- Si lavora solo sul ramo `roadmap/ultima-pagina`. Niente merge su `main`, push solo quando lo chiede l'utente, nessun comando su server remoti.
 - Ogni task delegato va in un worktree con ramo proprio. Il master fa review, merge e controllo di fine ondata (ROADMAP, sezione 5).
 - Un'ondata si segna fatta solo con tipi, test e build verdi e il gioco provato in browser.
 - Nei dubbi si sceglie l'opzione più prudente, la si annota qui sotto e si va avanti.
@@ -29,7 +29,7 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Niente. Le ondate 1-11 (M0-M5) sono chiuse. **Ci si ferma qui, prima di T60 (M6)**, in attesa dell'utente.
+Niente. Le ondate 1-11 (M0-M5) sono chiuse e i testi principali sono stati rivisti con l'utente. **La M6 (da T60) non si comincia per ora**, per scelta dell'utente.
 
 ## Decisioni prese in autonomia
 
@@ -71,7 +71,7 @@ Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
 - ~~Tutina~~ **approvata** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
 - ~~Trattare e ingannare~~ **rivisti con l'utente** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
 - ~~Caverna~~ **rivista con l'utente**, goblin con parlata storta e un po' napoletana (T44, T45, `src/data/caveLines.ts`): tutto, compresi Pastoperlupi, anello e Gozzo.
-- **Finali** (T55, `src/data/finale.ts`): tre titoli, otto racconti, trentadue ultime frasi.
+- ~~Finali~~ **rivisti con l'utente** (T55, `src/data/finale.ts`): tre titoli, otto racconti, trentadue ultime frasi.
 - **Scossa** (`src/data/village.ts`): le due frasi sugli alberi e sul buco.
 
 I testi della caverna e dei finali sono raccolti in `docs/12-dialoghi.md`.

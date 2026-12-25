@@ -543,7 +543,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 ## La tutina
 
-**Da approvare.** Nel ripostiglio della Tintoria. La cassa si apre senza prova.
+**Approvata dall'utente.** Nel ripostiglio della Tintoria. La cassa si apre senza prova.
 
 > *Sotto i sacchi c'è una tutina rossa da fantino, piegata con cura. In tinta unita. Attillata.*
 > **Esau:** È della mia misura. È anche aerodinamica.
@@ -570,7 +570,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 ## La caverna
 
-**Da approvare.** Testi in `src/data/caveLines.ts`. Chi è KO tace. Le difficoltà non si mostrano mai.
+**Approvati dall'utente.** Testi in `src/data/caveLines.ts`. Chi è KO tace. Le difficoltà non si mostrano mai.
 
 ### La piena
 
@@ -874,7 +874,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Schermate finali
 
-**Da approvare.** Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
+**Approvati dall'utente.** Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
 
 ### L'ultima pagina: battaglia vinta
 
@@ -914,7 +914,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Resta Sigrid**
 > *Sigrid resta alla torre per una stagione. Tiene il libro aperto davanti a sé, sempre alla stessa pagina.*
 > *Ne escono quarantuno storie. In tutte c'è un cinghiale. Bandecus non ha mai chiesto a che capitolo fossero.*
-> *In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca del volume secondo. Quello coi cinghiali.*
+> *In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca di F.K. Cola. Vuole sapere che fine hanno fatto i cinghiali.*
 
 **Resta Ludo**
 > *Ludo resta alla torre per una stagione. Finisce il libro in due giorni. Poi giocano a carte.*
@@ -922,7 +922,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 > *In autunno Ludo torna con un candelabro in più. Il drago vola via leggero, e non solo di umore.*
 
 > **Axel:** «Gli abbiamo preparato una torta di bentornato. Poi una seconda. La prima l'ha assaggiata Sigrid.»
-> **Esau:** «Una stagione dura novantuno giorni. È tornato il novantunesimo. Ho apprezzato.»
+> **Esau:** «Una stagione dura novantuno giorni. Il ritorno è stato il novantunesimo. Ho apprezzato.»
 > **Sigrid:** «Senza uno di noi il campo era troppo grande. Ma non l'ho detto a nessuno. Neanche adesso.»
 > **Ludo:** «In quattro si mangia peggio. Va bene così.»
 
@@ -984,7 +984,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Trattare: tre domande e un'offerta
 
-**Da approvare.** Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+**Approvati dall'utente.** Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Domande
 
@@ -1141,7 +1141,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Ingannare: i tre trucchi
 
-**Da approvare.** Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+**Approvati dall'utente.** Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Leggergli un finale falso
 
