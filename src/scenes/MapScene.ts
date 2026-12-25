@@ -12,7 +12,7 @@ import { createSession, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import type { BossId } from '../data/bosses';
 import type { FoeId } from '../data/creatures';
-import type { Line } from '../data/dialogues';
+import { prologue, type Line } from '../data/dialogues';
 import type { EndingId } from '../data/finale';
 import { GROUPS, type GroupDef, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
@@ -128,12 +128,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.enterZone();
     if (!('leader' in data)) return;
 
-    const others = this.session.captives.map(nameOf);
-    void this.script(() => this.talk([
-      ['', "L'imboscata è durata meno di un minuto. La Congrega della Linfa Nera vi aspettava sul ponte."],
-      ['', `${others[0]}, ${others[1]} e ${others[2]} sono prigionieri nel campo. ${nameOf(data.leader)} no.`],
-      ['', 'Vanno liberati. Il primo è vicino: segui il sentiero a sinistra.'],
-    ]));
+    void this.script(() => this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf))));
   }
 
   override update(time: number, delta: number): void {

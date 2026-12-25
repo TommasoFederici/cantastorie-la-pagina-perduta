@@ -2,6 +2,55 @@ import type { HeroId } from './heroes';
 
 export type Line = readonly [speaker: string, text: string];
 
+/** La partita nuova: `others` sono i tre prigionieri, nell'ordine in cui si liberano. */
+export const prologue = (leader: string, others: readonly string[]): readonly Line[] => [
+  ['', "L'imboscata è durata meno di un minuto. La Congrega della Linfa Nera vi aspettava sul ponte. Sapeva già i vostri nomi."],
+  ['', `${others[0]}, ${others[1]} e ${others[2]} sono prigionieri nel campo. ${leader} no. La strada per cercare aiuto torna sempre al ponte: tre tentativi su tre.`],
+  ['', 'Vanno liberati. Il primo è vicino: segui il sentiero a sinistra.'],
+];
+
+/** Il primo incontro con Nonna Ortica. Se Esau non è in piedi, la sua domanda la fa il narratore. */
+export const orticaWelcome = (standing: readonly HeroId[]): readonly Line[] => [
+  ['Nonna Ortica', 'Quattro eroi, otto stivali infangati. Il tappeto era pulito.'],
+  ['Nonna Ortica', 'Siete nel Libro di Rovoscuro. Il drago lo legge, e chi c\'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.'],
+  standing.includes('esau') ? ['Esau', 'Come finisce il libro?'] : ['', 'Resta da capire come finisce il libro.'],
+  ['Nonna Ortica', 'Non finisce. Manca l\'ultima pagina.'],
+  ['Nonna Ortica', 'Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.'],
+  ['Nonna Ortica', 'Quando cadrete, vi riporteranno qui. Ho detto quando.'],
+];
+
+/** Una battuta che si dice solo se `needs` sono tutti in piedi. */
+interface Spoken { needs: readonly HeroId[]; line: Line }
+const nonna = (text: string): Spoken => ({ needs: [], line: ['Nonna Ortica', text] });
+
+const BOOK_CLOSED: readonly Spoken[] = [
+  nonna('Il libro è la cronaca del villaggio. Il drago lo legge, su nella torre, e non arriva mai in fondo.'),
+  nonna('L\'ultima pagina l\'ha strappata un goblin, Gozzo. Stava sotto il canale. Senza, il racconto non finisce e nessuno se ne va.'),
+  nonna('Alla torre si va dalla Porta di Pietra. Servono tre sigilli: li hanno i tre capi.'),
+  { needs: ['axel'], line: ['Axel', 'Vi ringrazio. Recupereremo la pagina con la massima cura.'] },
+  { needs: ['axel', 'ludo'], line: ['Ludo', 'Tu la cura. La pagina la tengo io.'] },
+];
+const BOOK_GATE_OPEN: readonly Spoken[] = [
+  nonna('La Porta è aperta: alla torre ci si arriva. Ma il drago legge, e senza l\'ultima pagina il racconto non finisce.'),
+  nonna('E finché non finisce, nessuno se ne va. La pagina l\'ha strappata Gozzo, un goblin.'),
+  nonna('Stava sotto il canale. La pagina cercatela laggiù.'),
+  { needs: ['axel'], line: ['Axel', 'Scenderò per primo, se permettete. Grazie.'] },
+  { needs: ['axel', 'ludo'], line: ['Ludo', 'Cadrai per primo.'] },
+];
+const BOOK_PAGE_FOUND: readonly Spoken[] = [
+  nonna('Quella è la pagina di Gozzo. Non sventolatela in casa mia.'),
+  nonna('Il drago legge ancora, nella torre oltre la Porta di Pietra. Finché la pagina non torna al suo posto, nessuno se ne va.'),
+  nonna('Portatela lassù. Con il suo permesso o senza.'),
+  { needs: ['axel'], line: ['Axel', 'La porto io, se permettete. È un onore.'] },
+  { needs: ['axel', 'ludo'], line: ['Ludo', 'Ti trema la mano. Pensala come una lettera a Graele. Non la consegnerai mai.'] },
+];
+
+/** «Chiedi del libro»: la risposta segue i passaggi aperti (`session.opened`). */
+export function bookTalk(opened: ReadonlySet<string>, standing: readonly HeroId[]): readonly Line[] {
+  const talk = opened.has('ultima-pagina') ? BOOK_PAGE_FOUND : opened.has('porta-di-pietra') ? BOOK_GATE_OPEN : BOOK_CLOSED;
+  return talk.filter(({ needs }) => needs.every((id) => standing.includes(id))).map(({ line }) => line);
+}
+
 /** Dialoghi approvati in docs/12-dialoghi.md: RESCUES[prigioniero][salvatore]. */
 export const RESCUES: Record<HeroId, Partial<Record<HeroId, readonly Line[]>>> = {
   axel: {

@@ -214,7 +214,8 @@ export const EPITAPHS: readonly string[] = [
   'A TERESA, che lo aveva detto, di non mangiare quel fungo.',
   'FAMIGLIA BRUGNOLI. Posti esauriti.',
   'TORNO SUBITO.',
-  'QUI RIPOSA IL MUGNAIO. Il martedì no.',
+  'QUI RIPOSA IL MUGNAIO. Non ci riesce: è ancora scritto nel libro.',
+  'ARTURO. Morto a metà capitolo. Attende il finale.',
   'Il nome è stato cancellato. Accanto, con altra grafia: «meglio così».',
 ];
 
@@ -224,6 +225,11 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   sigrid: [['Sigrid', 'Spostatevi, la butto giù. Ci penso io.'], ['', 'La porta non si muove. Sigrid sostiene di averla vista esitare.']],
   ludo: [['Ludo', 'Niente serratura.'], ['Ludo', 'Peccato.']],
 };
+
+/** La frana che apre la caverna, quando si apre la Porta di Pietra. */
+export const CANAL_FALLS: readonly Line[] = [['', 'La terra trema. Lungo il canale, a sud della Piazza, un pezzo di muro cede.']];
+/** Il cartello del portone della torre, senza l'ultima pagina. */
+export const TOWER_NOTE: readonly Line[] = [['Cartello', 'SI RICEVE SOLO CON L\'ULTIMA PAGINA. Gli altri lascino un\'offerta e se stessi.']];
 
 /** Il biglietto di Graele al pozzo: lo si legge una volta sola, avvicinandosi. */
 export const WELL: Cell = { x: 47, y: 29 };

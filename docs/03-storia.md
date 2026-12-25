@@ -8,6 +8,22 @@ La **Congrega della Linfa Nera** lo venera. Crede che Bandecus farà rifiorire i
 
 Esau, Sigrid, Ludo e Axel arrivano per fermarlo. La Congrega li aspetta sul ponte.
 
+## Il Libro di Rovoscuro
+
+Il Libro di Rovoscuro è la cronaca del villaggio. Ciò che vi è scritto accade, e finché il racconto non finisce non può finire nulla: i morti non riposano, le piante non appassiscono, chi vi è nominato non può andarsene.
+
+Bandecus se n'è impossessato tre anni fa e lo legge. Non arriva mai in fondo perché **l'ultima pagina manca**: per questo è "sempre a metà capitolo". L'ha strappata **Gozzo**, un goblin che viveva sotto il canale, convinto che senza finale non sarebbe morto mai.
+
+Dopo l'imboscata i nomi dei quattro eroi compaiono nel libro: la strada per uscire li riporta al ponte. Per tornare a casa devono:
+
+1. ottenere i tre sigilli e aprire la Porta di Pietra;
+2. recuperare l'ultima pagina nella caverna;
+3. farla mettere al suo posto, con Bandecus, senza di lui o contro di lui.
+
+Il libro spiega anche una regola che c'era già: chi cade si risveglia, perché la sua storia non può finire.
+
+**Sorpresa (non anticiparla nei dialoghi):** l'ultima pagina è bianca. Il finale lo scrive chi la tiene.
+
 ## Prologo: l'imboscata
 
 Il giocatore sceglie uno dei quattro eroi. È l'unico sfuggito all'imboscata: gli altri tre sono prigionieri nel **Campo della Congrega** e vanno liberati uno alla volta.
@@ -43,8 +59,9 @@ La storia passa dal biglietto in Piazza, dalla porta della cripta, dallo scontro
 
 1. **Prologo:** scelta dell'eroe e liberazione degli altri tre.
 2. **Esplorazione libera:** tre capi e tre sigilli, in qualsiasi ordine.
-3. **Porta di Pietra:** i tre sigilli aprono il sentiero verso la torre di Bandecus e sciolgono la cupola magica, invisibile, che la chiude.
-4. **Confronto con Bandecus** e finale.
+3. **Porta di Pietra:** i tre sigilli aprono il sentiero verso la torre di Bandecus e sciolgono la cupola magica, invisibile, che la chiude. La terra trema e il muro del canale cede.
+4. **Caverna:** l'ultima pagina è là sotto, con Gozzo.
+5. **Confronto con Bandecus** e finale.
 
 ## Finali
 
