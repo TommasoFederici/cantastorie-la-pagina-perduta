@@ -817,3 +817,148 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 **Fallisce**
 > **Bandecus:** La parte migliore ce l'ho già: sto seduto e leggo.
 > *Il drago si alza lo stesso, per la prima volta controvoglia. Si combatte.*
+
+## Ingannare: i tre trucchi
+
+**Da approvare.** Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+
+### Leggergli un finale falso
+
+> L'ultima pagina in mano, e una storia inventata sul momento.
+
+**Proposta**
+> *L'ultima pagina si alza davanti agli occhi del drago, dal lato giusto per non fargliela vedere.*
+> **Bandecus:** L'avete trovata. Prima di ascoltare, permettetemi qualche domanda.
+
+> **Bandecus:** Chi l'ha scritta?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Non è firmata. È il suo difetto | -2 | **Bandecus:** Gli anonimi si sono sempre presi troppe libertà. *Il drago si sporge di un palmo.* |
+| Un monaco | 0 | **Bandecus:** Un monaco. Ne conosco. Scrivono molto e finiscono poco. |
+| Io | +1 | **Bandecus:** Voi. Che fortuna, avere l'autore qui. Di solito li cerco per anni. |
+| Lei | +2 | **Bandecus:** Io. Me ne ricorderei. Ricordo tutto quello che non ho finito. |
+
+> **Bandecus:** La carta sembra nuova.
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Era chiusa al buio, tra le ossa | -2 | *Il drago annusa l'aria, e per un momento chiude gli occhi.* **Bandecus:** Continuate. |
+| È carta buona | 0 | **Bandecus:** La carta buona ha questo difetto: si lascia scrivere da chiunque. |
+| È nuova | +1 | **Bandecus:** Nuova. Che sincerità riposante. **Esau:** Invecchierà. |
+| Quale carta? | +2 | **Bandecus:** Quella che avete in mano. **Ludo:** Ah. Quella. |
+
+> **Bandecus:** E il drago, alla fine?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Se ne va, e nessuno capisce perché | -2 | *Il drago resta immobile a lungo.* **Bandecus:** Senza spiegazioni. I critici ne parlerebbero per secoli. |
+| Dorme | 0 | **Bandecus:** Dorme. Un finale riposato. Certi autori ci campano. |
+| È felice | +1 | **Bandecus:** Felice. Poveretto. E che cosa fa, tutto il giorno? **Sigrid:** Mangia. |
+| Muore | +2 | **Bandecus:** Naturalmente. Mi stupisce solo che non ci sia un cavaliere. **Sigrid:** Ci sono io. |
+
+**Riesce**
+> *Il drago ascolta fino all'ultima riga, inventata come tutte le altre.*
+> **Bandecus:** C'è un seguito. Si capisce benissimo. Devo trovarlo.
+> **Esau:** Nessuno ha detto che esiste.
+> *Il drago non sente più: sta già scegliendo quali libri portarsi.*
+
+**Fallisce**
+> **Bandecus:** La pagina è bianca. La vedo da qui, in controluce.
+> *Il drago chiude il libro senza segnare il punto e si alza. Si combatte.*
+
+### Rivelargli il finale
+
+> Dirgli come va a finire, senza aspettare che ci arrivi.
+
+**Proposta**
+> *Qualcuno annuncia di sapere come finisce il libro. Il drago alza un'unghia.*
+> **Bandecus:** Se state per dirmelo, vi consiglio di pensarci. A lungo.
+
+> **Bandecus:** State bluffando. Come fareste a saperlo?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| L'abbiamo letto. Non le piacerà | -2 | *Il drago si copre gli occhi con un'ala. Poi lascia uno spiraglio.* |
+| La pagina era in una caverna | 0 | **Bandecus:** Una caverna. Gli editori peggiorano. |
+| Ce l'ha detto un goblin | +1 | **Bandecus:** Un goblin. La qualità delle fonti mi commuove. **Ludo:** Parlava al plurale. Vale doppio. |
+| L'abbiamo sognato | +2 | **Bandecus:** Un sogno. Il rifugio di chi non ha preso appunti. **Esau:** Io li prendo anche dopo i sogni. |
+
+> **Bandecus:** Non ditemelo. Ditemi solo chi muore.
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Nessuno. Ed è questo il brutto | -2 | **Bandecus:** Nessuno. Avevo puntato tutto sul mugnaio. *Il libro si abbassa. Di poco, ma si abbassa.* |
+| Qualcuno, come sempre | 0 | **Bandecus:** Come sempre. Un genere solido, il come sempre. |
+| Un personaggio minore | +1 | **Bandecus:** Non esistono personaggi minori. Esistono lettori distratti. |
+| Il drago | +2 | **Bandecus:** Il drago. Ma pensate. Che sorpresa assoluta. **Sigrid:** Prego. |
+
+> **Bandecus:** E l'ultima frase? Non ditela. Ditemi soltanto com'è.
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Così corta che l'ha quasi già letta | -2 | *Il drago, senza volerlo, ha smesso di respirare.* **Bandecus:** Insolenti. |
+| Scritta in piccolo | 0 | **Bandecus:** In piccolo. Ormai si risparmia su tutto. |
+| Molto bella | +1 | **Bandecus:** Molto bella. Si dice così delle frasi che non si ricordano. |
+| Lunga, con una morale | +2 | **Bandecus:** Con una morale. Allora non ho nessuna fretta. **Axel:** Posso riassumerla, se preferisce. |
+
+**Riesce**
+> *Qualcuno lo dice piano: «Finisce con una pagina bianca.»*
+> **Bandecus:** Bianca. Tre anni. Per una pagina bianca.
+> **Bandecus:** Con questo autore ho chiuso. Tenetevelo, il vostro libro.
+> *Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.*
+
+**Fallisce**
+> *La frase non fa in tempo a finire.*
+> **Bandecus:** Detesto le anticipazioni. Perfino quelle sbagliate.
+> *Offeso, Bandecus trattiene il fiato. Le pietre tremano. Si combatte.*
+
+### Mostrargli i conti della Congrega
+
+> Fingersi revisori. Serve il registro delle offerte.
+
+**Proposta**
+> *Il registro si apre sotto il naso del drago, con l'aria di un controllo annuale.*
+> **Ludo:** Revisori.
+> **Axel:** Ehm. Precisamente. Siamo qui per il controllo annuale dei conti.
+> **Bandecus:** Non ricordo di avere dei revisori.
+> **Esau:** Pagina quaranta. Mancano quattromiladuecentododici monete, alla voce «varie». Questo è vero.
+
+> **Bandecus:** E da quando avrei dei revisori?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Da quando mancano i soldi | -2 | *Il drago avvicina il registro con un'unghia. Il libro, per ora, aspetta.* |
+| Da sempre. Lavoriamo in silenzio | 0 | **Bandecus:** In silenzio. Una dote rara, che avete appena perso. |
+| Da lunedì | +1 | **Bandecus:** Da lunedì. Giorno infausto, ma coerente. |
+| Ci ha assunti lei | +2 | **Bandecus:** Io. E vi avrei scelti così. Dovevo essere molto distratto. |
+
+> **Bandecus:** I miei fedeli sono devoti. Perché dovrebbero sbagliare i conti?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Non sbagliano. Scelgono | -2 | *Il drago conta le offerte del suo letto, una per una, con gli occhi.* |
+| Le due colonne non tornano | 0 | **Bandecus:** Le colonne tornano di rado. Anche nei templi. |
+| Sono cattive persone | +1 | **Bandecus:** Naturalmente. Le ho prese per questo. **Sigrid:** Si picchiano male. |
+| La devozione non sa far di conto | +2 | **Bandecus:** Un aforisma. Ci avete lavorato, si sente. |
+
+> **Bandecus:** E voi, da tutto questo, che cosa ci guadagnate?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| La parcella | -2 | *Il drago annuisce lentamente, come tra colleghi.* **Bandecus:** Quanto? |
+| È il nostro lavoro | 0 | **Bandecus:** Il lavoro. Ne ho sentito parlare. Nei libri. |
+| La soddisfazione | +1 | **Bandecus:** La soddisfazione. Non compare in nessuna colonna. |
+| Vogliamo solo aiutarla | +2 | **Bandecus:** Che premura. L'ultimo che me l'ha detto vendeva tuniche. |
+
+**Riesce**
+> *Il drago torna a pagina quaranta. Legge la voce «varie» due volte.*
+> **Bandecus:** Varie. VARIE.
+> **Bandecus:** Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.
+> **Sigrid:** Ci dispiace per la mucca.
+> **Bandecus:** Con permesso. Devo parlare con il mio personale.
+
+**Fallisce**
+> **Bandecus:** Revisori. Con quelle facce.
+> **Bandecus:** Il registro lo leggerò dopo. Con calma. Da solo.
+> *Il drago lo chiude, lo mette da parte e si alza. Si combatte.*
