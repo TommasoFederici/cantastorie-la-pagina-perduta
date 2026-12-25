@@ -14,7 +14,8 @@ export type TileKind = 'ground' | 'path' | 'tallGrass' | 'tree' | 'wall' | 'cana
   | 'keep' | 'tile' | 'planter' | 'hoard' | 'dragon' | 'rune'
   | 'roof' | 'door' | 'rock' | 'cave' | 'riverbed' | 'dam' | 'sharpRock' | 'exit' | 'cot'
   | 'table' | 'chair' | 'hearth' | 'coldHearth' | 'barrel' | 'bookcase' | 'rug' | 'doubleBed' | 'counter' | 'mannequin' | 'spinningWheel' | 'millstone'
-  | 'sarcophagus' | 'candle' | 'mirror' | 'mat';
+  | 'sarcophagus' | 'candle' | 'mirror' | 'mat'
+  | 'mud' | 'cliff';
 
 export const SYMBOLS: Readonly<Record<string, TileKind>> = {
   '.': 'ground', ',': 'path', '"': 'tallGrass', T: 'tree', '#': 'wall',
@@ -26,6 +27,7 @@ export const SYMBOLS: Readonly<Record<string, TileKind>> = {
   A: 'roof', O: 'door', M: 'rock', ';': 'cave', u: 'riverbed', H: 'dam', s: 'sharpRock', x: 'exit', z: 'cot',
   a: 'table', i: 'chair', C: 'hearth', K: 'coldHearth', n: 'barrel', L: 'bookcase', '+': 'rug', E: 'doubleBed', l: 'counter', j: 'mannequin', y: 'spinningWheel',
   q: 'millstone', S: 'sarcophagus', F: 'candle', X: 'mirror', U: 'mat',
+  N: 'mud', R: 'cliff',
 };
 const WALKABLE: ReadonlySet<TileKind> = new Set(['ground', 'path', 'tallGrass', 'bridge', 'bridgeAcross', 'floor', 'planks', 'tile',
   'door', 'cave', 'riverbed', 'exit', 'rug', 'mat']);

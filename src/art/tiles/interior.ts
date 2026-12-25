@@ -8,7 +8,7 @@ import { blotch, mix, stones, tint, type PropArt, type ShadeSpot, type Spot } fr
 /** Caselle che esistono solo dentro casa: si disegnano anche se la mappa non dice che pavimento ha. */
 const OWN: ReadonlySet<TileKind> = new Set(['table', 'chair', 'hearth', 'coldHearth', 'barrel', 'bookcase', 'rug', 'doubleBed', 'counter', 'mannequin', 'spinningWheel', 'millstone', 'sarcophagus', 'candle', 'mirror', 'mat']);
 /** Caselle che tengono il disegno di sempre anche in un interno. */
-const OUTDOOR: ReadonlySet<TileKind> = new Set(['water', 'wheel', 'tree', 'tallGrass', 'planks', 'keep', 'tile', 'planter', 'hoard', 'dragon']);
+const OUTDOOR: ReadonlySet<TileKind> = new Set(['water', 'mud', 'wheel', 'tree', 'tallGrass', 'planks', 'keep', 'tile', 'planter', 'hoard', 'dragon']);
 
 /** Giunto o ombra, tono, tono chiaro, filo di luce. */
 const FLOORS = {

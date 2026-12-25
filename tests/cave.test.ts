@@ -24,7 +24,7 @@ function stageFor(session: Session, answers: { pick?: (options: readonly { value
   const context = {
     session, map: CAVE, members, met: new Set(), rng: answers.rng ?? (() => 0.99), jailer: { cell: { x: 8, y: 16 }, sprite: sprite() },
     goblins: FIGHTS.flatMap(({ id: fight, guards }) => guards.map((g) => ({ ...g, fight, sprite: sprite() }))),
-    director: { pause: () => new Promise((done) => { setTimeout(done, 0); }), fadeIn: async () => {}, fadeOut: async () => {}, sweep: async () => {}, shake() {}, flash() {}, hideParty() {} },
+    director: { pause: () => new Promise((done) => { setTimeout(done, 0); }), fadeIn: async () => {}, fadeOut: async () => {}, sweep: async () => {}, shake() {}, flash() {}, hideParty() {}, hop: async () => {} },
     talk: async (texts: readonly (readonly [string, string])[]) => { said.push(...texts.map(([, text]) => text)); },
     ask: async (options: readonly { value: unknown; label: string }[]) => (answers.pick ?? ((o) => o[0]!.value))(options),
     showRoll: async ({ success }: { success: boolean }) => success,

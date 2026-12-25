@@ -1,6 +1,6 @@
 import type { TileKind } from '../../engine/grid';
 import type { Roof, RoofStyle } from '../../engine/maps';
-import { noise, type Ramp } from '../pixels';
+import { noise, type Pix, type Ramp } from '../pixels';
 import { blotch, mix, stones, type ShadeSpot, type Spot } from '../terrain';
 import { towerRoof } from './tower';
 
@@ -8,7 +8,7 @@ import { towerRoof } from './tower';
 
 /** Ombra, base, luce, giunto. */
 /** I tetti a falde; quelli della torre stanno in `tower.ts`. */
-type Pitched = Exclude<RoofStyle, 'glass' | 'keep'>;
+type Pitched = Exclude<RoofStyle, 'glass' | 'keep' | 'spire'>;
 export const ROOFS: Record<Pitched, readonly [string, string, string, string]> = {
   straw: ['#7c6a48', '#b8a070', '#d8c494', '#4b3340'],
   tiles: ['#3d2b58', '#5e437c', '#8a65a4', '#231a38'],
@@ -24,6 +24,12 @@ export function roofOf({ x, y, look, at }: Pick<Spot, 'x' | 'y' | 'look' | 'at'>
   const run = (dx: number, dy: number) => { let n = 0; while (covered(at(dx * (n + 1), dy * (n + 1)))) n += 1; return n; };
   const [left, up] = [run(-1, 0), run(0, -1)];
   return { style: 'tiles', x: x - left, y: y - up, w: left + run(1, 0) + 1, h: up + run(0, 1) + 1 };
+}
+
+/** La torre sulla collina, con la porta cercata nell'ingombro. Può avere pixel vuoti. */
+function hillTower({ x, y, at }: Pick<Spot, 'x' | 'y' | 'at'>, roof: Roof): Pix {
+  for (let v = 0; v < roof.h; v += 1) for (let u = 0; u < roof.w; u += 1) if (isDoor(at(roof.x + u - x, roof.y + v - y))) return towerRoof(roof, { x: u, y: v });
+  return towerRoof(roof);
 }
 
 const NIGHT = '#171128';
@@ -264,6 +270,7 @@ export function paintRoof(spot: Spot): boolean {
   const { kind, x, y, each } = spot;
   if (!covered(kind)) return false;
   const roof = roofOf(spot); const style = roof.style;
+  if (style === 'spire') return false; // prima il terreno, poi `shadeRoof` ci posa la torre
   const ox = x * 16 - roof.x * 16; const oy = y * 16 - roof.y * 16;
   if (style === 'glass' || style === 'keep') { // disegno intero, portone compreso
     const whole = towerRoof(roof);
@@ -286,12 +293,19 @@ export function paintRoof(spot: Spot): boolean {
   return true;
 }
 /** Ombra a terra sotto la facciata e sul fianco a est; davanti alla porta, il gradino. */
-export function shadeRoof({ p, x, y, kind, at }: ShadeSpot): boolean {
+export function shadeRoof(spot: ShadeSpot): boolean {
+  const { p, x, y, kind, at } = spot;
   if (!covered(kind)) return false;
+  const roof = roofOf(spot);
+  const whole = roof.style === 'spire' ? hillTower(spot, roof) : undefined;
+  /** Pixel della casella coperto dall'edificio: solo la torre sulla collina ha vuoti. */
+  const stone = (a: number, b: number): string | undefined => whole?.get((x - roof.x) * 16 + a, (y - roof.y) * 16 + b);
+  const solid = (a: number, b: number): boolean => !whole || !!stone(a, b);
+  if (whole) for (let b = 0; b < 16; b += 1) for (let a = 0; a < 16; a += 1) { const c = stone(a, b); if (c) p.dot(c, x * 16 + a, y * 16 + b); }
   const shade = (px: number, py: number, t: number) => { const c = p.get(px, py); if (c) p.dot(mix(c, NIGHT, t), px, py); };
   const south = !covered(at(0, 1));
-  if (south) for (let a = 0; a < 16; a += 1) for (let b = 0; b < 3; b += 1) shade(x * 16 + a, y * 16 + 16 + b, b < 2 ? 0.45 : 0.25);
-  if (!covered(at(1, 0))) for (let b = covered(at(0, -1)) ? 0 : 5; b < (south ? 19 : 16); b += 1) for (let a = 0; a < 3; a += 1) shade(x * 16 + 16 + a, y * 16 + b, a < 2 ? 0.4 : 0.22);
+  if (south) for (let a = 0; a < 16; a += 1) if (solid(a, 15)) for (let b = 0; b < 3; b += 1) shade(x * 16 + a, y * 16 + 16 + b, b < 2 ? 0.45 : 0.25);
+  if (!covered(at(1, 0))) for (let b = covered(at(0, -1)) ? 0 : 5; b < (south ? 19 : 16); b += 1) if (solid(15, Math.min(b, 15))) for (let a = 0; a < 3; a += 1) shade(x * 16 + 16 + a, y * 16 + b, a < 2 ? 0.4 : 0.22);
   if (isDoor(kind) && south && at(0, 1) !== undefined) {
     const top = y * 16 + 16; const left = x * 16;
     // In un portone doppio il gradino è uno solo.

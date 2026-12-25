@@ -7,7 +7,7 @@ export interface Warp {
   /** Voce di `session.opened` necessaria per passare. */
   needs?: string;
 }
-export type RoofStyle = 'straw' | 'tiles' | 'slate' | 'glass' | 'keep';
+export type RoofStyle = 'straw' | 'tiles' | 'slate' | 'glass' | 'keep' | 'spire';
 /** Ingombro di un edificio visto da fuori: le caselle di tetto e la porta. */
 export interface Roof { style: RoofStyle; x: number; y: number; w: number; h: number }
 /** Ciò che i simboli non dicono: materiali e atmosfera. */
@@ -16,6 +16,8 @@ export interface MapLook {
   ground?: 'wood' | 'stone' | 'earth' | 'cave';
   /** Stanza abbandonata: colori freddi. */
   cold?: boolean;
+  /** Collina della torre: i colori dell'aperto salgono dal verde al viola. */
+  hill?: boolean;
   roofs?: readonly Roof[];
 }
 export interface MapDef {

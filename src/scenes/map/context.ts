@@ -13,13 +13,14 @@ import type { Outcome } from '../../data/finale';
 import type { CaveGuard } from '../../data/cave';
 import type { GroupId } from '../../data/gangs';
 import { HEROES, type HeroId } from '../../data/heroes';
+import type { CurioId } from '../../data/trail';
 import type { Entrance } from '../../fx/entrance';
 import type { Option } from '../../ui/battleUi';
 import type { MapProps } from '../MapProps';
 import type { Director } from './director';
 
 type Image = Phaser.GameObjects.Image;
-export interface Member { id: HeroId; sprite: Image; from: Cell; to: Cell; facing: Direction }
+export interface Member { id: HeroId; sprite: Image; from: Cell; to: Cell; facing: Direction; /** Altezza in pixel del saltello. */ lift?: number; /** A terra solo per scena: i PF non c'entrano. */ down?: boolean }
 export interface Guard { post: CultistPost; cell: Cell; sprite: Image; sleep: Image | undefined }
 export interface Chief { id: BossId; sprite: Image }
 export interface Relic { id: HeroId; cell: Cell; sprite: Image }
@@ -27,6 +28,8 @@ export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
 /** Chi abita qui e non si muove, per esempio Nonna Ortica. */
 export interface Resident { cell: Cell; sprite: Image }
 export interface Goblin { id: CaveGuard['id']; fight: GroupId; cell: Cell; sprite: Image }
+/** Un oggetto lungo il sentiero della torre. */
+export interface Curio { id: CurioId; cell: Cell; sprite: Image }
 export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean; /** Bandecus comincia offeso e col fiato trattenuto. */ angry?: boolean | undefined }
 
 /** Chi e che cosa c'è sulla mappa in questo momento. */
@@ -42,6 +45,7 @@ export interface MapCast {
   goblins: Goblin[];
   /** Pastoperlupi, nella prigione della caverna. */
   jailer: Resident | undefined;
+  curios: Curio[];
 }
 
 /** Ciò che un evento della mappa può leggere e fare. Lo realizza `MapScene`. */
