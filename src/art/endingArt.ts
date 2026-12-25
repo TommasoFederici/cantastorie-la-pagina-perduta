@@ -1,5 +1,5 @@
 import type { EndingId } from '../data/finale';
-import { DRAWN_BOSSES } from './bossArt';
+import { BOSS_ART } from './bossArt';
 import { INK, noise, Pix, type Point, type Ramp } from './pixels';
 import { blotch, mix, stones, tint } from './terrain';
 
@@ -581,12 +581,12 @@ function drawSequel(): Pix {
   candle(p, 14, 58, 7);
   tint(p, '#141028', 0.34, 100, 108, 56, 10);
   // Bandecus, con gli occhiali sul muso
-  const dragon = DRAWN_BOSSES.bandecus();
+  const dragon = BOSS_ART.bandecus();
   const at: Point = [34, 21];
   stamp(p, rim(dragon, 1, '#ffc86a', 0.4), at[0], at[1]);
   // il libro davanti al naso, aperto sul leggio: è il terzo volume di una storia finita
   // mezzelune da lettura in punta di naso
-  const gx = at[0] + 89; const gy = at[1] + 26;
+  const gx = at[0] + 87; const gy = at[1] + 20;
   p.line(GOLD[0], [[gx - 4, gy + 1], [gx - 13, gy + 1], [gx - 16, gy - 1]]);
   for (const x of [gx, gx + 9]) {
     part(p, (q) => q.ellipse(GOLD[1], x, gy + 1, 4.2, 3.6).rect(GOLD[2], x - 4, gy - 2, 9, 1));

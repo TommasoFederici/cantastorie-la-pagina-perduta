@@ -1,7 +1,7 @@
 """Porta nel gioco gli sprite disegnati fuori: python tools/import-sprites.py [cartella] [altre cartelle...]
 
 Ogni immagine si chiama come il personaggio (spinello.png, o spinello.png_1234.jpg come la salva Gemini), e' quadrata e sta su fondo magenta.
-La riduce a 64x64 pixel e 24 colori, toglie il fondo e riscrive src/art/imported.ts. Serve Pillow e numpy.
+La riduce a 64x64 pixel e 24 colori, toglie il fondo e riscrive src/art/imported.ts. Bandecus poi si ingrandisce a 104x92. Serve Pillow e numpy.
 """
 import glob, os, sys
 import numpy as np
@@ -9,6 +9,8 @@ from PIL import Image
 
 SIZE, COLORS, OUT = 64, 24, 'src/art/imported.ts'
 GRIDS = (64, 96, 128)
+# Chi nel gioco e' piu' grande degli altri: larghezza e altezza della figura, che poggia in basso e guarda a destra.
+BIG = {'bandecus': (104, 92)}
 CODES = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
@@ -72,13 +74,40 @@ def reduce(px):
     return who, np.clip((c / weight).round(), 0, 255).astype(int)
 
 
+def triple(a):
+    """Scale3x: ogni quadretto diventa 3x3 e gli scalini delle diagonali si riempiono, senza colori nuovi."""
+    h, w = a.shape; p = np.pad(a, 1, constant_values='.'); out = np.repeat(np.repeat(a, 3, 0), 3, 1)
+    for y in range(h):
+        for x in range(w):
+            A, B, C, D, E, F, G, H, I = p[y:y + 3, x:x + 3].ravel()
+            if B == H or D == F: continue
+            t = [D if D == B else E, B if (D == B and E != C) or (B == F and E != A) else E, F if B == F else E,
+                 D if (D == B and E != G) or (D == H and E != A) else E, E, F if (B == F and E != I) or (H == F and E != C) else E,
+                 D if D == H else E, H if (D == H and E != I) or (H == F and E != G) else E, F if H == F else E]
+            out[y * 3:y * 3 + 3, x * 3:x * 3 + 3] = np.array(t).reshape(3, 3)
+    return out
+
+
+def enlarge(grid, palette, width, height):
+    """Una volta e mezza: si triplica e si dimezza. Vince il colore piu' presente, a pari merito il piu' scuro: i contorni restano."""
+    big = triple(grid); dark = lambda c: -1 if c == '.' else 999 - sum(palette[CODES.index(c)])
+    pick = lambda four: max(sorted(set(four)), key=lambda c: (four.count(c), dark(c)))
+    half = np.array([[pick(list(big[y:y + 2, x:x + 2].ravel())) for x in range(0, big.shape[1], 2)] for y in range(0, big.shape[0], 2)])
+    ys, xs = np.where(half != '.'); figure = half[max(ys.min(), ys.max() + 1 - height):ys.max() + 1, xs.min():xs.max() + 1]
+    out = np.full((height, width), '.'); left = width - 2 - figure.shape[1]
+    out[height - figure.shape[0]:, left:left + figure.shape[1]] = figure
+    return out
+
+
 sprites = {}
 for folder in sys.argv[1:] or ['img/nemici_nuovi']:
     for path in sorted(glob.glob(f'{folder}/*.*')):
-        name = os.path.basename(path).split('.')[0]
+        name = os.path.basename(path).split('.')[0].replace('_', '-')
         if name in sprites: raise SystemExit(f'{name}: due immagini per lo stesso personaggio')
         colors, solid = read(path); who, palette = reduce(colors[solid])
         grid = np.full((SIZE, SIZE), '.'); grid[solid] = [CODES[i] for i in who]
+        big = BIG.get(name.split('-')[0])
+        if big: grid = enlarge(grid, palette, *big)
         sprites[name] = (['#%02x%02x%02x' % tuple(c) for c in palette], [''.join(row) for row in grid])
         ys = np.where(solid.any(1))[0]; print(f'{name}: righe {ys[0]}-{ys[-1]}')
 if not sprites: raise SystemExit('Nessuna immagine trovata')

@@ -183,7 +183,7 @@ const gale: MoveFx = { async play(s) {
 
 /** Soffio: inspira, butta la testa in avanti e la nube riempie il lato degli eroi. */
 const breath: MoveFx = { async play(s) {
-  const mouth = at(s, 40, 54);
+  const mouth = at(s, 43, 64);
   void s.shade(0.45, 260, 0x0c2410);
   const charge = s.put('dragon-miasma', mouth.x, mouth.y, { still: true }).setScale(0.3);
   void s.move(s.user, { x: s.den.x - s.way * 6, angle: -s.way * 5 }, 240, 'Quad.easeOut');

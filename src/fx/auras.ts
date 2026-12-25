@@ -13,7 +13,7 @@ const AURAS: Record<string, Aura> = {
   scared: { sheet: 'aura-fear', y: GROUND - 62, ahead: 2, ms: 180 },
   furious: { sheet: 'aura-fury', y: GROUND - 34, ahead: 0, back: true, ms: 160 },
   targeted: { sheet: 'aura-aim', y: GROUND - 32, ahead: 0, ms: 320 },
-  inhaling: { sheet: 'aura-breath', y: GROUND - 56, ahead: 34, ms: 150 },
+  inhaling: { sheet: 'aura-breath', y: GROUND - 64, ahead: 34, ms: 150 },
   shouting: { sheet: 'aura-shout', y: GROUND - 46, ahead: -2, ms: 170 },
   hidden: { sheet: 'wall', y: GROUND - 10, ahead: 14, fixed: true, ms: 0 },
 };
