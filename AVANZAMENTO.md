@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). In corso T24.
+La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). Fatto anche T24: M1, M2 e M3 sono nel gioco. In corso T40.
 
 ## Ondate
 
@@ -15,8 +15,8 @@ La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è su
 | 1 | T01 | fatto | merge di `c22e26a` |
 | 2 | T10, T11, T20, T21, T30 | fatto | fino a `91595c0` |
 | 3 | T22, T23, T25, T31 | fatto | fino a `91595c0` |
-| 4 | T24 | in corso | |
-| 5 | T40 | da fare | |
+| 4 | T24 | fatto | `7044b94` |
+| 5 | T40 | in corso | |
 | 6 | T41 | da fare | |
 | M_alpha | A1-A5 | **ferma**: serve l'approvazione dell'utente e nessun todo aperto | |
 
@@ -26,7 +26,7 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 
 | Task | Ramo | Commit di partenza | Note |
 |---|---|---|---|
-| T24 | `worktree-agent-*` | `91595c0` | un sotto-agente Opus |
+| T40 | `worktree-agent-*` | `7044b94` | un sotto-agente Sonnet |
 
 ## Decisioni prese in autonomia
 
@@ -39,6 +39,11 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 - **T31, saluto dopo la rivelazione:** ricaricando una partita in cui sa già che è bianca, Bandecus dice «Ancora voi...» invece di richiedere la pagina.
 - **T25, lancia con la tutina:** «Manca solo il cavallo. / Manca ancora.» sostituisce la battuta di Sigrid, non si aggiunge. Se Ludo o Esau sono a terra torna Sigrid.
 - **T25, risposte appese:** cadono le battute che rispondono a chi è a terra («Per una volta che leggi bene.», «Non più.»).
+- **T24, falò in cima:** riposo e veglia come quello del cortile, e conserva il suo nome nei salvataggi (`51,9`): una veglia già fatta non si ripete. Non è un punto di risveglio, come nessun falò: chi perde da Bandecus riparte da Nonna Ortica e rifà la salita.
+- **T24, pagina alla luce:** non parte se Bandecus sa già che è bianca (partite vecchie), perché «Il drago non lo sa» sarebbe falso.
+- **T24, posizione sul sentiero senza pagina:** aprendo un salvataggio così, la voce narrante rimanda subito alla Porta.
+- **T24, tasto premuto:** dopo la voce narrante il tasto rimasto giù non vale finché non lo si preme di nuovo.
+- **T24, bosco oltre la Porta:** fa parte della Piazza del Pozzo. La zona «Cortile della Torre» non c'è più.
 
 ## Provato in browser
 
@@ -47,6 +52,8 @@ Con un pilota che manda tasti al gioco vero e ne accelera il tempo. «Aiuto» vu
 - **Caverna:** vittoria su Gozzo (con aiuto), pagina, orecchino con «'O tessssoro mio!», anello, strada indicata, uscita a piedi dal canale fino al ponte.
 - **Mulino:** vasca asciutta vista in gioco; testi di fango (fuori e dentro) e pontile letti a schermo.
 - **Finale:** consegna della pagina (a terra, buio con il testo leggibile, tutti in piedi, PF, Fatica e monete uguali), ritorno al menu, trucchi spenti, battaglia persa, risveglio, menu senza «Dategli la pagina». Battaglia vinta senza aiuto. Menu a cinque voci leggibile a 375 × 812.
+- **Sentiero:** voce narrante due volte con ritorno davanti alla Porta; con la pagina, salita intera con i cinque oggetti, visione di Axel, pagina alla luce, ingresso nella torre. Da telefono (375 × 812) la strada si legge.
+- **Sentiero, prove del sotto-agente in Edge:** tasto premuto, eroe solo, eroe a terra, ricarica con l'amuleto sparito, sconfitta vera da Bandecus, vecchio cortile nelle versioni 1, 2 e 3.
 
 ## Non verificato
 
