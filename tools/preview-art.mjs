@@ -23,15 +23,14 @@ else if (what === 'relics') { sprites = Object.values((await load('/src/art/worl
 else if (what === 'backdrop') { sprites = [(await load('/src/art/world.ts')).drawBackdrop()]; columns = 1; }
 else if (what === 'world' || what === 'mappa') { // la mappa intera con gli arredi, come nel gioco; 'mappa' aggiunge chi ci abita a inizio partita
   const { Grid } = await load('/src/core/grid.ts'); const { WORLD_MAP } = await load('/src/data/world.ts'); const art = await load('/src/art/world.ts');
-  const { GATE, DRAGON } = await load('/src/data/village.ts');
-  const grid = new Grid(WORLD_MAP); const ground = art.drawGround(grid); const props = art.drawProps(); const visible = art.visibleTiles(grid);
+  const { GATE } = await load('/src/data/village.ts'); const { MAPS } = await load('/src/data/maps.ts');
+  const grid = new Grid(WORLD_MAP); const ground = art.drawGround(grid, MAPS[0].look); const props = art.drawProps(); const visible = art.visibleTiles(grid);
   const stamp = (pix, cx, bottom) => pix.each((c, x, y) => ground.dot(c, Math.round(cx - pix.w / 2) + x, bottom - pix.h + y));
   for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
     const kind = grid.at({ x, y }); const prop = art.PROPS[kind];
     if (prop && visible(x, y)) stamp(props[prop.key][prop.frames ? (x * 7 + y * 13) % prop.frames : 0], x * 16 + 8 + (prop.dx ?? 0), y * 16 + 16);
     if (kind === 'well' && grid.at({ x: x - 1, y }) !== 'well') stamp(props.well[0], x * 16 + 16, y * 16 + 16);
     if (x === GATE.x && y === GATE.y) stamp(props.gate[0], x * 16 + 48, y * 16 + 16);
-    if (x === DRAGON.x && y === DRAGON.y) { const boss = await load('/src/art/bossArt.ts').catch(() => undefined); if (boss) stamp(boss.drawMapDragon()[0], x * 16 + 32, y * 16 + 16); }
   }
   if (what === 'mappa') {
     const { walkerFrames, walkerFrame } = await load('/src/art/walkers.ts'); const world = await load('/src/data/world.ts');
@@ -44,7 +43,7 @@ else if (what === 'world' || what === 'mappa') { // la mappa intera con gli arre
   sprites = [ground]; columns = 1; scale = 1;
 }
 else if (what?.startsWith('stanze:')) { // tutte le mappe esportate da un modulo, con gli arredi: stanze:src/data/interiors/west.ts
-  const { Grid } = await load('/src/core/grid.ts'); const art = await load('/src/art/world.ts'); const { propFrame } = await load('/src/art/terrain.ts'); const props = art.drawProps();
+  const { Grid } = await load('/src/core/grid.ts'); const art = await load('/src/art/world.ts'); const { propFrame } = await load('/src/art/terrain.ts'); const props = art.drawProps(); const { drawMapDragon } = await load('/src/art/bossArt.ts');
   const maps = Object.values(await load('/' + what.slice(7))).flat().map((v) => v?.map ?? v).filter((v) => v?.rows);
   sprites = maps.map(({ rows, look }) => {
     const grid = new Grid(rows); const ground = art.drawGround(grid, look);
@@ -54,6 +53,9 @@ else if (what?.startsWith('stanze:')) { // tutte le mappe esportate da un modulo
       const pix = props[prop.key][frame]; const cx = x * 16 + 8 + (prop.dx ?? (prop.wide ? 8 : 0));
       pix.each((c, a, b) => ground.dot(c, Math.round(cx - pix.w / 2) + a, y * 16 + 16 - pix.h + b));
     }
+    // Bandecus è un disegno solo, dall'angolo in basso a sinistra.
+    const lair = rows.flatMap((row, y) => (row.includes('B') ? [{ x: row.indexOf('B'), y }] : [])).pop();
+    if (lair) { const pix = drawMapDragon()[0]; pix.each((c, a, b) => ground.dot(c, lair.x * 16 + 32 - pix.w / 2 + a, lair.y * 16 + 16 - pix.h + b)); }
     return ground;
   }); columns = 3; scale = 2;
 }

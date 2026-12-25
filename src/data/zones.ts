@@ -25,12 +25,14 @@ const OUTSIDE: readonly Zone[] = [
   { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 11, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
   { id: 'tintorie', name: 'Filanda', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
   { id: 'mulino', name: 'Mulino Sommerso', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
-  { id: 'torre', name: 'Torre di Bandecus', area: [31, 0, 66, 10], levels: [10, 12], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
+  { id: 'cortile', name: 'Cortile della Torre', area: [31, 0, 66, 10], levels: [10, 12] },
 ];
 const holds = ({ x, y }: Cell) => ({ area: [x1, y1, x2, y2] }: Zone): boolean => x >= x1 && x <= x2 && y >= y1 && y <= y2;
-/** Un interno è una zona sola, senza erba, con i livelli del luogo in cui sta la sua porta. */
+/** Interni con erba alta, e chi ci si nasconde. */
+const WILD: Readonly<Record<string, EncounterTable>> = { torre: { arbusti: 50, nonMorti: 40, ragni: 10 } };
+/** Un interno è una zona sola, di norma senza erba, con i livelli del luogo in cui sta la sua porta. */
 const INSIDE: readonly Zone[] = INTERIORS.map(({ map: { id, name, rows }, door }) => ({
-  id, name, map: id, area: [0, 0, rows[0]!.length - 1, rows.length - 1], levels: OUTSIDE.find(holds(door))!.levels,
+  id, name, map: id, area: [0, 0, rows[0]!.length - 1, rows.length - 1], levels: OUTSIDE.find(holds(door))!.levels, ...(WILD[id] && { encounters: WILD[id] }),
 }));
 export const ZONES: readonly Zone[] = [...OUTSIDE, ...INSIDE];
 

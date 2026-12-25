@@ -9,19 +9,19 @@ import type { HeroId } from './heroes';
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
 // * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
 // r pietra runica  A tetto  O porta che dà su un interno, D se è chiusa
-// Torre di Bandecus: V muro della torre  : lastre  P aiuola  m offerte ammucchiate  B Bandecus
+// Della torre qui si vedono i tetti (mastio e serre) e il cortile; l'interno è in interiors/tower.ts.
 export const VILLAGE_MAP: readonly string[] = [
   'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT.g.dd.g..g..AAAAAAAT.g..g..g.TTVb:"""":Vmm::BBBB::mmV:"""":bVTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-  'TT............AAADAAA..........TTV"":""":Vm:::BBBB:::mV:""":""VTTTTTTTTT....TT....TTTTTT....TTTT',
-  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTV""""":::::::::::::::V""":"""VTTTTTT...........AAAAAAAAA.....TT',
-  'TT...,,.".""".........."""....TTTVPPPPP::VP::::::::::PV::PPPPPVTTTTTT.AAAAAAA...AAAAAAAAA"""".TT',
-  'TT###,,########################TTV"""":""VVVVVVVVVVVVVV"":""""VTTTTT..AAAAAAA...AAAAAAAAA"""..TT',
-  'TTT..,,..g."g""g."g""g".g......TTV::PPPPPV.....,,.....VPPPPP::VTTTTT..AAAAAAA...AAAAAAAAA"""".TT',
-  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTV:"""":::,,,,,,,,,,,,:::"""":VTTTTTT.AAAAAAA...AAAAAAAAA."""TTT',
-  'TTT......"g".g.."g""g""...,,...TTV""":"""V...!.,,...f.V"""":""VTTTTTT.AAAAAAA...AAAADAAAA""""TTT',
-  'TT########################,,###TTVVVVVVVVV.....,,.....VVVVVVVVVTTTTT..AAAOAAA.......,....""""TTT',
+  'TTTTTTTTTTTTTTAAAAAAATTTTTTTTTTTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT.g.dd.g..g..AAAAAAAT.g..g..g.TTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TT............AAADAAA..........TTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTTTTT....TT....TTTTTT....TTTT',
+  'TT...,,,,,,,,,,,,,,,,,,,,,,,,.TTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTT...........AAAAAAAAA.....TT',
+  'TT...,,.".""".........."""....TTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATTTTTT.AAAAAAA...AAAAAAAAA"""".TT',
+  'TT###,,########################TTAAAAAAAAAAAAAAOOAAAAAAAAAAAAAATTTTT..AAAAAAA...AAAAAAAAA"""..TT',
+  'TTT..,,..g."g""g."g""g".g......TTAAAAAAAAA.....,,.....AAAAAAAAATTTTT..AAAAAAA...AAAAAAAAA"""".TT',
+  'TTT..,,,,,,,,,,,,,,,,,,,,,,,...TTAAAAAAAAA,,,,,,,,,,,,AAAAAAAAATTTTTT.AAAAAAA...AAAAAAAAA."""TTT',
+  'TTT......"g".g.."g""g""...,,...TTAAAAAAAAA...!.,,...f.AAAAAAAAATTTTTT.AAAAAAA...AAAADAAAA""""TTT',
+  'TT########################,,###TTAAAAAAAAA.....,,.....AAAAAAAAATTTTT..AAAOAAA.......,....""""TTT',
   'TT..."".g""......g."g""g..,,...##############GGGGGG################T....,,,,........,....."""TTT',
   'TT."g""""""g".,,,,,,,,,,,,,,...##############GGGGGG################T.""..,,,,,,,,,,,,.....""..TT',
   'TT.."".""."...,,..g"""."""."".rTTTTTTT.........,,...........TT..TTTT.""..,,.......!...........TT',
@@ -67,8 +67,9 @@ export const VILLAGE_MAP: readonly string[] = [
 export const GATE: Cell = { x: 45, y: 12 };
 /** Le caselle tra i battenti: si liberano quando la porta si apre. */
 export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
-/** Angolo in basso a sinistra di Bandecus, largo 4 caselle. */
-export const DRAGON: Cell = { x: 46, y: 3 };
+/** Angolo in basso a sinistra di Bandecus, largo 4 caselle, nella mappa `DRAGON_MAP`. */
+export const DRAGON: Cell = { x: 16, y: 3 };
+export const DRAGON_MAP = 'torre';
 
 /** Rovi che si aprono da un lato solo: `push` è la direzione in cui guarda chi li taglia. */
 export interface Shortcut { id: string; cells: readonly Cell[]; push: Direction }

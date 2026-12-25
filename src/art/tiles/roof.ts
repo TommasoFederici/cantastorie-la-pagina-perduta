@@ -2,11 +2,14 @@ import type { TileKind } from '../../engine/grid';
 import type { Roof, RoofStyle } from '../../engine/maps';
 import { noise, type Ramp } from '../pixels';
 import { blotch, mix, stones, type ShadeSpot, type Spot } from '../terrain';
+import { towerRoof } from './tower';
 
 // Tetti e porte della mappa esterna. Il tetto copre tutto l'ingombro; la porta sta sul lato sud.
 
 /** Ombra, base, luce, giunto. */
-export const ROOFS: Record<RoofStyle, readonly [string, string, string, string]> = {
+/** I tetti a falde; quelli della torre stanno in `tower.ts`. */
+type Pitched = Exclude<RoofStyle, 'glass' | 'keep'>;
+export const ROOFS: Record<Pitched, readonly [string, string, string, string]> = {
   straw: ['#7c6a48', '#b8a070', '#d8c494', '#4b3340'],
   tiles: ['#3d2b58', '#5e437c', '#8a65a4', '#231a38'],
   slate: ['#353b50', '#4a5268', '#5b6478', '#2a2438'],
@@ -50,7 +53,7 @@ function plan(roof: Roof) {
 type Plan = ReturnType<typeof plan>;
 
 /** Il manto: a corre lungo la fila, b scende lungo la falda. */
-function cover(style: RoofStyle, a: number, b: number): string {
+function cover(style: Pitched, a: number, b: number): string {
   const [dark, mid, light, gap] = ROOFS[style];
   b += Math.round((blotch(a, b, 19, 231) - 0.5) * 2.6); // file un po' imbarcate
   if (style === 'straw') { // fasci: fili verticali e orlo sfrangiato
@@ -86,7 +89,7 @@ function cover(style: RoofStyle, a: number, b: number): string {
 }
 
 /** Un punto del tetto visto da sopra: falde, colmo, bordi, muschio. */
-function slope(style: RoofStyle, house: Plan, u: number, v: number, px: number, py: number): string {
+function slope(style: Pitched, house: Plan, u: number, v: number, px: number, py: number): string {
   const [dark, mid, light, gap] = ROOFS[style]; const { W, eave, ridge, hip, inset } = house;
   const back = v < ridge; const dither = (px + py) % 2 ? 0.04 : -0.04;
   // Sui tetti a padiglione le falde laterali sono due triangoli che finiscono sul colmo.
@@ -138,7 +141,7 @@ function slope(style: RoofStyle, house: Plan, u: number, v: number, px: number, 
 }
 
 /** Il bordo basso del tetto, spesso, e l'ombra che getta sulla facciata. */
-function eaveEdge(style: RoofStyle, d: number, px: number): string | undefined {
+function eaveEdge(style: Pitched, d: number, px: number): string | undefined {
   const [dark, mid, light, gap] = ROOFS[style];
   if (style === 'straw') {
     const hang = Math.floor(noise(px, 3, 251) * 3) - 1; // fili che pendono
@@ -178,7 +181,7 @@ function chimney(house: Plan, u: number, v: number): string | undefined {
 const shadowed = (house: Plan, u: number, v: number): boolean => house.chimneys.some(({ x, y }) => u - x >= 9 && u - x < 16 - Math.max(0, y + 11 - v) && v >= y + 7 && v < y + 18);
 
 /** Uno squarcio con le travi sotto. */
-function hole(style: RoofStyle, house: Plan, u: number, v: number, px: number, py: number): string | undefined {
+function hole(style: Pitched, house: Plan, u: number, v: number, px: number, py: number): string | undefined {
   const [dark, , light, gap] = ROOFS[style];
   for (const spot of house.holes) {
     const d = Math.hypot((u - spot.x) / spot.rx, (v - spot.y) / spot.ry) + (blotch(px, py, 4, 254) - 0.5) * 0.9 + (noise(px >> 1, py >> 1, 255) - 0.5) * 0.25;
@@ -227,7 +230,7 @@ function facade(roof: Roof, u: number, b: number, px: number, py: number): strin
 }
 
 /** La tettoia a capanna sopra la porta: comincia nella casella di sopra e interrompe la gronda. b = 0 è l'orlo della casella della porta. */
-function porch({ r }: Spot, style: RoofStyle, top: number): void {
+function porch({ r }: Spot, style: Pitched, top: number): void {
   const [dark, mid, light, gap] = ROOFS[style];
   const wall = style === 'slate' ? STONE : PLASTER;
   for (let i = 0; i < 8; i += 1) { // dal colmo in giù, una falda in luce e una in ombra
@@ -242,7 +245,7 @@ function porch({ r }: Spot, style: RoofStyle, top: number): void {
 }
 
 /** La porta, con stipiti chiari, architrave e soglia. */
-function doorway(spot: Spot, style: RoofStyle): void {
+function doorway(spot: Spot, style: Pitched): void {
   const { r } = spot;
   const frame: Ramp = style === 'slate' ? STONE : WOOD;
   r(HOLE, 1, 3, 14, 13);
@@ -260,8 +263,14 @@ function doorway(spot: Spot, style: RoofStyle): void {
 export function paintRoof(spot: Spot): boolean {
   const { kind, x, y, each } = spot;
   if (!covered(kind)) return false;
-  const roof = roofOf(spot); const house = plan(roof); const style = roof.style;
+  const roof = roofOf(spot); const style = roof.style;
   const ox = x * 16 - roof.x * 16; const oy = y * 16 - roof.y * 16;
+  if (style === 'glass' || style === 'keep') { // disegno intero, portone compreso
+    const whole = towerRoof(roof);
+    each((_px, _py, a, b) => whole.get(ox + a, oy + b)!);
+    return true;
+  }
+  const house = plan(roof);
   each((px, py, a, b) => {
     const u = ox + a; const v = oy + b;
     const stack = chimney(house, u, v);
@@ -285,7 +294,9 @@ export function shadeRoof({ p, x, y, kind, at }: ShadeSpot): boolean {
   if (!covered(at(1, 0))) for (let b = covered(at(0, -1)) ? 0 : 5; b < (south ? 19 : 16); b += 1) for (let a = 0; a < 3; a += 1) shade(x * 16 + 16 + a, y * 16 + b, a < 2 ? 0.4 : 0.22);
   if (isDoor(kind) && south && at(0, 1) !== undefined) {
     const top = y * 16 + 16; const left = x * 16;
-    p.rect(STONE[2], left + 2, top, 12, 1); p.rect(STONE[1], left + 2, top + 1, 12, 1); p.rect(STONE[0], left + 2, top + 2, 12, 1);
+    // In un portone doppio il gradino è uno solo.
+    const from = left + (isDoor(at(-1, 0)) ? 0 : 2); const w = left + (isDoor(at(1, 0)) ? 16 : 14) - from;
+    p.rect(STONE[2], from, top, w, 1); p.rect(STONE[1], from, top + 1, w, 1); p.rect(STONE[0], from, top + 2, w, 1);
   }
   return true;
 }
