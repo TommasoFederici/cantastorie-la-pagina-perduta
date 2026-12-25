@@ -57,6 +57,13 @@ Fatti nella tappa 5:
 
 Fatti con la revisione del combattimento: dadi danno, animazioni di tutte le mosse di eroi e nemici, stati visibili addosso, transizioni di ingresso in battaglia.
 
+Fatti con «Due autori, una pagina»:
+
+- il fango del mulino asciutto
+- la collina del sentiero: scarpate, colori dal verde al viola, miasma
+- la torre sulla collina, vista da fuori
+- i cinque oggetti del sentiero
+
 Manca l'audio.
 
 Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature, i 5 cultisti e i 3 capi con le loro varianti in battaglia: sono ridisegnati con Gemini a partire dai nostri sprite e convertiti in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.

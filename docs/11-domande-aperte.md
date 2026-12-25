@@ -28,3 +28,8 @@
 - [x] Sono i tre sigilli a sciogliere la cupola magica? Sì
 - [ ] Dove si pubblica: GitHub Pages o altro?
 - [ ] Il link è libero o protetto?
+
+## Due autori, una pagina
+
+- [ ] I testi segnati «da rivedere con l'utente» in [12-dialoghi](12-dialoghi.md) vanno bene?
+- [ ] I nomi dei luoghi, a partire da «Mulino Sommerso» (vedi [TODO.md](../TODO.md)).

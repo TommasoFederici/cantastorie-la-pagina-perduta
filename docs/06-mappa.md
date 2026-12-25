@@ -2,12 +2,14 @@
 
 Una mappa continua di **96 × 100 tile** da 16 px, pensata come un dungeon all'aperto: il villaggio occupa le 50 righe in alto, il prologo le 50 in basso, al centro. Un canale secco attraversa il villaggio da nord-ovest a sud-est e fa da riferimento per orientarsi. Un secondo tratto passa sotto il Ponte Rotto.
 
-**Caverna sotto il canale** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord. La scala dietro Gozzo sale nel cortile della torre.
+**Caverna sotto il canale** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord, e si esce solo di lì: non ci sono scale.
 
 Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: servono quattro eroi e aver parlato con lei.
 
 ```
-   [Cimitero a Terrazze]        [   Torre    ]
+   [Cimitero a Terrazze]     [ Torre di Bandecus ]
+             |                        |
+             |              [Sentiero della Torre]
              |                        |
              |                =PORTA DI PIETRA=
              |                        |
@@ -30,9 +32,10 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Filanda | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
 | Mulino Sommerso | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
 | Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
-| Torre di Bandecus | 10-12 | Tutti | Bandecus |
+| Sentiero della Torre | 10-12 | Nessuno | Cinque oggetti, falò, cartelli (mappa a parte) |
+| Torre di Bandecus | 10-12 | Arbusti, non morti, ragni | Bandecus |
 
-Ogni edificio ha il tetto fuori e una mappa propria dentro. Nel villaggio si entra in 9 case e opifici (4 in Piazza, 2 nel Frutteto, 2 alla Filanda e il mulino), nelle tre stanze dei capi e nella torre. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
+Ogni edificio ha il tetto fuori e una mappa propria dentro. Nel villaggio si entra in 9 case e opifici (4 in Piazza, 2 nel Frutteto, 2 alla Filanda e il mulino), nelle tre stanze dei capi. La torre è in cima al sentiero. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella torre.
 
 ## Scorciatoie
 
@@ -47,6 +50,8 @@ I rovi si tagliano da un lato solo, poi il passaggio resta aperto.
 ## Porta di Pietra
 
 Un'enorme porta chiude il sentiero a nord della Piazza, l'unico accesso alla torre. Ha tre incavi, uno per sigillo, che si illuminano man mano. Si vede già dai primi minuti: l'obiettivo è chiaro da subito.
+
+Oltre la porta la strada entra nel bosco e porta al [sentiero della torre](#sentiero-della-torre).
 
 Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I sigilli arrivano in qualsiasi ordine, quindi la porta ha otto combinazioni, più quella aperta. Con tutti e tre si apre interagendo, e resta aperta. Nello stesso momento si scioglie la cupola invisibile sopra la torre.
 
@@ -64,19 +69,38 @@ Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto a
 
 È in fondo al terzo tino della Filanda, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare Broumotto. Serve per ingannare Bandecus.
 
+## Mulino asciutto
+
+Fuori e dentro il mulino non c'è acqua: c'è fango, con crepe, qualche asse e la riga dell'acqua sui bordi. La ruota è ferma nel fango. Il fango non si attraversa. L'acqua resta solo nella caverna, dietro la diga.
+
+## Sentiero della Torre
+
+Mappa a parte, 34 × 46, da sud a nord. La strada è larga due caselle e sale a tornanti tra le scarpate: è l'unico percorso. Non ci sono scontri né erba alta. Il colore va dal verde del villaggio al viola della collina, con sempre più miasma.
+
+| Dove | Cosa |
+|---|---|
+| Partenza | Uno spiazzo dove i quattro stanno affiancati. Da qui si torna davanti alla Porta di Pietra |
+| Cartello in basso | Il pericolo della torre |
+| Bordo della strada, dal basso | Mantello, insegna, lancia, amuleto, zampa di coboldo |
+| Poco prima della cima | La pagina alla luce, una volta sola |
+| Cima | La torre vista da fuori, il falò e il cartello accanto alla porta |
+
+- **Senza l'ultima pagina** non si fa un passo: parla la voce narrante e il gruppo torna davanti alla Porta di Pietra.
+- **Con la pagina** la voce non si sente mai.
+- **Gli oggetti** non bloccano la strada. L'amuleto sparisce dopo la visione.
+
 ## Torre di Bandecus
 
-Un mastio di pietra scura tra due serre dal tetto di vetro, a nord della Porta di Pietra. Fuori si vede solo il cortile, chiuso sui lati; si entra dal portone doppio del mastio, per ora sempre aperto. L'uscita riporta nel cortile.
+Una torre alta e rovinata sulla collina, con un corpo basso di fianco, finestre verdi e il miasma sopra. Si vede da fuori solo dal sentiero. La porta è sempre aperta: chi arriva fin qui ha la pagina. L'uscita riporta davanti alla porta, sul sentiero.
 
 | Parte | Contenuto |
 |---|---|
-| Cortile (fuori) | Cartello e un falò che recupera i PF e azzera la Fatica. Nessun incontro |
 | Atrio | La stuoia d'ingresso, candele e aiuole. Porta alle due ali e alla tana |
 | Ala ovest | Erba alta, aiuole, una cassa in fondo. Comunica con atrio e tana |
 | Ala est | Erba alta, aiuole, una cassa in fondo. Comunica con atrio e tana |
 | Tana, a nord | Bandecus sulle offerte. Nessun incontro |
 
-Chi aveva salvato dentro la torre quando stava sulla mappa esterna riparte dal cortile.
+Chi aveva salvato, o si risveglia, nel vecchio cortile riparte davanti alla Porta di Pietra, dal lato del villaggio. Chi è dentro la torre ci resta.
 
 ## Prove
 
@@ -144,7 +168,7 @@ Se si parla a una guardia da un lato in cui non guarda, e Ludo è in piedi, oltr
 
 ## Falò
 
-Quattro nel villaggio: Piazza, Frutteto, Filanda e cortile della torre. Riposare recupera i PF e azzera la Fatica, sempre. In più, con il gruppo al completo, a ogni falò si può scegliere **una veglia**: una per falò e una per eroe. Il vantaggio vale per la battaglia dopo, comunque finisca, e si salva. Non se ne possono tenere due.
+Quattro: Piazza, Frutteto, Filanda e cima del sentiero. Riposare recupera i PF e azzera la Fatica, sempre. In più, con il gruppo al completo, a ogni falò si può scegliere **una veglia**: una per falò e una per eroe. Il vantaggio vale per la battaglia dopo, comunque finisca, e si salva. Non se ne possono tenere due.
 
 | Eroe | Vantaggio |
 |---|---|
@@ -181,7 +205,7 @@ Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto 
 | Filanda | 3 |
 | Mulino Sommerso | 3 |
 
-Frutteto, Cimitero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).
+Frutteto, Cimitero, sentiero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).
 
 **Sentieri e interni** sono sicuri, salvo i cultisti. Un cartello all'ingresso di ogni zona dà un'indicazione ironica del pericolo.
 

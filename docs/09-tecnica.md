@@ -24,7 +24,13 @@ src/
   data/      eroi, mosse, creature, dialoghi
     camp.ts    prologo, in coordinate proprie
     village.ts villaggio: mappa, guardie, oggetti, casse, scaffali, rune, case chiuse, cartelli, scorciatoie
-    trail.ts   sentiero della torre: mappa, cartelli, oggetti (non ancora in gioco)
+    trail.ts   sentiero della torre: mappa, cartelli, oggetti, posto della torre
+    trailLines.ts voce narrante, pagina alla luce, oggetti e amuleto
+    cave.ts    caverna sotto il canale: mappa, guardie, frasi
+    caveLines.ts dialoghi della caverna
+    maps.ts    tutte le mappe, i passaggi e gli edifici visti da fuori
+    interiors/ gli interni, torre compresa
+    parley/    domande e offerte per trattare e ingannare
     world.ts   unisce villaggio e prologo in una sola mappa
     zones.ts   zone con livelli e incontri
     bosses.ts  capi e Bandecus: numeri, stanze, sigilli, dialoghi, registro
@@ -34,6 +40,10 @@ src/
     finale.ts  dialoghi con Bandecus e testi dei finali
   scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene (i tre capi, in gruppo), EndingScene
     MapProps.ts arredi della mappa: in scena solo quelli vicini
+    map/       cosa succede sulla mappa, un file per argomento
+      trail.ts   sentiero: voce narrante, pagina alla luce, oggetti
+      dragon.ts  il confronto con Bandecus
+  engine/    caselle, mappe, trattative, vista: senza Phaser, non dipende dal gioco
   storage.ts legge e scrive il salvataggio in localStorage
   ui/        riquadri, barre di PF e Fatica, d20, controlli a schermo
     glyphs.ts    lettere dei due caratteri, disegnate a pixel
@@ -42,6 +52,8 @@ src/
   input/     tastiera e tocco tradotti nelle stesse azioni
   art/       sprite, terreno e oggetti disegnati da codice
     bossArt.ts   capi e Bandecus
+    curios.ts    i cinque oggetti del sentiero
+    tiles/       terreno, tetti e torre; hill.ts la collina, mud.ts il fango
     uiArt.ts     pergamene, assi, ceralacca, dado, barre, emblemi
     backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
   fx/        animazioni delle mosse, un file per eroe più i nemici; entrance.ts è il sipario di ingresso in battaglia
@@ -62,7 +74,7 @@ Quelli del prologo sono in cima a `camp.ts`. Il villaggio aggiunge:
 | Simbolo | Casella | Simbolo | Casella |
 |---|---|---|---|
 | `w` | Pozzo | `*` | Rovi |
-| `G` | Porta di Pietra | `^` | Acqua |
+| `G` | Porta di Pietra | `^` | Acqua (solo in caverna) |
 | `v` | Tino | `-` | Ponte in orizzontale |
 | `c` | Panni stesi | `W` | Ruota del mulino |
 | `g` | Lapide | `o` | Albero da frutto |
@@ -107,6 +119,7 @@ Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengo
 | `ground`, `world` | Terreno del prologo, mappa intera con gli arredi |
 | `stanze:<modulo>` | Tutte le mappe esportate da un modulo, con gli arredi (`stanze:src/data/interiors/west.ts`) |
 | `backdrop`, `torre` | Sfondi di battaglia |
+| `curios` | Oggetti del sentiero, su erba e su terra di collina |
 | `endings` | Immagini dei finali |
 | `fx:ludo`, `fx:sigrid`, `fx:axel`, `fx:esau`, `fx:foes`, `fx:status` | Disegni delle mosse e degli stati |
 
@@ -133,20 +146,23 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 ## Salvataggi
 
-`localStorage`, uno spazio, con numero di versione (ora 2). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. I finali non salvano.
+`localStorage`, uno spazio, con numero di versione (ora 3). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica e a ogni sigillo. I finali non salvano.
 
 | Si salva | Dettagli |
 |---|---|
 | Eroi | Livello, esperienza, PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
 | Borsa | Monete, oggetti e pozioni rare |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, serrature bloccate e porte sfondate, casse e scaffali frugati, rune lette, chiavi rubate, veglie fatte, incontro con Nonna Ortica |
+| Voci del finale e del sentiero (in `opened`) | `pagina-bianca`: vista alla luce. `pagina-rivelata`: Bandecus sa che è bianca. `pagina-consegnata`. `voce-sentiero`: la voce si è già sentita. `amuleto-gettato` |
 | Capi (`bosses`) | Per ogni capo battuto, se è stato risparmiato o cacciato. Vale anche come sigillo |
 | Fila di partenza (`line`) | Solo finché chi guida è a terra. Facoltativa |
 | Veglia (`boon`) | Chi ha vegliato, finché non si combatte. Facoltativo: i salvataggi senza restano validi |
 | Registro (`ledger`) | Se è stato trovato |
-| Posizione | Casella, direzione, punto di risveglio, data |
+| Posizione | Mappa, casella, direzione, punto di risveglio, data |
 
-Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. Un salvataggio della versione 1 si legge ancora: nessun capo battuto, nessun registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
+Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. I salvataggi delle versioni 1 e 2 si leggono ancora. In quelli della 1 non ci sono capi battuti né registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
+
+Chi aveva salvato nel vecchio cortile della torre, con qualsiasi versione, riparte davanti alla Porta di Pietra. Il falò del sentiero si salva con il nome di quello del cortile: una veglia già fatta resta fatta.
 
 Da fare: esportazione e importazione tramite codice testuale, per passare da PC a telefono (tappa 6).
 

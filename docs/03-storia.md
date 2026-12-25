@@ -2,7 +2,7 @@
 
 ## Premessa
 
-Rovoscuro era un villaggio di filatori e mugnai. Alla Filanda si filava, si tingeva e si cuciva. Poi nella torre sopra il villaggio si è insediato **Bandecus**, un drago verde che respira miasma, e il villaggio è marcito: i morti camminano, le piante mordono.
+Rovoscuro era un villaggio di filatori e mugnai. Alla Filanda si filava, si tingeva e si cuciva. Poi nella torre sulla collina sopra il villaggio si è insediato **Bandecus**, un drago verde che respira miasma, e il villaggio è marcito: i morti camminano, le piante mordono.
 
 La **Congrega della Linfa Nera** lo venera. Crede che Bandecus farà rifiorire il mondo. Bandecus li trova utili e un po' ridicoli.
 
@@ -22,7 +22,15 @@ Dopo l'imboscata i nomi dei quattro eroi compaiono nel libro: la strada per usci
 
 Il libro spiega anche una regola che c'era già: chi cade si risveglia, perché la sua storia non può finire.
 
-**Sorpresa (non anticiparla nei dialoghi):** l'ultima pagina è bianca. Il finale lo scrive chi la tiene.
+**Sorpresa (non anticiparla prima del sentiero):** l'ultima pagina è bianca. Il finale lo scrive chi la tiene.
+
+Gli eroi vogliono salvare il villaggio. Bandecus ha già il suo finale: muoiono tutti. Per questo si combatte.
+
+La pagina si scopre alla luce, poco prima della cima del sentiero. Se Bandecus l'ha già vista, la scena non c'è. Nella caverna Sigrid dice che non c'è scritto niente, e nessuno le crede.
+
+## Il mulino asciutto
+
+I goblin hanno chiuso la diga sotto il canale. Il canale si è seccato e il mulino, che era sommerso, si è svuotato. Restano il fango, il segno dell'acqua sui muri e la ruota ferma. L'acqua dietro la diga, nella caverna, resta.
 
 ## Prologo: l'imboscata
 
@@ -47,7 +55,8 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 | Broumotto | Capo al Mulino, che la Congrega usa come caserma. Vecchio sergente di Rovoscuro in sedia a rotelle, addestra i novizi. Di Bandecus non gli importa |
 | Suor Gramigna | Capo al Cimitero. È Sorella Graele posseduta dai rovi, che parlano con la sua voce |
 | Sorella Graele | Era venuta a dare pace ai morti di Rovoscuro. Si libera sconfiggendo Suor Gramigna |
-| Bandecus | Il drago. Colto, annoiato, vanitoso |
+| Bandecus | Il drago. Colto, annoiato, vanitoso. Vuole scrivere lui il finale |
+| Voce narrante | Ferma sul sentiero chi non ha l'ultima pagina, e parla del gioco come di un gioco |
 
 ## Axel e Graele
 
@@ -59,9 +68,16 @@ La storia passa dal biglietto in Piazza, dalla porta della cripta, dallo scontro
 
 1. **Prologo:** scelta dell'eroe e liberazione degli altri tre.
 2. **Esplorazione libera:** tre capi e tre sigilli, in qualsiasi ordine.
-3. **Porta di Pietra:** i tre sigilli aprono il sentiero verso la torre di Bandecus e sciolgono la cupola magica, invisibile, che la chiude. La terra trema e il muro del canale cede.
-4. **Caverna:** l'ultima pagina è là sotto, con Gozzo.
-5. **Confronto con Bandecus** e finale.
+3. **Porta di Pietra:** i tre sigilli aprono la strada verso la torre di Bandecus e sciolgono la cupola magica, invisibile, che la chiude. La terra trema e il muro del canale cede.
+4. **Caverna:** l'ultima pagina è là sotto, con Gozzo. Si esce solo dal canale.
+5. **Sentiero della Torre:** si sale a tornanti fino in cima. Chi non ha la pagina viene rimandato indietro dalla voce narrante.
+6. **Confronto con Bandecus** e finale.
+
+## Il sentiero
+
+Sul bordo della strada ci sono cinque oggetti: il mantello dei Marchi Rossi, l'insegna del Gigante Addormentato, una lancia da giostra, un amuleto con l'occhio e la zampa di un coboldo. Si guardano e basta: niente zaino, niente bonus.
+
+L'amuleto mostra a chi guida una visione, diversa per ogni eroe, poi viene gettato. Il testo dice che chi guarda si è spaventato e non ha capito. Non dice mai «morte».
 
 ## Finali
 
@@ -72,6 +88,10 @@ La storia passa dal biglietto in Piazza, dalla porta della cripta, dallo scontro
 | Un'altra storia | Ingannare: un trucco, tre domande, un tiro | Finale falso, rivelazione, registro della Congrega |
 
 Otto esiti in tutto, ognuno con il suo racconto e quattro ultime frasi, una per eroe.
+
+Davanti al drago le scelte sono Combatti, Tratta, Inganna, «Dategli la pagina» e «Non ancora». «Dategli la pagina» non è un finale: Bandecus scrive «Morirono tutti», cancella e la pagina torna nello zaino. Si può fare una volta sola, e solo finché il drago non sa che è bianca. PF, Fatica, monete e fila non cambiano.
+
+Bandecus lo viene a sapere quando si sceglie Combatti, alla terza domanda di Tratta, con la consegna o se fallisce il finale falso. Da quel momento il finale falso e la rivelazione non si possono più scegliere. Il registro resta.
 
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo. Con Suor Gramigna la scelta riguarda l'ultimo rovo, da ripiantare o bruciare: Graele si salva comunque. Il rovo conta come un capo.
 Il registro è in fondo al terzo tino della Filanda. Segna come pagate le quaranta tuniche: qualcuno si è tenuto i soldi di Madama Cocciniglia. Broumotto, una volta sconfitto, dice dove cercarlo: i furti non li sopporta.
