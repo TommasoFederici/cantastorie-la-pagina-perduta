@@ -1,7 +1,7 @@
 import { walkerFrame } from '../../art/walkers';
 import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
-import { CANAL_BED, CANAL_FALLS, DOME_FALLS, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY, LANDSLIDE } from '../../data/village';
+import { CANAL_BED, CANAL_FALLS, CAVE_WAY, DOME_FALLS, FALLEN_TREES, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY } from '../../data/village';
 import { same, type Chief, type Interaction, type MapContext } from './context';
 import { doorId, outside, STONE_GATE } from './doors';
 
@@ -66,13 +66,39 @@ async function approachGate(context: MapContext): Promise<void> {
   await context.talk(GATE_OPENING[leader]);
   context.director.shake(900, 0.008);
   await context.director.pause(900);
-  context.props.setGate(bosses, true);
-  context.openCells([...GATEWAY, LANDSLIDE, CANAL_BED]);
+  context.props.setGate(bosses, true, false);
+  context.openCells(GATEWAY);
   opened.add(STONE_GATE);
   context.director.flash(700, 143, 174, 90);
   await context.talk(DOME_FALLS);
-  context.director.shake(700, 0.012);
-  await context.talk(CANAL_FALLS);
+  await quake(context);
+}
+
+/** Si va a vedere: gli alberi cadono uno dopo l'altro e scoprono il buco nel muro del canale. */
+async function quake(context: MapContext): Promise<void> {
+  const { director, props } = context;
+  const [falling, hole] = CANAL_FALLS;
+  await director.fadeOut();
+  context.look(CANAL_BED);
+  await director.fadeIn();
+  director.shake(2600, 0.006);
+  await context.talk([falling!]);
+  director.shake(1700, 0.01);
+  await Promise.all(FALLEN_TREES.map(async (cell, i) => {
+    const tree = props.at(cell);
+    if (!tree) return;
+    await director.pause(i * 130);
+    // Cadono a turno da una parte e dall'altra, girando sulle radici.
+    await context.tween(tree, { angle: i % 2 ? 84 : -84 }, 480);
+    await context.tween(tree, { alpha: 0 }, 160);
+  }));
+  director.flash(260, 125, 119, 143);
+  props.setGate(context.session.bosses, true);
+  context.openCells(CAVE_WAY);
+  await context.talk([hole!]);
+  await director.fadeOut();
+  context.look();
+  await director.fadeIn();
 }
 
 const chiefAt = (target: Cell, { chiefs }: MapContext) => chiefs.find(({ id }) => same(BOSSES[id].cell, target));

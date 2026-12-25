@@ -4,7 +4,7 @@ import type { Cell } from '../../core/grid';
 import { BOSS_IDS, BOSSES, type BossId } from '../../data/bosses';
 import type { Barrier } from '../../data/camp';
 import { canStand } from '../../data/maps';
-import { CANAL_BED, GATEWAY, HOUSES, LANDSLIDE, SHORTCUTS, type LockedHouse, type Shortcut } from '../../data/village';
+import { CAVE_WAY, GATEWAY, HOUSES, SHORTCUTS, type LockedHouse, type Shortcut } from '../../data/village';
 import { BARRIERS, CELLAR_DOOR } from '../../data/world';
 import { zoneAt } from '../../data/zones';
 import { same, type Interaction, type MapContext } from './context';
@@ -23,7 +23,7 @@ export const passages = (): Passage[] => [
   { id: CELLAR, map: WORLD, cells: [CELLAR_DOOR] },
   ...BOSS_IDS.map((id) => ({ id: doorId(id), map: WORLD, cells: [BOSSES[id].door] })),
   ...HOUSES.map(({ id, door }) => ({ id, map: WORLD, cells: [door] })),
-  { id: STONE_GATE, map: WORLD, cells: [...GATEWAY, LANDSLIDE, CANAL_BED] },
+  { id: STONE_GATE, map: WORLD, cells: [...GATEWAY, ...CAVE_WAY] },
 ];
 
 /** Si riprende da una casella calpestabile, o liberata da un passaggio già aperto. */

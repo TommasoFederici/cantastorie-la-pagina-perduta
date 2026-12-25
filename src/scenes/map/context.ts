@@ -70,6 +70,8 @@ export interface MapContext extends MapCast {
   travel(to: Warp['to']): Promise<void>;
   /** Tutti sulla stessa casella, senza dissolvenze. */
   arrive(map: string, cell: Cell, facing?: Direction): void;
+  /** Porta l'inquadratura su una casella; senza, torna sul gruppo. */
+  look(cell?: Cell): void;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
   /** Libera le caselle e nasconde ciò che le occupava. */
@@ -78,7 +80,7 @@ export interface MapContext extends MapCast {
   restoreAll(): void;
   addMember(id: HeroId, cell: Cell): void;
   place(texture: string, cell: Cell, frame?: number, depthBonus?: number): Image;
-  tween(target: Image, to: { x?: number; y?: number; alpha?: number }, ms: number): Promise<void>;
+  tween(target: Image, to: { x?: number; y?: number; alpha?: number; angle?: number }, ms: number): Promise<void>;
   end(outcome: Outcome): void;
   toTitle(): void;
 }

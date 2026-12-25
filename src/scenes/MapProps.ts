@@ -3,7 +3,7 @@ import { PROPS, TILE, visibleTiles } from '../art/world';
 import { propFrame } from '../art/terrain';
 import type { Cell, Grid, TileKind } from '../core/grid';
 import { BOSS_IDS, type BossFates } from '../data/bosses';
-import { CANAL_BED, LANDSLIDE } from '../data/village';
+import { CANAL_BED, FALLEN_TREES, LANDSLIDE, SOUTH_BANK } from '../data/village';
 
 const OPEN_GATE = 8;
 /** Lato dei riquadri in cui si raggruppano gli arredi, in caselle. */
@@ -21,7 +21,7 @@ export class MapProps {
   private readonly moving: { image: Phaser.GameObjects.Image; ms: number; frames: number }[] = [];
   private readonly gate: { cell: Cell; image: Phaser.GameObjects.Image } | undefined;
   private readonly dragon: Phaser.GameObjects.Image | undefined;
-  private readonly landslide: Phaser.GameObjects.Image | undefined;
+  private readonly landslide: Phaser.GameObjects.Image[] = [];
   private shown = new Set<string>();
   private centre = '';
 
@@ -51,8 +51,18 @@ export class MapProps {
       for (let y = grid.height - 1; y >= 0; y -= 1) for (let x = 0; x < grid.width; x += 1) if (grid.at({ x, y }) === kind) return { x, y };
       return undefined;
     };
-    // Il muro del canale crollato: sotto c'è l'ingresso della caverna. Si vede da quando si apre la porta, e liberare la casella non deve nasconderlo.
-    if (grid.at(LANDSLIDE) === 'canal') { this.landslide = placeImage(scene, 'landslide', CANAL_BED, 0, -3.5).setAlpha(0); add(this.landslide, LANDSLIDE); this.byCell.delete(keyOf(LANDSLIDE)); }
+    // Buco e tronco si vedono da quando si apre la porta. Fino ad allora sulla sponda c'è un albero in più: la mappa lì è libera perché è dove si riesce.
+    if (grid.at(LANDSLIDE) === 'canal') {
+      add(placeImage(scene, 'tree', SOUTH_BANK, 1), SOUTH_BANK);
+      const trunk = FALLEN_TREES.find(({ x, y }) => x === SOUTH_BANK.x && y > SOUTH_BANK.y)!;
+      // Stanno sotto i piedi di chi ci cammina, e liberare la casella non deve nasconderli.
+      for (const [key, cell] of [['landslide', CANAL_BED], ['fallen-trunk', trunk]] as const) {
+        const image = placeImage(scene, key, cell, 0, -5).setAlpha(0);
+        const standing = this.byCell.get(keyOf(cell));
+        add(image, cell); this.landslide.push(image);
+        if (standing) this.byCell.set(keyOf(cell), standing); else this.byCell.delete(keyOf(cell));
+      }
+    }
     const gate = corner('gate'); const dragon = corner('dragon');
     if (gate) { this.gate = { cell: gate, image: placeImage(scene, 'gate', gate, 0, 0, 2.5 * TILE) }; add(this.gate.image, gate); }
     if (dragon) { this.dragon = placeImage(scene, 'dragon', dragon, 0, 0, 1.5 * TILE); add(this.dragon, dragon); }
@@ -61,9 +71,9 @@ export class MapProps {
 
   at(cell: Cell): Phaser.GameObjects.Image | undefined { return this.byCell.get(keyOf(cell)); }
 
-  /** Accende gli incavi dei capi battuti; aperta, la porta ha un fotogramma suo. */
-  setGate(fates: BossFates, open: boolean): void {
-    this.landslide?.setAlpha(open ? 1 : 0);
+  /** Accende gli incavi dei capi battuti; aperta, la porta ha un fotogramma suo. `fallen`: la frana del canale e il tronco si vedono. */
+  setGate(fates: BossFates, open: boolean, fallen = open): void {
+    for (const image of this.landslide) image.setAlpha(fallen ? 1 : 0);
     this.gate?.image.setFrame(open ? OPEN_GATE : BOSS_IDS.reduce((mask, id, i) => mask | (fates[id] ? 1 << i : 0), 0));
   }
 

@@ -11,7 +11,7 @@ if (what === 'heroes') { sprites = Object.values((await load('/src/art/heroArt.t
 else if (what === 'cultists') { sprites = Object.values((await load('/src/art/cultistArt.ts')).CULTIST_ART).map((f) => f()); scale = 6; }
 else if (what === 'bosses') { const { BOSS_ART } = await load('/src/art/bossArt.ts'); sprites = [BOSS_ART.cocciniglia(), BOSS_ART.cocciniglia('rovo'), BOSS_ART.cocciniglia('ossa'), BOSS_ART.broumotto(), BOSS_ART.broumotto('riposo'), BOSS_ART.gramigna(), BOSS_ART.gramigna('spoglia'), BOSS_ART.bandecus(), BOSS_ART.bandecus('offeso')]; columns = 4; scale = 5; }
 else if (what === 'goblins') { sprites = Object.values((await load('/src/art/goblinArt.ts')).GOBLIN_ART).map((f) => f()); scale = 6; }
-else if (what === 'frana') { sprites = [(await load('/src/art/caveBackdrop.ts')).drawLandslide()]; columns = 1; scale = 8; }
+else if (what === 'frana') { const art = await load('/src/art/caveBackdrop.ts'); sprites = [art.drawLandslide(), art.drawFallenTrunk()]; columns = 2; scale = 8; }
 else if (what === 'dragon') { sprites = (await load('/src/art/bossArt.ts')).drawMapDragon(); columns = 2; scale = 6; }
 else if (what === 'seals') { sprites = Object.values((await load('/src/art/world.ts')).drawSeals()); columns = 3; scale = 8; }
 else if (what === 'torre') { sprites = [(await load('/src/art/backdrops.ts')).drawTowerBackdrop()]; columns = 1; }

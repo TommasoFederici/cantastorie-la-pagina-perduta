@@ -7,7 +7,7 @@ import * as lines from '../src/data/caveLines';
 import type { HeroId } from '../src/data/heroes';
 import { HEROES } from '../src/data/heroes';
 import { mapById } from '../src/data/maps';
-import { CANAL_BED, GATEWAY, LANDSLIDE, SOUTH_BANK } from '../src/data/village';
+import { CANAL_BED, CAVE_WAY, FALLEN_TREES, GATEWAY, LANDSLIDE, SOUTH_BANK } from '../src/data/village';
 import { START } from '../src/data/world';
 import { warpAt } from '../src/engine/maps';
 import { captivity, CAVE_FOLK, caveStep, GOZZO_CLUE, LAST_PAGE, SPENT_RING, STUFF } from '../src/scenes/map/cave';
@@ -37,7 +37,7 @@ function stageFor(session: Session, answers: { pick?: (options: readonly { value
 
 describe('caverna', () => {
   it('si scende dalla frana solo con la Porta di Pietra aperta', () => {
-    const grids = gridsOf(); for (const cell of [...GATEWAY, LANDSLIDE, CANAL_BED]) grids.get('mondo')!.set(cell, 'path');
+    const grids = gridsOf(); for (const cell of [...GATEWAY, ...CAVE_WAY]) grids.get('mondo')!.set(cell, 'path');
     const down = placeKey({ map: CAVE.id, cell: ENTRY.cell });
     expect(warpAt(mapById('mondo')!, LANDSLIDE)).toMatchObject({ needs: 'porta-di-pietra', to: ENTRY });
     const from = { cell: { x: 52, y: 39 } };
@@ -47,6 +47,10 @@ describe('caverna', () => {
     expect([CANAL_BED.x, CANAL_BED.y - 1]).toEqual([LANDSLIDE.x, LANDSLIDE.y]);
     expect([SOUTH_BANK.x, SOUTH_BANK.y - 1]).toEqual([CANAL_BED.x, CANAL_BED.y]);
     expect(world.isWalkable(SOUTH_BANK)).toBe(true);
+    // Prima della scossa sulla sponda ci sono solo alberi, e uno copre la casella da cui si riesce.
+    const before = gridsOf().get('mondo')!;
+    expect(FALLEN_TREES.filter((cell) => before.at(cell) !== 'tree')).toEqual([SOUTH_BANK]);
+    expect(([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).filter(([x, y]) => before.isWalkable({ x: SOUTH_BANK.x + x, y: SOUTH_BANK.y + y }))).toEqual([]);
     // Un salvataggio fatto sui detriti vale solo a frana avvenuta.
     expect([[], ['porta-di-pietra']].map((opened) => canResume('mondo', CANAL_BED, new Set(opened)))).toEqual([false, true]);
     expect(CAVE.warps[0]!.to).toMatchObject({ cell: SOUTH_BANK, facing: 'down' });

@@ -205,7 +205,8 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 **Da approvare.** I primi due testi sono pronti in `village.ts` e non ancora mostrati in gioco.
 
 **Quando si apre la Porta di Pietra** (con la caverna)
-> *La terra trema. A sud della Piazza un pezzo del muro del canale cede: dall'altra sponda, oltre il ponte, si vede un buco nero.*
+> *La terra trema. A sud della Piazza, sull'altra sponda del canale, gli alberi cominciano a cadere.*
+> *Un pezzo di muro cede. Dietro c'è un buco nero, e un tronco caduto che ci arriva davanti.*
 
 **Portone della torre, senza la pagina** (con la caverna)
 > **Cartello:** SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.

@@ -20,6 +20,7 @@ import { GROUPS, type GroupDef, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
 import { HOUSES } from '../data/village';
+import { TILE } from '../art/world';
 import { canStand, mapById } from '../data/maps';
 import { START } from '../data/world';
 import { placeName, zoneAt } from '../data/zones';
@@ -70,6 +71,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
   graceSteps = 0;
   private encounters!: EncounterTracker;
   private die: Die | undefined;
+  /** Casella inquadrata al posto del gruppo, durante una scena. */
+  private focus: Cell | undefined;
   private zone: string | undefined;
   private ground: Phaser.GameObjects.Image | undefined;
   private darkness!: Darkness;
@@ -104,6 +107,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.advance = undefined;
     this.battleOver = undefined;
     this.members = [];
+    this.focus = undefined;
     this.met = new Set();
     this.die = undefined;
     controls.flush();
@@ -342,15 +346,18 @@ export class MapScene extends Phaser.Scene implements MapContext {
   // --- Disegno ---
 
   place(texture: string, cell: Cell, frame = 0, depthBonus = 0): Phaser.GameObjects.Image { return placeImage(this, texture, cell, frame, depthBonus); }
-  tween(target: Phaser.GameObjects.Image, to: { x?: number; y?: number; alpha?: number }, duration: number): Promise<void> {
+  tween(target: Phaser.GameObjects.Image, to: { x?: number; y?: number; alpha?: number; angle?: number }, duration: number): Promise<void> {
     return new Promise((done) => { this.tweens.add({ targets: target, ...to, duration, onComplete: () => done() }); });
   }
+
+  look(cell?: Cell): void { this.focus = cell; }
 
   private draw(time: number): void {
     drawParty(this.members, this.session.party, this.progress, this.stepCount);
     const leader = this.members[0]!.sprite;
-    this.props.update(time, this.members[0]!.to);
-    this.cameras.main.centerOn(leader.x, leader.y - 8);
+    this.props.update(time, this.focus ?? this.members[0]!.to);
+    if (this.focus) this.cameras.main.centerOn((this.focus.x + 0.5) * TILE, this.focus.y * TILE);
+    else this.cameras.main.centerOn(leader.x, leader.y - 8);
     this.darkness.update(time, leader.x, leader.y);
   }
 }

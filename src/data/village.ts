@@ -54,8 +54,8 @@ export const VILLAGE_MAP: readonly string[] = [
   'TT...".,...""..".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAAAAAA^AAAAAA^TTT',
   'TT""""",.""""""".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^WAAAAAAAAA^AAAAAA^TTT',
   'TT."o".,."o""o""oAAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAOAAAA^AADAAA^TTT',
-  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TT.,.TTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
-  'TT.......""""""""....,.......*............TT..!,,,,,,.""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
+  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TTT.TTTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
+  'TT.......""""""""....,.......*............TT..!,,TTTTT""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
   'TT......o""o""o""o...,,,,,,,,*,,,,,,,,,,,,,,,,,,,...""""..""""....*..,..^^^^^^^ppp^^^^^^^^^^..TT',
   'TTT......""""""".............*......."..".""...,,,,,,,,,,,,,,,,,,,*,,,,,,,,,,,,,,,!""""""."...TT',
   'TTTT......TT."."TT..TT..TT...*......."""."""...,,...""""""."."....*..,,,,,,,,,,,,,""""""""""".TT',
@@ -67,11 +67,15 @@ export const VILLAGE_MAP: readonly string[] = [
 export const GATE: Cell = { x: 45, y: 12 };
 /** Le caselle tra i battenti: si liberano quando la porta si apre. */
 export const GATEWAY: readonly Cell[] = [11, 12].flatMap((y) => [46, 47, 48, 49].map((x) => ({ x, y })));
-/** Dove cede il muro nord del canale quando la Porta di Pietra si apre: passato il ponte si scende dalla sponda sud e si entra verso nord. */
+/** Dove cede il muro nord del canale quando la Porta di Pietra si apre: passato il ponte, un tronco caduto porta giù dalla sponda sud e si entra verso nord. */
 export const LANDSLIDE: Cell = { x: 52, y: 41 };
-/** Il fondo del canale davanti al buco, e la sponda sud da cui ci si cala: è lì che si riesce. */
+/** Il fondo del canale davanti al buco, e la sponda sud da cui ci si cala: è lì che si riesce. Finché gli alberi reggono, ce n'è uno anche lì. */
 export const CANAL_BED: Cell = { x: 52, y: 42 };
 export const SOUTH_BANK: Cell = { x: 52, y: 43 };
+/** Gli alberi che la scossa butta giù, nell'ordine in cui cadono: l'ultimo diventa la passerella. */
+export const FALLEN_TREES: readonly Cell[] = [[49, 44], [51, 43], [50, 44], [53, 44], [51, 44], [53, 43], [52, 44], [52, 43]].map(([x, y]) => ({ x: x!, y: y! }));
+/** Ciò che si libera con la scossa: la radura, il tronco e il buco nel muro. */
+export const CAVE_WAY: readonly Cell[] = [...FALLEN_TREES, CANAL_BED, LANDSLIDE];
 /** Angolo in basso a sinistra di Bandecus, largo 4 caselle, nella mappa `DRAGON_MAP`. */
 export const DRAGON: Cell = { x: 16, y: 3 };
 export const DRAGON_MAP = 'torre';
@@ -233,7 +237,10 @@ export const GATE_LINES: Record<HeroId, readonly Line[]> = {
 };
 
 /** La frana che apre la caverna, quando si apre la Porta di Pietra. */
-export const CANAL_FALLS: readonly Line[] = [['', 'La terra trema. A sud della Piazza un pezzo del muro del canale cede: dall\'altra sponda, oltre il ponte, si vede un buco nero.']];
+export const CANAL_FALLS: readonly Line[] = [
+  ['', 'La terra trema. A sud della Piazza, sull\'altra sponda del canale, gli alberi cominciano a cadere.'],
+  ['', 'Un pezzo di muro cede. Dietro c\'è un buco nero, e un tronco caduto che ci arriva davanti.'],
+];
 /** Il cartello del portone della torre, senza l'ultima pagina. */
 export const TOWER_NOTE: readonly Line[] = [['Cartello', 'SI RICEVE SOLO CON L\'ULTIMA PAGINA. Gli altri lascino un\'offerta e se stessi.']];
 

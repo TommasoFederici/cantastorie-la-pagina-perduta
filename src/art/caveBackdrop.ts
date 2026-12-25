@@ -260,9 +260,28 @@ export function drawLandslide(): Pix {
   return p;
 }
 
-/** Registra `battle-bg-cave`, `flood` e `landslide`. */
+/** Il tronco caduto che fa da passerella, 64x50: le radici sulla sponda sud, la cima nel canale davanti al buco. Attorno, rami e foglie degli altri. */
+export function drawFallenTrunk(): Pix {
+  const p = new Pix(64, 50);
+  const [dark, mid, light] = ['#3a2733', '#6a4a44', '#90694f'];
+  // La terra strappata sotto le radici.
+  p.ellipse('#2b2238', 32, 44, 13, 5.4).ellipse('#3b2f3c', 32, 44, 11, 4);
+  for (const path of [[[30, 38], [23, 42], [19, 47]], [[34, 38], [41, 42], [46, 46]], [[31, 40], [28, 48]], [[33, 40], [37, 48]], [[29, 37], [20, 38]], [[35, 37], [44, 38]]] as [number, number][][]) p.line(INK, path, 4).line(mid, path, 2);
+  p.poly(INK, [[25, 42], [26, 3], [29, 0], [36, 0], [38, 3], [39, 42]]).poly(dark, [[26, 42], [27, 3], [37, 3], [38, 42]]).poly(mid, [[27, 41], [28, 2], [35, 2], [36, 41]]).poly(light, [[28, 40], [29, 3], [32, 3], [32, 40]]);
+  // Nodi, crepe nella corteccia e muschio.
+  for (const [x, y, h] of [[33, 6, 6], [30, 14, 5], [34, 19, 7], [31, 27, 5], [34, 33, 5]] as const) p.rect(dark, x, y, 1, h);
+  p.ellipse(dark, 32, 24, 2.2, 1.6).ellipse(light, 32, 24, 1, 0.8).rect('#54864a', 27, 9, 3, 2).rect('#7ba648', 27, 9, 2, 1).rect('#54864a', 34, 29, 3, 3).rect('#7ba648', 35, 29, 2, 1);
+  // Un ramo spezzato per lato, e le foglie cadute.
+  p.line(INK, [[38, 13], [46, 9]], 4).line(mid, [[38, 13], [45, 9]], 2).line(INK, [[26, 21], [19, 18]], 4).line(mid, [[26, 21], [20, 18]], 2);
+  for (const [x, y] of [[46, 8], [18, 17], [9, 27], [53, 25], [6, 41], [55, 40], [14, 34], [49, 33]] as const) p.ellipse('#2c5540', x, y, 4, 2.6).ellipse('#3a6a3e', x, y - 0.6, 3, 1.8).rect('#54864a', x - 1, y - 2, 2, 1);
+  for (const [x, y] of [[4, 32], [12, 45], [22, 30], [43, 28], [58, 32], [50, 47], [16, 24], [60, 45]] as const) p.rect('#54864a', x, y, 2, 1).rect('#2c5540', x + 1, y + 1, 1, 1);
+  return p;
+}
+
+/** Registra `battle-bg-cave`, `flood`, `landslide` e `fallen-trunk`. */
 export function createCaveArt(scene: Phaser.Scene): void {
   addTexture(scene, 'battle-bg-cave', [drawCaveBackdrop()]);
   addTexture(scene, 'flood', drawFlood());
   addTexture(scene, 'landslide', [drawLandslide()]);
+  addTexture(scene, 'fallen-trunk', [drawFallenTrunk()]);
 }
