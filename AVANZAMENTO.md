@@ -6,15 +6,15 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Nessun task è cominciato: si parte da ROADMAP, sezione 5.1.
+La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Fatti T01 e T30; in corso il resto delle ondate 2 e 3, lanciate insieme perché le dipendenze erano già fatte e i file non si toccano (`verifica` pulito).
 
 ## Ondate
 
 | Ondata | Task | Stato | Commit |
 |---|---|---|---|
-| 1 | T01 | da fare | |
-| 2 | T10, T11, T20, T21, T30 | da fare | |
-| 3 | T22, T23, T25, T31 | da fare | |
+| 1 | T01 | fatto | merge di `c22e26a` |
+| 2 | T10, T11, T20, T21, T30 | T30 fatto, gli altri in corso | `feffd89` (T30) |
+| 3 | T22, T23, T25, T31 | in corso | |
 | 4 | T24 | da fare | |
 | 5 | T40 | da fare | |
 | 6 | T41 | da fare | |
@@ -26,10 +26,14 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 
 | Task | Ramo | Commit di partenza | Note |
 |---|---|---|---|
+| T10, T11, T20, T21, T22, T23, T25, T31 | `worktree-agent-*` | `3072157` | un sotto-agente ciascuno |
 
 ## Decisioni prese in autonomia
 
-Niente, per ora.
+- **T30, `tests/story.test.ts`:** vietava la parola «bianca» in ogni battuta di Bandecus. Ora la permette solo dove la pagina si apre davanti a lui (`DRAGON_LINES.fight`, `HAND_OVER`). File aggiunto ai permessi di T30.
+- **T30, racconto della battaglia:** dopo «È ancora bianca, e la penna è vostra» la riga seguente ripeteva «È bianca. Lo è sempre stata.»: tolte quelle due frasi, resta «Il finale lo scrive chi ce l'ha in mano.» La roadmap diceva di tenere le tre righe.
+- **T30, Esau a terra:** Bandecus rispondeva a una battuta che non c'era. In quel caso chiude con «Nessuna obiezione? Datemela.»
+- **T30:** «Soprattutto.» è diventato «Voi soprattutto.», così regge anche con Ludo a terra.
 
 ## Provato in browser
 
@@ -44,4 +48,22 @@ Ereditato dalla [roadmap precedente](docs/archivio/ultima-pagina/AVANZAMENTO.md)
 
 ## Da rivedere con l'utente
 
-I testi nuovi, task per task.
+I testi nuovi, task per task. Qui solo quelli che non sono già alla lettera nella roadmap.
+
+**T30, `src/data/finale.ts`**
+- Incontro con Esau a terra: «Nessuna obiezione? Datemela.»
+- Prima di combattere: «Voi soprattutto.»
+- Racconto dell'offerta «racconto»: «…con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno.»
+- Racconto del finale falso: «Nessuno di voi ha fretta di riempirla.»
+
+**T30, `src/data/parley/treat.ts`**
+- Terza domanda se sa già che è bianca: «La pagina torna davanti al drago. È sempre bianca.» / «Il finale è ancora da scrivere. Il mio è sempre quello: muoiono tutti.»
+- Oro: «Con questo si paga un autore. Troverò F.K. Cola: il finale lo scriverà lui, e poi altre storie.» / fallita: «Il mio finale non è in vendita. Lo scrivo io: muoiono tutti.»
+- Lettore: «Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.» / fallita: «Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.»
+- Racconto: «La pagina tenetela. Voglio sapere come la finite.» / fallita: «Un anno non lo aspetto. Il finale lo scrivo stasera: muoiono tutti.»
+- Parte: «Nessuna. Accetto: scrivete voi. Me ne vado prima che scegliate gli aggettivi.» / fallita: «E ce n'è una anche migliore: l'autore. Il finale lo scrivo io: muoiono tutti.» e «Il drago chiude il libro, cerca l'inchiostro e si alza. Si combatte.»
+
+**T30, `src/data/parley/trick.ts`**
+- Finale falso, riuscito: «Della pagina si è già dimenticato. Resta a voi.»
+- Rivelazione, riuscita: «Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro: non ho più voglia neanche di scriverlo.»
+- Registro, riuscito: «Parte senza chiedere della pagina. Resta a voi.»
