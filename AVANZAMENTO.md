@@ -63,10 +63,10 @@ Tutti gli otto esiti visti fino in fondo, partendo da un salvataggio davanti a B
 
 ## Da rivedere con l'utente
 
-Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
+Testi nuovi scritti dal master o dai sotto-agenti. **Tutti approvati dall'utente il 25 dicembre 2026:**
 
-- **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Nuje simmo Gozzo. Tutti e uno.»), ~~mosse~~ **riviste con l'utente** («Bastonata», «Mazzata», «Accettata», «Nun Ce Simmo», «Stammo Ccà»); restano le note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
-- **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
+- ~~Goblin~~ **rivisti con l'utente** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Nuje simmo Gozzo. Tutti e uno.»), mosse («Bastonata», «Mazzata», «Accettata», «Nun Ce Simmo», «Stammo Ccà») e note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
+- ~~Nomi dei luoghi~~ **approvati** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
 - ~~Libro e trama~~ **rivisti con l'utente** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
 - ~~Tutina~~ **approvata** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
 - ~~Trattare e ingannare~~ **rivisti con l'utente** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
