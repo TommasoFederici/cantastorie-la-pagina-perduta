@@ -11,6 +11,8 @@ Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in po
 | Sigrid | Orgogliosa. Non ammette mai di aver avuto bisogno di aiuto. Non sa leggere, e non ammette neanche quello |
 | Ludo | Poche parole, ma pungenti, soprattutto con Axel. Frasi corte e complete, mai solo «Mh» |
 
+**I goblin** parlano un italiano storto: ogni tanto scambiano le sillabe («pernotato» per «prenotato»), con un filo di napoletano. Al massimo uno scambio per frase, e il senso deve restare chiaro al primo colpo. Vale solo per i goblin: il narratore e gli eroi non li imitano.
+
 ### Esau
 
 Esau è autistico. Si vede da come percepisce e comunica, non da battute su di lui:
@@ -573,10 +575,10 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 ### La piena
 
 **Dopo pochi passi**
-> *Buio. Sopra la testa, il canale. Sotto i piedi, qualcosa che scricchiola e che nessuno illumina.*
+> *Buio. Alle spalle, il canale. Sotto i piedi, qualcosa che scricchiola e che nessuno illumina.*
 > **Ludo:** Prego, Axel. Prima i coraggiosi.
 > *La terra trema.*
-> **Voce nel buio:** Tira la leva! No, l'altra!
+> **Voce nel buio:** Tira 'a vela! 'A leva! No, chell'ata!
 
 **Al risveglio**
 > *Vi svegliate legati, fradici, in una grotta che ha il pregio di essere asciutta. Le borse non ci sono più.*
@@ -597,38 +599,38 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Si spezza**
 > *La corda si spezza. Il rumore è minuscolo, il sollievo no.*
 > *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
-> **Pastoperlupi:** Io ero in pausa.
+> **Pastoperlupi:** Io stavo in pasua.
 
 **Cede da sola**
 > *Nessuno tira. La corda ci pensa un momento, poi cade da sola.*
 > *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
-> **Pastoperlupi:** Io ero in pausa.
+> **Pastoperlupi:** Io stavo in pasua.
 
 **Elogia:** «Che bel nome, Pastoperlupi.»
 > Riesce
-> **Pastoperlupi:** Bello? Me l'ha dato la mamma. Diceva che era un augurio.
+> **Pastoperlupi:** Bello? Me l'ha dato mammà. Diceva ch'era n'auguiro.
 > *Scioglie i nodi, uno per uno, tirando su col naso.*
-> **Pastoperlupi:** Se chiedono, siete ancora legati.
+> **Pastoperlupi:** Si chiedono, state ancora lagati.
 >
 > Fallisce
-> **Pastoperlupi:** Lo dite a tutti i Pastoperlupi.
+> **Pastoperlupi:** 'O dite a tutt'e Pastoperlupi.
 
 **Prometti oro:** «Ti paghiamo appena ci liberi.»
 > Riesce
-> **Pastoperlupi:** Quanto? No, zitti: scelgo io. Tre. Anzi, due.
+> **Pastoperlupi:** Quanto? No, zitti: sceglo io. Tre. Anzi, ddoje.
 > *Conta sulle dita, si perde, e scioglie i nodi sulla fiducia.*
 > **Ludo:** Poteva dire uno.
 >
 > Fallisce
-> **Pastoperlupi:** L'oro ce l'abbiamo già. Era vostro.
+> **Pastoperlupi:** L'oro 'o tenimmo già. Era 'o vostro.
 
 **Inganna:** «Gozzo ha detto di scioglierci.»
 > Riesce
-> **Pastoperlupi:** Gozzo dice sempre cose. E quando le dice, le dice in tanti.
+> **Pastoperlupi:** Gozzo dice sempe cose. E quanno 'e dice, 'e dice in tanti.
 > *Scioglie i nodi con l'aria di chi esegue un ordine e non ne vuole altri.*
 >
 > Fallisce
-> **Pastoperlupi:** Tutti e uno? Strano. Uno di loro non era d'accordo.
+> **Pastoperlupi:** Tutti e uno? Starno. Uno 'e loro nun era d'accordo.
 
 **Minaccia:** «I lupi li conosciamo di persona.»
 > Riesce
@@ -637,10 +639,10 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Axel:** Grazie. E ci scusi.
 >
 > Fallisce
-> **Pastoperlupi:** Allora salutateli. Dite che oggi non posso.
+> **Pastoperlupi:** Allora satulateli. Dicite ca ogge nun pozzo.
 
 **Pastoperlupi, dopo**
-> **Pastoperlupi:** Vi sto sorvegliando. Da qui si sorveglia benissimo.
+> **Pastoperlupi:** Ve sto sovregliando. 'A qua se sovreglia benissimo.
 
 **Pastoperlupi, se è svenuto**
 > *Pastoperlupi russa. Nel sonno, contratta con un lupo.*
@@ -648,48 +650,48 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 ### Scontri
 
 **Primo scontro**
-> **Corazzato:** Fermi! Eravate legati!
+> **Corazzato:** Fremi! Stavate legati!
 > **Esau:** Sì. Prima.
-> **Sgherro:** In tre contro quattro. Siamo di più.
+> **Sgherro:** Tre contro quattro. Simmo 'e cchiù.
 
 **Primo scontro, di nuovo**
-> **Corazzato:** Ancora voi! Vi avevamo rimessi a posto!
+> **Corazzato:** N'ata vota vuje! V'avevamo rimesso a sopto!
 
 **Primo scontro, vinto**
 > *I goblin si trascinano via nel buio. Poco più avanti c'è un fuoco, e due casse dall'aria familiare.*
 
 **Secondo scontro**
-> **Sgherro:** Di là si dorme. Avete prenotato?
+> **Sgherro:** 'A llà se dorme. Avite pernotato?
 > **Sigrid:** Sì.
-> **Corazzato:** Non c'è nessuna Sì sulla lista.
+> **Corazzato:** Nun ce sta nisciuna Sì ncopp'a lista.
 
 **Secondo scontro, di nuovo**
-> **Sgherro:** Piano. C'è chi dorme.
+> **Sgherro:** Chiano. Ce sta chi drome.
 
 **Secondo scontro, vinto**
 > *I goblin tornano a dormire. Uno chiede se può avere la sua pentola.*
 
 **Terzo scontro**
-> **Corazzato:** Da qui non si passa. Gozzo pensa.
+> **Corazzato:** 'A qua nun se passa. Gozzo penza.
 > **Ludo:** Da solo?
 > **Sgherro:** Mai.
 
 **Terzo scontro, di nuovo**
-> **Corazzato:** Gozzo pensa ancora.
+> **Corazzato:** Gozzo penza ancora.
 
 **Terzo scontro, vinto**
 > *Il passaggio è libero. Si sente l'acqua, trattenuta da qualcosa che non ne ha voglia.*
 
 **Gozzo**
-> **Gozzo:** Noi siamo Gozzo, re del sotto, padrone della leva. Di entrambe le leve.
+> **Gozzo:** Nuje simmo Gozzo, re d'o sotto, padorne d'a leva. 'E tutt'e ddoje 'e leve.
 > **Esau:** Quale delle due apre la diga?
-> **Gozzo:** Ci stiamo lavorando.
+> **Gozzo:** Ce stammo lavoranno.
 > **Axel:** Vostra maestà, saremmo qui per una pagina. La ringraziamo fin d'ora.
-> **Gozzo:** La pagina è nostra! Finché l'abbiamo noi non finisce niente. E chi non finisce non muore.
+> **Gozzo:** 'A paggina è nostra! Finché 'a tenimmo nuje nun finisce niente. E chi nun finisce nun more.
 > **Ludo:** Con Axel che racconta, si muore lo stesso.
 
 **Gozzo, di nuovo**
-> **Gozzo:** Ci siete mancati. A due di noi, almeno.
+> **Gozzo:** Ce site macanti. A dduje 'e nuje, armeno.
 
 **Senza la propria roba**
 > *Così, a mani vuote? La vostra roba è nelle casse accanto al fuoco, giù al deposito.*
@@ -704,12 +706,12 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 **Dopo una sconfitta**
 > *Vi svegliate nella grotta della prigione, interi e di cattivo umore.*
-> **Pastoperlupi:** Vi ho rimessi qui. Legarvi no: poi vi sciogliete, e ci resto male.
+> **Pastoperlupi:** V'aggio rimesso qua. Legarvi no: po' ve scogliete, e ce resto male.
 
 ### Pagina e anello
 
 **Resa**
-> **Gozzo:** Basta! Ci arrendiamo. Tutti, tranne uno, ma lo convinciamo.
+> **Gozzo:** Basta! Ce arrennimmo. Tutti, tranne uno, ma 'o convincimmo.
 > *Da sotto la corona tira fuori un foglio piegato in quattro. Ottieni: l'ultima pagina.*
 > *Sigrid è la prima ad aprirla. La guarda a lungo.*
 > **Sigrid:** Non c'è scritto niente.
@@ -718,7 +720,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 **L'anello**
 > *Dal dito di Gozzo scivola un anello. Rotola fino ai vostri piedi.*
-> **Gozzo:** È nostro! Ce l'ha regalato il dito di qualcuno.
+> **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
 
 **Lo infila Axel**
 > *Axel infila l'anello. Poi, semplicemente, non c'è più.*
@@ -750,13 +752,13 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
 
 **Gozzo confessa**
-> **Gozzo:** L'abbiamo strappata noi. Senza finale non si muore: ci sembrava furbo.
+> **Gozzo:** L'avimmo strappata nuje. Senza finale nun se more: ce pareva frubo.
 > **Esau:** E ha funzionato?
-> **Gozzo:** Non moriamo. Ma è martedì da tre anni.
-> **Gozzo:** Il drago non l'ha mai capito. Crede di leggere piano. E le anticipazioni le odia: gliene abbiamo fatta una, e ha soffiato fino a sera.
+> **Gozzo:** Nun murimmo. Ma è marteddì 'a tre anni.
+> **Gozzo:** 'O drago nun l'ha mai capito. Crede 'e leggere chiano. E l'anticipazioni 'e odia: ce n'avimmo fatta una, e ha soffiato fino a sera.
 
 **Gozzo, dopo**
-> **Gozzo:** Se scrivete la fine, metteteci anche noi. Tutti e uno.
+> **Gozzo:** Si scrivete 'a fine, mettetece pure a nuje. Tutti e uno.
 
 ## Bandecus
 

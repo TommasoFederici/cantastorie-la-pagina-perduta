@@ -63,7 +63,7 @@ describe('caverna', () => {
     const { context, said } = stageFor(session);
     expect(caveStep(ENTRY.cell, context)).toBeUndefined();
     await caveStep({ x: 37, y: 21 }, context)!();
-    expect(said).toContain('Tira la leva! No, l\'altra!');
+    expect(said).toContain(lines.FLOOD_WARNING[3]![1]);
     expect(session.stash?.bag.coins).toBe(200);
     expect(session.opened.has(LOOSE)).toBe(true);
     expect(context.members[0]!.to).toEqual(WAKE);
