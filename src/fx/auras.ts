@@ -29,8 +29,9 @@ export class Auras {
   /** Toglie tutto: il combattente è uscito dallo schieramento. */
   clear(): void { for (const image of this.shown.values()) image.destroy(); this.shown.clear(); }
 
-  sync(view: FighterView & { note?: string }): void {
-    const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.note === 'Trattiene il fiato' && 'inhaling', view.hidden && 'hidden'].filter((key) => !!key) as string[];
+  /** Il muretto è di chi si ripara: chi è svanito ha già il suo disegno. */
+  sync(view: FighterView & { note?: string; look?: string | undefined }): void {
+    const on = view.hp <= 0 ? [] : [view.status === 'avvinghiato' && this.web ? 'webbed' : view.status, view.scared && 'scared', view.furious && 'furious', view.targeted && 'targeted', view.shouting && 'shouting', view.note === 'Trattiene il fiato' && 'inhaling', view.hidden && view.look !== 'svanito' && 'hidden'].filter((key) => !!key) as string[];
     for (const [key, image] of this.shown) if (!on.includes(key)) {
       this.shown.delete(key);
       // Chi esce o si nasconde lascia cadere il mirino.

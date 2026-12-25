@@ -294,5 +294,9 @@ const used = withImported(DRAWN_GOBLINS);
 /** Occhi di Gozzo nell'immagine importata, e i suoi colori scuri. */
 const importedEyes = (x: number, y: number): boolean => y > 16 && y < 20 && ((x > 21 && x < 27) || (x > 30 && x < 36));
 const DIM: ReadonlySet<string> = new Set([0, 8, 19].map((i) => IMPORTED.gozzo?.colors[i] ?? INK));
+/** L'immagine importata di Gozzo guarda a sinistra: si specchia, come vogliono le figure da battaglia. */
+const ahead = (p: Pix): Pix => (IMPORTED.gozzo ? p.mirrored() : p);
 /** Quelli del gioco: l'immagine importata, se c'è. Gozzo svanito nasce sempre da Gozzo. */
-export const GOBLIN_ART = { ...used, 'gozzo-svanito': () => vanished(used.gozzo(), IMPORTED.gozzo && importedEyes) } satisfies Record<string, () => Pix>;
+export const GOBLIN_ART = {
+  ...used, gozzo: () => ahead(used.gozzo()), 'gozzo-svanito': () => ahead(vanished(used.gozzo(), IMPORTED.gozzo && importedEyes)),
+} satisfies Record<string, () => Pix>;
