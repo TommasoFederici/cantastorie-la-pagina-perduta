@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|goblins|walkers|props|relics|seals|dragon|ground|world|mappa|stanze:modulo|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|goblins|walkers|props|relics|seals|curios|dragon|ground|world|mappa|stanze:modulo|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -14,6 +14,21 @@ else if (what === 'goblins') { sprites = Object.values((await load('/src/art/gob
 else if (what === 'frana') { const art = await load('/src/art/caveBackdrop.ts'); sprites = [art.drawLandslide(), art.drawFallenTrunk()]; columns = 2; scale = 8; }
 else if (what === 'dragon') { sprites = (await load('/src/art/bossArt.ts')).drawMapDragon(); columns = 2; scale = 6; }
 else if (what === 'seals') { sprites = Object.values((await load('/src/art/world.ts')).drawSeals()); columns = 3; scale = 8; }
+else if (what === 'curios') { // su erba e su terra di collina: in alto a misura reale, sotto ingranditi 4 volte
+  const { Grid } = await load('/src/core/grid.ts'); const { drawGround } = await load('/src/art/world.ts'); const { Pix } = await load('/src/art/pixels.ts');
+  const curios = Object.values((await load('/src/art/curios.ts')).drawCurios()).flat();
+  const strip = (look, from) => { // l'erba in basso, la collina viola in alto
+    const ground = drawGround(new Grid(Array.from({ length: 12 }, () => '.'.repeat(curios.length * 2))), look);
+    const out = new Pix(ground.w, 40);
+    for (let y = 0; y < out.h; y += 1) for (let x = 0; x < out.w; x += 1) out.dot(ground.get(x, from + y), x, y);
+    curios.forEach((pix, i) => pix.each((c, x, y) => out.dot(c, i * 32 + 16 - pix.w / 2 + x, 36 - pix.h + y)));
+    return out;
+  };
+  const strips = [strip({}, 0), strip({ hill: true }, 8)];
+  const sheet = new Pix(strips[0].w * 4, strips.length * strips[0].h * 5);
+  strips.forEach((s, n) => s.each((c, x, y) => { sheet.dot(c, x, n * s.h + y); sheet.rect(c, x * 4, strips.length * s.h + n * s.h * 4 + y * 4, 4, 4); }));
+  sprites = [sheet]; columns = 1; scale = 1;
+}
 else if (what === 'torre') { sprites = [(await load('/src/art/backdrops.ts')).drawTowerBackdrop()]; columns = 1; }
 else if (what === 'endings') { sprites = Object.values((await load('/src/art/backdrops.ts')).drawEndings()); columns = 1; scale = 3; }
 else if (what === 'creatures') { sprites = Object.values((await load('/src/art/creatureArt.ts')).CREATURE_ART).map((f) => f()); columns = 4; scale = 6; }
