@@ -5,11 +5,22 @@ import { blotch, mix, stones, type PropArt, type ShadeSpot, type Spot } from '..
 // Terreno della caverna: roccia, terra, letto del fiume, acqua, diga, uscite.
 // Al buio conta il valore: la roccia è scura, i passaggi più chiari, il bordo tra i due ha un filo di luce.
 
-const OWN: ReadonlySet<TileKind> = new Set(['rock', 'cave', 'riverbed', 'dam', 'sharpRock', 'exit']);
+const OWN: ReadonlySet<TileKind> = new Set(['rock', 'cave', 'riverbed', 'dam', 'sharpRock', 'exit', 'cot']);
 const NIGHT = '#171128';
 
-export const CAVE_PROPS: Partial<Record<TileKind, PropArt>> = { sharpRock: { key: 'sharp-rock' } };
-export function drawCaveProps(): Record<string, Pix[]> { return { 'sharp-rock': [sharpRock()] }; }
+export const CAVE_PROPS: Partial<Record<TileKind, PropArt>> = { sharpRock: { key: 'sharp-rock' }, cot: { key: 'cot' } };
+export function drawCaveProps(): Record<string, Pix[]> { return { 'sharp-rock': [sharpRock()], cot: [cot()] }; }
+
+/** Brandina da goblin: due pali, una tela sfondata e una coperta tirata a metà. */
+function cot(): Pix {
+  const p = new Pix(16, 21);
+  p.rect('#33242e', 2, 17, 2, 3).rect('#33242e', 12, 17, 2, 3);
+  p.rect('#7c6a48', 3, 2, 10, 15).rect('#b8a070', 3, 2, 10, 14).rect('#d8c494', 4, 3, 8, 4).rect('#7c6a48', 4, 6, 8, 1);
+  p.poly('#5e437c', [[3, 9], [8, 8], [12, 10], [12, 16], [3, 16]]).line('#8a65a4', [[3, 9], [8, 8], [12, 10]]).rect('#3d2b58', 3, 15, 10, 1);
+  p.rect('#a87c5e', 6, 11, 3, 3).dot('#4b3340', 6, 11).dot('#4b3340', 8, 13);
+  p.rect('#80594a', 1, 1, 2, 17).rect('#a87c5e', 1, 1, 1, 17).rect('#80594a', 13, 1, 2, 17).rect('#a87c5e', 13, 1, 1, 17);
+  return p.outline();
+}
 
 /** Lama di pietra in piedi, col filo quasi bianco: ci si taglia una corda. */
 function sharpRock(): Pix {

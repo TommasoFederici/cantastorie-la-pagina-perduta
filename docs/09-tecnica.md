@@ -80,6 +80,7 @@ Edifici visti da fuori, caverna e interni (in grassetto le caselle in cui si cam
 | `u` | **Letto del fiume** | `n` | Botte | `X` | Specchio |
 | `H` | Diga | `L` | Libreria | `+` | **Tappeto** |
 | `s` | Roccia tagliente | `E` | Letto doppio, largo 2 | `U` | **Stuoia d'uscita** |
+| `z` | Brandina da goblin | | | | |
 | `x` | **Uscita** | `l` | Bancone (in fila si unisce) | `j` | Manichino |
 
 Gli arredi larghi 2 si scrivono con due simboli affiancati (`EE`). Pareti e pavimento di un interno sono `#` e `_`: il materiale lo dice `MapDef.look` (`ground`: `wood`, `stone`, `earth` o `cave`; `cold` per le stanze abbandonate). Lo stile di ogni tetto è in `look.roofs`. I disegni sono in `src/art/tiles/`.

@@ -12,7 +12,7 @@ export type TileKind = 'ground' | 'path' | 'tallGrass' | 'tree' | 'wall' | 'cana
   | 'palisade' | 'barrier' | 'lockedDoor' | 'tent' | 'fire' | 'crates' | 'planks' | 'cauldron' | 'shelf' | 'bed' | 'block'
   | 'well' | 'gate' | 'vat' | 'cloth' | 'grave' | 'doubleGrave' | 'fruitTree' | 'bramble' | 'water' | 'bridgeAcross' | 'wheel'
   | 'keep' | 'tile' | 'planter' | 'hoard' | 'dragon' | 'rune'
-  | 'roof' | 'door' | 'rock' | 'cave' | 'riverbed' | 'dam' | 'sharpRock' | 'exit'
+  | 'roof' | 'door' | 'rock' | 'cave' | 'riverbed' | 'dam' | 'sharpRock' | 'exit' | 'cot'
   | 'table' | 'chair' | 'hearth' | 'coldHearth' | 'barrel' | 'bookcase' | 'rug' | 'doubleBed' | 'counter' | 'mannequin' | 'spinningWheel' | 'millstone'
   | 'sarcophagus' | 'candle' | 'mirror' | 'mat';
 
@@ -23,7 +23,7 @@ export const SYMBOLS: Readonly<Record<string, TileKind>> = {
   k: 'cauldron', h: 'shelf', e: 'bed', '%': 'block',
   w: 'well', G: 'gate', v: 'vat', c: 'cloth', g: 'grave', d: 'doubleGrave', o: 'fruitTree', '*': 'bramble', '^': 'water', '-': 'bridgeAcross', W: 'wheel',
   V: 'keep', ':': 'tile', P: 'planter', m: 'hoard', B: 'dragon', r: 'rune',
-  A: 'roof', O: 'door', M: 'rock', ';': 'cave', u: 'riverbed', H: 'dam', s: 'sharpRock', x: 'exit',
+  A: 'roof', O: 'door', M: 'rock', ';': 'cave', u: 'riverbed', H: 'dam', s: 'sharpRock', x: 'exit', z: 'cot',
   a: 'table', i: 'chair', C: 'hearth', K: 'coldHearth', n: 'barrel', L: 'bookcase', '+': 'rug', E: 'doubleBed', l: 'counter', j: 'mannequin', y: 'spinningWheel',
   q: 'millstone', S: 'sarcophagus', F: 'candle', X: 'mirror', U: 'mat',
 };

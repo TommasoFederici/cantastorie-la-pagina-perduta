@@ -325,45 +325,48 @@ Per un altro gioco si tiene `engine/`, si tiene o si adatta `core/` e si riscriv
 
 **Ingresso:** all'apertura della Porta di Pietra la terra trema e cede il muro del canale, in **52,40**, che si raggiunge dalla riva in 52,39. Il portone della torre resta chiuso finché manca la pagina.
 
-**Mappa, 36 × 24.** Provata con uno script: righe regolari, tutto raggiungibile, nessuno scontro aggirabile.
+**Mappa, 44 × 27.** Rivista su indicazione dell'utente: niente stanze, ma **grotte irregolari scavate nella roccia**, unite da cunicoli larghi una casella. Quasi spoglie: qualche fuoco, qualche cassa, delle brandine solo nella grotta più grande. La prigione è nuda. Vale `src/data/cave.ts`; i test controllano che sia tutto raggiungibile e nessuno scontro aggirabile.
 
 ```
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-MMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^^^MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^^^MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^^^MM
-MMMMMMMMMMMMMMMMMMMMMMMMMMHHHHHHHHMM
-MMMMMMMMMMMMMMMMMMMMMMMMM;;;uuu;;;xM
-MMMMMMMMMMMMMMMMMMMMMMMMM;;;uuu;;;;M
-MMMMMMMMMMMMMMMMMMMMMMMMM;;;uuu;;;;M
-MMMMMMMMMMMMMMMMMMMMMMMMM;;;uuu;;;;M
-MMMMMMMMMMMMMMMMMMMMMMMMM;;;uuu;;;;M
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MM;;;;;;M;bb;;;M;f;;;;MMMM;;uuu;;;MM
-MM;s;;;;M;;;;;;M;;;;;;MMMM;;uuu;;;MM
-MM;;;;;;M;;;;;;M;;;;;;MMMM;;uuu;;;MM
-MM;;;;;;;;;;;;;;;;;;;;;;;;;;uuu;;;MM
-MM;;;;;;M;;;;;;M;;;;;;MMMM;;uuu;;;MM
-MM;;;;;;M;;;;%;M;;;b;;MMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;MM
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMxMMMMMM
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^MMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM^^^^^^^^^^MM
+MMMMMMMMMMMMMMMMM;z;z;MMMMMMMMMMM^^^^^^^^MMM
+MMMMMMMMMMMMMMM;z;;;;;;z;MMMMMMMMHHHHHHHHMMM
+MMMMMMMMMMMMMM;;;;;;;;;;;b;MMMMM;;;uuu;;;;xM
+MMMMMMMMMMMMM;;;;;;;f;;;;;;;MMMf;;;uuu;;;;MM
+MMMMMMMMMMMMM;z;;;;;;;;;;;;;MMMM;;;uuu;;;bMM
+MMMMMMMMMMMMMM;;;;;;;;;;;;;;;;MM;;uuu;;;;;MM
+MMMMMMMMMMMMMMMMz;;;;;;;;;b;M;MMM;;uuu;;;;MM
+MMMMMMMMMMMMMMMMMM;z;;;;;;;MM;;MM;;uuu;;;MMM
+MMMMMMMMMMMMMMMMMMMMMMM;MMMMMM;MM;;uuu;;MMMM
+MMMMMMMMMMMMMMMMM;bbMMM;MMMMM;;MM;;;uuu;;MMM
+MMMMMMMMMMMMMMMM;;;;;MM;MMMMM;M;;;;;uuu;;MMM
+MMMMMMMMMMMMMMM;;;;;;;M;MMMMM;;;;;;;uuu;;;MM
+MMMMM;;;;MMMMMM;;;;;;;;;MMMMMMM;;;;uuu;;;;MM
+MMMM;;;;;;;MMMM;;;;;;;MMMMMMMMMM;;;uuu;;;;;M
+MMMs;;;;;;;MM;;;;;;;;;;MMMMMMMMMM;;;uuu;;;MM
+MMM;;;;;;;;;;;M;;;;;f;;MMMMMMMMMM;;;uuu;;MMM
+MM;;;;;;;;;;MMMMM;;;;;MMMMMMMMMM;;;uuu;;;MMM
+MMM;;;;;;;;MMMMMMM;;;MMMMMMMMMMM;;;uuu;;;;MM
+MMMM;;;;;;MMMMMMMMMMMMMMMMMMMMMMM;;uuu;;;;MM
+MMMMM;;;MMMMMMMMMMMMMMMMMMMMMMMMMM;;uuu;;MMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM;uuu;MMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMuuuMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMxMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 ```
 
-`M` roccia · `;` terra · `u` letto del fiume · `^` acqua · `H` diga · `s` roccia tagliente · `b` casse · `f` braciere · `x` uscita
+`M` roccia · `;` terra · `u` letto del fiume · `^` acqua · `H` diga · `s` roccia tagliente · `b` casse · `f` fuoco · `z` brandina · `x` uscita
 
 | Dove | Casella | Cosa |
 |---|---|---|
-| Stanza 3, a sinistra | 4,15 | Risveglio, legati. Roccia tagliente in 3,13. Pastoperlupi passeggia |
-| Varco tra 3 e 2 | 14,15 è lo scontro 1 | Le casse in 10-11,12 contengono la roba del gruppo |
-| Stanza 1 | 21,15 | Scontro 2. Braciere in 17,12 per riposare |
-| Corridoio | 25,15 | Scontro 3 |
-| Davanti alla diga | 29,6 | Scontro 4, con Gozzo |
-| Uscite | 29,22 e 34,5 | Canale; scala che sale al cortile della torre, vicino al falò |
+| Prigione, a sinistra (la "stanza 3" dei testi sotto) | 6,19 | Risveglio, legati. Roccia tagliente in 3,17. Pastoperlupi passeggia |
+| Cunicolo verso il deposito | 14,17 | Scontro 1. Oltre, le casse in 18-19,12 con la roba del gruppo e un fuoco |
+| Cunicolo verso il dormitorio | 23,11 | Scontro 2. Oltre, la grotta grande con brandine e fuoco |
+| Cunicolo verso il fiume | 30,14 | Scontro 3 |
+| Davanti alla diga | riga 10; Gozzo è in 36,6 | Scontro 4 |
+| Uscite | 37,25 e 42,5 | Canale; scala che sale al cortile della torre, vicino al falò |
 
 La scala per la torre si apre solo dopo Gozzo.
 

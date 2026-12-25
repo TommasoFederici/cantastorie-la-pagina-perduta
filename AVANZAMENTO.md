@@ -17,8 +17,8 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 |---|---|---|---|
 | 1 | T01, T02, T05 | fatta | `94aee17` |
 | 2 | T03, T04, T21, T30, T43 | fatta | `15f59ea` e merge seguenti |
-| 3 | T06, T31, T42 | da fare | |
-| 4 | T11, T12, T13, T14, T32, T40, T41 | da fare | |
+| 3 | T06, T31, T42 | fatta | `8bc846c` e precedenti |
+| 4 | T11, T12, T13, T14, T32, T40, T41 | fatta | merge fino a T40 |
 | 5 | T15 | da fare | |
 | 6 | T16 | da fare | |
 | 7 | T20, poi T22 | da fare | |
@@ -29,14 +29,20 @@ Stato della [ROADMAP](ROADMAP.md). Lo aggiorna solo il master, alla fine di ogni
 
 ## In corso
 
-Ondata 3: T06 e T42 uniti; manca T31 (`task/t31`, sotto-agente Sonnet in worktree). Ondata 4 già partita: T11 (`task/t11`) e T12 (`task/t12`), poi T13, T14, T40, T41 e, dopo T31, T32 (master).
+Ondata 5: T15 (master), edifici collegati alla mappa esterna.
 
 ## Decisioni prese in autonomia
 
 - La scrittura di `.git/info/exclude` è stata negata dai permessi: `.claude/worktrees/` compare quindi tra i file non tracciati finché esiste un worktree. Si fa commit solo su percorsi espliciti (mai `git add -A`) e i test si lanciano con `npx vitest run --dir tests`, altrimenti Vitest legge anche quelli dei worktree.
 - Esperienza e monete si sommano solo nei gruppi senza capo: sommarle anche con un capo avrebbe cambiato i tre scontri di oggi (T30).
 - La tutina lascia a Esau gli stivali di cuoio (T21).
+- **Caverna a grotte irregolari**, quasi spoglia, brandine solo nella grotta grande, prigione nuda: indicazione data dall'utente durante il lavoro. La mappa di ROADMAP 4.D è stata riscritta (T41).
+- I goblin non hanno un'essenza. Gozzo, quando ricompare, attacca con vantaggio oltre ai 2d6 in più (T32).
+- Gli scontri dei goblin sono tarati su un giocatore attento: circa 97%, 96% e 90% di vittorie simulate. Con una strategia più ingenua si scende a 88%, 87% e 68% (T32).
 
 ## Da rivedere con l'utente
 
-Nessuna.
+Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
+
+- **Goblin** (`src/data/goblins.ts`, `src/core/battle.ts`): presentazioni («Noi siamo Gozzo. Tutti e uno.»), mosse («Gamba di Tavolo», «Mestolata», «Scettrata», «Non Ci Siamo», «Eccoci») e note di battaglia («Si fa coraggio», «Pentola in testa», «Non c'è. Dice lui»).
+- **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
