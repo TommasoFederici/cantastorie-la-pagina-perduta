@@ -12,6 +12,15 @@ export const CLUES = ['indizio-ortica', 'indizio-gozzo'] as const;
 export const hasTried = ({ opened }: Session, approach: Approach): boolean => opened.has(`tentato-${approach}`);
 export const markTried = ({ opened }: Session, approach: Approach): void => { opened.add(`tentato-${approach}`); };
 
+const REVEALED = 'pagina-rivelata';
+const HANDED = 'pagina-consegnata';
+/** Bandecus sa che l'ultima pagina è bianca: non si può più fingere che ci sia scritto qualcosa. */
+export const knowsBlank = ({ opened }: Session): boolean => opened.has(REVEALED);
+export const revealBlank = ({ opened }: Session): void => { opened.add(REVEALED); };
+/** La pagina si consegna una volta sola, e solo finché lui non sa com'è. */
+export const canHandOver = (session: Session): boolean => !knowsBlank(session) && !session.opened.has(HANDED);
+export const markHandedOver = (session: Session): void => { session.opened.add(HANDED); revealBlank(session); };
+
 /** Trattare vale di più per ogni capo risparmiato, ingannare per ogni indizio sul libro. `base`: l'offerta o il trucco. */
 export const treatBonus = ({ bosses }: Session, base: number): number => base + sparedCount(bosses);
 export const trickBonus = ({ opened }: Session, base: number): number => base + CLUES.filter((clue) => opened.has(clue)).length;

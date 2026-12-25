@@ -1,31 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { drawEndings } from '../src/art/backdrops';
 import type { Phase } from '../src/core/battle';
+import { arm } from '../src/core/heroState';
+import { decodeSave, encodeSave } from '../src/core/save';
 import { createSession, freeCaptive, type Session } from '../src/core/session';
-import { READERS, TALES, taleLines, TITLES, type Outcome, type Variant } from '../src/data/finale';
+import { DRAGON_LINES, HAND_OVER, READERS, TALES, taleLines, TITLES, type Outcome, type Variant } from '../src/data/finale';
 import { HEROES, type HeroId } from '../src/data/heroes';
-import { OFFERS } from '../src/data/parley/treat';
+import { OFFERS, TREAT, TREAT_KNOWN } from '../src/data/parley/treat';
 import { TRICKS } from '../src/data/parley/trick';
-import type { FightOptions, MapContext } from '../src/scenes/map/context';
+import { DRAGON, DRAGON_MAP } from '../src/data/village';
+import type { FightOptions, MapContext, Member } from '../src/scenes/map/context';
 import { DRAGON_TALK } from '../src/scenes/map/dragon';
 
 type Options = readonly { label: string; value: unknown; disabled?: string }[];
 const party = (): Session => { const s = createSession('axel'); for (const id of [...s.captives]) freeCaptive(s, id); s.bag.coins = 500; return s; };
 /** Parla col drago scegliendo dai menu le voci di `path`; alle domande risponde sempre la prima. `die`: il tiro finale. */
-async function meet(session: Session, path: string[], die: number, result: Phase = 'won') {
+async function meet(session: Session, path: string[], die: number, result: Phase = 'won', met = new Set<string>()) {
   const ends: Outcome[] = []; const fights: FightOptions[] = []; const said: [string, string][] = []; const menus: Options[] = [];
   const left = [...path]; let defeats = 0;
+  // Ciò che si vede mentre si parla: chi è a terra per scena, e se è buio.
+  const members = session.party.map(({ id }) => ({ id })) as Member[]; const stage: { text: string; down: number; dark: boolean }[] = []; let dark = false;
   const context = {
-    session, met: new Set(),
+    session, met, members,
+    director: { pause: async () => {}, fadeOut: async () => { dark = true; }, fadeIn: async () => { dark = false; } },
     rng: () => (die - 0.5) / 20,
-    talk: async (lines: [string, string][]) => { said.push(...lines); },
+    talk: async (lines: [string, string][]) => { said.push(...lines); for (const [, text] of lines) stage.push({ text, down: members.filter(({ down }) => down).length, dark }); },
     ask: async (options: Options) => { menus.push(options); const found = options.find(({ label, disabled }) => label === left[0] && !disabled); if (found) { left.shift(); return found.value; } return options[0]!.label in { Combatti: 0 } ? undefined : options[0]!.value; },
     showRoll: async ({ success }: { success: boolean }) => success,
     fight: async (_foe: string, _level: number, options: FightOptions) => { fights.push(options); return result; },
     defeat: async () => { defeats += 1; }, end: (outcome: Outcome) => { ends.push(outcome); },
   };
   await DRAGON_TALK.run({ x: 0, y: 0 }, context as unknown as MapContext);
-  return { ends, fights, said, menus, defeats, left };
+  return { ends, fights, said, menus, defeats, left, stage, members, dark };
 }
 
 describe('davanti a Bandecus', () => {
@@ -77,6 +83,124 @@ describe('davanti a Bandecus', () => {
   it('nessun menu dice numeri della prova', async () => {
     const { menus } = await meet(party(), ['Tratta', OFFERS.parte.label], 20);
     for (const { label, ...rest } of menus.flat() as unknown as { label: string; detail: string }[]) expect(`${label} ${rest.detail}`).not.toMatch(/d20|bonus|\bCD\b|\+\d|%/);
+  });
+});
+
+const KNOWN = 'pagina-rivelata'; const HANDED = 'pagina-consegnata'; const GIVE = 'Dategli la pagina';
+const reload = (session: Session): Session => decodeSave(encodeSave({ session, map: DRAGON_MAP, at: DRAGON, facing: 'up', respawnMap: DRAGON_MAP, respawn: DRAGON, savedAt: 1 }))!.session;
+const knowing = (): Session => { const s = party(); s.ledger = true; s.opened.add(KNOWN); return s; };
+const texts = (lines: readonly (readonly [string, string])[]) => lines.map(([, text]) => text);
+/** Quante volte si sentono tutte queste righe, di fila. */
+const heard = (said: [string, string][], lines: readonly (readonly [string, string])[]) => texts(said).join('|').split(texts(lines).join('|')).length - 1;
+const labels = (menu: Options) => menu.map(({ label }) => label);
+
+describe('la pagina bianca, scelta per scelta', () => {
+  it('la prima volta: cinque voci, e nessuna spenta', async () => {
+    const session = party();
+    const { menus, said } = await meet(session, [], 10);
+    expect(labels(menus[0]!)).toEqual(['Combatti', 'Tratta', 'Inganna', GIVE, 'Non ancora']);
+    expect(menus[0]!.some(({ disabled }) => disabled)).toBe(false);
+    expect(menus[0]![3]).toMatchObject({ detail: 'È quello che ha chiesto.' });
+    expect([heard(said, DRAGON_LINES.before), heard(said, DRAGON_LINES.leave)]).toEqual([1, 1]);
+  });
+  it('Combatti: glielo dicono, e la volta dopo si taglia corto', async () => {
+    const session = party();
+    const first = await meet(session, ['Combatti'], 10, 'lost');
+    expect([heard(first.said, DRAGON_LINES.fight), heard(first.said, DRAGON_LINES.fightKnown), session.opened.has(KNOWN)]).toEqual([1, 0, true]);
+    const second = await meet(session, ['Combatti'], 10, 'lost');
+    expect([heard(second.said, DRAGON_LINES.fight), heard(second.said, DRAGON_LINES.fightKnown)]).toEqual([0, 1]);
+    expect(labels(second.menus[0]!)).toEqual(['Combatti', 'Tratta', 'Inganna', 'Non ancora']);
+  });
+  it('Tratta: lo scopre alla terza domanda, e la battaglia non lo ripete', async () => {
+    const session = party();
+    const { said } = await meet(session, ['Tratta', OFFERS.racconto.label], 1, 'lost');
+    expect([heard(said, TREAT.questions[2]!.ask), heard(said, TREAT_KNOWN.questions[2]!.ask), session.opened.has(KNOWN)]).toEqual([1, 0, true]);
+    expect(heard(said, DRAGON_LINES.fight) + heard(said, DRAGON_LINES.fightKnown)).toBe(0);
+  });
+  it('Tratta, se lo sa già: la terza domanda non fa la sorpresa, e la prova è la stessa', async () => {
+    const known = knowing();
+    const { said, ends } = await meet(known, ['Tratta', OFFERS.racconto.label], 20);
+    expect([heard(said, TREAT.questions[2]!.ask), heard(said, TREAT_KNOWN.questions[2]!.ask)]).toEqual([0, 1]);
+    expect(ends).toEqual([{ ending: 'trattare', variant: 'racconto' }]);
+  });
+  it.each([['finale-falso', true], ['rivelazione', false], ['registro', false]] as const)('Inganna con %s: se fallisce lo sa? %s', async (id, known) => {
+    const session = party(); session.ledger = true;
+    const { said } = await meet(session, ['Inganna', TRICKS[id].label], 1, 'lost');
+    expect([session.opened.has(KNOWN), heard(said, TRICKS[id].lost)]).toEqual([known, 1]);
+    expect(heard(said, DRAGON_LINES.fight) + heard(said, DRAGON_LINES.fightKnown)).toBe(0);
+    const again = await meet(session, ['Combatti'], 10);
+    expect(heard(again.said, known ? DRAGON_LINES.fightKnown : DRAGON_LINES.fight)).toBe(1);
+    expect(labels(again.menus[0]!).includes(GIVE)).toBe(!known);
+  });
+  it('Inganna, se lo sa già: resta solo il registro', async () => {
+    const session = knowing();
+    const { menus, ends } = await meet(session, ['Inganna', TRICKS.registro.label], 20);
+    expect(menus[1]!.map(({ label, disabled }) => [label, disabled])).toEqual([
+      [TRICKS['finale-falso'].label, 'Sa già che è bianca.'], [TRICKS.rivelazione.label, 'Sa già che è bianca.'], [TRICKS.registro.label, undefined],
+    ]);
+    expect(ends).toEqual([{ ending: 'ingannare', variant: 'registro' }]);
+  });
+  it('Non ancora: non rivela niente', async () => {
+    const session = party();
+    const { fights, ends, left } = await meet(session, ['Non ancora'], 10);
+    expect([fights, ends, left, [...session.opened]]).toEqual([[], [], [], []]);
+  });
+  it('Dategli la pagina: tutti a terra, buio, poi luce, in piedi e di nuovo al menu', async () => {
+    const session = party();
+    const { stage, members, menus, fights, ends, dark } = await meet(session, [GIVE], 10);
+    const seen = (lines: readonly (readonly [string, string])[]) => stage.filter(({ text }) => texts(lines).includes(text)).map(({ down, dark: night }) => [down, night]);
+    expect(seen(HAND_OVER.before)).toEqual(HAND_OVER.before.map(() => [0, false]));
+    expect(seen(HAND_OVER.fallen)).toEqual([[4, true]]);
+    expect(seen(HAND_OVER.after)).toEqual(HAND_OVER.after.map(() => [0, false]));
+    expect([dark, members.some(({ down }) => down), fights, ends]).toEqual([false, false, [], []]);
+    expect(menus.map(labels)).toEqual([['Combatti', 'Tratta', 'Inganna', GIVE, 'Non ancora'], ['Combatti', 'Tratta', 'Inganna', 'Non ancora']]);
+    expect([...session.opened].sort()).toEqual([HANDED, KNOWN]);
+  });
+  it('la consegna non cambia PF, Fatica, stati, monete né fila, e chi era a terra tace e ci resta', async () => {
+    const session = party(); session.bag.coins = 77; session.line = ['axel', 'esau', 'ludo', 'sigrid'];
+    const esau = session.party.find(({ id }) => id === 'esau')!; const other = session.party.find(({ id }) => id === 'sigrid')!;
+    esau.hp = 0; other.hp = 3; other.fatigue = 2; other.status = { kind: 'avvelenato', turns: Infinity }; arm(other);
+    const before = structuredClone({ ...session, opened: undefined });
+    const { said } = await meet(session, [GIVE], 10);
+    expect({ ...session, opened: undefined }).toEqual(before);
+    expect(said.map(([who]) => who)).not.toContain('Esau');
+    expect(heard(said, DRAGON_LINES.beforeWithoutEsau)).toBe(1);
+  });
+  it('dopo la consegna si combatte in breve, e gli esiti che restano sono sei', async () => {
+    const given = async (path: string[]) => { const s = party(); s.ledger = true; return meet(s, [GIVE, ...path], 20); };
+    const fought = await given(['Combatti']);
+    expect([heard(fought.said, DRAGON_LINES.fightKnown), heard(fought.said, DRAGON_LINES.fight)]).toEqual([1, 0]);
+    const paths = [['Combatti'], ['Tratta', OFFERS.oro.label], ['Tratta', OFFERS.lettore.label, 'Ludo'], ['Tratta', OFFERS.racconto.label], ['Tratta', OFFERS.parte.label], ['Inganna', TRICKS.registro.label]];
+    const ends: Outcome[] = [];
+    for (const path of paths) ends.push(...(await given(path)).ends);
+    expect(ends.map(({ variant }) => variant)).toEqual(['battaglia', 'oro', 'lettore', 'racconto', 'parte', 'registro']);
+  });
+  it('gli otto esiti si raggiungono ancora', async () => {
+    const paths = [['Combatti'], ...Object.values(OFFERS).map(({ label }) => ['Tratta', label]), ...Object.values(TRICKS).map(({ label }) => ['Inganna', label])];
+    const reached = new Set<Variant>();
+    for (const path of paths) { const s = party(); s.ledger = true; for (const { variant } of (await meet(s, path, 20)).ends) reached.add(variant); }
+    expect([...reached].sort()).toEqual(Object.keys(TALES).sort());
+  });
+  it('le voci nuove si salvano, e dopo un caricamento non si ricomincia da capo', async () => {
+    const session = party();
+    await meet(session, [GIVE], 10);
+    const back = reload(session);
+    expect(back.opened).toEqual(new Set([HANDED, KNOWN]));
+    const { said, menus } = await meet(back, [], 10);
+    expect([heard(said, DRAGON_LINES.again), heard(said, DRAGON_LINES.before)]).toEqual([1, 0]);
+    expect(labels(menus[0]!)).not.toContain(GIVE);
+    // Finché non lo sa, invece, la pagina la chiede di nuovo.
+    expect(heard((await meet(reload(party()), [], 10)).said, DRAGON_LINES.before)).toBe(1);
+    expect(heard((await meet(party(), [], 10, 'won', new Set(['bandecus']))).said, DRAGON_LINES.again)).toBe(1);
+  });
+  it('una partita vecchia con le strade già tentate si può finire, e la pagina è ancora da consegnare', async () => {
+    const session = party();
+    session.opened.add('tentato-trattare'); session.opened.add('tentato-ingannare');
+    const { menus, said, ends } = await meet(reload(session), [GIVE, 'Combatti'], 10);
+    for (const menu of menus) expect(labels(menu.filter(({ disabled }) => disabled))).toEqual(['Tratta', 'Inganna']);
+    expect(menus.map((menu) => labels(menu).includes(GIVE))).toEqual([true, false]);
+    expect(heard(said, DRAGON_LINES.fightKnown)).toBe(1);
+    expect(ends).toEqual([{ ending: 'combattere', variant: 'battaglia' }]);
   });
 });
 
