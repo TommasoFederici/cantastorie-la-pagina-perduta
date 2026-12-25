@@ -20,10 +20,12 @@ export function showDialog(heading: string, body: string, note = ''): void {
 export function hideDialog(): void { box.hidden = true; }
 
 const heading = document.querySelector<HTMLElement>('#title')!;
-export function showTitle(name: string): void {
+/** `chapter` c'è solo per il titolo del gioco: `name` è la serie, `chapter` questo capitolo. */
+export function showTitle(name: string, chapter?: string): void {
   heading.textContent = name;
+  if (chapter) { const line = document.createElement('small'); line.textContent = chapter; heading.append(' ', line); }
   // Il titolo del gioco è l'incipit del libro: più grande, con il fregio. Gli altri sono titoli di capitolo.
-  heading.classList.toggle('incipit', name === document.title);
+  heading.classList.toggle('incipit', !!chapter);
   heading.hidden = false;
 }
 export function hideTitle(): void { heading.hidden = true; }

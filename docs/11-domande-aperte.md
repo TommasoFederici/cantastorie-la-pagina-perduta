@@ -3,7 +3,7 @@
 ## Prima della tappa 1
 
 - [x] Vanno bene le proposte P02-P08 in [02-decisioni](02-decisioni.md)?
-- [ ] Il titolo "I Sigilli di Rovoscuro" piace?
+- [x] Il titolo "I Sigilli di Rovoscuro" piace? No: ora è "Cantastorie: La pagina perduta"
 - [ ] Il repo si rinomina? Il nome attuale contiene marchi altrui. Consigliato, soprattutto se diventa pubblico.
 
 ## Prima della tappa 3

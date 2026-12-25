@@ -43,9 +43,11 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   position: absolute; left: 0; right: 0; top: 5%; margin: 0; padding: 0 4%; text-align: center; pointer-events: none; color: var(--bone); font: 400 calc(var(--u) * 16) / 1 var(--show);
   text-shadow: var(--u) 0 #140e20, calc(var(--u) * -1) 0 #140e20, 0 var(--u) #140e20, 0 calc(var(--u) * -1) #140e20, var(--u) var(--u) #140e20, calc(var(--u) * -1) var(--u) #140e20, 0 calc(var(--u) * 2) #140e20;
 }
-#title.incipit { top: 9%; font-size: calc(var(--u) * 32); line-height: .8; }
+/* Copre il sentiero sulla collina: sopra si vede tutta la torre. */
+#title.incipit { top: 35%; font-size: calc(var(--u) * 32); line-height: .8; }
 #title.incipit::first-letter { color: #dd6148; }
-#title.incipit::after { content: ''; display: block; width: calc(var(--u) * 168); height: calc(var(--u) * 19); margin: calc(var(--u) * 5) auto 0; background: var(--art-bramble) 0 0 / 100% 100%; }
+#title.incipit small { display: block; margin-top: calc(var(--u) * 3); font-size: 50%; line-height: .8; }
+#title.incipit::after { content: ''; display: block; width: calc(var(--u) * 168); height: calc(var(--u) * 19); margin: calc(var(--u) * 3) auto 0; background: var(--art-bramble) 0 0 / 100% 100%; }
 /* Cartello di zona, appeso a due catene. */
 #place {
   position: absolute; left: 50%; top: 0; transform: translateX(-50%); margin-top: calc(var(--u) * 8); padding: calc(var(--t) * 1) calc(var(--t) * 6); white-space: nowrap; pointer-events: none;

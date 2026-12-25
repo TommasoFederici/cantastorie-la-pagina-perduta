@@ -1,6 +1,4 @@
-# I Sigilli di Rovoscuro
-
-*(titolo provvisorio)*
+# Cantastorie: La pagina perduta
 
 Mini gioco di ruolo 2D per browser, con vista dall'alto e battaglie a turni decise da un d20.
 Un villaggio in rovina, un culto che venera un drago, quattro eroi, tre sigilli da conquistare e l'ultima pagina di un libro da ritrovare.

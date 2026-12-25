@@ -93,6 +93,8 @@ Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](../ROADMAP.md).
 | D72 | Citazioni | «Tessssoro», Marchi Rossi e Gigante Addormentato sono chiesti dall'utente. Nessun'altra citazione. Se si pubblica, i due nomi vanno cambiati ([TODO.md](../TODO.md)) |
 | D73 | Rifinitura grafica | È la M_alpha, in fondo, e parte solo se l'utente la approva |
 | D74 | Nomi dei luoghi | Todo aperto, fuori da questa roadmap |
+| D75 | Titolo | "Cantastorie: La pagina perduta". Cantastorie è la serie, La pagina perduta è questo capitolo. La chiave dei salvataggi resta quella di prima |
+| D76 | Sfondo di battaglia del villaggio | La torre è sola, al centro della collina, con la porta chiusa e il sentiero che sale |
 
 ## Adattamenti rispetto alla richiesta iniziale
 

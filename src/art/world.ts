@@ -711,7 +711,8 @@ export function createLantern(scene: Phaser.Scene, key = 'lantern'): void {
   texture.refresh();
 }
 
-export function drawBackdrop(): Pix {
+/** Rovoscuro di notte. In battaglia ci sono gli spiazzi sotto i combattenti, in copertina solo prato. */
+export function drawBackdrop(cover = false): Pix {
   const p = new Pix(240, 160);
   const order = [0, 2, 3, 1];
   /** Fasce di colore con passaggio a retino. */
@@ -729,9 +730,11 @@ export function drawBackdrop(): Pix {
   const ridge = (c: string, base: number, tall: number, size: number, salt: number) => { for (let x = 0; x < 240; x += 1) { const y = Math.round(base - blotch(x, 0, size, salt) * tall); p.rect(c, x, y, 1, 100 - y); } };
   ridge('#54407a', 76, 26, 58, 5);
   p.poly('#54407a', [[84, 80], [108, 52], [134, 52], [160, 80]]);
-  // la torre, sotto una nebbia verde appena accennata; la cupola magica che la chiude non si vede
-  tower(p, 118, 54, 14, 34, { wall: '#473468', shade: '#3a2b58', light: '#5a4a80', line: '#33254e', window: '#8fae5a' });
-  haze(p, '#8fc06a', 119, 13, 38, 11, 0.14);
+  // la torre al centro della collina, col sentiero che sale e il miasma dal lato crollato; la cupola magica che la chiude non si vede
+  haze(p, '#8fc06a', 137, 14, 34, 10, 0.2);
+  haze(p, '#8fc06a', 130, 21, 9, 8, 0.3);
+  p.line('#675394', [[121, 54], [120, 57], [127, 60], [131, 62], [121, 66], [110, 69], [115, 73], [125, 77]], 2);
+  tower(p, 121, 54, 14, 34, { wall: '#473468', shade: '#3a2b58', light: '#5a4a80', line: '#33254e', window: '#8fae5a' });
   ridge('#4b3a6a', 84, 18, 34, 8);
   // case sfondate di Rovoscuro
   const house = (x: number, w: number, h: number, c: string, lit: boolean, ruined: boolean) => {
@@ -758,7 +761,7 @@ export function drawBackdrop(): Pix {
     if (i % 5 === 0) p.line(mix(c, '#7fa05a', 0.4), [[x, y], [x - 1, y - 2]]).line(mix(c, '#7fa05a', 0.4), [[x + 2, y], [x + 3, y - 3]]);
   }
   // spiazzi di terra battuta sotto i combattenti
-  for (const cx of [66, 176]) {
+  for (const cx of cover ? [] : [66, 176]) {
     for (let y = 98; y <= 124; y += 1) for (let x = cx - 50; x <= cx + 50; x += 1) {
       const d = ((x - cx) / 46) ** 2 + ((y - 112) / 10.5) ** 2 + (blotch(x, y * 2, 6, 23) - 0.5) * 0.35;
       if (d < 1) p.dot(d > 0.84 ? '#4f4a50' : d > 0.5 ? '#7a6c6c' : (x + y) % 2 && d > 0.38 ? '#7a6c6c' : '#8b7b76', x, y);
@@ -768,10 +771,14 @@ export function drawBackdrop(): Pix {
   }
   // candele consumate ai margini
   for (const [x, y] of [[13, 124], [121, 101], [228, 124]] as const) {
+    if (cover && x === 121) continue; // lì in copertina c'è il titolo
     tint(p, CANDLE, 0.12, x, y, 13, 5); tint(p, CANDLE, 0.18, x, y, 7, 3);
     p.rect('#b8a888', x - 2, y, 5, 1).rect('#f1e8d6', x - 1, y - 5, 3, 5).rect('#c4b498', x + 1, y - 4, 1, 4).rect(CANDLE, x, y - 9, 1, 3).rect(CANDLE, x - 1, y - 8, 3, 2).dot('#fbe9a0', x, y - 7);
   }
   for (let i = 0; i < 46; i += 1) { const x = i * 5.3 + noise(i, 11) * 5; const h = 5 + noise(i, 12) * 9; p.line(i % 3 ? '#2a4a3c' : '#47703f', [[x, 159], [x + noise(i, 13) * 5 - 2, 159 - h]], i % 3 ? 2 : 1); }
   return p;
 }
-export const createBattleBackdrop = (scene: Phaser.Scene): void => addTexture(scene, 'battle-bg', [drawBackdrop()]);
+export function createBattleBackdrop(scene: Phaser.Scene): void {
+  addTexture(scene, 'battle-bg', [drawBackdrop()]);
+  addTexture(scene, 'title-bg', [drawBackdrop(true)]);
+}

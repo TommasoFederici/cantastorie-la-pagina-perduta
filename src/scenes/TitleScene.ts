@@ -30,9 +30,9 @@ export class TitleScene extends Phaser.Scene {
     createCaveArt(this);
     createCurios(this);
     controls.flush();
-    this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0xb8a8d0);
+    this.add.image(0, 0, 'title-bg').setOrigin(0).setTint(0xb8a8d0);
     this.menu = new ChoiceMenu();
-    showTitle('I Sigilli di Rovoscuro');
+    showTitle('Cantastorie', 'La pagina perduta');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.menu.destroy(); hideTitle(); });
     void this.choose();
   }
@@ -45,7 +45,7 @@ export class TitleScene extends Phaser.Scene {
 
   private async choose(): Promise<void> {
     const save = readSave();
-    const options: Option<'continue' | 'new'>[] = [{ label: 'Nuova partita', detail: 'Quattro eroi, un ponte, una pessima giornata.', value: 'new' }];
+    const options: Option<'continue' | 'new'>[] = [{ label: 'Nuova partita', detail: 'Quattro eroi, un libro, una pessima giornata.', value: 'new' }];
     if (save === 'broken') options.push({ label: 'Continua', detail: '', value: 'continue', disabled: 'Il salvataggio è rovinato o di una versione diversa.' });
     else if (save !== 'none') {
       const leader = save.session.party[0]!;

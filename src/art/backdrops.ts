@@ -33,9 +33,6 @@ interface TowerTones { wall: string; shade: string; light: string; line: string;
 /** La torre di Bandecus vista da fuori: `cx, by` è il centro della base. La cupola magica che la chiude è invisibile. */
 export function tower(p: Pix, cx: number, by: number, w: number, h: number, t: TowerTones): void {
   const half = Math.floor(w / 2); const left = cx - half; const top = by - h; const third = Math.max(2, Math.round(w * 0.3));
-  // casa bassa addossata, mezza crollata
-  const aw = Math.round(w * 0.9); const ah = Math.round(h * 0.24); const ax = left + w;
-  p.rect(t.wall, ax, by - ah, aw, ah).poly(t.shade, [[ax - 1, by - ah + 1], [ax, by - ah - Math.round(w * 0.4)], [ax + aw * 0.45, by - ah - Math.round(w * 0.3)], [ax + aw + 2, by - ah + 1]]).rect(t.window, ax + Math.round(aw * 0.5), by - ah + 3, 2, 2);
   // fusto, con la base più larga
   p.poly(t.wall, [[left, top], [left + w, top], [left + w, by - h * 0.2], [left + w + 2, by], [left - 2, by], [left, by - h * 0.2]]);
   p.poly(t.shade, [[left, top], [left + third, top], [left + third, by], [left - 2, by], [left, by - h * 0.2]]).line(t.light, [[left + w - 1, top], [left + w - 1, by - h * 0.22], [left + w + 1, by - 1]]);
