@@ -660,3 +660,160 @@ Uno per tipo di scelta, una volta sola, finché è annoiato.
 > **Esau:** «Io ho detto solo cose vere. Le ho dette nell'ordine più utile.»
 > **Sigrid:** «Lo abbiamo battuto con l'aritmetica. Non so come sentirmi.»
 > **Ludo:** «Tre candelabri. Io ne ho contati quattro.»
+
+## Trattare: tre domande e un'offerta
+
+**Da approvare.** Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+
+### Domande
+
+> **Bandecus:** Volete parlare. Lo fanno in molti, di solito quando hanno già perso il filo.
+> **Bandecus:** Perché dovrei ascoltarvi?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Perché vuole sapere come finisce | -2 | *Il drago si ferma con la pagina a mezz'aria.* **Bandecus:** Che insinuazione volgare. Proseguite. |
+| Perché è tardi, e siamo tutti stanchi | 0 | **Bandecus:** È tardi da tre anni. Io mi sono organizzato. **Ludo:** Si vede dal cuscino. |
+| Perché glielo chiediamo per favore | +1 | **Bandecus:** Per favore. Lo leggo spesso, di solito poco prima di un incendio. **Axel:** Il mio era sincero. |
+| Perché siamo in quattro | +2 | **Bandecus:** Quattro. Ho letto elenchi più lunghi. Alcuni avevano perfino una trama. **Sigrid:** Io conto per tre. |
+
+> **Bandecus:** E del villaggio che cosa mi importa?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Niente. Ma i personaggi fermi annoiano | -2 | **Bandecus:** Il mugnaio muore nello stesso modo da tre anni. *Il drago resta sulla pagina, senza leggerla.* |
+| Ci abita della gente | 0 | **Bandecus:** Della gente. Sì. Compare spesso, soprattutto nei capitoli di mezzo. **Esau:** Compare anche a colazione. L'ho vista. |
+| Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo secondo volume. *Il drago controlla, per scrupolo, che la porta sia chiusa.* |
+| È nostro | +2 | **Bandecus:** Vostro. Che parola comoda. La usano anche i miei fedeli, per le cose altrui. **Ludo:** Anch'io. |
+
+> **Bandecus:** Che finale mi proponete?
+
+| Risposta | CD | Reazione |
+|---|---|---|
+| Uno che non ha previsto | -2 | **Bandecus:** Li ho previsti tutti. *Poi tace. Conta qualcosa sulle unghie, e ricomincia da capo.* |
+| Uno breve | 0 | **Bandecus:** Breve. Almeno avete rispetto per l'ora. |
+| Uno lieto | +1 | **Bandecus:** Lieto. Con le nozze, immagino, e qualcuno che porta una torta. **Axel:** La torta si può organizzare. |
+| Quello in cui lei perde | +2 | **Bandecus:** Coraggioso. È il finale di tutte le prime stesure. **Sigrid:** Perché è buono. |
+
+### Offrire tutto l'oro
+
+> Ogni moneta del gruppo, fino all'ultima.
+
+**Proposta**
+> *Le monete finiscono tra le offerte, tutte insieme. Fanno un rumore breve.*
+> **Ludo:** Le conti dopo. Così non vedo.
+> **Bandecus:** State cercando di comprarmi. Almeno è un genere che conosco.
+
+**Riesce**
+> **Bandecus:** Con questo si paga un copista. Scriverà un finale, e io lo leggerò altrove.
+> *Il drago raccoglie le monete nel risvolto di un'ala. Non ne dimentica una.*
+> **Ludo:** Nemmeno una.
+
+**Fallisce**
+> **Bandecus:** Ho già dell'oro. Ci dormo sopra, ed è scomodo.
+> *Il drago spinge via le monete con la coda, chiude il libro e si alza. Si combatte.*
+
+### Offrire un lettore
+
+> Uno di voi resta a leggergli ad alta voce per una stagione.
+
+#### Lettore: Esau
+
+**Proposta**
+> **Esau:** Resto io. Leggo tutto, anche le note. Mi servono gli orari dei pasti.
+> **Bandecus:** Anche le note. Nessuno legge le note.
+
+**Riesce**
+> **Bandecus:** Una stagione. In autunno ve lo restituisco, annotato.
+> **Esau:** Preferisco tornare senza annotazioni.
+> *Esau si siede accanto al libro, alla distanza concordata, e comincia.*
+
+**Fallisce**
+> *Esau apre il libro e legge con cura anche la dedica. Non era per il drago.*
+> **Bandecus:** Quella pagina si salta. Si è sempre saltata.
+> *Un colpo di coda, senza alzarsi, e Esau non si rialza. Si combatte in tre.*
+
+#### Lettore: Sigrid
+
+**Proposta**
+> **Sigrid:** Resto io. Leggo benissimo. Soprattutto ad alta voce.
+> **Bandecus:** Una barbara lettrice. Non ne avevo ancora catalogate.
+
+**Riesce**
+> *Sigrid apre il libro al contrario e attacca con una caccia al cinghiale.*
+> **Bandecus:** Non è quello che c'è scritto. È meglio. Resta per una stagione.
+> **Sigrid:** Io leggo sempre così.
+
+**Fallisce**
+> *Sigrid apre il libro e legge con grande sicurezza: «SIGRID SIGRID SIGRID.»*
+> **Bandecus:** Il capitolo, così, perde qualcosa.
+> *Un colpo di coda, senza alzarsi, e Sigrid non si rialza. Si combatte in tre.*
+
+#### Lettore: Ludo
+
+**Proposta**
+> **Ludo:** Resto io. Leggo piano e poco.
+> **Bandecus:** Un lettore conciso. Una contraddizione. Mi incuriosisce.
+
+**Riesce**
+> **Bandecus:** Salta le descrizioni e arriva ai fatti. Non ci avevo mai pensato. Rimane.
+> **Ludo:** Una stagione. Non un giorno di più.
+> *Il drago annuisce e gli fa posto sul letto di offerte.*
+
+**Fallisce**
+> *Il primo capitolo, letto da Ludo, dura una frase: «Succedono cose.»*
+> **Bandecus:** Avete tagliato ottanta pagine di paesaggio. Le mie preferite.
+> *Un colpo di coda, senza alzarsi, e Ludo non si rialza. Si combatte in tre.*
+
+#### Lettore: Axel
+
+**Proposta**
+> **Axel:** Sarei onorato di restare. La ringrazio per l'occasione.
+> **Bandecus:** Mi ringraziate in anticipo. Nessuno mi ringrazia, neanche dopo.
+
+**Riesce**
+> **Bandecus:** Buona dizione, nessuna fretta, chiede scusa alle virgole. Una stagione.
+> **Axel:** Grazie. Qualcuno avvisi Graele che farò tardi. Anzi, no. Sì.
+> *Axel si schiarisce la voce, con molto garbo, e comincia.*
+
+**Fallisce**
+> *Axel legge con sentimento. Al terzo sospiro gli scappa una scintilla sul margine.*
+> **Bandecus:** Era una prima edizione.
+> *Un colpo di coda, senza alzarsi, e Axel non si rialza. Si combatte in tre.*
+
+### Un racconto ogni autunno
+
+> Tornare ogni anno a raccontargli com'è andata.
+
+**Proposta**
+> *La proposta è semplice: ogni autunno, un anno di notizie raccontate a voce.*
+> **Axel:** Porteremmo anche i biscotti.
+> **Bandecus:** Un seguito a puntate. Avete idea di quanto poco succeda, in un anno?
+
+**Riesce**
+> **Bandecus:** Siete noiosi in un modo che non conoscevo. Mi piace. Me ne vado.
+> **Bandecus:** Ogni primo giorno d'autunno verrete a raccontarmi l'anno. Con i dettagli. Tutti.
+> **Esau:** Allora per me va bene. Ne ho molti.
+
+**Fallisce**
+> **Bandecus:** Un discorso commovente. Ho sbadigliato solo due volte.
+> **Bandecus:** La risposta è no.
+> *Il drago mette un segnalibro e si alza. Si combatte.*
+
+### La parte migliore nel libro
+
+> Scrivere il finale e dare a lui il ruolo più bello.
+
+**Proposta**
+> *La proposta: nel finale, la parte migliore tocca al drago.*
+> **Axel:** Scritta con ogni riguardo.
+> **Bandecus:** Di solito mi tocca il mostro: poche battute e un punto debole tra le scaglie.
+
+**Riesce**
+> **Bandecus:** Con un monologo. Senza interruzioni. E nessuna scaglia mancante.
+> **Sigrid:** Una scaglia piccola.
+> **Bandecus:** Nessuna. Accetto, e me ne vado prima che scegliate gli aggettivi.
+
+**Fallisce**
+> **Bandecus:** La parte migliore ce l'ho già: sto seduto e leggo.
+> *Il drago si alza lo stesso, per la prima volta controvoglia. Si combatte.*
