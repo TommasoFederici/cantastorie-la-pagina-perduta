@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { Direction } from '../core/grid';
+import type { OutfitId } from '../core/heroState';
 import type { BossId } from '../data/bosses';
 import type { CultistId } from '../data/cultists';
 import type { HeroId } from '../data/heroes';
@@ -208,6 +209,25 @@ const LOOKS: Record<WalkerId, Look> = {
   },
 };
 
+/** La tutina da fantino di Esau: testa e teschio restano suoi, il resto è rosso in tinta unita. */
+const RED: Ramp = ['#8c2a3a', '#c8402f', '#e0644a'];
+const { fur: _fur, robe: _robe, ...ESAU_BARE } = LOOKS.esau;
+const ESAU_FANTINO: Look = { ...ESAU_BARE, outfit: RED, pants: RED, trim: RED[1] };
+const OUTFIT_LOOKS: Partial<Record<`${WalkerId}-${OutfitId}`, Look>> = { 'esau-fantino': ESAU_FANTINO };
+
+/** Busto attillato: spalle larghe, torace e vita stretti, braccia staccate dal corpo. */
+function suit(p: Pix, look: Look, view: View, y: number, waist: number): void {
+  const [od, om, ol] = look.outfit;
+  if (view === 'side') {
+    p.rect(om, 6, y, 4, waist - y + 1).rect(od, 9, y + 1, 1, waist - y).rect(om, 5, y + 1, 1, 3).rect(ol, 5, y + 2, 1, 1).rect(od, 6, y + 4, 1, 1).rect(om, 10, waist - 1, 1, 2);
+    return;
+  }
+  p.rect(om, 3, y, 10, 2).rect(od, 11, y, 2, 2).rect(om, 5, y + 2, 6, waist - y - 1).rect(od, 10, y + 2, 1, waist - y - 1);
+  p.rect(INK, 5, waist - 2, 1, 2).rect(INK, 10, waist - 2, 1, 2); // la vita che rientra
+  if (view === 'front') p.rect(ol, 5, y + 2, 2, 2).rect(od, 7, y + 3, 1, 3);
+  else p.rect(od, 7, y + 2, 1, waist - y - 3).dot(ol, 5, y + 2);
+}
+
 const DIRS: readonly Direction[] = ['down', 'left', 'right', 'up'];
 /** 3 fotogrammi per direzione, poi uno da KO. */
 export const KO_FRAME = 12;
@@ -254,7 +274,8 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
   if (!look.chair) legs(p, look, side, waist, step);
   // busto
   const bx = side ? 5 : 4 + slim; const bw = side ? 6 - slim : 8 - slim * 2;
-  p.rect(om, bx, y, bw, waist - y + 1).rect(od, bx + bw - 2, y, 2, waist - y + 1).rect(ol, bx, y + 1, 1, waist - y);
+  if (look === ESAU_FANTINO) suit(p, look, view, y, waist);
+  else p.rect(om, bx, y, bw, waist - y + 1).rect(od, bx + bw - 2, y, 2, waist - y + 1).rect(ol, bx, y + 1, 1, waist - y);
   if (look.robe) {
     // La gonna ondeggia dalla parte del passo.
     const sway = swing;
@@ -294,6 +315,7 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
   // braccia: una avanza mentre l'altra arretra
   if (side) {
     const ax = 7 - swing * 2;
+    if (look === ESAU_FANTINO) p.rect(INK, ax - 1, y + 3, 1, 3).rect(INK, ax + 3, y + 2, 1, 3); // il braccio si stacca dal busto
     p.rect(ol, 7 - swing, y + 1, 2, 2).rect(om, ax, y + 2, 2, 3).rect(od, ax + 2, y + 2, 1, 3).rect(sm, ax, y + 5, 2, 1);
     if (look.cuffs) p.rect(look.cuffs, ax, y + 4, 2, 1);
   } else {
@@ -347,7 +369,9 @@ function draw(look: Look, dir: Direction, step: number, armed: boolean, flipped 
 function drawKo(look: Look): Pix {
   const up = new Pix(14, 16);
   const [od, om, ol] = look.outfit;
-  up.rect(om, 3, 9, 8, 5).rect(od, 9, 9, 2, 5).rect(ol, 3, 9, 1, 5);
+  // La tutina ha la vita stretta e le gambe separate.
+  if (look === ESAU_FANTINO) up.rect(om, 3, 9, 8, 2).rect(od, 9, 9, 2, 2).rect(om, 4, 11, 6, 2).rect(od, 8, 11, 2, 2).rect(INK, 6, 12, 2, 1);
+  else up.rect(om, 3, 9, 8, 5).rect(od, 9, 9, 2, 5).rect(ol, 3, 9, 1, 5);
   if (look.robe) up.rect(look === LOOKS.esau ? look.fur![1] : look.trim, 3, 12, 8, 1);
   const boots = look.boots ?? BOOTS;
   up.rect(boots[1], 4, 13, 2, 2).rect(boots[0], 8, 13, 2, 2);
@@ -360,6 +384,7 @@ function drawKo(look: Look): Pix {
   const p = new Pix(16, 24);
   up.each((c, x, y) => p.dot(c, 15 - y, x + 9));
   // braccio abbandonato in avanti
+  if (look === ESAU_FANTINO) p.rect(INK, 5, 19, 2, 1).rect(INK, 7, 20, 1, 2);
   p.rect(look === LOOKS.sigrid ? look.skin[1] : om, 5, 20, 2, 2).rect(look === LOOKS.axel ? ol : look.skin[1], 5, 22, 2, 1);
   return p.outline();
 }
@@ -390,8 +415,8 @@ function limitColors(frames: readonly Pix[], max = 16): Pix[] {
 const HERO_IDS: ReadonlySet<WalkerId> = new Set<HeroId>(['esau', 'sigrid', 'ludo', 'axel']);
 
 /** `armed`: con l'oggetto in mano. Gli eroi lo ritrovano nel villaggio, quindi partono senza. */
-export function walkerFrames(id: WalkerId, armed = !HERO_IDS.has(id)): Pix[] {
-  const look = LOOKS[id];
+export function walkerFrames(id: WalkerId, armed = !HERO_IDS.has(id), outfit?: OutfitId): Pix[] {
+  const look = (outfit && OUTFIT_LOOKS[`${id}-${outfit}`]) || LOOKS[id];
   return limitColors([...DIRS.flatMap((dir) => [0, 1, 2].map((step) => draw(look, dir, step, armed))), drawKo(look)]);
 }
 export const WALKER_IDS = Object.keys(LOOKS) as WalkerId[];
@@ -399,4 +424,5 @@ export const WALKER_IDS = Object.keys(LOOKS) as WalkerId[];
 export function createWalkers(scene: Phaser.Scene): void {
   for (const id of WALKER_IDS) addTexture(scene, `walk-${id}`, walkerFrames(id));
   for (const id of HERO_IDS) addTexture(scene, `walk-${id}-armed`, walkerFrames(id, true));
+  for (const armed of [false, true]) addTexture(scene, `walk-esau-fantino${armed ? '-armed' : ''}`, walkerFrames('esau', armed, 'fantino'));
 }

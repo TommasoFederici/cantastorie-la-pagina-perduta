@@ -1,13 +1,15 @@
 import type * as Phaser from 'phaser';
+import type { OutfitId } from '../core/heroState';
 import { HEROES, type HeroId } from '../data/heroes';
 import { BOSS_ART, drawMapDragon } from './bossArt';
 import { CREATURE_ART } from './creatureArt';
 import { CULTIST_ART } from './cultistArt';
-import { HERO_ART } from './heroArt';
+import { HERO_ART, OUTFIT_ART } from './heroArt';
 import { addTexture } from './pixels';
 
-/** Nome della texture di un eroe, con o senza il suo oggetto personale. */
-export const heroTexture = (kind: 'walk' | 'fight', { id, armed }: { id: HeroId; armed: boolean }): string => `${kind}-${id}${armed ? '-armed' : ''}`;
+/** Nome della texture di un eroe: col vestito, se ne porta uno, e con o senza il suo oggetto personale. */
+export const heroTexture = (kind: 'walk' | 'fight', { id, armed, outfit }: { id: HeroId; armed: boolean; outfit?: OutfitId | undefined }): string =>
+  `${kind}-${id}${outfit ? `-${outfit}` : ''}${armed ? '-armed' : ''}`;
 
 export function createFighters(scene: Phaser.Scene): void {
   for (const [id, draw] of Object.entries({ ...HERO_ART, ...CULTIST_ART, ...CREATURE_ART })) addTexture(scene, `fight-${id}`, [draw()]);
@@ -18,4 +20,5 @@ export function createFighters(scene: Phaser.Scene): void {
   addTexture(scene, 'fight-bandecus-offeso', [BOSS_ART.bandecus('offeso')]);
   addTexture(scene, 'dragon', drawMapDragon());
   for (const { id } of HEROES) addTexture(scene, `fight-${id}-armed`, [HERO_ART[id](true)]);
+  for (const [name, draw] of Object.entries(OUTFIT_ART)) for (const armed of [false, true]) addTexture(scene, `fight-${name}${armed ? '-armed' : ''}`, [draw(armed)]);
 }
