@@ -6,7 +6,7 @@
 
     { "id": "T10", "title": "Mulino asciutto", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "in-corso",
       "files": ["src/art/tiles/mud.ts", "src/data/village.ts", "src/data/interiors/east.ts", "src/scenes/map/writings.ts", "tests/interiors-east.test.ts", "tests/mill.test.ts"] },
-    { "id": "T11", "title": "Tessssoro e scala tolta", "model": "sonnet", "wave": 2, "after": [], "state": "in-corso",
+    { "id": "T11", "title": "Tessssoro e scala tolta", "model": "sonnet", "wave": 2, "after": [], "state": "fatto",
       "files": ["src/data/cave.ts", "src/data/caveLines.ts", "src/scenes/map/cave.ts", "tests/cave.test.ts", "tests/cave-map.test.ts"] },
     { "id": "T20", "title": "Mappa del sentiero", "model": "sonnet", "wave": 2, "after": ["T01"], "state": "in-corso",
       "files": ["src/data/trail.ts", "tests/trail-map.test.ts"] },
@@ -19,9 +19,9 @@
       "files": ["src/art/tiles/tower.ts", "tests/spire-art.test.ts"] },
     { "id": "T23", "title": "Oggetti del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "in-corso",
       "files": ["src/art/curios.ts", "tools/preview-art.mjs", "tests/curios-art.test.ts"] },
-    { "id": "T25", "title": "Testi del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "in-corso",
+    { "id": "T25", "title": "Testi del sentiero", "model": "sonnet", "wave": 3, "after": ["T01"], "state": "fatto",
       "files": ["src/data/trailLines.ts", "tests/trail-lines.test.ts"] },
-    { "id": "T31", "title": "Scelte del finale", "model": "opus", "wave": 3, "after": ["T01", "T30"], "state": "in-corso",
+    { "id": "T31", "title": "Scelte del finale", "model": "opus", "wave": 3, "after": ["T01", "T30"], "state": "fatto",
       "files": ["src/scenes/map/dragon.ts", "src/core/finale.ts", "tests/endings.test.ts", "tests/finale.test.ts"] },
 
     { "id": "T24", "title": "Integrazione del sentiero", "model": "opus", "wave": 4, "after": ["T10", "T11", "T20", "T21", "T22", "T23", "T25"], "state": "da-fare",
