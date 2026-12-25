@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Pix } from '../src/art/pixels';
-import { hillTones, MEADOW, paintHill, shadeHill } from '../src/art/tiles/hill';
+import { hillShape, hillTones, MEADOW, paintHill, shadeHill } from '../src/art/tiles/hill';
 import { drawGround, TILE } from '../src/art/world';
+import { TRAIL, TRAIL_TOWER } from '../src/data/trail';
 import { Grid, SYMBOLS, type TileKind } from '../src/core/grid';
 
 const light = (c: string): number => { const n = parseInt(c.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };
@@ -13,9 +14,9 @@ const strip = (p: Pix, x: number, y: number, w: number, h: number): number => {
 };
 
 describe('grafica della collina', () => {
-  it('fuori dalla scarpata non disegna niente, e le altre mappe restano coi loro colori', () => {
+  it('senza `look.hill` non disegna niente, e le altre mappe restano coi loro colori', () => {
     const size = { w: 48, h: 48 };
-    for (const kind of Object.values(SYMBOLS).filter((k): k is TileKind => k !== 'cliff')) {
+    for (const kind of Object.values(SYMBOLS) as TileKind[]) {
       const p = new Pix(48, 48);
       const spot = {
         p, x: 1, y: 1, kind, look: {}, at: () => 'ground' as const, inset: () => 99,
@@ -55,6 +56,25 @@ describe('grafica della collina', () => {
       tiles.add(out);
     }
     expect(tiles.size).toBe(36);
+  });
+
+  it('i gradini di una casella si leggono come curve, e il disegno resta fedele a dove si cammina', () => {
+    const grid = new Grid(TRAIL.rows); const { slope } = hillShape(grid); const w = grid.width * TILE;
+    const solid = (px: number, py: number): boolean => slope[py * w + px]! > 0.5;
+    const tower = TRAIL_TOWER.area;
+    for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
+      const [px, py] = [x * TILE + 8, y * TILE + 8];
+      if (grid.isWalkable({ x, y })) expect(solid(px, py), `${x},${y}`).toBe(false);
+      // Accanto alla torre il pendio si apre in un po' di prato, che però non arriva alla base.
+      else if (['cliff', 'tree'].includes(grid.at({ x, y })!) && (y > tower[3] - 2 || x < tower[0] - 2 || x > tower[2] + 2)) expect(solid(px, py), `${x},${y}`).toBe(true);
+    }
+    // Lungo una diagonale di caselle il bordo non ha tratti dritti da un'intera casella.
+    const steps = new Grid(Array.from({ length: 12 }, (_, y) => 'R'.repeat(y) + '.'.repeat(12 - y)));
+    const field = hillShape(steps).slope; const size = 12 * TILE; const edge: number[] = [];
+    for (let py = 3 * TILE; py < 9 * TILE; py += 1) { let px = 0; while (field[py * size + px]! > 0.5) px += 1; edge.push(px); }
+    let run = 1; let longest = 1;
+    for (let i = 1; i < edge.length; i += 1) { run = edge[i] === edge[i - 1] ? run + 1 : 1; longest = Math.max(longest, run); }
+    expect(longest).toBeLessThan(TILE / 2);
   });
 
   it('il ciglio è più chiaro del piede, con ogni altezza di fascia e in ogni punto della salita', () => {
