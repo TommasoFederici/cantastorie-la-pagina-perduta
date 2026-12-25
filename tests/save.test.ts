@@ -41,6 +41,7 @@ const ONE_MAP = '{"version":2,"savedAt":1766600000000,"at":{"x":84,"y":7},"facin
   + '{"id":"esau","level":9,"xp":5,"hp":12,"fatigue":9,"armed":true,"poisoned":true},{"id":"sigrid","level":10,"xp":7,"hp":0,"fatigue":2,"armed":false,"poisoned":false}],'
   + '"bag":{"coins":310,"items":{"infuso":2,"miele":5},"brews":{"fumo":1}},"captives":[],"metOrtica":true,"bosses":{"cocciniglia":"spared","gramigna":"banished"},"ledger":true,"boon":"esau",'
   + '"defeated":["novizio","porta-zelota"],"opened":["tronchi-villaggio","porta-cocciniglia","casa-cuscini","casa-cuscini-sfondata"],"looted":["35,16","63,33","62,30"]}';
+const GATE_FRONT = { x: 47, y: 13 };
 /** Un salvataggio valido con un pezzo cambiato. */
 function tampered(change: (data: any) => void): string {
   const data = JSON.parse(encodeSave(village()));
@@ -125,12 +126,29 @@ describe('salvataggi', () => {
       expect(canStand('mondo', decodeSave(JSON.stringify(data), FOOTPRINTS)!.at), `${x},${y}`).toBe(true);
     }));
   });
-  it('chi aveva salvato in un punto della torre riparte dal cortile', () => {
+  it('chi aveva salvato in un punto della torre o del cortile riparte dalla Porta di Pietra', () => {
     const at = (cell: { x: number; y: number }) => stepOutside(cell, FOOTPRINTS);
-    // Le due ali, la tana e le vecchie aperture del cortile.
-    for (const cell of [{ x: 34, y: 2 }, { x: 41, y: 8 }, { x: 61, y: 2 }, { x: 54, y: 8 }, { x: 46, y: 4 }, { x: 53, y: 5 }]) expect(at(cell), `${cell.x},${cell.y}`).toEqual({ x: 47, y: 7 });
-    expect(at({ x: 51, y: 9 })).toEqual({ x: 51, y: 9 });
-    expect(canStand('mondo', { x: 47, y: 7 })).toBe(true);
+    // Le due ali, la tana, le vecchie aperture, il cortile e la strada che c'è ancora.
+    for (const cell of [{ x: 34, y: 2 }, { x: 41, y: 8 }, { x: 61, y: 2 }, { x: 54, y: 8 }, { x: 46, y: 4 }, { x: 53, y: 5 }, { x: 51, y: 9 }, { x: 47, y: 10 }]) expect(at(cell), `${cell.x},${cell.y}`).toEqual(GATE_FRONT);
+    // Appena fuori non cambia nulla: il cimitero, la filanda, la porta aperta.
+    for (const cell of [{ x: 30, y: 4 }, { x: 67, y: 10 }, { x: 47, y: 11 }]) expect(at(cell)).toEqual(cell);
+    expect(canStand('mondo', GATE_FRONT)).toBe(true);
+  });
+  it.each([1, 2, 3])('versione %i: posizione e risveglio nel vecchio cortile passano davanti alla Porta di Pietra', (version) => {
+    const saved = (at: unknown, respawn: unknown, maps = {}) => decodeSave(tampered((d) => { Object.assign(d, { version, at, respawn }, maps); if (version < 3) { delete d.map; delete d.respawnMap; } if (version === 1) { delete d.bosses; delete d.ledger; } }), FOOTPRINTS)!;
+    for (const cell of [{ x: 31, y: 0 }, { x: 66, y: 10 }, { x: 47, y: 7 }, { x: 51, y: 9 }, { x: 47, y: 8 }]) {
+      expect(saved(cell, cell)).toMatchObject({ map: 'mondo', at: GATE_FRONT, respawnMap: 'mondo', respawn: GATE_FRONT });
+      expect(saved({ x: 47, y: 24 }, cell)).toMatchObject({ at: { x: 47, y: 24 }, respawn: GATE_FRONT });
+      expect(saved(cell, { x: 47, y: 24 })).toMatchObject({ at: GATE_FRONT, respawn: { x: 47, y: 24 } });
+    }
+    if (version < 3) return;
+    // Le stesse coordinate su un'altra mappa non c'entrano, e chi è dentro la torre ci resta.
+    const inside = { x: 32, y: 7 };
+    expect(saved(inside, inside, { map: 'torre', respawnMap: 'caverna' })).toMatchObject({ map: 'torre', at: inside, respawnMap: 'caverna', respawn: inside });
+  });
+  it('la versione 3 non sposta chi sta in altri punti della mappa esterna, nemmeno dove prima c\'erano gli interni', () => {
+    const at = { x: 84, y: 7 };
+    expect(decodeSave(tampered((d) => { d.at = at; }), FOOTPRINTS)!.at).toEqual(at);
   });
   it('mappa, tutina e roba sequestrata tornano identiche', () => {
     const game: SavedGame = { ...village(), map: 'caverna', respawnMap: 'ortica' };

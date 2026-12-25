@@ -5,6 +5,7 @@ import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import { CAVE, FIGHTS, PASTOPERLUPI_ROUND, STASH } from '../src/data/cave';
+import { CURIOS, TRAIL, TRAIL_SIGNS } from '../src/data/trail';
 import { DRAGON, DRAGON_MAP, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL } from '../src/data/village';
 import { MAPS, spotName } from '../src/data/maps';
 import { SUIT } from '../src/data/outfits';
@@ -28,6 +29,7 @@ function start(id = WORLD): MapContext {
     relics: Object.entries(RELIC_SPOTS).filter(([, spot]) => here(spot)).map(([id, { cell }]) => ({ id, cell })),
     goblins: id === CAVE.id ? FIGHTS.flatMap(({ id: fight, guards }) => guards.map((guard) => ({ ...guard, fight }))) : [],
     jailer: id === CAVE.id ? { cell: PASTOPERLUPI_ROUND[0] } : undefined,
+    curios: id === TRAIL.id ? CURIOS : [],
     chiefs: BOSS_IDS.filter((id) => here(BOSSES[id])).map((id) => ({ id })),
   } as unknown as MapContext;
 }
@@ -46,16 +48,14 @@ describe('eventi della mappa', () => {
       ['cantina', outside([CELLAR_DOOR])], ['porta-capo', outside(BOSS_IDS.map((id) => BOSSES[id].door))], ['casa-chiusa', outside(HOUSES.map(({ door }) => door))],
       ['porta-di-pietra', outside([GATE])], ['bandecus', [{ map: DRAGON_MAP, cell: DRAGON }]], ['registro', outside([LEDGER_VAT])], ['pozzo', outside([WELL])],
       ['goblin', FIGHTS.flatMap(({ guards }) => guards.map(({ cell }) => ({ map: CAVE.id, cell })))], ['carceriere', [{ map: CAVE.id, cell: PASTOPERLUPI_ROUND[0]! }]],
-      ['roba', STASH.map((cell) => ({ map: CAVE.id, cell }))], ['portone', outside([{ x: 47, y: 6 }, { x: 48, y: 6 }])],
-      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', outside(Object.keys(SIGNS).map(cellOf))],
+      ['roba', STASH.map((cell) => ({ map: CAVE.id, cell }))], ['oggetto-del-sentiero', CURIOS.map(({ cell }) => ({ map: TRAIL.id, cell }))],
+      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', [...outside(Object.keys(SIGNS).map(cellOf)), ...Object.keys(TRAIL_SIGNS).map((key) => ({ map: TRAIL.id, cell: cellOf(key.split(':')[1]!) }))]],
     ];
-    const context = start();
     const contexts = new Map(MAPS.map(({ id }) => [id, start(id)]));
     for (const [id, places] of expected) for (const place of places) expect(at(place.cell, contexts.get(place.map ?? WORLD)), placeKey(place)).toBe(id);
-    const fires: Cell[] = [];
-    for (let y = 0; y < context.grid.height; y += 1) for (let x = 0; x < context.grid.width; x += 1) if (context.grid.at({ x, y }) === 'fire') fires.push({ x, y });
-    expect(fires.length).toBeGreaterThan(0);
-    for (const cell of fires) expect(at(cell, context)).toBe('falo');
+    const fires = placesOf('fire').filter(({ map }) => map === WORLD || map === TRAIL.id);
+    expect(new Set(fires.map(({ map }) => map)).size).toBe(2);
+    for (const { map, cell } of fires) expect(at(cell, contexts.get(map))).toBe('falo');
     expect(new Set([...expected.map(([id]) => id), 'falo'])).toEqual(new Set(INTERACTIONS.map(({ id }) => id)));
   });
   it('dalla parete di una casa non si fruga ciò che sta dentro, e da Nonna Ortica gli scaffali non si toccano', () => {

@@ -6,10 +6,12 @@ import { BOSS_IDS, BOSSES } from '../../data/bosses';
 import { CAVE, FIGHTS, PASTOPERLUPI_ROUND } from '../../data/cave';
 import { HEROES } from '../../data/heroes';
 import { isOn } from '../../data/maps';
+import { CURIOS, TRAIL } from '../../data/trail';
 import { RELIC_SPOTS } from '../../data/village';
 import { ORTICA, ORTICA_MAP, POSTS, PRISONS } from '../../data/world';
 import { placeImage } from '../MapProps';
 import { same, type MapCast } from './context';
+import { THROWN } from './trail';
 
 /** Mette in scena chi c'è ancora, secondo la partita. */
 export function createCast(scene: Phaser.Scene, session: Session, map: string): Omit<MapCast, 'members'> {
@@ -36,7 +38,7 @@ export function createCast(scene: Phaser.Scene, session: Session, map: string): 
     goblins: map !== CAVE.id ? [] : FIGHTS.flatMap(({ id: fight, guards }) => guards.filter(({ id }) => id === 'gozzo' || !session.opened.has(fight))
       .map(({ id, cell, facing }) => ({ id, fight, cell, sprite: placeImage(scene, `walk-${id}`, cell, walkerFrame(facing, 0)) }))),
     jailer: map !== CAVE.id ? undefined : { cell: PASTOPERLUPI_ROUND[0]!, sprite: placeImage(scene, 'walk-pastoperlupi', PASTOPERLUPI_ROUND[0]!, session.opened.has('guardia-svenuta') ? KO_FRAME : walkerFrame('down', 0)) },
-    curios: [],
+    curios: map !== TRAIL.id ? [] : CURIOS.filter(({ id }) => id !== 'amuleto' || !session.opened.has(THROWN)).map(({ id, cell }) => ({ id, cell, sprite: placeImage(scene, `curio-${id}`, cell) })),
   };
 }
 

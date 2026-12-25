@@ -1,7 +1,8 @@
 import type { EncounterTable } from '../core/encounters';
 import type { Cell } from '../core/grid';
 import { WORLD } from '../core/save';
-import { INTERIORS, mapById } from './maps';
+import { BUILDINGS, INTERIORS, isOn, mapById } from './maps';
+import { TRAIL } from './trail';
 import { CAMP_OFFSET } from './world';
 
 export interface Zone {
@@ -22,17 +23,18 @@ const OUTSIDE: readonly Zone[] = [
   { id: 'ponte', name: 'Ponte Rotto', area: [28, 43, 66, cy + 16], levels: [2, 3], encounters: { arbusti: 100 } },
   { id: 'cimitero', name: 'Cimitero a Terrazze', area: [0, 0, 31, 21], levels: [7, 8], encounters: { arbusti: 50, nonMorti: 40 } },
   { id: 'frutteto', name: 'Frutteto Storto', area: [0, 22, 30, 49], levels: [4, 5], encounters: { arbusti: 80, ragni: 20 } },
-  { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 11, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
+  // Comprende il tratto di bosco oltre la Porta di Pietra.
+  { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 0, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
   { id: 'tintorie', name: 'Filanda', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
   { id: 'mulino', name: 'Mulino Sommerso', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
-  { id: 'cortile', name: 'Cortile della Torre', area: [31, 0, 66, 10], levels: [10, 12] },
+  { id: TRAIL.id, name: TRAIL.name, map: TRAIL.id, area: [0, 0, TRAIL.rows[0]!.length - 1, TRAIL.rows.length - 1], levels: [10, 12] },
 ];
 const holds = ({ x, y }: Cell) => ({ area: [x1, y1, x2, y2] }: Zone): boolean => x >= x1 && x <= x2 && y >= y1 && y <= y2;
 /** Interni con erba alta, e chi ci si nasconde. */
 const WILD: Readonly<Record<string, EncounterTable>> = { torre: { arbusti: 50, nonMorti: 40, ragni: 10 } };
 /** Un interno è una zona sola, di norma senza erba, con i livelli del luogo in cui sta la sua porta. */
 const INSIDE: readonly Zone[] = INTERIORS.map(({ map: { id, name, rows }, door }) => ({
-  id, name, map: id, area: [0, 0, rows[0]!.length - 1, rows.length - 1], levels: OUTSIDE.find(holds(door))!.levels, ...(WILD[id] && { encounters: WILD[id] }),
+  id, name, map: id, area: [0, 0, rows[0]!.length - 1, rows.length - 1], levels: OUTSIDE.find((zone) => isOn(BUILDINGS[id]!.map ?? WORLD, zone) && holds(door)(zone))!.levels, ...(WILD[id] && { encounters: WILD[id] }),
 }));
 export const ZONES: readonly Zone[] = [...OUTSIDE, ...INSIDE];
 

@@ -2,7 +2,7 @@ import type { Cell } from '../engine/grid';
 import type { MapDef } from '../engine/maps';
 
 // Il sentiero dalla Porta di Pietra alla torre. Si sale da sud a nord. Simboli in docs/09-tecnica.md.
-// La strada è larga due caselle e sale a tornanti tra le scarpate `R`: è l'unico percorso. Non è ancora in `MAPS`.
+// La strada è larga due caselle e sale a tornanti tra le scarpate `R`: è l'unico percorso.
 
 const ROWS: readonly string[] = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -74,7 +74,7 @@ export const CURIOS: readonly { id: CurioId; cell: Cell }[] = [
 ];
 
 const [x, y, x2, y2] = TRAIL_TOWER.area;
-/** Il passaggio alla torre non c'è ancora. */
+/** Qui c'è solo il ritorno: il passaggio alla torre lo aggiunge `maps.ts`, insieme alle altre porte. */
 export const TRAIL: MapDef = {
   id: 'sentiero', name: 'Sentiero della Torre', rows: ROWS,
   warps: [15, 16].map((at) => ({ at: { x: at, y: 45 }, to: { map: 'mondo', cell: { x: 47, y: 13 }, facing: 'down' as const } })),

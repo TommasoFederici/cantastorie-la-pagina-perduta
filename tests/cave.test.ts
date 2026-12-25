@@ -122,12 +122,12 @@ describe('caverna', () => {
     const seen = walk(grids, { map: CAVE.id, cell: { x: 36, y: 7 } }, new Set([placeKey({ map: CAVE.id, cell: gozzo })]), new Set(['porta-di-pietra', 'gozzo', LAST_PAGE]));
     expect(seen.has(placeKey({ cell: SOUTH_BANK }))).toBe(true);
     expect(seen.has(placeKey({ cell: { x: 52, y: 39 } }))).toBe(true);
-    // La Porta di Pietra qui è chiusa: se il cortile o la torre si raggiungessero, sarebbe per un passaggio dalla caverna.
-    expect([...seen].filter((key) => key.startsWith('torre:'))).toEqual([]);
-    expect(seen.has('mondo:51,9')).toBe(false);
+    // La Porta di Pietra qui è chiusa: se il sentiero o la torre si raggiungessero, sarebbe per un passaggio dalla caverna.
+    expect([...seen].filter((key) => key.startsWith('torre:') || key.startsWith('sentiero:'))).toEqual([]);
+    expect(seen.has('mondo:47,10')).toBe(false);
     expect(CAVE.warps.map(({ to }) => to)).toEqual([{ map: 'mondo', cell: SOUTH_BANK, facing: 'down' }]);
     // Chi è dentro la torre esce sempre.
-    expect(walk(gridsOf(), { map: 'torre', cell: { x: 17, y: 13 } }).has('mondo:47,7')).toBe(true);
+    expect(walk(gridsOf(), { map: 'torre', cell: { x: 17, y: 13 } }).has('sentiero:15,10')).toBe(true);
   });
   it('i testi stanno nel riquadro e i personaggi hanno un disegno', () => {
     const all: string[] = [];

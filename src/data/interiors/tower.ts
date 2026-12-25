@@ -1,3 +1,4 @@
+import { TRAIL, TRAIL_TOWER } from '../trail';
 import type { Interior } from './interior';
 
 // La torre di Bandecus: due ali coltivate e, in fondo, la tana. Muri V, lastre :, aiuole P, offerte m, Bandecus B.
@@ -20,16 +21,15 @@ const rows = [
   'V""""::""""V::::::::::::V""""::""""V',
   'VVVVVVVVVVVVVVVVVUVVVVVVVVVVVVVVVVVV',
 ];
-const door = { x: 47, y: 6 };
+const { door } = TRAIL_TOWER;
 const exit = { x: 17, y: rows.length - 1 };
 
 export const TOWER: readonly Interior[] = [{
   map: {
     id: 'torre', name: 'Torre di Bandecus', rows, look: { ground: 'stone', cold: true },
-    warps: [{ at: exit, to: { map: 'mondo', cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }],
+    warps: [{ at: exit, to: { map: TRAIL.id, cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }],
   },
-  // Il portone è doppio.
-  door, alsoDoor: { x: 48, y: 6 }, needs: 'ultima-pagina',
+  door,
   entry: { x: exit.x, y: exit.y - 1 }, exit,
   spots: { '1,1': '34,2', '34,1': '61,2' },
   people: {},
