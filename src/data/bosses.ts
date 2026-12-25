@@ -16,7 +16,7 @@ export const sparedCount = (fates: BossFates): number => BOSS_IDS.filter((id) =>
 export const bossLevel = (fates: BossFates): number => BOSS_LEVELS[Math.min(sealCount(fates), 2)]!;
 export const DRAGON_LEVEL = 12;
 
-// Numeri fissati col simulatore in tests/bosses.test.ts.
+// Numeri fissati col simulatore in tests/bosses.test.ts. Quelli di Bandecus, solo contro quattro, in tests/dragon.test.ts.
 export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
   cocciniglia: { name: 'Madama Cocciniglia', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 6, trait: 'dress', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Forbicioni',
     intro: 'Vi prende le misure con lo sguardo. Scuote la testa.' },
@@ -24,10 +24,10 @@ export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
     intro: 'Fa scrocchiare le nocche. Poi il collo. Poi le ruote.' },
   gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 4.7, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
     special: { name: 'Abbraccio di Rovi', dice: [1, 6], inflicts: 'avvinghiato' }, intro: 'I rovi le si stringono addosso e richiudono ogni ferita.' },
-  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 5.5, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
+  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 7.6, power: 2, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
     remarks: {
       move: 'Attaccate. Ma certo. Nessuno apre mai con una domanda.', item: 'Uno spuntino. Fate pure, io aspetto. Aspetto sempre.',
-      switch: 'Un cambio di cast a metà scena. Audace.', hide: 'Vi vedo. No, un momento. Non vi vedo.',
+      guard: 'Vi difendete. Una pagina d\'attesa. Di solito le salto.', hide: 'Vi vedo. No, un momento. Non vi vedo.',
       crit: 'Questo l\'ho sentito. Annoterò la data.', fumble: 'Lo rifareste più lentamente? Vorrei descriverlo bene.',
     },
     intro: 'Mette un segnalibro. Non sembra preoccupato.' },

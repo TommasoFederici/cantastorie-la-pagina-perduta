@@ -14,7 +14,7 @@ import type { BossId } from '../data/bosses';
 import type { FoeId } from '../data/creatures';
 import type { Line } from '../data/dialogues';
 import type { EndingId } from '../data/finale';
-import { GROUPS, type GroupId } from '../data/gangs';
+import { GROUPS, type GroupDef, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
 import { HOUSES } from '../data/village';
@@ -300,8 +300,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
 
   async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise }: FightOptions = {}): Promise<Phase> {
-    const group = GROUPS[foe as GroupId];
-    const curtain = entrance ?? (group?.led || foe === 'bandecus' ? 'boss' : 'duel');
+    const group = (GROUPS as Partial<Record<string, GroupDef>>)[foe];
+    const curtain = entrance ?? (group?.led ? 'boss' : 'duel');
     // Il vantaggio del falò vale per una battaglia sola, comunque finisca.
     const { boon } = this.session;
     delete this.session.boon;

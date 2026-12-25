@@ -46,10 +46,13 @@ export class Skirmish extends Battle {
   /** Chi è già caduto e annunciato. */
   private readonly down = new Set<Fighter>();
   private readonly led: boolean;
+  /** Azioni del primo nemico per giro. */
+  private readonly turns: number;
 
   constructor(party: HeroState[], readonly foes: readonly Enemy[], bag: Bag, rng: Rng, penalty = 0.1, { led = true, turns = 1 }: Rules = {}) {
     super(party, foes[0]!, bag, rng, penalty);
     this.led = led;
+    this.turns = turns;
     party.forEach((hero, index) => { if (hero.hp > 0) this.fought.add(index); else this.down.add(hero); });
     this.order = encore([
       ...party.flatMap((hero, index) => (hero.hp > 0 ? [{ side: 'hero' as const, index, speed: hero.speed }] : [])),
@@ -118,6 +121,7 @@ export class Skirmish extends Battle {
     this.events = [];
     if (action.type === 'brew') { this.drink(action.brew); return this.events; }
     const hero = this.hero;
+    this.remark(action.type === 'move' && hero.moves[action.index]!.hides ? 'hide' : action.type);
     if (action.type === 'move' && hero.moves[action.index]!.actsLast && this.queue.length > 1) {
       this.say(`${hero.name} prende la rincorsa.`);
       this.waiting.set(this.active, action);
@@ -223,6 +227,9 @@ export class Skirmish extends Battle {
     while (hit.length < targets && pool.length) hit.push(...pool.splice(Math.floor(this.rng() * pool.length), 1));
     return hit.sort((a, b) => a - b);
   }
+
+  protected override get windup(): number { return this.turns; }
+  protected override shelter(f: Fighter): string { return super.shelter(f) || (this.guarding.has(f.id) ? 'In guardia: il peggio passa oltre.' : ''); }
 
   protected override bossRound(): void {
     const worn = this.enemy.essence;

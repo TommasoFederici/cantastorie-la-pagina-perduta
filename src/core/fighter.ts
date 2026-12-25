@@ -61,6 +61,8 @@ export interface Move {
   bonusVsGrappled?: Dice;
   /** Solo per i nemici in gruppo: eroi colpiti, se ce ne sono abbastanza in piedi. 4 prende anche chi è nascosto. */
   targets?: 1 | 2 | 4;
+  /** Chi è nascosto o in guardia ne prende metà. */
+  sheltered?: boolean;
 }
 /** Moltiplicatore del danno per numero di bersagli davvero colpiti. */
 export const SPREAD = { 1: 1, 2: 0.65, 3: 0.5, 4: 0.4 };

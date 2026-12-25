@@ -10,7 +10,7 @@ export type FoeId = CreatureId | CultistId | BossId | GoblinId | 'bandecus';
 /** Comportamenti particolari, risolti in core/battle.ts. */
 export type Trait = 'prayer' | 'aim' | 'fervor' | 'sermon' | 'dress' | 'orders' | 'roots' | 'dragon' | 'courage' | 'pot' | 'plural';
 /** Scelte del giocatore che Bandecus commenta finché è annoiato. */
-export type Remark = 'move' | 'item' | 'switch' | 'hide' | 'crit' | 'fumble';
+export type Remark = 'move' | 'item' | 'guard' | 'hide' | 'crit' | 'fumble';
 
 export interface Foe {
   name: string; essence?: Essence; intro: string;
@@ -94,8 +94,8 @@ export interface Enemy extends Fighter {
   bloomed: boolean;
   /** Il Corazzato ha ancora la pentola in testa. */
   potted: boolean;
-  /** Bandecus: seconda fase, fiato trattenuto, attacchi prima del prossimo soffio. */
-  offended: boolean; inhaling: boolean; untilBreath: number;
+  /** Bandecus: seconda fase, fiato trattenuto, azioni prima del soffio o di riprendere fiato, prossimo colpo largo. */
+  offended: boolean; inhaling: boolean; untilBreath: number; sweeping: boolean;
   remarks: Partial<Record<Remark, string>>;
   /** Impietrito da Quello Dietro di Me: salta il prossimo turno. */
   stunned: boolean;
@@ -121,7 +121,7 @@ export function createFoe(id: FoeId, level: number): Enemy {
     skipChance: c.skipChance ?? 0, poisonOnDeath: c.poisonOnDeath ?? false, reward: c.reward ?? 1, lesson: c.lesson,
     recall: c.recall ? { ...attack, name: c.recall, bonusDice: [1, 8] } : undefined, remembering: false,
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
-    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, potted: c.trait === 'pot', offended: false, inhaling: false, untilBreath: 0, remarks: { ...c.remarks },
+    thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, potted: c.trait === 'pot', offended: false, inhaling: false, untilBreath: 0, sweeping: false, remarks: { ...c.remarks },
     status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
   };
 }

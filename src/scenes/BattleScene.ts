@@ -59,7 +59,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Campo, i due che combattono e interfaccia. La battaglia esiste già. */
-  protected setUp(data: BattleData, background = data.foe === 'bandecus' ? 'battle-bg-tower' : 'battle-bg'): void {
+  protected setUp(data: BattleData, background = 'battle-bg'): void {
     if (data.boon) this.battle.bless(data.boon);
     if (data.surprise) this.battle.enemy.surprised = true;
     this.pause = undefined;

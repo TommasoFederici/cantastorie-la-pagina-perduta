@@ -79,3 +79,17 @@ export const tactical: GroupPolicy = (battle) => {
   const seen = living(battle).filter(({ hidden }) => !hidden);
   return strike(battle, (seen.length ? seen : living(battle)).reduce((a, b) => (b.hp < a.hp ? b : a)));
 };
+
+/** Contro Bandecus: infusi a chi sta per cadere, combinazioni, e chi può si nasconde quando trattiene il fiato. */
+export const dragonslayer: GroupPolicy = (battle) => {
+  const { hero, lead: dragon, party } = battle;
+  const hurt = party.map((h, index) => ({ h, index })).filter(({ h }) => h.hp > 0 && h.hp < 20).sort((a, b) => a.h.hp - b.h.hp)[0];
+  if (hurt && battle.bag.items.infuso > 0) return { type: 'item', item: 'infuso', target: hurt.index };
+  const move = (name: string): GroupAction | undefined => {
+    const action = { type: 'move' as const, index: hero.moves.findIndex((m) => m.name === name), target: 0 };
+    return action.index >= 0 && battle.refusalInGroup(action) === undefined ? action : undefined;
+  };
+  return (dragon.inhaling && !hero.hidden ? move('Dietro il Muretto') : undefined) ?? (hero.hidden ? move('Colpo Basso') : undefined)
+    ?? move(dragon.status?.kind === 'inFiamme' ? 'Sangue di Drago' : 'Vortice di Brace')
+    ?? (dragon.scared ? move('Quello Dietro di Me') ?? move('Patto Scomodo') : move("Mano dall'Altrove")) ?? strike(battle, dragon);
+};

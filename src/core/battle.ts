@@ -104,7 +104,12 @@ export const ORDERS = [
 export const orderOf = ({ trait, rounds }: Pick<Enemy, 'trait' | 'rounds'>): (typeof ORDERS)[number] | undefined => (trait === 'orders' ? ORDERS[rounds % ORDERS.length] : undefined);
 /** PF che Suor Gramigna recupera a fine turno. */
 export const rootsHeal = (level: number): number => Math.floor(level / 2) + 1;
-const BREATH: Dice = [4, 8];
+const BREATH: Move = { name: 'Soffio di Miasma', cost: 0, dice: [4, 8], damageFactor: 1.5, essence: 'miasma', note: '', sureHit: true, targets: 4, sheltered: true };
+/** I colpi larghi di Bandecus, un'azione sì e una no: prima e dopo che si offende. */
+const SWEEPS: Record<'bored' | 'offended', Partial<Move> & { name: string }> = {
+  bored: { name: 'Colpo di Coda', targets: 2 },
+  offended: { name: 'Colpo d\'Ala', targets: 2, defenseDown: 1, defenseDownTurns: 2 },
+};
 /** Attacchi normali tra un Soffio di Miasma e l'annuncio del successivo. */
 const BREATH_PAUSE = 2;
 /** Attacco Furtivo: dadi in più al primo attacco di chi è nascosto. */
@@ -251,8 +256,7 @@ export class Battle {
       const heroFirst = !move.actsLast && (this.hero.speed === this.enemy.speed ? this.d(20) > 10 : this.hero.speed > this.enemy.speed);
       if (heroFirst) { this.useMove('hero', move); this.enemyTurn(); } else { this.enemyTurn(); this.useMove('hero', move); }
     } else {
-      if (action.type !== 'flee') this.remark(action.type);
-      if (action.type === 'item') this.useItem(action.item);
+      if (action.type === 'item') { this.remark('item'); this.useItem(action.item); }
       else if (action.type === 'switch') { clearFieldEffects(this.hero); this.enter(action.index); }
       else if (this.tryFlee()) return this.events;
       this.enemyTurn();
@@ -374,7 +378,7 @@ export class Battle {
       enemy.shouting = SHOUT_TURNS;
       return;
     }
-    if (enemy.trait === 'dragon' && this.dragonTurn()) return;
+    if (enemy.trait === 'dragon') { this.dragonTurn(); return; }
     if (enemy.vials) { this.throwVial(enemy.special!); return; }
     const special = enemy.vials === undefined ? enemy.special : undefined;
     const useSpecial = special && !this.hero.status && this.rng() < 0.4;
@@ -412,34 +416,38 @@ export class Battle {
     if (!enemy.vials && hero.hp > 0 && enemy.hp > 0) this.say('Ha finito le fiale. Le altre erano tinta.');
   }
 
-  /** Vero se il turno è già speso: ha preso fiato oppure soffiato. */
-  private dragonTurn(): boolean {
+  /** Azioni del nemico tra l'annuncio del Soffio e il Soffio: ogni eroe deve avere un turno per ripararsi. */
+  protected get windup(): number { return 1; }
+  /** Zampata e colpo largo a turno. Da offeso prende fiato, continua a colpire a bocca chiusa e poi soffia. */
+  private dragonTurn(): void {
     const dragon = this.enemy;
     if (!dragon.offended && dragon.hp * 2 < dragon.maxHp) {
       dragon.offended = true;
       dragon.moves = [{ ...dragon.moves[0]!, name: 'Artigliata Offesa' }];
       this.say('Bandecus chiude il libro. «Adesso basta.»');
     }
-    if (!dragon.offended) return false;
-    if (dragon.inhaling) { this.breathe(); return true; }
-    if (dragon.untilBreath > 0) { dragon.untilBreath -= 1; return false; }
-    dragon.inhaling = true;
-    this.say('Bandecus trattiene il fiato. Le pietre tremano: sta per soffiare!');
-    return true;
-  }
-  /** Colpisce sempre: contano solo chi è in campo e se è nascosto. */
-  private breathe(): void {
-    const dragon = this.enemy;
-    dragon.inhaling = false;
-    dragon.untilBreath = BREATH_PAUSE;
-    this.announce('enemy', 'Soffio di Miasma');
-    const factor = effectiveness('miasma', this.hero.essence);
-    const note = this.hero.hidden ? 'Nascosto: il grosso passa sopra.' : factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '';
-    this.strike('hero', { rolls: this.throwDice(BREATH), power: this.powerOf(dragon), factor: factor * (this.hero.hidden ? 0.5 : 1), crit: false }, note);
-    this.tire(dragon);
+    if (dragon.inhaling) {
+      dragon.untilBreath -= 1;
+      if (!dragon.untilBreath) {
+        dragon.inhaling = false;
+        dragon.untilBreath = BREATH_PAUSE;
+        this.useMove('enemy', BREATH);
+        return;
+      }
+    } else if (dragon.offended) {
+      if (!dragon.untilBreath) {
+        dragon.inhaling = true;
+        dragon.untilBreath = this.windup;
+        this.say('Bandecus trattiene il fiato. Le pietre tremano: sta per soffiare!');
+        return;
+      }
+      dragon.untilBreath -= 1;
+    }
+    this.useMove('enemy', dragon.sweeping ? { ...dragon.moves[0]!, ...SWEEPS[dragon.offended ? 'offended' : 'bored'] } : dragon.moves[0]!);
+    dragon.sweeping = !dragon.sweeping;
   }
   /** Un commento per ogni tipo di scelta, una volta sola e solo da annoiato. */
-  private remark(kind: Remark): void {
+  protected remark(kind: Remark): void {
     const text = this.enemy.remarks[kind];
     if (!text || this.enemy.offended) return;
     delete this.enemy.remarks[kind];
@@ -464,6 +472,8 @@ export class Battle {
     if (f.powerDown && --f.powerDown.turns <= 0) f.powerDown = undefined;
   }
 
+  /** Riparo dai colpi che lo permettono: basta uno dei due modi, non si sommano. */
+  protected shelter(f: Fighter): string { return f.hidden ? 'Nascosto: il grosso passa sopra.' : ''; }
   /** Eroi colpiti da una mossa nemica, per indice. Nel duello è sempre quello in campo. */
   protected reach(_move: Move): number[] { return [this.active]; }
 
@@ -522,8 +532,9 @@ export class Battle {
         target.status?.kind === 'inFiamme' && move.bonusVsBurning, this.struck.has(user.id) && move.bonusIfHurt].filter((d) => !!d);
       const rolls = Array.from({ length: outcome === 'crit' ? 2 : 1 }, () => dice.flatMap((d) => this.throwDice(d))).flat();
       const factor = effectiveness(move.essence, target.essence);
-      const notes = factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '';
-      dealt = this.strike(other, { rolls, power, factor: factor * (move.damageFactor ?? 1) * (hit ? 1 : 0.5), crit: outcome === 'crit' }, notes);
+      const cover = move.sheltered ? this.shelter(target) : '';
+      const notes = cover || (factor > 1 ? 'È molto efficace!' : factor < 1 ? 'Fa poco effetto.' : '');
+      dealt = this.strike(other, { rolls, power, factor: factor * (move.damageFactor ?? 1) * (hit ? 1 : 0.5) * (cover ? 0.5 : 1), crit: outcome === 'crit' }, notes);
       // Sangue Caldo: 19-20 sul d20, oppure 8 sul dado di una mossa che non tira.
       const ignites = hit && user.passive === 'sangueCaldo' && (move.sureHit ? rolls[0]!.value === 8 : die >= 19);
       const inflicts = move.inflicts ?? (ignites ? 'inFiamme' : undefined);

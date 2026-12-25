@@ -66,8 +66,9 @@ function goblins(level: number, ids: readonly GoblinId[], { hp, power }: Tuning)
 const band = (tuning: Tuning): GroupDef => ({ foes: (level) => goblins(level, ['sgherro', 'sgherro', 'corazzato'], tuning), led: false, background: 'battle-bg-cave' });
 
 /** Gli scontri che si giocano in gruppo. */
-export const GROUPS: Partial<Record<GroupId, GroupDef>> = {
+export const GROUPS: Record<GroupId, GroupDef> = {
   cocciniglia: gang('cocciniglia'), broumotto: gang('broumotto'), gramigna: gang('gramigna'),
   'goblin-1': band(BARE), 'goblin-2': band(FULL), 'goblin-3': band(FULL),
   gozzo: { foes: (level) => goblins(level, ['gozzo', 'sgherro', 'sgherro', 'corazzato'], COURT), led: true, background: 'battle-bg-cave' },
+  bandecus: { foes: (level) => [createFoe('bandecus', level)], led: true, background: 'battle-bg-tower', turns: 2 },
 };

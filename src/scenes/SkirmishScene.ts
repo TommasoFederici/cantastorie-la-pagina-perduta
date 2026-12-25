@@ -22,12 +22,14 @@ const PLACES: Record<Side, readonly Spot[]> = {
   hero: [[84, 117], [62, 90], [36, 119], [22, 93]],
   enemy: [[168, 117], [138, 89], [205, 91], [216, 120]],
 };
+/** Bandecus non ha gregari e occupa il posto di tutti. */
+const LAIR: Spot = [178, 118];
 /** Dov'è il viso nel disegno da battaglia: un quadrato di 20 pixel, dall'angolo in alto a sinistra. */
 const FACES: Partial<Record<HeroId | FoeId, Spot>> = {
   esau: [24, 3], sigrid: [24, 3], ludo: [22, 13], axel: [25, 2],
   novizio: [23, 8], balestriere: [20, 7], avvelenatrice: [22, 7], zelota: [18, 8], spinello: [29, 28], radicante: [24, 16], sporone: [28, 22],
   cocciniglia: [24, 5], broumotto: [21, 3], gramigna: [22, 11],
-  sgherro: [30, 14], corazzato: [25, 17], gozzo: [24, 8],
+  sgherro: [30, 14], corazzato: [25, 17], gozzo: [24, 8], bandecus: [70, 11],
 };
 /** Sotto ai piani del duello: schieramento, barre e il velo che lo mette in ombra. */
 const LAYER = { ranks: 0.2, bars: 0.7, veil: 0.9, arrow: 9 };
@@ -62,7 +64,6 @@ export class SkirmishScene extends BattleScene {
 
   override create(data: BattleData): void {
     const group = GROUPS[data.foe as GroupId];
-    if (!group) throw new Error(`Gruppo sconosciuto: ${data.foe}`);
     this.battle = new Skirmish(data.session.party, group.foes(data.level), data.session.bag, data.rng, data.penalty, group);
     this.setUp(data, group.background);
     this.pace = PACE.full;
@@ -84,7 +85,7 @@ export class SkirmishScene extends BattleScene {
   }
 
   private enlist(side: Side, index: number): Rank {
-    const spot = PLACES[side][index]!;
+    const spot = side === 'enemy' && this.battle.foes[index]!.trait === 'dragon' ? LAIR : PLACES[side][index]!;
     const [x, y] = spot;
     // Chi sta più in basso copre gli altri.
     const depth = LAYER.ranks + y / 1000;
