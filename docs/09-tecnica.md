@@ -24,6 +24,7 @@ src/
   data/      eroi, mosse, creature, dialoghi
     camp.ts    prologo, in coordinate proprie
     village.ts villaggio: mappa, guardie, oggetti, casse, scaffali, rune, case chiuse, cartelli, scorciatoie
+    trail.ts   sentiero della torre: mappa, cartelli, oggetti (non ancora in gioco)
     world.ts   unisce villaggio e prologo in una sola mappa
     zones.ts   zone con livelli e incontri
     bosses.ts  capi e Bandecus: numeri, stanze, sigilli, dialoghi, registro
@@ -67,7 +68,8 @@ Quelli del prologo sono in cima a `camp.ts`. Il villaggio aggiunge:
 | `g` | Lapide | `o` | Albero da frutto |
 | `V` | Muro della torre | `:` | Lastre |
 | `P` | Aiuola | `m` | Offerte ammucchiate |
-| `B` | Bandecus | | |
+| `B` | Bandecus | `N` | Fango del mulino |
+| `R` | Scarpata della collina | | |
 
 Edifici visti da fuori, caverna e interni (in grassetto le caselle in cui si cammina):
 
@@ -83,7 +85,7 @@ Edifici visti da fuori, caverna e interni (in grassetto le caselle in cui si cam
 | `z` | Brandina da goblin | | | | |
 | `x` | **Uscita** | `l` | Bancone (in fila si unisce) | `j` | Manichino |
 
-Gli arredi larghi 2 si scrivono con due simboli affiancati (`EE`). Pareti e pavimento di un interno sono `#` e `_`: il materiale lo dice `MapDef.look` (`ground`: `wood`, `stone`, `earth` o `cave`; `cold` per le stanze abbandonate). Lo stile di ogni tetto è in `look.roofs`. I disegni sono in `src/art/tiles/`.
+Gli arredi larghi 2 si scrivono con due simboli affiancati (`EE`). Pareti e pavimento di un interno sono `#` e `_`: il materiale lo dice `MapDef.look` (`ground`: `wood`, `stone`, `earth` o `cave`; `cold` per le stanze abbandonate). Lo stile di ogni tetto è in `look.roofs`; `spire` è la torre sulla collina, e dove il suo disegno è vuoto si vede il terreno. `look.hill` accende i colori della collina: terra e sentiero passano dal verde al viola salendo. I disegni sono in `src/art/tiles/`.
 
 Le coordinate del villaggio sono già quelle del mondo. Quelle del prologo vengono spostate da `world.ts`.
 

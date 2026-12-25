@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KO_FRAME } from '../src/art/walkers';
 import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
@@ -8,8 +9,10 @@ import { DRAGON, DRAGON_MAP, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SH
 import { MAPS, spotName } from '../src/data/maps';
 import { SUIT } from '../src/data/outfits';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_MAP, POSTS, PRISONS, SIGNS } from '../src/data/world';
-import type { MapContext } from '../src/scenes/map/context';
+import type { MapContext, Member } from '../src/scenes/map/context';
+import { createDirector } from '../src/scenes/map/director';
 import { INTERACTIONS, interactionAt } from '../src/scenes/map/interactions';
+import { drawParty } from '../src/scenes/map/partyView';
 import { placeKey, placesOf, type Place } from './walk';
 
 const cellOf = (key: string): Cell => { const [x, y] = key.split(',').map(Number); return { x: x!, y: y! }; };
@@ -71,5 +74,43 @@ describe('eventi della mappa', () => {
     const door = HOUSES[0]!.door;
     context.grid.set(door, 'door');
     expect(at(door, context)).toBeUndefined();
+  });
+});
+
+describe('saltello e a terra per scena', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const cell = { x: 2, y: 3 };
+  const member = (extra: Partial<Member> = {}) => ({ id: 'ludo', from: cell, to: cell, facing: 'down', ...extra }) as Member;
+  /** Le animazioni finiscono subito, dopo aver annotato chi parte e quando. */
+  function hopping(members: Member[], calm: boolean) {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: calm }) });
+    const tweens: { targets: Member; delay: number; repeat: number; onComplete(): void }[] = []; const waits: number[] = [];
+    const scene = { tweens: { add: (config: typeof tweens[number]) => { tweens.push(config); config.targets.lift = 3; config.onComplete(); } }, time: { delayedCall: (ms: number, done: () => void) => { waits.push(ms); done(); } } };
+    return { director: createDirector(scene as never, () => members, ({ down }) => !down), tweens, waits };
+  }
+  it('salta solo chi è in piedi, uno dopo l\'altro, e torna a terra', async () => {
+    const members = [member(), member({ down: true }), member()];
+    const { director, tweens } = hopping(members, false);
+    await director.hop(2);
+    expect(tweens.map(({ targets }) => targets)).toEqual([members[0], members[2]]);
+    expect(tweens[1]!.delay).toBeGreaterThan(tweens[0]!.delay);
+    expect(tweens[0]!.repeat).toBe(1);
+    expect(members.map(({ lift }) => lift ?? 0)).toEqual([0, 0, 0]);
+  });
+  it('col movimento ridotto resta solo la pausa, e senza nessuno in piedi non si aspetta', async () => {
+    const calm = hopping([member()], true);
+    await calm.director.hop();
+    expect([calm.tweens.length, calm.waits.length]).toEqual([0, 1]);
+    const none = hopping([member({ down: true })], false);
+    await none.director.hop();
+    expect([none.tweens.length, none.waits.length]).toEqual([0, 0]);
+  });
+  it('`lift` alza il disegno e `down` lo stende, senza toccare i PF', () => {
+    const seen: { y: number; frame: number }[] = [];
+    const sprite = () => { const s = { y: 0, frame: 0 }; seen.push(s); const self = { setPosition(_x: number, y: number) { s.y = y; return self; }, setFrame(f: number) { s.frame = f; return self; }, setDepth() { return self; } }; return self as never; };
+    const party = [{ hp: 9 }, { hp: 9 }] as never;
+    drawParty([member({ sprite: sprite(), lift: 6 }), member({ sprite: sprite(), down: true })], party, undefined, 0);
+    expect(seen[1]!.y - seen[0]!.y).toBe(6);
+    expect([seen[0]!.frame === KO_FRAME, seen[1]!.frame === KO_FRAME]).toEqual([false, true]);
   });
 });

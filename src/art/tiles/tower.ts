@@ -1,3 +1,4 @@
+import type { Cell } from '../../engine/grid';
 import type { Roof } from '../../engine/maps';
 import { INK, noise, Pix, type Ramp } from '../pixels';
 import { LEAF } from '../shared';
@@ -297,11 +298,18 @@ function donjon(roof: Roof): Pix {
   return p;
 }
 
+/**
+ * La torre sulla collina (`spire`), corpo basso compreso, su tutto l'ingombro: `roof.w * 16` × `roof.h * 16`, luce da in alto a sinistra.
+ * `door` è la casella della porta contata dall'angolo in alto a sinistra dell'ingombro; va disegnata qui. I pixel vuoti lasciano vedere il terreno.
+ * Provvisorio: il mastio.
+ */
+function hillTower(roof: Roof, _door: Cell | undefined): Pix { return donjon(roof); }
+
 const built = new Map<string, Pix>();
 /** Il disegno intero di un corpo della torre, fatto una volta sola. */
-export function towerRoof(roof: Roof): Pix {
-  const key = `${roof.style}:${roof.x},${roof.y},${roof.w}x${roof.h}`;
+export function towerRoof(roof: Roof, door?: Cell): Pix {
+  const key = `${roof.style}:${roof.x},${roof.y},${roof.w}x${roof.h}:${door?.x},${door?.y}`;
   let pix = built.get(key);
-  if (!pix) { pix = roof.style === 'glass' ? greenhouse(roof) : donjon(roof); built.set(key, pix); }
+  if (!pix) { pix = roof.style === 'glass' ? greenhouse(roof) : roof.style === 'spire' ? hillTower(roof, door) : donjon(roof); built.set(key, pix); }
   return pix;
 }

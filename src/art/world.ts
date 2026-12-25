@@ -6,7 +6,9 @@ import { haze, tower } from './backdrops';
 import { addTexture, INK, noise, Pix, type Ramp } from './pixels';
 import { blotch, mix, stones, TILE, tint, type PropArt, type Spot } from './terrain';
 import { CAVE_PROPS, drawCaveProps, paintCave, shadeCave } from './tiles/cave';
+import { hillTones, MEADOW, paintHill, shadeHill } from './tiles/hill';
 import { drawInteriorProps, INTERIOR_PROPS, paintInterior, shadeInterior } from './tiles/interior';
+import { canalBed, isMuddy, paintMud, shadeMud } from './tiles/mud';
 import { paintRoof, shadeRoof } from './tiles/roof';
 
 export { TILE };
@@ -21,9 +23,10 @@ const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'c
 /** Pietra della torre: più scura e più viola di quella del villaggio. */
 const KEEP = { gap: '#241d38', dark: '#3a3150', mid: '#4d4366', light: '#655a82', rim: '#8a7fa8' };
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
-const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'wheel']);
-const WET: ReadonlySet<TileKind> = new Set(['water', 'wheel']);
-const EARTH = { dark: '#273a3c', mid: '#304a44', light: '#3b5a4a', tuft: '#4d7050' };
+const CANAL: ReadonlySet<TileKind> = new Set(['canal', 'bridge', 'bridgeAcross', 'water', 'mud', 'wheel']);
+/** La vasca del mulino, piena o asciutta. */
+const BASIN: ReadonlySet<TileKind> = new Set(['water', 'mud', 'wheel']);
+const [, SOIL, SOIL_LIT] = MEADOW.soil;
 
 /** Quanto bosco si vede oltre le zone in cui si cammina: poco più di mezzo schermo. */
 const FRINGE = 9;
@@ -41,6 +44,7 @@ export function visibleTiles(grid: Grid): (x: number, y: number) => boolean {
 export function drawGround(grid: Grid, look: MapLook = {}): Pix {
   const p = new Pix(grid.width * TILE, grid.height * TILE);
   const tiles: { x: number; y: number; kind: TileKind }[] = [];
+  const size = { w: p.w, h: p.h };
   const visible = visibleTiles(grid);
   for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) if (visible(x, y)) tiles.push({ x, y, kind: grid.at({ x, y })! });
 
@@ -90,7 +94,7 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
       return d;
     };
     const spot: Spot = { p, x, y, kind, look, at, r, each, inset };
-    if (paintRoof(spot) || paintInterior(spot) || paintCave(spot)) continue;
+    if (paintRoof(spot) || paintHill(spot, size) || paintInterior(spot) || paintCave(spot)) continue;
     const room = indoor.get(id(x, y));
 
     if (kind === 'wall') {
@@ -164,7 +168,7 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
     if (PAVED.has(kind) || ((kind === 'crates' || kind === 'candle') && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile'))) {
       each((px, py, a, b) => { // lastre di pietra a file sfalsate, che l'erba solleva ai bordi
         const wear = inset(TILE_EDGE, a, b) + (blotch(px, py, 5, 3) - 0.5) * 5;
-        if (wear < 0.9) return blotch(px, py, 24, 7) > 0.5 ? EARTH.light : EARTH.mid;
+        if (wear < 0.9) return blotch(px, py, 24, 7) > 0.5 ? SOIL_LIT : SOIL;
         const ty = py >> 3; const sx = px + (ty % 2) * 6; const tx = Math.floor(sx / 12); const u = sx % 12; const v = py & 7; const fate = noise(tx, ty, 111);
         const dim = inLair(px, py);
         if (wear < 2 || (fate > 0.96 && u && v)) return dim ? '#262338' : '#35403f'; // lastra mancante
@@ -221,18 +225,13 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
 
     if (CANAL.has(kind)) {
       const depth = at(0, -1) !== undefined && at(0, -1) !== 'planks' && !CANAL.has(at(0, -1)!) ? 0 : at(0, -2) !== undefined && !CANAL.has(at(0, -2)!) ? 1 : 2;
-      if (WET.has(kind)) each((px, py) => { // acqua ferma e torbida del mulino
+      if (isMuddy(kind, at)) paintMud(spot);
+      else if (BASIN.has(kind)) each((px, py) => { // acqua ferma e torbida del mulino
         const deep = blotch(px, py * 1.6, 22, 41);
         const ripple = (py + Math.round(Math.sin(px / 5 + py) * 1.2)) % 6 === 0 && noise(px >> 3, py, 44) > 0.6;
         return ripple ? '#5f8f86' : deep > 0.68 ? '#33584f' : deep < 0.32 ? '#1d3440' : '#274648';
       });
-      else each((px, py) => { // fango secco e crepato
-        const s = stones(px, py * 1.35, 9, 51);
-        const damp = blotch(px, py, 26, 13);
-        if (damp > 0.72) return damp > 0.79 ? (py % 4 === 1 && noise(px >> 2, py, 3) > 0.62 ? '#8fb848' : '#4d6a38') : '#3a4a38'; // pozze di linfa
-        if (s.edge < 1.1) return '#2b2238';
-        return s.dy < -2 ? '#6a5868' : s.id > 0.5 ? '#574860' : '#4d4057';
-      });
+      else each(canalBed); // fango secco e crepato
       if (depth === 0) {
         r('#9a94ae', 0, 0, 16, 1); r('#7d778f', 0, 1, 16, 2); r('#3a3448', 0, 3, 16, 8);
         for (let row = 0; row < 2; row += 1) for (let i = -1; i < 3; i += 1) { const l = Math.max(0, i * 8 + row * 4); const e = Math.min(16, i * 8 + row * 4 + 7); if (e > l) r(row ? '#4c465c' : '#565068', l, 4 + row * 4, e - l, 3); }
@@ -275,21 +274,23 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
 
     // Terreno aperto: erba bassa a chiazze, sentiero e sottobosco con bordi mossi.
     const onPath = kind === 'path' || kind === 'barrier' || kind === 'bramble' || kind === 'well' || kind === 'gate';
+    const tones = (px: number, py: number) => (look.hill ? hillTones(px, py, size) : MEADOW);
     each((px, py, a, b) => {
+      const { soil: [dark, mid, light], path, pathEdge, pebble, grass } = tones(px, py);
       const wobble = (blotch(px, py, 5, 3) - 0.5) * 5;
       const patch = blotch(px, py, 24, 7) + ((px + py) % 2 ? 0.035 : -0.035);
-      const soil = patch > 0.64 ? EARTH.light : patch < 0.34 ? EARTH.dark : EARTH.mid;
+      const soil = patch > 0.64 ? light : patch < 0.34 ? dark : mid;
       if (onPath) {
         const d = inset(PATHLIKE, a, b) + wobble;
         if (d < 2) return soil;
-        if (d < 3.4) return '#4d434e';
+        if (d < 3.4) return pathEdge;
         const s = stones(px, py * 1.2, 8, 61);
-        if (s.id > 0.8 && s.edge > 2.4) return s.dy < -1 ? '#a89a9c' : '#8d8088';
-        if (s.id > 0.8 && s.edge > 1) return '#5e5058';
+        if (s.id > 0.8 && s.edge > 2.4) return s.dy < -1 ? pebble[2] : pebble[1];
+        if (s.id > 0.8 && s.edge > 1) return pebble[0];
         const worn = blotch(px, py, 13, 17);
-        return worn > 0.62 ? '#8a7872' : worn < 0.3 ? '#695a60' : '#7a6a69';
+        return worn > 0.62 ? path[2] : worn < 0.3 ? path[0] : path[1];
       }
-      if (kind === 'tallGrass') return inset(GRASS, a, b) + wobble < 2.5 ? soil : noise(px, py >> 1, 5) > 0.7 ? '#3a6a3e' : noise(px, py >> 1, 6) > 0.5 ? '#2c5540' : '#23443a';
+      if (kind === 'tallGrass') return inset(GRASS, a, b) + wobble < 2.5 ? soil : noise(px, py >> 1, 5) > 0.7 ? grass[2] : noise(px, py >> 1, 6) > 0.5 ? grass[1] : grass[0];
       return soil;
     });
     if (kind === 'planks') {
@@ -302,7 +303,7 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
       if (edge(0, -1)) r('#b98a68', 0, 0, 16, 1);
       if (edge(-1, 0)) { r('#4b3340', 0, 0, 2, 16); r('#b98a68', 0, 0, 1, 16); }
       if (edge(1, 0)) r('#4b3340', 14, 0, 2, 16);
-      if (WET.has(at(0, 1)!)) { r('#4b3340', 0, 13, 16, 3); r('#33242e', 2, 13, 3, 3); r('#a87c5e', 2, 13, 2, 3); }
+      if (BASIN.has(at(0, 1)!)) { r('#4b3340', 0, 13, 16, 3); r('#33242e', 2, 13, 3, 3); r('#a87c5e', 2, 13, 2, 3); }
       else if (edge(0, 1) && at(0, 1) === 'path') r('#4b3340', 0, 14, 16, 2);
       else if (edge(0, 1)) { // fronte del palco con drappo
         r('#c49670', 0, 7, 16, 1); r('#3a2733', 0, 8, 16, 8); r('#2f5744', 0, 8, 16, 4);
@@ -315,7 +316,8 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
     for (let i = 0; i < 3; i += 1) { // ciuffi
       if (noise(x, y, i + 70) < 0.5) continue;
       const a = 1 + Math.floor(noise(x, y, i + 80) * 12); const b = 2 + Math.floor(noise(x, y, i + 90) * 12);
-      r(EARTH.tuft, a, b - 1); r(EARTH.tuft, a + 2, b - 2, 1, 2); r('#223336', a, b, 3); r(EARTH.tuft, a + 1, b);
+      const { tuft, tuftShade } = tones(ox + a, oy + b);
+      r(tuft, a, b - 1); r(tuft, a + 2, b - 2, 1, 2); r(tuftShade, a, b, 3); r(tuft, a + 1, b);
     }
     const find = noise(x, y, 77);
     if (find > 0.95) { r('#d8b4e4', 6, 6, 3); r('#d8b4e4', 7, 5, 1, 3); r('#f2d9a0', 7, 6); r('#35553f', 7, 8, 1, 2); }
@@ -343,7 +345,8 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
   for (const { x, y, kind } of tiles) {
     const cx = x * 16 + 8; const cy = y * 16 + 14;
     const shade = { p, x, y, kind, look, at: (dx: number, dy: number) => grid.at({ x: x + dx, y: y + dy }) };
-    if (shadeRoof(shade) || shadeInterior(shade) || shadeCave(shade)) continue;
+    if (isMuddy(kind, shade.at)) { shadeMud(shade); continue; }
+    if (shadeRoof(shade) || shadeHill(shade, size) || shadeInterior(shade) || shadeCave(shade)) continue;
     if (kind === 'tree' || kind === 'fruitTree') tint(p, night, 0.42, cx + 2, cy - 1, 14, 5.5, outside);
     else if (kind === 'tent') tint(p, night, 0.45, cx + 10, cy - 1, 19, 6, outside);
     else if (kind === 'sign' || kind === 'crates' || kind === 'vat' || kind === 'grave' || kind === 'rune' || kind === 'doubleGrave' || kind === 'bramble') tint(p, night, 0.4, cx + 1, cy, 9, 3.5, outside);

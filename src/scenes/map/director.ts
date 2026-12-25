@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { plain } from '../../fx/entrance';
 import type { Member } from './context';
 
 /** Le poche cose che servono a mettere in scena un evento. Le scene restano funzioni `async`. */
@@ -12,14 +13,18 @@ export interface Director {
   /** Un'immagine animata che attraversa lo schermo da sinistra a destra, per esempio la piena. A metà del tempo lo copre tutto, se è abbastanza larga. */
   sweep(texture: string, ms: number): Promise<void>;
   hideParty(hidden: boolean): void;
+  /** Un saltello, o più, per chi è in piedi, sfasati tra loro. Chi preferisce meno movimento vede solo la pausa. */
+  hop(times?: number): Promise<void>;
 }
 
 const FADE_MS = 220;
 const FRAME_MS = 120;
+/** Il saltello: altezza in pixel, durata della salita, ritardo tra uno e l'altro. */
+const HOP = { height: 6, ms: 110, stagger: 70 };
 /** Sopra a tutto, lanterna compresa. */
 const FRONT = 2000;
 
-export function createDirector(scene: Phaser.Scene, members: () => readonly Member[]): Director {
+export function createDirector(scene: Phaser.Scene, members: () => readonly Member[], standing: (member: Member) => boolean): Director {
   const camera = () => scene.cameras.main;
   const pause = (ms: number) => new Promise<void>((done) => { scene.time.delayedCall(ms, done); });
   return {
@@ -39,5 +44,14 @@ export function createDirector(scene: Phaser.Scene, members: () => readonly Memb
       });
     },
     hideParty(hidden) { for (const { sprite } of members()) sprite.setVisible(!hidden); },
+    async hop(times = 1) {
+      const jumpers = members().filter(standing);
+      if (times < 1 || !jumpers.length) return;
+      if (plain()) { await pause(HOP.ms * 2 * times); return; }
+      await Promise.all(jumpers.map((member, i) => new Promise<void>((done) => {
+        member.lift = 0; // l'animazione vuole un numero da cui partire
+        scene.tweens.add({ targets: member, lift: HOP.height, duration: HOP.ms, delay: i * HOP.stagger, ease: 'Quad.easeOut', yoyo: true, repeat: times - 1, onComplete: () => { member.lift = 0; done(); } });
+      })));
+    },
   };
 }

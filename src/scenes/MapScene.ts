@@ -34,7 +34,7 @@ import { wellNote } from './map/camp';
 import { captivity, caveDefeat, caveStep, lieDown } from './map/cave';
 import { canResume } from './map/doors';
 import { isTaken } from './map/cast';
-import { nameOf, type Captive, type Chief, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
+import { nameOf, type Captive, type Chief, type Curio, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import type { Darkness } from './map/darkness';
 import { createDirector, type Director } from './map/director';
 import { ambush, spotted } from './map/guards';
@@ -65,6 +65,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   chiefs: Chief[] = [];
   goblins: Goblin[] = [];
   jailer: Resident | undefined;
+  curios: Curio[] = [];
   met = new Set<BossId | GroupId>();
   respawn: Cell = START;
   respawnMap = WORLD;
@@ -95,7 +96,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     // Salvataggi di prima che il capogruppo a terra lasciasse il posto.
     regroup(this.session);
     this.menu = new ChoiceMenu();
-    this.director = createDirector(this, () => this.members);
+    this.director = createDirector(this, () => this.members, ({ id, down }) => !down && this.session.party.some((hero) => hero.id === id && hero.hp > 0));
     this.progress = undefined;
     this.stepCount = this.graceSteps = 0;
     const safe = save && canStand(save.respawnMap, save.respawn);
