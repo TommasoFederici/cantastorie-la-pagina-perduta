@@ -6,16 +6,16 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Fatti T01 e T30; in corso il resto delle ondate 2 e 3, lanciate insieme perché le dipendenze erano già fatte e i file non si toccano (`verifica` pulito).
+La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). In corso T24.
 
 ## Ondate
 
 | Ondata | Task | Stato | Commit |
 |---|---|---|---|
 | 1 | T01 | fatto | merge di `c22e26a` |
-| 2 | T10, T11, T20, T21, T30 | T30 fatto, gli altri in corso | `feffd89` (T30) |
-| 3 | T22, T23, T25, T31 | in corso | |
-| 4 | T24 | da fare | |
+| 2 | T10, T11, T20, T21, T30 | fatto | fino a `91595c0` |
+| 3 | T22, T23, T25, T31 | fatto | fino a `91595c0` |
+| 4 | T24 | in corso | |
 | 5 | T40 | da fare | |
 | 6 | T41 | da fare | |
 | M_alpha | A1-A5 | **ferma**: serve l'approvazione dell'utente e nessun todo aperto | |
@@ -26,7 +26,7 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 
 | Task | Ramo | Commit di partenza | Note |
 |---|---|---|---|
-| T10, T11, T20, T21, T22, T23, T25, T31 | `worktree-agent-*` | `3072157` | un sotto-agente ciascuno |
+| T24 | `worktree-agent-*` | `91595c0` | un sotto-agente Opus |
 
 ## Decisioni prese in autonomia
 
@@ -35,9 +35,18 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 - **T30, Esau a terra:** Bandecus rispondeva a una battuta che non c'era. In quel caso chiude con «Nessuna obiezione? Datemela.»
 - **T30:** «Soprattutto.» è diventato «Voi soprattutto.», così regge anche con Ludo a terra.
 
+- **T31, «Inganna» senza registro:** se il drago sa già che la pagina è bianca e il registro manca, il sottomenu ha tre voci spente e si esce con «Indietro». È la tabella alla lettera.
+- **T31, saluto dopo la rivelazione:** ricaricando una partita in cui sa già che è bianca, Bandecus dice «Ancora voi...» invece di richiedere la pagina.
+- **T25, lancia con la tutina:** «Manca solo il cavallo. / Manca ancora.» sostituisce la battuta di Sigrid, non si aggiunge. Se Ludo o Esau sono a terra torna Sigrid.
+- **T25, risposte appese:** cadono le battute che rispondono a chi è a terra («Per una volta che leggi bene.», «Non più.»).
+
 ## Provato in browser
 
-Niente, per ora.
+Con un pilota che manda tasti al gioco vero e ne accelera il tempo. «Aiuto» vuol dire nemici a 1 PF.
+
+- **Caverna:** vittoria su Gozzo (con aiuto), pagina, orecchino con «'O tessssoro mio!», anello, strada indicata, uscita a piedi dal canale fino al ponte.
+- **Mulino:** vasca asciutta vista in gioco; testi di fango (fuori e dentro) e pontile letti a schermo.
+- **Finale:** consegna della pagina (a terra, buio con il testo leggibile, tutti in piedi, PF, Fatica e monete uguali), ritorno al menu, trucchi spenti, battaglia persa, risveglio, menu senza «Dategli la pagina». Battaglia vinta senza aiuto. Menu a cinque voci leggibile a 375 × 812.
 
 ## Non verificato
 
@@ -55,6 +64,11 @@ I testi nuovi, task per task. Qui solo quelli che non sono già alla lettera nel
 - Prima di combattere: «Voi soprattutto.»
 - Racconto dell'offerta «racconto»: «…con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno.»
 - Racconto del finale falso: «Nessuno di voi ha fretta di riempirla.»
+
+**T25, `src/data/trailLines.ts`**
+- Dopo la visione: «{nome} non ha capito che cos'era. Ha il fiato corto e le mani che tremano.»
+- Ludo alla guida, con Axel a terra: «Quando Axel si rialza, cammina dietro di me.»
+- Insegna con Sigrid alla guida, Esau: «C'è scritto «Il Gigante Addormentato».»
 
 **T30, `src/data/parley/treat.ts`**
 - Terza domanda se sa già che è bianca: «La pagina torna davanti al drago. È sempre bianca.» / «Il finale è ancora da scrivere. Il mio è sempre quello: muoiono tutti.»
