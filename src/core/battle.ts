@@ -340,7 +340,7 @@ export class Battle {
     if (enemy.trait === 'plural') {
       if (enemy.hidden) { this.useMove('enemy', { ...attack, name: 'Eccoci' }); return; }
       if (enemy.rounds % VANISH_EVERY === VANISH_EVERY - 1) {
-        this.announce('enemy', 'Non Ci Siamo', `${enemy.name} si infila l'anello. «Non ci siamo. Smettete di guardarci.»`);
+        this.announce('enemy', 'Non Ci Siamo', `${enemy.name} si toglie l'orecchino e lo mette al dito. «Nun ce simmo. Nun guradate.»`);
         enemy.hidden = true;
         this.say(`${enemy.name} sparisce alla vista.`);
         return;

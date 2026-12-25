@@ -405,9 +405,9 @@ Lo scontro 1 si fa **senza oggetti né borsa**: va tarato a parte.
 
 **Se si perde:** risveglio nella stanza 3, slegati, PF pieni. Gli scontri vinti restano vinti e la roba ripresa resta al gruppo. Finché la borsa è sequestrata non si perdono monete.
 
-**Dopo Gozzo.** Si ottiene l'ultima pagina, poi l'anello.
+**Dopo Gozzo.** Si ottiene l'ultima pagina, poi l'anello, che Gozzo portava come orecchino: al dito lo renderebbe invisibile.
 
-> **Gozzo:** È nostro! Ce l'ha regalato il dito di qualcuno.
+> **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
 
 Il giocatore sceglie chi lo infila. L'eroe scompare per cinque secondi mentre gli altri commentano, poi ricompare e l'anello si scarica. Resta nello zaino con la nota "Un anello scarico. Prima faceva qualcosa".
 

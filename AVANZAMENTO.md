@@ -69,7 +69,7 @@ Testi nuovi scritti dal master o dai sotto-agenti, da approvare:
 - **Nomi dei luoghi** (`src/data/interiors/`): «Casa dei libri», «Casa dei segreti», «Magazzino del frutteto», «Sartoria Cocciniglia», «Caserma», «Cripta».
 - ~~Libro e trama~~ **rivisti con l'utente** (T20, `src/data/dialogues.ts`, `src/data/village.ts`): prologo, Nonna Ortica, biglietti e cartelli.
 - ~~Tutina~~ **approvata** (T21, T22): battute dei quattro eroi e di Nonna Ortica.
-- **Trattare e ingannare** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
+- **Ingannare** da rivedere; ~~trattare~~ **rivisto con l'utente** (T52, T53, `src/data/parley/`): domande, risposte, offerte e trucchi. «Perché vuole sapere come finisce» è stata accorciata per entrare nel menu; Sigrid risponde «SIGRID SIGRID SIGRID».
 - ~~Caverna~~ **rivista con l'utente**, goblin con parlata storta e un po' napoletana (T44, T45, `src/data/caveLines.ts`): tutto, compresi Pastoperlupi, anello e Gozzo.
 - **Finali** (T55, `src/data/finale.ts`): tre titoli, otto racconti, trentadue ultime frasi.
 - **Scossa** (`src/data/village.ts`): le due frasi sugli alberi e sul buco.

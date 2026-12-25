@@ -719,7 +719,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Axel:** La leggeremo con calma, alla luce. Grazie, Sigrid.
 
 **L'anello**
-> *Dal dito di Gozzo scivola un anello. Rotola fino ai vostri piedi.*
+> *Dall'orecchio di Gozzo si stacca l'orecchino. Rotola fino ai vostri piedi: è un anello.*
 > **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
 
 **Lo infila Axel**
@@ -1004,7 +1004,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 |---|---|---|
 | Niente. Ma i personaggi fermi annoiano | -2 | **Bandecus:** Il mugnaio muore nello stesso modo da tre anni. *Il drago resta sulla pagina, senza leggerla.* |
 | Ci abita della gente | 0 | **Bandecus:** Della gente. Sì. Compare spesso, soprattutto nei capitoli di mezzo. **Esau:** Compare anche a colazione. L'ho vista. |
-| Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo secondo volume. *Il drago controlla, per scrupolo, che la porta sia chiusa.* |
+| Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo libro. *Il drago controlla, per scrupolo, che la porta sia chiusa.* |
 | È nostro | +2 | **Bandecus:** Vostro. Che parola comoda. La usano anche i miei fedeli, per le cose altrui. **Ludo:** Anch'io. |
 
 > **Bandecus:** Che finale mi proponete?
@@ -1052,7 +1052,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 **Fallisce**
 > *Esau apre il libro e legge con cura anche la dedica. Non era per il drago.*
 > **Bandecus:** Quella pagina si salta. Si è sempre saltata.
-> *Un colpo di coda, senza alzarsi, e Esau non si rialza. Si combatte in tre.*
+> *Un colpo di coda, senza alzarsi, ed Esau non si rialza. Si combatte in tre.*
 
 #### Lettore: Sigrid
 

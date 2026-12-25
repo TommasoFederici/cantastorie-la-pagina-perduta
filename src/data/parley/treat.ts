@@ -37,7 +37,7 @@ export const TREAT: Parley = {
         answer(0, 'Ci abita della gente',
           ['Bandecus', 'Della gente. Sì. Compare spesso, soprattutto nei capitoli di mezzo.'], ['Esau', 'Compare anche a colazione. L\'ho vista.']),
         answer(1, 'Nonna Ortica si arrabbia',
-          ['Bandecus', 'La signora del tappeto. Le sue sfuriate occupano mezzo secondo volume.'], ['', 'Il drago controlla, per scrupolo, che la porta sia chiusa.']),
+          ['Bandecus', 'La signora del tappeto. Le sue sfuriate occupano mezzo libro.'], ['', 'Il drago controlla, per scrupolo, che la porta sia chiusa.']),
         answer(2, 'È nostro',
           ['Bandecus', 'Vostro. Che parola comoda. La usano anche i miei fedeli, per le cose altrui.'], ['Ludo', 'Anch\'io.']),
       ],
@@ -59,7 +59,7 @@ export const TREAT: Parley = {
 };
 
 /** Il colpo di coda che toglie di mezzo il lettore bocciato. */
-const tail = (name: string): Speech => ['', `Un colpo di coda, senza alzarsi, e ${name} non si rialza. Si combatte in tre.`];
+const tail = (name: string): Speech => ['', `Un colpo di coda, senza alzarsi, ${name === 'Esau' ? 'ed' : 'e'} ${name} non si rialza. Si combatte in tre.`];
 
 export const OFFERS: Record<Exclude<OfferId, 'lettore'>, Offer> & { lettore: ReaderOffer } = {
   oro: {

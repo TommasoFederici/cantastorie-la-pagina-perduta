@@ -97,7 +97,7 @@ export const PAGE_FOUND: readonly Line[] = [
   ['Axel', 'La leggeremo con calma, alla luce. Grazie, Sigrid.'],
 ];
 export const RING_FOUND: readonly Line[] = [
-  ['', 'Dal dito di Gozzo scivola un anello. Rotola fino ai vostri piedi.'],
+  ['', 'Dall\'orecchio di Gozzo si stacca l\'orecchino. Rotola fino ai vostri piedi: è un anello.'],
   ['Gozzo', 'È nostro! Ce l\'ha ragalato \'o dito \'e quaccheduno.'],
 ];
 export const RING_ASK = { note: 'Infilare l\'anello. Che cosa può andare storto.', vanish: (name: string) => `${name} infila l'anello. Poi, semplicemente, non c'è più.`, back: (name: string) => `${name} ricompare nello stesso punto. L'anello ha smesso di brillare.` };
