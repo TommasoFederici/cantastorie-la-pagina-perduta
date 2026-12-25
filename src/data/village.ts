@@ -7,7 +7,7 @@ import type { HeroId } from './heroes';
 
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
-// * rovi  ^ acqua  - ponte in orizzontale  W ruota del mulino
+// * rovi  N fango  - ponte in orizzontale  W ruota del mulino
 // r pietra runica  A tetto  O porta che dà su un interno, D se è chiusa
 // Della torre qui si vedono i tetti (mastio e serre) e il cortile; l'interno è in interiors/tower.ts.
 export const VILLAGE_MAP: readonly string[] = [
@@ -48,15 +48,15 @@ export const VILLAGE_MAP: readonly string[] = [
   'TT""""""""""..,,."""""""""TT~~~TT.AAAAAAA..."".,,..""""..AAAAAAAATTT,,,,,,,,,,,,,,."""""""""".TT',
   'TT."""""""""..,,""""""""""TT~~~TT.AAAAAAA.."""",,."""""".AAAAAAAATTT,,."""""""....."."."""""..TT',
   'TTT"o."o""o".o,,o""o""o".o.T~~~T..AAAAAAA.""""",,."""""".AAAAAAAATTT,,..."".AAAAAAAAA.....r..TTT',
-  'TTT....,,,,,,,,,.....f.....T~~~T..AAAOAAA..."..,,.."."...AAADAAAATTT,,..^^^^AAAAAAAAA^AAAAAA.TTT',
-  'TTT....,,,,,,,,,,AAAAAAAAA.T~~~T.....,,,,,,,,,,,,,,,,,,,,,,,,.....TT,,.^^^^^AAAAAAAAA^AAAAAA^.TT',
-  'TTT..o.,o..o..o..AAAAAAAAA.T~~~T...............,,.................TT,,.^^^^^AAAAAAAAA^AAAAAA^.TT',
-  'TT...".,...""..".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAAAAAA^AAAAAA^TTT',
-  'TT""""",.""""""".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^WAAAAAAAAA^AAAAAA^TTT',
-  'TT."o".,."o""o""oAAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==^^^^^^AAAAOAAAA^AADAAA^TTT',
-  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TTT.TTTTTTTTTTTTTTT,,.^^^^^^^^ppppppppppp^^^TTT',
-  'TT.......""""""""....,.......*............TT..!,,TTTTT""""".TT..TTTT,,.^^^^^^^^ppppppppppp^^^.TT',
-  'TT......o""o""o""o...,,,,,,,,*,,,,,,,,,,,,,,,,,,,...""""..""""....*..,..^^^^^^^ppp^^^^^^^^^^..TT',
+  'TTT....,,,,,,,,,.....f.....T~~~T..AAAOAAA..."..,,.."."...AAADAAAATTT,,..NNNNAAAAAAAAANAAAAAA.TTT',
+  'TTT....,,,,,,,,,,AAAAAAAAA.T~~~T.....,,,,,,,,,,,,,,,,,,,,,,,,.....TT,,.NNNNNAAAAAAAAANAAAAAAN.TT',
+  'TTT..o.,o..o..o..AAAAAAAAA.T~~~T...............,,.................TT,,.NNNNNAAAAAAAAANAAAAAAN.TT',
+  'TT...".,...""..".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==NNNNNNAAAAAAAAANAAAAAANTTT',
+  'TT""""",.""""""".AAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==NNNNNWAAAAAAAAANAAAAAANTTT',
+  'TT."o".,."o""o""oAAAAAAAAA.T~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~==NNNNNNAAAAOAAAANAADAAANTTT',
+  'TT.....,.""""""""AAAAOAAAA.TTTTTTTTTTTTTTTTTTTT,,TTT.TTTTTTTTTTTTTTT,,.NNNNNNNNpppppppppppNNNTTT',
+  'TT.......""""""""....,.......*............TT..!,,TTTTT""""".TT..TTTT,,.NNNNNNNNpppppppppppNNN.TT',
+  'TT......o""o""o""o...,,,,,,,,*,,,,,,,,,,,,,,,,,,,...""""..""""....*..,..NNNNNNNpppNNNNNNNNNN..TT',
   'TTT......""""""".............*......."..".""...,,,,,,,,,,,,,,,,,,,*,,,,,,,,,,,,,,,!""""""."...TT',
   'TTTT......TT."."TT..TT..TT...*......."""."""...,,...""""""."."....*..,,,,,,,,,,,,,""""""""""".TT',
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT..TT..TTTTTT...,,.TT".".TT""""....*..T."."........TTTT........TT',
@@ -109,9 +109,9 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
     after: [['Zelota', 'forse un po\' importante lo era.']] },
   { id: 'mulino-balestriere', foe: 'balestriere', cell: { x: 69, y: 37 }, facing: 'up', level: 6,
     before: [['Balestriere', 'Broumotto dice di mirare al cuore. Io miro, poi si vede.']],
-    after: [['Balestriere', 'Mi farà fare dieci giri del mulino. Sott\'acqua.']] },
+    after: [['Balestriere', 'Mi farà fare dieci giri del mulino. Nel fango.']] },
   { id: 'mulino-zelota', foe: 'zelota', cell: { x: 76, y: 46 }, facing: 'left', level: 6,
-    before: [['Zelota', 'IL MULINO È CHIUSO! È ANCHE SOTT\'ACQUA, MA SOPRATTUTTO È CHIUSO!']],
+    before: [['Zelota', 'IL MULINO È CHIUSO! ERA ANCHE SOTT\'ACQUA, MA SOPRATTUTTO È CHIUSO!']],
     after: [['Zelota', 'attenti al terzo asse. è quello che manca.']] },
   { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', map: 'mulino', cell: { x: 5, y: 2 }, facing: 'left', level: 7,
     before: [['Avvelenatrice', 'Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!']],
@@ -163,7 +163,7 @@ export const SHELVES: Readonly<Record<string, Loot>> = {
   '18,39': { coins: 12, text: 'Il ricavato dell\'ultimo raccolto. Le mele chiedono la loro parte.' },
   '71,6': { items: { miele: 1 }, text: 'Un vasetto nascosto dietro i rocchetti. Qualcuno lo ha anche ricamato.' },
   '88,15': { coins: 14, text: 'Il registro delle mance. Le mance ci sono ancora, il registro no.' },
-  '79,37': { items: { infuso: 1 }, text: 'Un infuso all\'asciutto. È l\'unica cosa asciutta del mulino.' },
+  '79,37': { items: { infuso: 1 }, text: 'Un infuso. È l\'unica cosa ancora umida del mulino.' },
 };
 
 /** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Non contengono nulla di necessario. */
@@ -204,8 +204,8 @@ export const VILLAGE_SIGNS: Readonly<Record<string, string>> = {
   '46,14': 'PORTA DI PIETRA. Servono tre sigilli: Goccia, Ruota, Radice. Bussare non serve. Bussare forte nemmeno.',
   '33,28': 'FRUTTETO STORTO. Pericolo: quattro morsi su dieci. Quest\'anno la frutta raccoglie voi.',
   '66,27': 'FILANDA. Pericolo: cinque macchie su dieci. I capi lasciati oltre trenta giorni si sono alzati e sono usciti.',
-  '79,31': 'MULINO SOMMERSO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. Il nuoto non era previsto.',
-  '82,46': 'PONTILE. Correre è vietato, scivolare è gratis.',
+  '79,31': 'MULINO SOMMERSO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. L\'acqua se n\'è andata, gli annegati no.',
+  '82,46': 'PONTILE. Correre è vietato, scivolare è gratis. Per l\'acqua, ripassare.',
   '82,13': 'TINO 1: verde. TINO 2: verde. TINO 3: verde, ma con rammarico.',
   '13,23': 'CIMITERO A TERRAZZE. Pericolo: sette pale su dieci. I signori ospiti sono pregati di restare sdraiati.',
 };

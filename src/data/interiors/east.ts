@@ -66,19 +66,19 @@ export const EAST: readonly Interior[] = [
     ],
     spots: { '1,1': '88,15', '8,1': '92,15' },
   }),
-  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua è entrata.
+  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango.
   interior({
     id: 'mulino', name: 'Mulino Sommerso', door: { x: 80, y: 42 }, look: { ground: 'stone', cold: true },
     rows: [
       '###############',
       '#h__nn#______b#',
-      '#_____#__^^___#',
-      '#_____#__^^^__#',
+      '#_____#__NN___#',
+      '#_____#__NNN__#',
       '#y_qq_#_______#',
-      '#n__________^^#',
-      '#^^____#______#',
-      '#^^^___#_qq_n_#',
-      '#n^____#____yy#',
+      '#n__________NN#',
+      '#NN____#______#',
+      '#NNN___#_qq_n_#',
+      '#nN____#____yy#',
       '#nn_________cc#',
       '#######U#######',
     ],
