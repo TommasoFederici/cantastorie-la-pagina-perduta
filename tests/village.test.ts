@@ -136,7 +136,7 @@ describe('villaggio', () => {
     const [way] = TRAIL_WAY;
     for (const cell of beyond) if (cell.y >= way!.y) expect(open.has(out(cell)), cellKey(cell)).toBe(true); else expect(open.has(out(cell)), cellKey(cell)).toBe(false);
     const into = (id: string) => MAPS.flatMap(({ id: from, warps }) => warps.filter(({ to }) => to.map === id).map(({ at, to, needs }) => ({ from, at, to: to.cell, needs })));
-    expect(into(TRAIL.id)).toEqual([{ from: 'torre', at: { x: 17, y: 15 }, to: { x: 15, y: 10 }, needs: undefined }, ...TRAIL_WAY.map((at) => ({ from: WORLD, at, to: TRAIL_ENTRY, needs: undefined }))].sort((a, b) => (a.from === WORLD ? 0 : 1) - (b.from === WORLD ? 0 : 1)));
+    expect(into(TRAIL.id)).toEqual([{ from: 'torre', at: { x: 17, y: 15 }, to: { x: 15, y: 13 }, needs: undefined }, ...TRAIL_WAY.map((at) => ({ from: WORLD, at, to: TRAIL_ENTRY, needs: undefined }))].sort((a, b) => (a.from === WORLD ? 0 : 1) - (b.from === WORLD ? 0 : 1)));
     expect(into('torre')).toEqual([{ from: TRAIL.id, at: TRAIL_TOWER.door, to: { x: 17, y: 14 }, needs: undefined }]);
     // E dalla torre si torna fino alla Porta di Pietra.
     expect(walk(openWorld({ gate: true }), { map: 'torre', cell: { x: 17, y: 14 } }).has(out({ x: 47, y: 13 }))).toBe(true);

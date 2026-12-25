@@ -127,7 +127,7 @@ describe('caverna', () => {
     expect(seen.has('mondo:47,10')).toBe(false);
     expect(CAVE.warps.map(({ to }) => to)).toEqual([{ map: 'mondo', cell: SOUTH_BANK, facing: 'down' }]);
     // Chi è dentro la torre esce sempre.
-    expect(walk(gridsOf(), { map: 'torre', cell: { x: 17, y: 13 } }).has('sentiero:15,10')).toBe(true);
+    expect(walk(gridsOf(), { map: 'torre', cell: { x: 17, y: 13 } }).has('sentiero:15,13')).toBe(true);
   });
   it('i testi stanno nel riquadro e i personaggi hanno un disegno', () => {
     const all: string[] = [];
