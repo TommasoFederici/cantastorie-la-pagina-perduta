@@ -3,6 +3,9 @@ import type { BossFates } from '../data/bosses';
 import type { Bag } from './battle';
 import { createHero, type HeroState } from './heroState';
 
+/** Ciò che i goblin portano via quando catturano il gruppo. */
+export interface Stash { bag: Bag; /** Chi aveva con sé il suo oggetto personale. */ armed: HeroId[] }
+
 /** Tutto ciò che resta tra una battaglia e l'altra. */
 export interface Session {
   /** Il primo guida il gruppo. */
@@ -25,6 +28,8 @@ export interface Session {
   ledger: boolean;
   /** Chi ha vegliato all'ultimo falò: il suo vantaggio vale per la prossima battaglia. */
   boon?: HeroId;
+  /** Assente se il gruppo ha con sé la sua roba. */
+  stash?: Stash;
 }
 
 export const createSession = (leader: HeroId): Session => ({

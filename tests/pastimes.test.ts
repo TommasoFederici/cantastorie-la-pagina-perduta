@@ -17,7 +17,7 @@ import { START } from '../src/data/world';
 
 const full = () => { const session = createSession('axel'); for (const id of [...session.captives]) freeCaptive(session, id); return session; };
 const bag = (coins = 0): Bag => ({ coins, items: { infuso: 0, miele: 0 } });
-const reload = (session: Session) => decodeSave(encodeSave({ session, at: START, facing: 'up', respawn: START, savedAt: 1 }))!.session;
+const reload = (session: Session) => decodeSave(encodeSave({ session, at: START, facing: 'up', map: 'mondo', respawnMap: 'mondo', respawn: START, savedAt: 1 }))!.session;
 
 describe('rune', () => {
   it('riuscita: toglie la Fatica e lascia il dono; fallita: niente; sempre una volta sola', () => {

@@ -58,7 +58,7 @@ describe('capogruppo a terra', () => {
   it('il salvataggio ricorda chi deve tornare in testa', () => {
     const session = full();
     fell(session, 'esau');
-    const game = { session, at: START, facing: 'up' as const, respawn: START, savedAt: 1 };
+    const game = { session, at: START, facing: 'up' as const, map: 'mondo', respawnMap: 'mondo', respawn: START, savedAt: 1 };
     const back = decodeSave(encodeSave(game))!;
     expect(back).toEqual(game);
     rise(back.session, 'esau');

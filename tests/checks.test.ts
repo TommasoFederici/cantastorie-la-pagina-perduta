@@ -43,7 +43,7 @@ describe('prove sulla mappa', () => {
   it('una casa ricorda serratura bloccata e porta sfondata, anche nel salvataggio', () => {
     const session = full();
     jam(session, 'casa'); openLock(session, 'casa', true);
-    const back = decodeSave(encodeSave({ session, at: START, facing: 'up', respawn: START, savedAt: 1 }))!.session;
+    const back = decodeSave(encodeSave({ session, at: START, facing: 'up', map: 'mondo', respawnMap: 'mondo', respawn: START, savedAt: 1 }))!.session;
     expect([jammed(back, 'casa'), wasForced(back, 'casa'), jammed(back, 'altra'), wasForced(back, 'altra')]).toEqual([true, true, false, false]);
   });
 });
@@ -140,7 +140,7 @@ describe('pozioni rare', () => {
   });
   it('si salvano, e un salvataggio senza pozioni resta valido', () => {
     const session = full();
-    const save = () => decodeSave(encodeSave({ session, at: START, facing: 'up', respawn: START, savedAt: 1 }));
+    const save = () => decodeSave(encodeSave({ session, at: START, facing: 'up', map: 'mondo', respawnMap: 'mondo', respawn: START, savedAt: 1 }));
     expect(save()!.session.bag.brews).toBeUndefined();
     session.bag.brews = { fumo: 2 };
     expect(save()!.session.bag.brews).toEqual({ fumo: 2 });

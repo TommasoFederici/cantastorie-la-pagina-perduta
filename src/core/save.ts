@@ -1,33 +1,41 @@
 import { BOSS_IDS, type BossFates, type BossId } from '../data/bosses';
 import { HEROES, type HeroId } from '../data/heroes';
-import { ITEMS, type ItemId } from './battle';
+import { ITEMS, type Bag, type ItemId } from './battle';
 import { BREW_IDS } from './brews';
 import type { Cell, Direction } from './grid';
-import { createHero, MAX_LEVEL, xpToNext, type HeroState } from './heroState';
-import type { Session } from './session';
+import { createHero, MAX_LEVEL, xpToNext, type HeroState, type OutfitId } from './heroState';
+import type { Session, Stash } from './session';
 
 /**
  * Da aumentare quando cambia il formato.
  * 1: fino alla tappa 4, senza capi né registro. Si legge ancora: ciò che manca non è ancora successo.
+ * 2: fino alla mappa unica. Mancano `map` e `respawnMap`, e chi era dentro un edificio va portato fuori.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
+/** La mappa esterna, l'unica fino alla versione 2. */
+export const WORLD = 'mondo';
 
 export interface SavedGame {
   session: Session;
+  /** `MapDef.id` di dove ci si trova. */
+  map: string;
   at: Cell; facing: Direction;
   /** Dove ci si risveglia dopo una sconfitta. */
+  respawnMap: string;
   respawn: Cell;
   /** Millisecondi, come Date.now(). */
   savedAt: number;
 }
 
-export function encodeSave({ session, at, facing, respawn, savedAt }: SavedGame): string {
+export function encodeSave({ session, map, at, facing, respawnMap, respawn, savedAt }: SavedGame): string {
+  const dressed = session.party.filter(({ outfit }) => outfit).map(({ id, outfit }) => [id, outfit]);
   return JSON.stringify({
-    version: SAVE_VERSION, savedAt, at, facing, respawn,
+    version: SAVE_VERSION, savedAt, map, at, facing, respawnMap, respawn,
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
     party: session.party.map(({ id, level, xp, hp, fatigue, armed, status }) => ({ id, level, xp, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
-    bosses: session.bosses, ledger: session.ledger, boon: session.boon, line: session.line,
+    bosses: session.bosses, ledger: session.ledger, boon: session.boon, line: session.line, stash: session.stash,
+    ...(dressed.length > 0 && { outfit: Object.fromEntries(dressed) }),
     defeated: [...session.defeated], opened: [...session.opened], looted: [...session.looted],
   });
 }
@@ -45,6 +53,30 @@ const strings = (value: unknown): Set<string> => new Set(list(value).map((entry)
 const heroId = (value: unknown): HeroId => { const hero = HEROES.find(({ id }) => id === value); if (!hero) throw new BadSave(); return hero.id; };
 const cell = (value: unknown): Cell => { const { x, y } = object(value); return { x: whole(x, 0), y: whole(y, 0) }; };
 const direction = (value: unknown): Direction => { if (value !== 'up' && value !== 'down' && value !== 'left' && value !== 'right') throw new BadSave(); return value; };
+
+const mapName = (value: unknown): string => { if (typeof value !== 'string' || !value) throw new BadSave(); return value; };
+const OUTFITS: readonly OutfitId[] = ['fantino'];
+function outfits(value: unknown): Partial<Record<HeroId, OutfitId>> {
+  return Object.fromEntries(Object.entries(object(value)).map(([id, name]) => {
+    const outfit = OUTFITS.find((known) => known === name);
+    if (!outfit) throw new BadSave();
+    return [heroId(id), outfit];
+  }));
+}
+function bagOf(value: unknown): Bag {
+  const bag = object(value); const items = object(bag.items);
+  // Mancano nei salvataggi più vecchi.
+  const brews = bag.brews === undefined ? undefined : counts(bag.brews);
+  return { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number>,
+    ...(brews && { brews: Object.fromEntries(BREW_IDS.filter((id) => brews[id]).map((id) => [id, brews[id]!])) }) };
+}
+function stashOf(value: unknown): Stash { const { bag, armed } = object(value); return { bag: bagOf(bag), armed: list(armed).map(heroId) }; }
+
+/** Un edificio della mappa unica: chi era dentro si ritrova in `out`. Estremi compresi. */
+export interface Footprint { area: readonly [x1: number, y1: number, x2: number, y2: number]; out: Cell }
+/** Porta fuori chi ha salvato quando gli interni stavano sulla mappa esterna. */
+export const stepOutside = (at: Cell, buildings: readonly Footprint[]): Cell =>
+  buildings.find(({ area: [x1, y1, x2, y2] }) => at.x >= x1 && at.x <= x2 && at.y >= y1 && at.y <= y2)?.out ?? at;
 
 function hero(value: unknown): HeroState {
   const saved = object(value);
@@ -75,11 +107,12 @@ function bosses(value: unknown): BossFates {
 }
 
 /** undefined se il testo è rovinato o di un'altra versione. */
-export function decodeSave(text: string): SavedGame | undefined {
+export function decodeSave(text: string, buildings: readonly Footprint[] = []): SavedGame | undefined {
   try {
     const data = object(JSON.parse(text));
-    if (data.version !== SAVE_VERSION && data.version !== 1) return undefined;
+    if (data.version !== SAVE_VERSION && data.version !== 2 && data.version !== 1) return undefined;
     const old = data.version === 1;
+    const single = data.version !== SAVE_VERSION;
     const party = list(data.party).map(hero);
     const captives = list(data.captives).map(heroId);
     const everyone = new Set([...party.map(({ id }) => id), ...captives]);
@@ -87,18 +120,18 @@ export function decodeSave(text: string): SavedGame | undefined {
     // Solo se chi guida è a terra. Deve contenere gli stessi eroi della squadra.
     const line = data.line === undefined ? undefined : list(data.line).map(heroId);
     if (line && (line.length !== party.length || party.some(({ id }) => !line.includes(id)))) return undefined;
-    const bag = object(data.bag); const items = object(bag.items);
-    // Mancano nei salvataggi più vecchi.
-    const brews = bag.brews === undefined ? undefined : counts(bag.brews);
+    const dress = data.outfit === undefined ? {} : outfits(data.outfit);
+    for (const hero of party) { const outfit = dress[hero.id]; if (outfit) hero.outfit = outfit; }
+    const place = (value: unknown) => (single ? stepOutside(cell(value), buildings) : cell(value));
     return {
       session: {
         party, captives, metOrtica: data.metOrtica === true,
         bosses: old ? {} : bosses(data.bosses), ledger: !old && data.ledger === true, ...(data.boon !== undefined && { boon: heroId(data.boon) }), ...(line && { line }),
-        bag: { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number>,
-          ...(brews && { brews: Object.fromEntries(BREW_IDS.filter((id) => brews[id]).map((id) => [id, brews[id]!])) }) },
+        bag: bagOf(data.bag), ...(data.stash !== undefined && { stash: stashOf(data.stash) }),
         defeated: strings(data.defeated), opened: new Set([...strings(data.opened)].map(doorNow)), looted: strings(data.looted),
       },
-      at: cell(data.at), facing: direction(data.facing), respawn: cell(data.respawn), savedAt: whole(data.savedAt, 0),
+      map: single ? WORLD : mapName(data.map), at: place(data.at), facing: direction(data.facing),
+      respawnMap: single ? WORLD : mapName(data.respawnMap), respawn: place(data.respawn), savedAt: whole(data.savedAt, 0),
     };
   } catch (error) {
     if (error instanceof BadSave || error instanceof SyntaxError) return undefined;

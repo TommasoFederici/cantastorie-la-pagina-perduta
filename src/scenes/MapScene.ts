@@ -9,7 +9,7 @@ import type { Check } from '../core/finale';
 import { directionBetween, Grid, neighbour, type Cell } from '../core/grid';
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
-import type { SavedGame } from '../core/save';
+import { WORLD, type SavedGame } from '../core/save';
 import { createSession, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import { BOSS_IDS, type BossId } from '../data/bosses';
@@ -184,7 +184,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
   save(): boolean {
     const leader = this.members[0]!;
-    return writeSave({ session: this.session, at: leader.to, facing: leader.facing, respawn: this.respawn, savedAt: Date.now() });
+    return writeSave({ session: this.session, map: WORLD, at: leader.to, facing: leader.facing, respawnMap: WORLD, respawn: this.respawn, savedAt: Date.now() });
   }
 
   /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */

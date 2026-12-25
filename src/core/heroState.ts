@@ -3,10 +3,14 @@ import { HERO_COMBAT, RELICS } from '../data/heroCombat';
 import { HEROES } from '../data/heroes';
 import type { Fighter } from './fighter';
 
+/** Vestiti che cambiano solo l'aspetto. */
+export type OutfitId = 'fantino';
 export interface HeroState extends Fighter {
   id: HeroId; xp: number;
   /** Ha ritrovato il suo oggetto personale. */
   armed: boolean;
+  /** Cosa indossa al posto dei vestiti di sempre. */
+  outfit?: OutfitId;
 }
 
 export const START_LEVEL = 3;

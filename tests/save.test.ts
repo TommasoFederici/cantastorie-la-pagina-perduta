@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arm, createHero, gainXp, xpToNext } from '../src/core/heroState';
-import { decodeSave, encodeSave, SAVE_VERSION, type SavedGame } from '../src/core/save';
+import { decodeSave, encodeSave, SAVE_VERSION, stepOutside, type SavedGame } from '../src/core/save';
 import { createSession, freeCaptive } from '../src/core/session';
 import { BOSS_IDS } from '../src/data/bosses';
 import { START } from '../src/data/world';
@@ -11,7 +11,7 @@ function prologue(): SavedGame {
   session.defeated.add('novizio');
   session.opened.add('tronchi-campo');
   session.party[0]!.hp = 7;
-  return { session, at: { x: 47, y: 85 }, facing: 'left', respawn: START, savedAt: 1766500000000 };
+  return { session, map: 'mondo', at: { x: 47, y: 85 }, facing: 'left', respawnMap: 'mondo', respawn: START, savedAt: 1766500000000 };
 }
 function village(): SavedGame {
   const game = prologue();
@@ -34,6 +34,12 @@ const STAGE_4 = '{"version":1,"savedAt":1766400000000,"at":{"x":47,"y":16},"faci
   + '{"id":"axel","level":6,"xp":119,"hp":20,"breath":0,"armed":false,"poisoned":true},{"id":"esau","level":6,"xp":0,"hp":41,"breath":9,"armed":true,"poisoned":false}],'
   + '"bag":{"coins":231,"items":{"infuso":3,"miele":0}},"captives":[],"metOrtica":true,'
   + '"defeated":["novizio","balestriere","predicatore","porta-zelota"],"opened":["tronchi-villaggio","cantina","rovi-mulino"],"looted":["35,16","75,6"]}';
+/** Testo fisso scritto prima delle mappe interne (versione 2): non va rigenerato. */
+const ONE_MAP = '{"version":2,"savedAt":1766600000000,"at":{"x":84,"y":7},"facing":"up","respawn":{"x":38,"y":58},'
+  + '"party":[{"id":"ludo","level":10,"xp":33,"hp":50,"fatigue":4,"armed":true,"poisoned":false},{"id":"axel","level":10,"xp":0,"hp":51,"fatigue":0,"armed":true,"poisoned":false},'
+  + '{"id":"esau","level":9,"xp":5,"hp":12,"fatigue":9,"armed":true,"poisoned":true},{"id":"sigrid","level":10,"xp":7,"hp":0,"fatigue":2,"armed":false,"poisoned":false}],'
+  + '"bag":{"coins":310,"items":{"infuso":2,"miele":5},"brews":{"fumo":1}},"captives":[],"metOrtica":true,"bosses":{"cocciniglia":"spared","gramigna":"banished"},"ledger":true,"boon":"esau",'
+  + '"defeated":["novizio","porta-zelota"],"opened":["tronchi-villaggio","porta-cocciniglia","casa-cuscini","casa-cuscini-sfondata"],"looted":["35,16","63,33","62,30"]}';
 /** Un salvataggio valido con un pezzo cambiato. */
 function tampered(change: (data: any) => void): string {
   const data = JSON.parse(encodeSave(village()));
@@ -83,6 +89,46 @@ describe('salvataggi', () => {
     expect(JSON.parse(encodeSave(game)).version).toBe(SAVE_VERSION);
     expect(decodeSave(encodeSave(game))).toEqual(game);
   });
+  it('legge un salvataggio con la mappa unica senza perdere nulla', () => {
+    const game = decodeSave(ONE_MAP)!;
+    expect(game).toMatchObject({ map: 'mondo', at: { x: 84, y: 7 }, facing: 'up', respawnMap: 'mondo', respawn: { x: 38, y: 58 } });
+    const { party, ...rest } = game.session;
+    expect(rest).toEqual({
+      captives: [], metOrtica: true, bosses: { cocciniglia: 'spared', gramigna: 'banished' }, ledger: true, boon: 'esau',
+      bag: { coins: 310, items: { infuso: 2, miele: 5 }, brews: { fumo: 1 } },
+      defeated: new Set(['novizio', 'porta-zelota']), opened: new Set(['tronchi-villaggio', 'porta-cocciniglia', 'casa-cuscini', 'casa-cuscini-sfondata']), looted: new Set(['35,16', '63,33', '62,30']),
+    });
+    expect(party.map(({ id, level, xp, hp, fatigue, armed, status }) => [id, level, xp, hp, fatigue, armed, status?.kind])).toEqual([
+      ['ludo', 10, 33, 50, 4, true, undefined], ['axel', 10, 0, 51, 0, true, undefined], ['esau', 9, 5, 12, 9, true, 'avvelenato'], ['sigrid', 10, 7, 0, 2, false, undefined],
+    ]);
+    expect(decodeSave(encodeSave(game))).toEqual(game);
+  });
+  it('chi era dentro un edificio si ritrova fuori, ma solo venendo dalla mappa unica', () => {
+    const sartoria = { area: [80, 4, 88, 9], out: { x: 84, y: 10 } } as const;
+    expect([{ x: 80, y: 4 }, { x: 88, y: 9 }, { x: 84, y: 10 }, { x: 79, y: 5 }].map((at) => stepOutside(at, [sartoria]))).toEqual([sartoria.out, sartoria.out, sartoria.out, { x: 79, y: 5 }]);
+    const old = decodeSave(ONE_MAP, [sartoria])!;
+    expect([old.at, old.respawn]).toEqual([sartoria.out, { x: 38, y: 58 }]);
+    const inside = { ...old, map: 'sartoria', at: { x: 82, y: 6 } };
+    expect(decodeSave(encodeSave(inside), [sartoria])).toEqual(inside);
+  });
+  it('mappa, tutina e roba sequestrata tornano identiche', () => {
+    const game: SavedGame = { ...village(), map: 'caverna', respawnMap: 'ortica' };
+    game.session.party.find(({ id }) => id === 'esau')!.outfit = 'fantino';
+    game.session.stash = { bag: { coins: 87, items: { infuso: 3, miele: 1 }, brews: { sorso: 2 } }, armed: ['ludo', 'axel'] };
+    game.session.bag = { coins: 0, items: { infuso: 0, miele: 0 } };
+    const back = decodeSave(encodeSave(game))!;
+    expect(back).toEqual(game);
+    expect('stash' in decodeSave(encodeSave(village()))!.session).toBe(false);
+  });
+  it('rifiuta i campi nuovi rovinati', () => {
+    const cases: Record<string, (d: any) => void> = {
+      'senza mappa': (d) => { delete d.map; }, 'mappa vuota': (d) => { d.map = ''; }, 'mappa numero': (d) => { d.map = 3; }, 'risveglio senza mappa': (d) => { d.respawnMap = null; },
+      'vestito ignoto': (d) => { d.outfit = { esau: 'frac' }; }, 'vestito di nessuno': (d) => { d.outfit = { altro: 'fantino' }; }, 'vestiti in elenco': (d) => { d.outfit = ['fantino']; },
+      'roba nulla': (d) => { d.stash = null; }, 'roba senza borsa': (d) => { d.stash = { armed: [] }; }, 'roba di nessuno': (d) => { d.stash = { bag: d.bag, armed: ['altro'] }; },
+      'monete sequestrate negative': (d) => { d.stash = { bag: { ...d.bag, coins: -1 }, armed: [] }; },
+    };
+    for (const [name, change] of Object.entries(cases)) expect(decodeSave(tampered(change)), name).toBeUndefined();
+  });
   it('anche metà prologo della tappa 4 si legge ancora', () => {
     const { version: _, bosses: __, ledger: ___, ...old } = JSON.parse(encodeSave(prologue()));
     expect(decodeSave(JSON.stringify({ version: 1, ...old }))).toEqual(prologue());
@@ -105,8 +151,8 @@ describe('salvataggi', () => {
     for (const bad of ['', 'ciao', 'null', '[]', '{}', '42', text.slice(0, -10)]) expect(decodeSave(bad), bad.slice(0, 10)).toBeUndefined();
   });
   it('rifiuta le altre versioni', () => {
-    expect(SAVE_VERSION).toBe(2);
-    for (const version of [0, 3, '2', undefined]) expect(decodeSave(tampered((d) => { d.version = version; }))).toBeUndefined();
+    expect(SAVE_VERSION).toBe(3);
+    for (const version of [0, 4, '3', undefined]) expect(decodeSave(tampered((d) => { d.version = version; }))).toBeUndefined();
   });
   it('rifiuta gruppi impossibili', () => {
     const cases: Record<string, (d: any) => void> = {
