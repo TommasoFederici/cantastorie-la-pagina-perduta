@@ -9,7 +9,7 @@ export const DRAGON_LINES = {
     ['', 'Su un letto di offerte, un drago verde tiene aperto un libro con un\'unghia. Non alza gli occhi.'],
     ['Bandecus', 'Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.'],
     ['Bandecus', 'Fatemi indovinare. Siete qui per il villaggio, per la gloria, o perché vi hanno detto di non venire.'],
-    ['Esau', 'Per il villaggio. Che ci avessero detto di non venire è vero, ma non è il motivo.'],
+    ['Esau', 'Per il libro. Che ci avessero detto di non venire è vero, ma non è il motivo.'],
     ['Bandecus', 'Una risposta precisa. Non ne ricevevo una da decenni. Dunque: che cosa volete fare?'],
   ],
   again: [['Bandecus', 'Ancora voi. Ero a metà capitolo. Sono sempre a metà capitolo.']],

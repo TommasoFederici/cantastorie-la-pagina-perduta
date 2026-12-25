@@ -23,6 +23,14 @@ Esau è autistico. Si vede da come percepisce e comunica, non da battute su di l
 
 Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dalla situazione o dai cultisti, mai dal fatto che sia autistico.
 
+## Prologo
+
+**Da approvare.** In corsivo la voce narrante. *A*, *B* e *C* sono i prigionieri, *Eroe* è quello scelto.
+
+> *L'imboscata è durata meno di un minuto. La Congrega della Linfa Nera vi aspettava sul ponte. Sapeva già i vostri nomi.*
+> *A, B e C sono prigionieri nel campo. Eroe no. La strada per cercare aiuto torna sempre al ponte: tre tentativi su tre.*
+> *Vanno liberati. Il primo è vicino: segui il sentiero a sinistra.*
+
 ## Liberazioni
 
 ### Axel liberato
@@ -147,6 +155,65 @@ Dopo:
 > **Sigrid:** Io ero mancata a lei.
 > **Esau:** Era piantata per ventun centimetri. Estrarla con una mano sola è notevole.
 > **Sigrid:** ...Sì. Grazie.
+
+## Nonna Ortica
+
+**Da approvare.** In corsivo la voce narrante.
+
+### Primo incontro
+
+> **Nonna Ortica:** Quattro eroi, otto stivali infangati. Il tappeto era pulito.
+> **Nonna Ortica:** Siete nel Libro di Rovoscuro. Il drago lo legge, e chi c'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.
+> **Esau:** Come finisce il libro?
+> **Nonna Ortica:** Non finisce. Manca l'ultima pagina.
+> **Nonna Ortica:** Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.
+> **Nonna Ortica:** Quando cadrete, vi riporteranno qui. Ho detto quando.
+
+Se Esau non è in piedi, al posto della sua domanda: *Resta da capire come finisce il libro.*
+
+### Le volte dopo
+
+> **Nonna Ortica:** Ancora vivi. Bene. Fermi, che brucia.
+
+### Chiedi del libro
+
+Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di quanto venda.» La prima volta segna l'indizio (`indizio-ortica`). Le battute degli eroi a terra saltano; quella di Ludo serve anche Axel in piedi.
+
+**Prima che la Porta sia aperta**
+> **Nonna Ortica:** Il libro è la cronaca del villaggio. Il drago lo legge, su nella torre, e non arriva mai in fondo.
+> **Nonna Ortica:** L'ultima pagina l'ha strappata un goblin, Gozzo. Stava sotto il canale. Senza, il racconto non finisce e nessuno se ne va.
+> **Nonna Ortica:** Alla torre si va dalla Porta di Pietra. Servono tre sigilli: li hanno i tre capi.
+> **Axel:** Vi ringrazio. Recupereremo la pagina con la massima cura.
+> **Ludo:** Tu la cura. La pagina la tengo io.
+
+**Porta aperta**
+> **Nonna Ortica:** La Porta è aperta: alla torre ci si arriva. Ma il drago legge, e senza l'ultima pagina il racconto non finisce.
+> **Nonna Ortica:** E finché non finisce, nessuno se ne va. La pagina l'ha strappata Gozzo, un goblin.
+> **Nonna Ortica:** Stava sotto il canale. La pagina cercatela laggiù.
+> **Axel:** Scenderò per primo, se permettete. Grazie.
+> **Ludo:** Cadrai per primo.
+
+**Con la pagina**
+> **Nonna Ortica:** Quella è la pagina di Gozzo. Non sventolatela in casa mia.
+> **Nonna Ortica:** Il drago legge ancora, nella torre oltre la Porta di Pietra. Finché la pagina non torna al suo posto, nessuno se ne va.
+> **Nonna Ortica:** Portatela lassù. Con il suo permesso o senza.
+> **Axel:** La porto io, se permettete. È un onore.
+> **Ludo:** Ti trema la mano. Pensala come una lettera a Graele. Non la consegnerai mai.
+
+## Il libro nel villaggio
+
+**Da approvare.** I primi due testi sono pronti in `village.ts` e non ancora mostrati in gioco.
+
+**Quando si apre la Porta di Pietra** (con la caverna)
+> *La terra trema. Lungo il canale, a sud della Piazza, un pezzo di muro cede.*
+
+**Portone della torre, senza la pagina** (con la caverna)
+> **Cartello:** SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.
+
+**Lapidi**
+> **Lapide:** QUI RIPOSA IL MUGNAIO. Non ci riesce: è ancora scritto nel libro.
+
+> **Lapide:** ARTURO. Morto a metà capitolo. Attende il finale.
 
 ## Porta di Pietra
 
@@ -492,7 +559,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > *Su un letto di offerte, un drago verde tiene aperto un libro con un'unghia. Non alza gli occhi.*
 > **Bandecus:** Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.
 > **Bandecus:** Fatemi indovinare. Siete qui per il villaggio, per la gloria, o perché vi hanno detto di non venire.
-> **Esau:** Per il villaggio. Che ci avessero detto di non venire è vero, ma non è il motivo.
+> **Esau:** Per il libro. Che ci avessero detto di non venire è vero, ma non è il motivo.
 > **Bandecus:** Una risposta precisa. Non ne ricevevo una da decenni. Dunque: che cosa volete fare?
 
 **Di nuovo**

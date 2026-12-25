@@ -7,7 +7,7 @@ import { STAKES, wager, WELL_CHEAT } from '../../core/pastimes';
 import { WORLD } from '../../core/save';
 import { freeCaptive } from '../../core/session';
 import { VIGILS } from '../../data/campfire';
-import { RESCUES, type Line } from '../../data/dialogues';
+import { bookTalk, orticaWelcome, RESCUES, type Line } from '../../data/dialogues';
 import { RELICS } from '../../data/heroCombat';
 import { HEROES, type HeroId } from '../../data/heroes';
 import { spotName } from '../../data/maps';
@@ -20,6 +20,8 @@ import { nameOf, same, type Captive, type Interaction, type MapContext, type Rel
 const NOTE = 'biglietto-graele';
 const NOTE_DISTANCE = 6;
 const PRICES: Record<ItemId, number> = { infuso: 8, miele: 12 };
+/** Indizio sul libro, salvato insieme ai passaggi aperti. */
+const BOOK_CLUE = 'indizio-ortica';
 
 async function rescue(captive: Captive, context: MapContext): Promise<void> {
   const { session } = context;
@@ -45,26 +47,29 @@ async function rescue(captive: Captive, context: MapContext): Promise<void> {
 
 async function visitOrtica(context: MapContext): Promise<void> {
   const { session } = context;
+  const standing = () => session.party.filter(({ hp }) => hp > 0).map(({ id }) => id);
   if (!session.metOrtica) {
     session.metOrtica = true;
     context.respawn = ORTICA_DOOR;
     context.respawnMap = ORTICA_MAP;
-    await context.talk([
-      ['Nonna Ortica', 'Quattro eroi, otto stivali infangati. Il tappeto era pulito.'],
-      ['Nonna Ortica', 'Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.'],
-      ['Nonna Ortica', 'Quando cadrete, vi riporteranno qui. Ho detto quando.'],
-    ]);
+    await context.talk(orticaWelcome(standing()));
   } else await context.talk([['Nonna Ortica', 'Ancora vivi. Bene. Fermi, che brucia.']]);
   context.restoreAll();
   await context.talk([['', context.save() ? 'Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata.' : 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
   const { bag } = session;
   for (;;) {
-    const options: Option<ItemId>[] = (Object.keys(ITEMS) as ItemId[]).map((item) => ({
+    const options: Option<ItemId | 'libro'>[] = (Object.keys(ITEMS) as ItemId[]).map((item) => ({
       label: `${ITEMS[item].name} · ${PRICES[item]} monete`, detail: `${ITEMS[item].note} Ne hai ${bag.items[item]}. Monete: ${bag.coins}.`, value: item,
       disabled: bag.coins < PRICES[item] ? 'Monete insufficienti.' : undefined,
     }));
+    if (session.party.length === HEROES.length) options.push({ label: 'Chiedi del libro', detail: 'Nonna Ortica sa più di quanto venda.', value: 'libro' });
     const bought = await context.ask(options, true);
     if (!bought) return;
+    if (bought === 'libro') {
+      session.opened.add(BOOK_CLUE);
+      await context.talk(bookTalk(session.opened, standing()));
+      continue;
+    }
     bag.coins -= PRICES[bought];
     bag.items[bought] += 1;
   }
