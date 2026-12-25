@@ -30,7 +30,7 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
 | Torre di Bandecus | 10-12 | Tutti | Bandecus |
 
-Nel villaggio si entra in 9 rovine: 4 in Piazza, 2 nel Frutteto, 2 alla Filanda e il mulino. Si aggiungono le tre stanze dei capi. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
+Ogni edificio ha il tetto fuori e una mappa propria dentro. Nel villaggio si entra in 9 case e opifici (4 in Piazza, 2 nel Frutteto, 2 alla Filanda e il mulino), nelle tre stanze dei capi e nella torre. Nel prologo ci sono la cantina e la casa di Nonna Ortica. Dodici casse contengono monete o oggetti, una volta sola: dieci nel villaggio, due nella Serra Grande.
 
 ## Scorciatoie
 
@@ -64,14 +64,17 @@ Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto a
 
 ## Torre di Bandecus
 
-Una torre di pietra con due ali invase dalle piante, a nord della Porta di Pietra. Si entra dal cortile.
+Un mastio di pietra scura tra due serre dal tetto di vetro, a nord della Porta di Pietra. Fuori si vede solo il cortile, chiuso sui lati; si entra dal portone doppio del mastio, per ora sempre aperto. L'uscita riporta nel cortile.
 
 | Parte | Contenuto |
 |---|---|
-| Cortile | Cartello e un falò che recupera i PF e azzera la Fatica. Nessun incontro |
-| Ala ovest | Erba alta, aiuole, una cassa in fondo. Porta alla tana |
-| Ala est | Erba alta, aiuole, una cassa in fondo |
+| Cortile (fuori) | Cartello e un falò che recupera i PF e azzera la Fatica. Nessun incontro |
+| Atrio | La stuoia d'ingresso, candele e aiuole. Porta alle due ali e alla tana |
+| Ala ovest | Erba alta, aiuole, una cassa in fondo. Comunica con atrio e tana |
+| Ala est | Erba alta, aiuole, una cassa in fondo. Comunica con atrio e tana |
 | Tana, a nord | Bandecus sulle offerte. Nessun incontro |
+
+Chi aveva salvato dentro la torre quando stava sulla mappa esterna riparte dal cortile.
 
 ## Prove
 

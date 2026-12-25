@@ -125,6 +125,13 @@ describe('salvataggi', () => {
       expect(canStand('mondo', decodeSave(JSON.stringify(data), FOOTPRINTS)!.at), `${x},${y}`).toBe(true);
     }));
   });
+  it('chi aveva salvato in un punto della torre riparte dal cortile', () => {
+    const at = (cell: { x: number; y: number }) => stepOutside(cell, FOOTPRINTS);
+    // Le due ali, la tana e le vecchie aperture del cortile.
+    for (const cell of [{ x: 34, y: 2 }, { x: 41, y: 8 }, { x: 61, y: 2 }, { x: 54, y: 8 }, { x: 46, y: 4 }, { x: 53, y: 5 }]) expect(at(cell), `${cell.x},${cell.y}`).toEqual({ x: 47, y: 7 });
+    expect(at({ x: 51, y: 9 })).toEqual({ x: 51, y: 9 });
+    expect(canStand('mondo', { x: 47, y: 7 })).toBe(true);
+  });
   it('mappa, tutina e roba sequestrata tornano identiche', () => {
     const game: SavedGame = { ...village(), map: 'caverna', respawnMap: 'ortica' };
     game.session.party.find(({ id }) => id === 'esau')!.outfit = 'fantino';

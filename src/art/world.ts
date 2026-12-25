@@ -17,7 +17,7 @@ const FLOORED: ReadonlySet<TileKind> = new Set(['floor', 'cauldron', 'shelf', 'b
 const PATHLIKE: ReadonlySet<TileKind> = new Set(['path', 'bridge', 'bridgeAcross', 'barrier', 'bramble', 'well', 'gate', 'floor', 'planks', 'lockedDoor', 'tile', 'door']);
 /** Torre di Bandecus: caselle lastricate, e vicini davanti ai quali le lastre non si sgretolano. */
 const PAVED: ReadonlySet<TileKind> = new Set(['tile', 'planter', 'hoard', 'dragon']);
-const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'path', 'wall']);
+const TILE_EDGE: ReadonlySet<TileKind> = new Set([...PAVED, 'keep', 'crates', 'candle', 'mat', 'path', 'wall']);
 /** Pietra della torre: più scura e più viola di quella del villaggio. */
 const KEEP = { gap: '#241d38', dark: '#3a3150', mid: '#4d4366', light: '#655a82', rim: '#8a7fa8' };
 const GRASS: ReadonlySet<TileKind> = new Set(['tallGrass']);
@@ -161,7 +161,7 @@ export function drawGround(grid: Grid, look: MapLook = {}): Pix {
       continue;
     }
 
-    if (PAVED.has(kind) || (kind === 'crates' && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile'))) {
+    if (PAVED.has(kind) || ((kind === 'crates' || kind === 'candle') && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile'))) {
       each((px, py, a, b) => { // lastre di pietra a file sfalsate, che l'erba solleva ai bordi
         const wear = inset(TILE_EDGE, a, b) + (blotch(px, py, 5, 3) - 0.5) * 5;
         if (wear < 0.9) return blotch(px, py, 24, 7) > 0.5 ? EARTH.light : EARTH.mid;

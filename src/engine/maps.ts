@@ -7,7 +7,7 @@ export interface Warp {
   /** Voce di `session.opened` necessaria per passare. */
   needs?: string;
 }
-export type RoofStyle = 'straw' | 'tiles' | 'slate';
+export type RoofStyle = 'straw' | 'tiles' | 'slate' | 'glass' | 'keep';
 /** Ingombro di un edificio visto da fuori: le caselle di tetto e la porta. */
 export interface Roof { style: RoofStyle; x: number; y: number; w: number; h: number }
 /** Ciò che i simboli non dicono: materiali e atmosfera. */

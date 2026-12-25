@@ -8,7 +8,7 @@ import { blotch, mix, stones, tint, type PropArt, type ShadeSpot, type Spot } fr
 /** Caselle che esistono solo dentro casa: si disegnano anche se la mappa non dice che pavimento ha. */
 const OWN: ReadonlySet<TileKind> = new Set(['table', 'chair', 'hearth', 'coldHearth', 'barrel', 'bookcase', 'rug', 'doubleBed', 'counter', 'mannequin', 'spinningWheel', 'millstone', 'sarcophagus', 'candle', 'mirror', 'mat']);
 /** Caselle che tengono il disegno di sempre anche in un interno. */
-const OUTDOOR: ReadonlySet<TileKind> = new Set(['water', 'wheel', 'tree', 'planks', 'keep', 'tile', 'planter', 'hoard', 'dragon']);
+const OUTDOOR: ReadonlySet<TileKind> = new Set(['water', 'wheel', 'tree', 'tallGrass', 'planks', 'keep', 'tile', 'planter', 'hoard', 'dragon']);
 
 /** Giunto o ombra, tono, tono chiaro, filo di luce. */
 const FLOORS = {
@@ -220,6 +220,8 @@ export function paintInterior(spot: Spot): boolean {
   const { kind, look, at, r, each } = spot;
   const inside = look.ground && look.ground !== 'cave';
   if (!OWN.has(kind) && (!inside || OUTDOOR.has(kind))) return false;
+  // Nella torre casse e candele poggiano sulle lastre, che le disegna `world.ts`.
+  if ((kind === 'crates' || kind === 'candle') && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => at(dx, dy) === 'tile')) return false;
   if (kind === 'wall') { paintWall(spot); return true; }
   const cold = !!look.cold;
   const material = look.ground === 'stone' || look.ground === 'earth' ? look.ground : 'wood';

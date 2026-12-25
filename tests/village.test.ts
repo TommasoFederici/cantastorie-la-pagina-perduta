@@ -5,7 +5,7 @@ import { createRng } from '../src/core/rng';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import type { FoeId } from '../src/data/creatures';
 import { BUILDINGS, INTERIORS, MAPS, spotName } from '../src/data/maps';
-import { DRAGON, GATE, GATEWAY, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
+import { DRAGON, DRAGON_MAP, GATE, GATEWAY, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, ORTICA_MAP, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
 import { checkMaps } from '../src/engine/maps';
@@ -15,7 +15,8 @@ import { cellKey, cellOf, DIRS, gridsOf, mapOf, near, placeKey, placesOf, walk, 
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const relics = Object.entries(RELIC_SPOTS);
 const doors = BOSS_IDS.map((id) => BOSSES[id].door);
-const inTower = (cell: Cell) => zoneAt(cell)?.id === 'torre';
+/** La torre: fuori il cortile, dentro la sua mappa. */
+const inTower = (cell: Cell, map: string = WORLD) => map === 'torre' || zoneAt(cell, map)?.id === 'cortile';
 const out = (cell: Cell): string => placeKey({ cell });
 /** Dove si fruga una cassa, dal nome con cui si salva: su ogni mappa. */
 const holders = [...placesOf('crates'), ...placesOf('shelf')];
@@ -53,13 +54,13 @@ describe('villaggio', () => {
   });
   it('ogni zona tranne la Torre si raggiunge senza tagliare i rovi', () => {
     const visited = new Set([...seen].map((k) => zoneAt(cellOf(k), mapOf(k))?.id));
-    const closed = ['torre', ...BOSS_IDS.map((id) => BOSSES[id].map)];
+    const closed = ['torre', 'cortile', ...BOSS_IDS.map((id) => BOSSES[id].map)];
     for (const { id } of ZONES) expect(visited.has(id), id).toBe(!closed.includes(id));
   });
   it('si raggiungono oggetti personali, casse, cartelli, porte dei capi e Nonna Ortica', () => {
     const goals = [...relics.map(([, spot]) => spot), ortica, ...[LOOT, SHELVES].flatMap((table) => Object.keys(table).map(holderOf)),
       ...[LEDGER_VAT, ...doors, ...cellsOf('fire', true).map(cellOf), ...[RUNES, SIGNS].flatMap((table) => Object.keys(table).map(cellOf))].map((cell): Place => ({ cell }))]
-      .filter(({ map, cell }) => map && map !== WORLD || !inTower(cell));
+      .filter(({ map, cell }) => !inTower(cell, map));
     for (const goal of goals) expect(near(seen, goal), placeKey(goal)).toBe(true);
     expect(seen.has(placeKey(respawnOrtica))).toBe(true);
   });
@@ -80,7 +81,7 @@ describe('villaggio', () => {
     expect(near(seen, { cell: { x: GATE.x + 2, y: GATE.y } })).toBe(true);
     const cleared = openWorld({ bosses: true });
     for (const { cells } of SHORTCUTS) for (const cell of cells) cleared.get(WORLD)!.set(cell, 'path');
-    for (const k of reach(cleared)) expect(mapOf(k) === WORLD && inTower(cellOf(k)), k).toBe(false);
+    for (const k of reach(cleared)) expect(inTower(cellOf(k), mapOf(k)), k).toBe(false);
   });
   it('dietro ogni porta c\'è il suo capo, e solo aprendola lo si raggiunge', () => {
     const grids = openWorld({ bosses: true });
@@ -103,16 +104,18 @@ describe('villaggio', () => {
     expect(left).toHaveLength(4);
     for (const k of left) expect(open.has(out(cellOf(k))), k).toBe(false);
     for (const cell of GATEWAY) expect(open.has(out(cell)), cellKey(cell)).toBe(true);
-    const chests = Object.keys(LOOT).map(cellOf).filter(inTower);
-    const fires = cellsOf('fire', true).map(cellOf).filter(inTower);
-    const signs = Object.keys(SIGNS).map(cellOf).filter(inTower);
-    expect([chests.length, fires.length, signs.length]).toEqual([2, 1, 1]);
-    for (const cell of [...chests, ...fires, ...signs]) expect(near(open, { cell }), cellKey(cell)).toBe(true);
-    // Nessun angolo della Torre resta isolato.
+    const chests = ['34,2', '61,2'].map(holderOf);
+    const fires = cellsOf('fire', true).map(cellOf).filter((cell) => inTower(cell));
+    const signs = Object.keys(SIGNS).map(cellOf).filter((cell) => inTower(cell));
+    expect([chests.map(({ map }) => map), fires.length, signs.length]).toEqual([['torre', 'torre'], 1, 1]);
+    for (const goal of [...chests, ...[...fires, ...signs].map((cell): Place => ({ cell }))]) expect(near(open, goal), placeKey(goal)).toBe(true);
+    // Nessun angolo della Torre resta isolato, né fuori né dentro.
     for (let y = 0; y <= 10; y += 1) for (let x = 31; x <= 66; x += 1) if (grid.isWalkable({ x, y }) && inTower({ x, y })) expect(open.has(out({ x, y })), `${x},${y}`).toBe(true);
+    const inside = grids.get('torre')!;
+    for (let y = 0; y < inside.height; y += 1) for (let x = 0; x < inside.width; x += 1) if (inside.isWalkable({ x, y })) expect(open.has(placeKey({ map: 'torre', cell: { x, y } })), `torre ${x},${y}`).toBe(true);
     const body = [0, 1].flatMap((up) => [0, 1, 2, 3].map((side) => `${DRAGON.x + side},${DRAGON.y - up}`));
-    expect(cellsOf('dragon')).toEqual(body.sort());
-    for (let side = 0; side < 4; side += 1) expect(open.has(out({ x: DRAGON.x + side, y: DRAGON.y + 1 }))).toBe(true);
+    expect(placesOf('dragon').map(({ map, cell }) => `${map}:${cellKey(cell)}`).sort()).toEqual(body.map((k) => `${DRAGON_MAP}:${k}`).sort());
+    for (let side = 0; side < 4; side += 1) expect(open.has(placeKey({ map: DRAGON_MAP, cell: { x: DRAGON.x + side, y: DRAGON.y + 1 } }))).toBe(true);
   });
   it('il registro è nel terzo tino della fila, vicino al cartello', () => {
     const row = cellsOf('vat').map(cellOf).filter(({ x, y }) => y === LEDGER_VAT.y && x > 75).sort((a, b) => a.x - b.x);
@@ -183,7 +186,10 @@ describe('villaggio', () => {
     expect(groups('mulino')).toEqual(['nonMorti']);
     expect(groups('cimitero')).toEqual(['arbusti', 'nonMorti']);
     expect(groups('torre')).toEqual(['arbusti', 'nonMorti', 'ragni']);
-    expect(cellsOf('tallGrass').some((k) => inTower(cellOf(k)))).toBe(true);
+    expect(placesOf('tallGrass', 'torre').length).toBeGreaterThan(0);
+    for (const { map, cell } of placesOf('tallGrass', 'torre')) expect(zoneAt(cell, map)?.encounters).toBeDefined();
+    expect(zoneAt({ x: 47, y: 8 })).toMatchObject({ id: 'cortile', name: 'Cortile della Torre' });
+    expect(zoneAt({ x: 47, y: 8 })!.encounters).toBeUndefined();
     expect(['ludo', 'axel', 'esau', 'sigrid'].map((id) => zoneAt(RELIC_SPOTS[id as 'ludo'].cell, RELIC_SPOTS[id as 'ludo'].map)!.id)).toEqual(['frutteto', 'tintoria', 'mulino', 'cimitero']);
   });
 });
@@ -193,26 +199,31 @@ describe('edifici', () => {
   it('le mappe e i passaggi sono a posto, e ogni interno riporta davanti alla sua porta', () => {
     expect(checkMaps(MAPS)).toEqual([]);
     expect(INTERIORS.map(({ map }) => map.id).sort()).toEqual(Object.keys(BUILDINGS).sort());
-    for (const { map, door, entry, exit } of INTERIORS) {
-      expect(MAPS[0]!.warps, map.id).toContainEqual({ at: door, to: { map: map.id, cell: entry, facing: 'up' } });
+    for (const { map, door, alsoDoor, entry, exit } of INTERIORS) {
+      for (const at of [door, ...(alsoDoor ? [alsoDoor] : [])]) expect(MAPS[0]!.warps, map.id).toContainEqual({ at, to: { map: map.id, cell: entry, facing: 'up' } });
       expect(map.warps, map.id).toEqual([{ at: exit, to: { map: WORLD, cell: { x: door.x, y: door.y + 1 }, facing: 'down' } }]);
     }
   });
   it('da fuori si vede solo il tetto, con una porta sul lato sud', () => {
     const covered = new Set<string>();
-    for (const { map, door } of INTERIORS) {
-      const [x1, y1, x2, y2] = BUILDINGS[map.id]!.area;
-      expect([door.y, door.x > x1 && door.x < x2], map.id).toEqual([y2, true]);
-      for (let y = y1; y <= y2; y += 1) for (let x = x1; x <= x2; x += 1) {
-        covered.add(`${x},${y}`);
-        const isDoor = x === door.x && y === door.y;
-        expect(isDoor ? ['door', 'lockedDoor'] : ['roof'], `${map.id} ${x},${y}`).toContain(world.at({ x, y }));
+    for (const { map, door, alsoDoor } of INTERIORS) {
+      const { area, parts = [] } = BUILDINGS[map.id]!;
+      expect([door.y, door.x > area[0] && door.x < area[2]], map.id).toEqual([area[3], true]);
+      if (alsoDoor) expect(alsoDoor, map.id).toEqual({ x: door.x + 1, y: door.y });
+      let size = 0;
+      for (const [x1, y1, x2, y2] of [area, ...parts.map((part) => part.area)]) {
+        size += (x2 - x1 + 1) * (y2 - y1 + 1);
+        for (let y = y1; y <= y2; y += 1) for (let x = x1; x <= x2; x += 1) {
+          covered.add(`${x},${y}`);
+          const isDoor = [door, alsoDoor].some((cell) => cell?.x === x && cell.y === y);
+          expect(isDoor ? ['door', 'lockedDoor'] : ['roof'], `${map.id} ${x},${y}`).toContain(world.at({ x, y }));
+        }
       }
-      expect(map.rows.length * map.rows[0]!.length, `${map.id} è più grande dentro`).toBeGreaterThan((x2 - x1 + 1) * (y2 - y1 + 1));
+      expect(map.rows.length * map.rows[0]!.length, `${map.id} è più grande dentro`).toBeGreaterThan(size);
     }
     for (const kind of ['roof', 'door', 'lockedDoor'] as const) for (const k of cellsOf(kind)) expect(covered.has(k), k).toBe(true);
     // Nessuna stanza resta a cielo aperto.
-    for (const kind of ['floor', 'shelf', 'bed'] as const) expect(cellsOf(kind), kind).toEqual([]);
+    for (const kind of ['floor', 'shelf', 'bed', 'tile', 'planter', 'hoard', 'dragon'] as const) expect(cellsOf(kind), kind).toEqual([]);
   });
   it('persone, capi e oggetti stanno dove li mettono gli interni', () => {
     const people = Object.fromEntries(INTERIORS.flatMap(({ map, people }) => Object.entries(people).map(([name, { cell }]) => [name, { map: map.id, cell }])));

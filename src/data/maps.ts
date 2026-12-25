@@ -4,14 +4,16 @@ import { Grid, type Cell } from '../engine/grid';
 import type { MapDef, RoofStyle } from '../engine/maps';
 import { EAST } from './interiors/east';
 import type { Interior } from './interiors/interior';
+import { TOWER } from './interiors/tower';
 import { WEST } from './interiors/west';
 import { ORTICA_DOOR, ORTICA_MAP, WORLD_MAP } from './world';
 
-export const INTERIORS: readonly Interior[] = [...WEST, ...EAST];
+export const INTERIORS: readonly Interior[] = [...WEST, ...EAST, ...TOWER];
 
 type Area = readonly [x1: number, y1: number, x2: number, y2: number];
-/** Gli edifici visti da fuori: tetto e ingombro, estremi compresi. */
-export const BUILDINGS: Readonly<Record<string, { style: RoofStyle; area: Area }>> = {
+export interface Wing { style: RoofStyle; area: Area }
+/** Gli edifici visti da fuori: tetto e ingombro, estremi compresi. In `area` c'è la porta, `parts` sono altri corpi. */
+export const BUILDINGS: Readonly<Record<string, Wing & { parts?: readonly Wing[] }>> = {
   'casa-mercante': { style: 'tiles', area: [34, 15, 40, 20] },
   'casa-libri': { style: 'tiles', area: [56, 15, 63, 21] },
   'casa-segreti': { style: 'tiles', area: [34, 33, 40, 37] },
@@ -26,17 +28,20 @@ export const BUILDINGS: Readonly<Record<string, { style: RoofStyle; area: Area }
   cripta: { style: 'slate', area: [14, 0, 20, 3] },
   ortica: { style: 'straw', area: [34, 54, 41, 60] },
   cantina: { style: 'straw', area: [33, 81, 39, 86] },
+  // Il mastio col portone e le due serre.
+  torre: { style: 'keep', area: [42, 1, 53, 6], parts: [{ style: 'glass', area: [33, 1, 41, 10] }, { style: 'glass', area: [54, 1, 62, 10] }] },
 };
 /** Per i salvataggi di quando gli interni stavano sulla mappa esterna. */
-export const FOOTPRINTS: readonly Footprint[] = INTERIORS.map(({ map: { id }, door }) => ({
-  area: BUILDINGS[id]!.area, out: { x: door.x, y: door.y + 1 }, ...(id === ORTICA_MAP && { rest: { map: ORTICA_MAP, cell: ORTICA_DOOR } }),
-}));
+const wings = (id: string): readonly Wing[] => [BUILDINGS[id]!, ...(BUILDINGS[id]!.parts ?? [])];
+export const FOOTPRINTS: readonly Footprint[] = INTERIORS.flatMap(({ map: { id }, door }) => wings(id).map(({ area }) => ({
+  area, out: { x: door.x, y: door.y + 1 }, ...(id === ORTICA_MAP && { rest: { map: ORTICA_MAP, cell: ORTICA_DOOR } }),
+})));
 
 /** Tutte le mappe del gioco. La prima è quella esterna. */
 export const MAPS: MapDef[] = [
   { id: WORLD, name: 'Rovoscuro', rows: WORLD_MAP,
-    warps: INTERIORS.map(({ map: { id }, door, entry }) => ({ at: door, to: { map: id, cell: entry, facing: 'up' } })),
-    look: { roofs: Object.values(BUILDINGS).map(({ style, area: [x, y, x2, y2] }) => ({ style, x, y, w: x2 - x + 1, h: y2 - y + 1 })) } },
+    warps: INTERIORS.flatMap(({ map: { id }, door, alsoDoor, entry }) => [door, ...(alsoDoor ? [alsoDoor] : [])].map((at) => ({ at, to: { map: id, cell: entry, facing: 'up' as const } }))),
+    look: { roofs: Object.keys(BUILDINGS).flatMap(wings).map(({ style, area: [x, y, x2, y2] }) => ({ style, x, y, w: x2 - x + 1, h: y2 - y + 1 })) } },
   ...INTERIORS.map(({ map }) => map),
 ];
 export const mapById = (id: string): MapDef | undefined => MAPS.find((map) => map.id === id);
