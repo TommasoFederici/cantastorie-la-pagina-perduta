@@ -1,5 +1,6 @@
 import { INK, noise, Pix, type Point, type Ramp } from './pixels';
 import { WOOD } from './shared';
+import { withImported } from './withImported';
 
 // Figure da battaglia 64x64 dei goblin, rivolte a destra, piedi intorno a y=60: la scena li specchia.
 // Come i cultisti: una pila di strati con il proprio contorno. Colori nella guida di stile.
@@ -280,10 +281,13 @@ function vanished(figure: Pix): Pix {
   return p;
 }
 
-export const GOBLIN_ART = {
+/** Disegni da codice, da cui si esportano i PNG. Le varianti hanno un nome loro. */
+export const DRAWN_GOBLINS = {
   sgherro,
   corazzato: () => corazzato(true),
   'corazzato-spentolato': () => corazzato(false),
   gozzo,
-  'gozzo-svanito': () => vanished(gozzo()),
 } satisfies Record<string, () => Pix>;
+const used = withImported(DRAWN_GOBLINS);
+/** Quelli del gioco: l'immagine importata, se c'è. Gozzo svanito nasce sempre da Gozzo. */
+export const GOBLIN_ART = { ...used, 'gozzo-svanito': () => vanished(used.gozzo()) } satisfies Record<string, () => Pix>;

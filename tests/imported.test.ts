@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOSS_ART, DRAWN_BOSSES } from '../src/art/bossArt';
 import { CREATURE_ART, DRAWN_CREATURES } from '../src/art/creatureArt';
 import { CULTIST_ART, DRAWN_CULTISTS } from '../src/art/cultistArt';
+import { DRAWN_GOBLINS, GOBLIN_ART } from '../src/art/goblinArt';
 import { IMPORTED } from '../src/art/imported';
 import type { Pix } from '../src/art/pixels';
 
@@ -9,7 +10,7 @@ const bottom = (p: Pix) => { let low = 0; p.each((_, __, y) => { low = Math.max(
 const LOOKS = { cocciniglia: ['rovo', 'ossa'], broumotto: ['riposo'], gramigna: ['spoglia'], bandecus: ['offeso'] } as const;
 type Draw = (look?: string) => Pix;
 /** Nome, disegno usato dal gioco, disegno da codice. */
-const PAIRS: [string, () => Pix, () => Pix][] = ([[CREATURE_ART, DRAWN_CREATURES], [CULTIST_ART, DRAWN_CULTISTS], [BOSS_ART, DRAWN_BOSSES]] as unknown as [Record<string, Draw>, Record<string, Draw>][])
+const PAIRS: [string, () => Pix, () => Pix][] = ([[CREATURE_ART, DRAWN_CREATURES], [CULTIST_ART, DRAWN_CULTISTS], [BOSS_ART, DRAWN_BOSSES], [GOBLIN_ART, DRAWN_GOBLINS]] as unknown as [Record<string, Draw>, Record<string, Draw>][])
   .flatMap(([used, drawn]) => Object.keys(drawn).flatMap((id) => [undefined, ...(LOOKS[id as keyof typeof LOOKS] ?? [])]
     .map((look): [string, () => Pix, () => Pix] => [look ? `${id}-${look}` : id, () => used[id]!(look), () => drawn[id]!(look)])));
 
@@ -24,9 +25,9 @@ describe('Sprite importati', () => {
   it.each(PAIRS)('%s poggia a terra dove poggiava il disegno da codice', (_, used, drawn) => {
     expect(Math.abs(bottom(used()) - bottom(drawn()))).toBeLessThanOrEqual(2);
   });
-  it('ogni immagine importata ha un personaggio, e manca solo Bandecus', () => {
+  it('ogni immagine importata ha un personaggio, e mancano solo Bandecus e i goblin', () => {
     const names = PAIRS.map(([id]) => id);
     expect(Object.keys(IMPORTED).filter((id) => !names.includes(id))).toEqual([]);
-    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso']);
+    expect(names.filter((id) => !(id in IMPORTED))).toEqual(['bandecus', 'bandecus-offeso', ...Object.keys(DRAWN_GOBLINS)]);
   });
 });
