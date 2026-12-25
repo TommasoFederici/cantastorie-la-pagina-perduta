@@ -10,9 +10,9 @@ const STATES = ['da-fare', 'in-corso', 'fatto', 'bloccato'];
 const byId = new Map(tasks.map((task) => [task.id, task]));
 const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
 
-/** `*` resta in una cartella, `**` scende anche nelle altre. */
+/** `*` resta in una cartella, `**` scende anche nelle altre. `!` davanti toglie un file. */
 const pattern = (glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*|\*/g, (star) => (star === '**' ? '.*' : '[^/]*'))}$`);
-const owns = (task, file) => task.files.some((glob) => pattern(glob).test(file));
+const owns = (task, file) => !task.files.includes(`!${file}`) && task.files.some((glob) => pattern(glob).test(file));
 /** File contesi. Basta che uno dei due sia un percorso esatto: due schemi diversi nella stessa ondata non sono ammessi. */
 function contested(a, b) {
   const shared = [...a.files.filter((file) => owns(b, file)), ...b.files.filter((file) => owns(a, file))];

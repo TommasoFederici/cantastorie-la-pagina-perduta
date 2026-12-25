@@ -197,15 +197,17 @@ Dalla seconda volta (`voce-sentiero`) salta il punto 1 e la battuta è: «Ancora
 
 **Oggi:** oltre la Porta c'è subito il cortile, con mastio e serre nella mappa esterna.
 
-**Atteso:** oltre la Porta la strada entra nel bosco e porta a una mappa nuova, `sentiero`. Si sale a curve lungo la collina fino alla torre. Riferimento: la collina in `drawBackdrop` (`node tools/preview-art.mjs backdrop <file.png>`): una torre alta e rovinata in cima, un corpo basso di fianco, finestre verdi, miasma sopra.
+**Atteso:** oltre la Porta la strada entra nel bosco e porta a una mappa nuova, `sentiero`. Si sale a curve lungo la collina fino alla torre. Riferimento: la collina in `drawBackdrop` (`node tools/preview-art.mjs backdrop <file.png>`): una torre alta e rovinata in cima, finestre verdi, miasma sopra.
+
+**Rivisto dall'utente dopo T24:** «sentiero e torre non sono bellissimi. Il sentiero è troppo regolare. La torre solo torre senza stanza accanto, e esteticamente più elaborata». Lo fanno T42 e T43, che superano il primo disegno di T20-T22.
 
 | Cosa | Regola |
 |---|---|
 | Misura | Circa 34 × 46, da sud a nord |
-| Percorso | Almeno quattro tornanti, largo 2 caselle, tra scarpate. Tra 50 e 75 passi dall'ingresso alla porta: chi perde lo rifà |
+| Percorso | Salita ondeggiante e naturale: curve morbide a gradini di una casella, tratti di lunghezza e inclinazione diverse, larghezza che varia (almeno 2 caselle), qualche slargo, scarpate irregolari. Percorso unico, tra 50 e 75 passi dall'ingresso alla porta: chi perde lo rifà |
 | Partenza | Uno spiazzo di almeno 4 × 3, dove i quattro stanno affiancati |
 | Cima | Spiazzo davanti alla torre, falò, cartello |
-| Torre | Vista da fuori: circa 5 × 8 più il corpo basso, porta a sud. Sempre aperta: chi arriva fin qui ha la pagina |
+| Torre | Vista da fuori: 7 × 12, sola, senza corpo basso, porta a sud al centro. Più alta e più elaborata. Sempre aperta: chi arriva fin qui ha la pagina |
 | Colore | Dal verde del villaggio al viola della collina, sempre più miasma |
 
 **Cartelli.** In basso quello che oggi sta in 45,9, con lo stesso testo. Accanto alla porta: «SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.»
@@ -309,7 +311,7 @@ Ogni milestone lascia il gioco finibile dall'inizio alla fine.
 | M1 | Mulino asciutto, tessssoro, scala tolta | T10, T11 |
 | M2 | Sentiero, torre, oggetti, voce narrante | T20-T25 |
 | M3 | Due autori, una pagina | T30, T31 |
-| M4 | Documenti e prova completa | T40, T41 |
+| M4 | Documenti e prova completa | T40-T43 |
 | **M_alpha** | Rifinitura grafica. **Non si comincia senza approvazione** | A1-A5 |
 
 ```mermaid
@@ -331,6 +333,8 @@ graph LR
   T24 --> T40[T40 Documenti]
   T31 --> T40
   T40 --> T41[T41 Prova completa]
+  T40 --> T42[T42 Sentiero naturale]
+  T40 --> T43[T43 Torre sola]
   T41 -. approvazione .-> MA[M_alpha]
 ```
 
@@ -341,7 +345,7 @@ graph LR
 | 3 | T22, T23, T25, T31 | File separati |
 | 4 | T24 | Tocca le parti comuni: va da solo |
 | 5 | T40 | Racconta il gioco finito |
-| 6 | T41 | Prova tutto |
+| 6 | T41, T42, T43 | T41 prova tutto tranne i file di T42 e T43. La salita la riprova il master dopo l'unione |
 
 ---
 
@@ -489,6 +493,17 @@ I file permessi a ogni task sono in `tasks.json`: vale quello, non il brief.
 **T41 · Prova completa** · Opus · M · dopo T40
 - **Fai:** partita dal prologo a un finale, poi gli otto esiti da un salvataggio davanti a Bandecus. Salvataggi delle versioni 1, 2 e 3, schermo da telefono, Sigrid alla guida. Correzioni comprese.
 - **Accettazione:** nessun errore in console, nessun blocco. In `AVANZAMENTO.md` ciò che è stato provato con strumenti e ciò che non è verificato.
+
+---
+
+**T42 · Sentiero naturale** · Opus · M · dopo T40, richiesto dall'utente
+- **Fai:** la salita ondeggiante di 2.6, con bordi e scarpate irregolari, vegetazione e rocce sparse. La mappa resta 34 × 46.
+- **Contratto con T43:** `TRAIL_TOWER = { area: [12, 1, 18, 12], door: { x: 15, y: 12 } }`.
+- **Accettazione:** non si vedono tratti dritti e angoli retti ripetuti; valgono ancora i limiti di 2.6; il falò conserva il nome salvato; chi ha salvato su una casella che non c'è più non resta bloccato.
+
+**T43 · Torre sola** · Opus · M · dopo T40, richiesto dall'utente
+- **Fai:** `spire` senza corpo basso, alta e imponente: base allargata, contrafforti, cornici, cima rotta, finestre verdi diverse, rampicanti, crepe, portone curato, miasma.
+- **Accettazione:** accanto allo sfondo di battaglia si riconosce la stessa torre; la porta si vede.
 
 ---
 

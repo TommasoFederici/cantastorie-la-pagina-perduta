@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). Fatto anche T24: M1, M2 e M3 sono nel gioco. Fatto T40. In corso T41.
+La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è sul ramo `roadmap/due-autori`. Ondate 1, 2 e 3 fatte (la 2 e la 3 lanciate insieme: dipendenze già fatte, nessun file in comune). Fatto anche T24: M1, M2 e M3 sono nel gioco. Fatto T40. In corso T41, e T42 e T43: l'utente ha chiesto di rifare l'aspetto del sentiero e della torre prima di chiudere.
 
 ## Ondate
 
@@ -17,7 +17,7 @@ La roadmap è **approvata** (25 dicembre 2026), M_alpha esclusa. Il lavoro è su
 | 3 | T22, T23, T25, T31 | fatto | fino a `91595c0` |
 | 4 | T24 | fatto | `7044b94` |
 | 5 | T40 | fatto | merge di `5de050d` |
-| 6 | T41 | in corso | |
+| 6 | T41, T42, T43 | in corso | |
 | M_alpha | A1-A5 | **ferma**: serve l'approvazione dell'utente e nessun todo aperto | |
 
 Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in browser.
@@ -26,7 +26,8 @@ Un'ondata è fatta solo con tipi, test e build verdi e il gioco provato in brows
 
 | Task | Ramo | Commit di partenza | Note |
 |---|---|---|---|
-| T41 | `worktree-agent-*` | commit di questo stato | un sotto-agente Opus |
+| T41 | `worktree-agent-*` | `3ae08a4` | un sotto-agente Opus |
+| T42, T43 | `worktree-agent-*` | commit di questo stato | due sotto-agenti Opus |
 
 ## Decisioni prese in autonomia
 

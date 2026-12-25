@@ -29,6 +29,10 @@
     { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T24", "T31"], "state": "fatto",
       "files": ["README.md", "docs/*.md"] },
     { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
-      "files": ["src/**", "tests/**", "docs/*.md", "README.md"] }
+      "files": ["src/**", "tests/**", "docs/*.md", "README.md", "!src/data/trail.ts", "!src/data/maps.ts", "!src/art/tiles/hill.ts", "!src/art/world.ts", "!docs/06-mappa.md", "!tests/trail-map.test.ts", "!tests/trail.test.ts", "!tests/hill-art.test.ts", "!src/art/tiles/tower.ts", "!tests/spire-art.test.ts"] },
+    { "id": "T42", "title": "Sentiero naturale", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
+      "files": ["src/data/trail.ts", "src/data/maps.ts", "src/art/tiles/hill.ts", "src/art/world.ts", "docs/06-mappa.md", "tests/trail-map.test.ts", "tests/trail.test.ts", "tests/hill-art.test.ts"] },
+    { "id": "T43", "title": "Torre sola", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
+      "files": ["src/art/tiles/tower.ts", "tests/spire-art.test.ts"] }
   ]
 }
