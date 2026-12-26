@@ -52,6 +52,10 @@ Fatto: schermo nero, battuta del Cantastorie, risveglio, battuta di Nonna Ortica
 
 Fatto: scena iniziale con «Nuova partita» e scena finale dopo ogni finale (`src/scenes/TavernScene.ts`), con le tre immagini dell'utente (`img/cornice/`). Una battuta cambia con l'esito, nessun aggancio al capitolo dopo.
 
+## Criterio per la difficoltà
+
+Vale per tutte le voci qui sotto che la toccano: il gioco non deve essere troppo semplice. Con un po' di sfortuna o giocando male si può perdere, ma non così spesso da stancare.
+
 ## [ ] Gestire i salvataggi
 
 Oggi c'è un solo salvataggio, nel browser in cui si gioca.
@@ -98,7 +102,7 @@ La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto a
 
 ## [ ] Oggetti personali: nemici da battere per forza, e un po' più forti
 
-Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il livello del nemico è quello del gruppo più 2, calcolato quando comincia lo scontro.
+Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il livello del nemico è quello del gruppo più 4, calcolato quando comincia lo scontro.
 
 | Oggetto di | Nemico | Livello oggi | Si può saltare oggi? |
 |---|---|---|---|
@@ -108,8 +112,9 @@ Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si pu�
 | Esau | Avvelenatrice dentro il mulino | 7 | Sì: l'oggetto non controlla se è stata battuta |
 
 - **Da fare:** legare gli oggetti di Axel e di Esau alla vittoria sul loro nemico (`RELIC_SPOTS` in `src/data/village.ts`, `recover` in `src/scenes/map/camp.ts`).
-- **Da decidere:** se togliere la Fuga da questi scontri. Con Ludo e Sigrid oggi si può fuggire e riprovare.
-- **Già misurato:** 600 scontri simulati per caso, ai livelli 5, 7 e 9. A +2 un gruppo di quattro vince sempre se è riposato, almeno 98 volte su 100 se parte a metà PF e Fatica. In due vince almeno 95 volte su 100, un eroe da solo tra 58 e 92.
+- **La Fuga resta:** chi scappa non prende l'oggetto, e chi arriva con pochi eroi può tornare più tardi.
+- **Già misurato:** 1500 scontri simulati per caso, ai livelli 5, 7 e 9. A +4 un gruppo di quattro vince sempre se è riposato, 92-100 volte su 100 se parte a metà PF e Fatica. In due vince 83-100 volte su 100, un eroe da solo 36-77.
+- **Da rimisurare** dopo aver rivisto i riposi: più gruppi arriveranno stanchi.
 - **Da vedere insieme:** riposi ed erba alta, perché anche quelli cambiano la difficoltà.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
