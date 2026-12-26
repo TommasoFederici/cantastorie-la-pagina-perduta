@@ -6,14 +6,14 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**Non ancora avviata** (26 dicembre 2026). Il ramo `roadmap/conti-in-sospeso` non esiste ancora: si parte dalla sezione 4.1.
+**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondata 0 finita, ondata 1 avviata.
 
 ## Ondate
 
 | Ondata | Task | Stato |
 |---|---|---|
-| 0 | Ramo, controlli, misure di partenza | da fare |
-| 1 | T01-T08 | da fare |
+| 0 | Ramo, controlli, misure di partenza | fatto |
+| 1 | T01-T08 | in corso |
 | 2 | T10-T13 | da fare |
 | 3 | T20-T22 | da fare |
 | 4 | T30, T31 | da fare |
@@ -22,11 +22,110 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-Nessuno.
+T01-T08, uno per worktree.
 
 ## Misure di partenza
 
-Da fare all'avvio, prima di ogni modifica: casi in ROADMAP 6.1.
+Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node tools/measure.mjs` (circa 20 secondi). «A caso»: mossa più forte su un nemico a caso, senza infusi. «Attento»: tre infusi e le combinazioni che il gioco insegna. «Stanco»: metà PF e metà Fatica. Gli stessi casi li ripete T31.
+
+**capi**
+
+| Caso | riposato a caso | giri a caso | riposato attento | giri attento | stanco a caso | stanco attento |
+|---|---|---|---|---|---|---|
+| cocciniglia liv. 6 | 98.8 | 5.6 | 100 | 5.9 | 52.6 | 87.6 |
+| cocciniglia liv. 8 | 95.9 | 6.3 | 99.7 | 5.7 | 33.3 | 60.3 |
+| cocciniglia liv. 10 | 93.8 | 7.1 | 96 | 7.3 | 26 | 43.9 |
+| broumotto liv. 6 | 100 | 5.6 | 99.9 | 6.1 | 79.8 | 92.8 |
+| broumotto liv. 8 | 99.7 | 6.4 | 99.8 | 6.7 | 61.4 | 70.7 |
+| broumotto liv. 10 | 99.8 | 7 | 99.6 | 7.6 | 56.1 | 69.2 |
+| gramigna liv. 6 | 99.2 | 5.5 | 99.8 | 5.6 | 63.4 | 87.3 |
+| gramigna liv. 8 | 98.3 | 6.6 | 99.9 | 5.3 | 41.3 | 70.8 |
+| gramigna liv. 10 | 95.6 | 7.5 | 99 | 6.4 | 28.5 | 46.6 |
+
+**bandecus**
+
+| Caso | riposato a caso | giri a caso | riposato attento | giri attento | stanco a caso | stanco attento |
+|---|---|---|---|---|---|---|
+| Bandecus, gruppo a 10 | 26.7 | 8.4 | 45 | 8.9 | 0 | 0.3 |
+| Bandecus, gruppo a 11 | 55.8 | 7.9 | 76.2 | 8.2 | 0.1 | 1.4 |
+| Bandecus, gruppo a 12 | 86 | 7.3 | 93 | 7.5 | 0.7 | 5.2 |
+
+**goblin**
+
+| Caso | riposato a caso | giri a caso | riposato attento | giri attento | stanco a caso | stanco attento |
+|---|---|---|---|---|---|---|
+| goblin-1, gruppo a 10 | 71.6 | 5.7 | 90 | 6 | 7.2 | 18.5 |
+| goblin-1, gruppo a 11 | 86.5 | 5.1 | 96.8 | 5.1 | 13.1 | 30.8 |
+| goblin-2, gruppo a 10 | 76.3 | 5.3 | 88.5 | 6 | 8.6 | 12.9 |
+| goblin-2, gruppo a 11 | 88.5 | 4.9 | 96.9 | 5.2 | 17.1 | 25.3 |
+| goblin-3, gruppo a 10 | 76.3 | 5.3 | 88.5 | 6 | 8.6 | 12.9 |
+| goblin-3, gruppo a 11 | 88.5 | 4.9 | 96.9 | 5.2 | 17.1 | 25.3 |
+| gozzo, gruppo a 10 | 51.5 | 8.1 | 78.9 | 9.5 | 2.6 | 6.4 |
+| gozzo, gruppo a 11 | 69 | 7.8 | 91.8 | 8.5 | 4.3 | 10.9 |
+
+**guardiani**
+
+| Caso | 4 riposati | 4 stanchi | 4 stanchi attenti | 2 riposati | 1 riposato | 1 stanco |
+|---|---|---|---|---|---|---|
+| ragno +4, gruppo a 5 | 99.9 | 91.5 | 97.4 | 82.8 | 36.3 | 14.3 |
+| ragno +4, gruppo a 7 | 100 | 96.7 | 99.3 | 91.2 | 47.5 | 19.1 |
+| ragno +4, gruppo a 9 | 100 | 99.5 | 99.7 | 98.6 | 65.4 | 24.2 |
+| becchino +4, gruppo a 5 | 100 | 98 | 99.4 | 93.3 | 53 | 18.9 |
+| becchino +4, gruppo a 7 | 100 | 99.7 | 99.9 | 97.8 | 64.7 | 25.4 |
+| becchino +4, gruppo a 9 | 100 | 100 | 99.9 | 99.7 | 78.1 | 36.3 |
+| zelota +4, gruppo a 5 | 100 | 96 | 99.8 | 89 | 35.5 | 7.5 |
+| zelota +4, gruppo a 7 | 100 | 99.2 | 100 | 97.2 | 54.2 | 9.5 |
+| zelota +4, gruppo a 9 | 100 | 99.8 | 100 | 99.8 | 68.8 | 19.5 |
+| avvelenatrice +4, gruppo a 5 | 100 | 95.2 | 98.4 | 92.7 | 52.3 | 16.9 |
+| avvelenatrice +4, gruppo a 7 | 100 | 98.7 | 99.5 | 97.2 | 59.7 | 19.8 |
+| avvelenatrice +4, gruppo a 9 | 100 | 99.6 | 99.9 | 99.4 | 73.8 | 23.1 |
+
+**duelli**
+
+| Caso | 4 riposati | 4 stanchi | 4 stanchi attenti | 2 riposati | 1 riposato | 1 stanco |
+|---|---|---|---|---|---|---|
+| spinello liv. 3 | 100 | 100 | 100 | 100 | 97.2 | 75 |
+| spinello liv. 6 | 100 | 100 | 100 | 100 | 95.4 | 63.9 |
+| spinello liv. 10 | 100 | 100 | 100 | 100 | 86.8 | 49.3 |
+| radicante liv. 3 | 100 | 100 | 100 | 100 | 99.3 | 90.9 |
+| radicante liv. 6 | 100 | 100 | 100 | 100 | 98.7 | 82.3 |
+| radicante liv. 10 | 100 | 100 | 100 | 100 | 93.9 | 65.8 |
+| sporone liv. 3 | 100 | 100 | 100 | 100 | 93.5 | 68.7 |
+| sporone liv. 6 | 100 | 100 | 100 | 100 | 93.1 | 67.8 |
+| sporone liv. 10 | 100 | 100 | 100 | 100 | 94 | 65.2 |
+| minatore liv. 3 | 100 | 100 | 100 | 99.9 | 92.5 | 63.2 |
+| minatore liv. 6 | 100 | 100 | 100 | 100 | 94.5 | 68.8 |
+| minatore liv. 10 | 100 | 100 | 100 | 99.9 | 92.7 | 63.8 |
+| panettiere liv. 3 | 100 | 100 | 100 | 100 | 97.4 | 78.9 |
+| panettiere liv. 6 | 100 | 100 | 100 | 100 | 95.7 | 68.7 |
+| panettiere liv. 10 | 100 | 100 | 100 | 100 | 88.4 | 53.7 |
+| becchino liv. 3 | 100 | 100 | 100 | 100 | 94.4 | 67.2 |
+| becchino liv. 6 | 100 | 100 | 100 | 100 | 95.4 | 70.3 |
+| becchino liv. 10 | 100 | 100 | 100 | 100 | 94.2 | 67.3 |
+| ragno liv. 3 | 100 | 100 | 100 | 99.8 | 85.8 | 53 |
+| ragno liv. 6 | 100 | 100 | 100 | 99.9 | 85.9 | 56 |
+| ragno liv. 10 | 100 | 100 | 100 | 100 | 89.1 | 55 |
+| novizio liv. 3 | 100 | 100 | 100 | 100 | 99.8 | 92 |
+| novizio liv. 6 | 100 | 100 | 100 | 100 | 99.6 | 91.9 |
+| novizio liv. 10 | 100 | 100 | 100 | 100 | 99.5 | 86.1 |
+| balestriere liv. 3 | 100 | 99.9 | 99.9 | 99.8 | 91.4 | 58.2 |
+| balestriere liv. 6 | 100 | 100 | 100 | 100 | 95.3 | 66.3 |
+| balestriere liv. 10 | 100 | 100 | 100 | 100 | 95.7 | 62 |
+| avvelenatrice liv. 3 | 100 | 100 | 100 | 99.9 | 92.1 | 65.1 |
+| avvelenatrice liv. 6 | 100 | 100 | 100 | 100 | 93.1 | 57.2 |
+| avvelenatrice liv. 10 | 100 | 100 | 100 | 100 | 95 | 59 |
+| zelota liv. 3 | 100 | 100 | 100 | 100 | 99.2 | 83 |
+| zelota liv. 6 | 100 | 100 | 100 | 100 | 98 | 74.7 |
+| zelota liv. 10 | 100 | 100 | 100 | 100 | 97.4 | 64 |
+| predicatore liv. 3 | 100 | 100 | 100 | 100 | 88.8 | 66.8 |
+| predicatore liv. 6 | 100 | 100 | 100 | 99.8 | 88 | 58.9 |
+| predicatore liv. 10 | 100 | 100 | 100 | 100 | 86.7 | 48.8 |
+
+**strada**
+
+| Caso | prima dei capi | dopo i capi | davanti a Bandecus |
+|---|---|---|---|
+| livello lungo la partita | 7.63 | 11.22 | 12 |
 
 ## Decisioni prese in autonomia
 
