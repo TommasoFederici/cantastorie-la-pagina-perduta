@@ -43,15 +43,20 @@ export interface Boss {
   laterWithLedger?: readonly Line[];
   /** Chi era posseduto: dopo la vittoria torna sé stesso e resta sempre, qualunque sia la scelta. */
   freed?: 'graele';
+  /** I gregari che si vedono arrivare prima dello scontro. `door`: entrano da lì; senza, spuntano dal pavimento. I posti sono più del necessario: quelli del gruppo si saltano. */
+  crew?: { door?: Cell; spots: readonly Cell[] };
   /** La scelta dopo la vittoria, se non riguarda il capo. */
   choice?: Record<BossFate, { label: string; detail: string }>;
   fate: Record<BossFate, string>;
 }
 
+const cells = (...list: [number, number][]): Cell[] => list.map(([x, y]) => ({ x, y }));
+
 /** Dialoghi in docs/12-dialoghi.md. */
 export const BOSSES: Record<BossId, Boss> = {
   cocciniglia: {
     seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, map: 'sartoria', cell: { x: 6, y: 2 },
+    crew: { door: { x: 6, y: 10 }, spots: cells([4, 3], [8, 3], [9, 2], [3, 2], [3, 4], [9, 4], [10, 3]) },
     doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['Cantastorie', 'Da dentro venne uno scatto di forbici. La porta era accostata, e dalla fessura usciva un filo verde.']],
     before: [
       ['Madama Cocciniglia', 'Pulitevi i piedi. Siete qui per pagare?'],
@@ -96,6 +101,7 @@ export const BOSSES: Record<BossId, Boss> = {
   },
   gramigna: {
     seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, map: 'cripta', cell: { x: 6, y: 2 },
+    crew: { spots: cells([3, 5], [9, 5], [9, 7], [3, 7], [2, 5], [10, 5], [10, 7]) },
     doorLines: [
       ['Cantastorie', 'Dietro la porta della cripta qualcuno cantava piano. Era intonata, ed era la cosa peggiore.'],
       ['Axel', 'È Graele.'],
@@ -125,7 +131,7 @@ export const BOSSES: Record<BossId, Boss> = {
     ],
     freed: 'graele',
     choice: {
-      spared: { label: 'Risparmia il rovo', detail: 'Graele lo ripianta al cimitero. Bandecus potrebbe tenerne conto.' },
+      spared: { label: 'Risparmia il rovo', detail: 'Graele lo ripianta al cimitero.' },
       banished: { label: 'Brucia il rovo', detail: 'Ci pensa Axel. Dei rovi non resta nulla.' },
     },
     spared: [['Graele', 'Lasciatelo a me. Piantato bene, terrà i morti a letto.'], ['Sigrid', 'E se ci riprova?'], ['Graele', 'Adesso so potare.']],

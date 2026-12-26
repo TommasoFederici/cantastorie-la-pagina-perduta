@@ -77,12 +77,13 @@ export class MapProps {
     this.gate?.image.setFrame(open ? OPEN_GATE : BOSS_IDS.reduce((mask, id, i) => mask | (fates[id] ? 1 << i : 0), 0));
   }
 
-  update(time: number, around: Cell): void {
+  /** `around`: la casella al centro dell'inquadratura. `group`: dov'è il gruppo, se è su questa mappa. */
+  update(time: number, around: Cell, group?: Cell): void {
     this.dragon?.setFrame(Math.floor(time / 1100) % 2);
     // Da nord l'arco coprirebbe il gruppo.
     if (this.gate) {
       const { cell: { x, y }, image } = this.gate;
-      image.setAlpha(around.y < y - 1 && around.y > y - 7 && around.x >= x - 1 && around.x <= x + 6 ? 0.35 : 1);
+      image.setAlpha(group && group.y < y - 1 && group.y > y - 7 && group.x >= x - 1 && group.x <= x + 6 ? 0.35 : 1);
     }
     for (const { image, ms, frames } of this.moving) image.setFrame(Math.floor(time / ms) % frames);
     const cx = Math.floor(around.x / CHUNK); const cy = Math.floor(around.y / CHUNK);

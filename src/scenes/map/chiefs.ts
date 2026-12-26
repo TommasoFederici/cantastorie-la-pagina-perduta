@@ -4,7 +4,9 @@ import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
 import { BACK, closeUp } from '../../data/cutscenes';
 import { CANAL_BED, CANAL_FALLS, CAVE_WAY, DOME_FALLS, FALLEN_TREES, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY } from '../../data/village';
+import { plain } from '../../fx/entrance';
 import { same, type Chief, type Interaction, type MapContext } from './context';
+import { bringCrew, lightSocket } from './bossScenes';
 import { doorId, outside, STONE_GATE } from './doors';
 import { tell } from './narrator';
 
@@ -16,6 +18,9 @@ async function openBossDoor(id: BossId, context: MapContext): Promise<void> {
   context.openCells([door]);
   context.session.opened.add(doorId(id));
 }
+
+/** Di quanto sale il sigillo sopra il capo: di più uscirebbe dallo schermo, perché i capi stanno in cima alla stanza. */
+const SEAL_RISE = 18;
 
 async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   const { id, sprite } = chief;
@@ -37,25 +42,24 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
     { label: 'Non ancora', detail: 'Il gruppo ricorda di avere un impegno altrove.', value: false },
   ], true);
   if (!ready) return;
-  if (await context.fight(id, level) !== 'won') { await context.defeat(); return; }
+  const extras = await bringCrew(id, context);
+  if (await context.fight(id, level, { extras }) !== 'won') { await context.defeat(); return; }
 
   if (boss.freed) sprite.setTexture(`walk-${boss.freed}`, sprite.frame.name);
-  await context.film(closeUp(boss.cell));
   await context.talk(boss.beaten);
   if (id === 'broumotto') await context.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
   audio.jingle('sigillo');
   const seal = context.place(`seal-${id}`, boss.cell, 0, 5);
-  await context.tween(seal, { y: seal.y - 22 }, 600);
+  if (plain()) seal.y -= SEAL_RISE; else await context.tween(seal, { y: seal.y - SEAL_RISE }, 600);
   await context.talk([['', `Ottieni: ${boss.seal}!`]]);
   await context.tween(seal, { alpha: 0 }, 300);
   seal.destroy();
-  await context.film(BACK);
   const fate = (await context.ask<BossFate>([
-    { ...(boss.choice?.spared ?? { label: 'Risparmia', detail: `${name} resta a Rovoscuro. Bandecus potrebbe tenerne conto.` }), value: 'spared' },
+    { ...(boss.choice?.spared ?? { label: 'Risparmia', detail: `${name} resta a Rovoscuro.` }), value: 'spared' },
     { ...(boss.choice?.banished ?? { label: 'Caccia', detail: `${name} lascia Rovoscuro per sempre.` }), value: 'banished' },
   ], false))!;
+  const before = { ...bosses };
   bosses[id] = fate;
-  context.props.setGate(bosses, false);
   await context.talk(boss[fate]);
   if (fate === 'banished' && !boss.freed) {
     context.chiefs = context.chiefs.filter((other) => other !== chief);
@@ -64,12 +68,11 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   }
   // Prima del salvataggio: chi riprende da lì non lo risente.
   await tell((['sigillo-1', 'sigillo-2', 'sigillo-3'] as const)[sealCount(bosses) - 1]!, context);
-  audio.play('incavo');
+  const saved = context.save();
   const left = BOSS_IDS.length - sealCount(bosses);
-  await context.talk([
-    ['Cantastorie', left ? `Lontano, sulla Porta di Pietra, si accese un incavo. ${left === 1 ? 'Ne mancava uno.' : 'Ne mancavano due.'}` : 'Lontano, la Porta di Pietra emise un suono lungo e basso. I tre incavi erano accesi.'],
-    ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.'],
-  ]);
+  await context.talk([['Cantastorie', left ? `Lontano, sulla Porta di Pietra, si accese un incavo. ${left === 1 ? 'Ne mancava uno.' : 'Ne mancavano due.'}` : 'Lontano, la Porta di Pietra emise un suono lungo e basso. I tre incavi erano accesi.']]);
+  await lightSocket(before, context);
+  await context.talk([['', saved ? 'Partita salvata.' : 'Il browser non permette di salvare.']]);
 }
 
 async function approachGate(context: MapContext): Promise<void> {
