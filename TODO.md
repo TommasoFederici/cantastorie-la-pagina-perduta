@@ -324,7 +324,9 @@ Gruppo riposato, da 400 a 1200 scontri simulati per caso. Il primo numero è per
 - **Meno esperienza:** con uno scontro in meno si arriva a Bandecus un po' più indietro. Da ricontrollare anche quello.
 - **Da aggiornare insieme:** i test di equilibrio in `tests/goblins.test.ts`, che oggi misurano un gruppo di livello 11, e i documenti.
 
-## [ ] Scontri di gruppo: il riquadro dell'eroe insieme al menu (T04)
+## [x] Scontri di gruppo: il riquadro dell'eroe insieme al menu (T04)
+
+Fatto: il riquadro compare col menu e resta fino alla scelta (`choose` in `src/scenes/SkirmishScene.ts`). In verticale sta sopra il quadro, altrimenti dentro l'asse del menu, dove non copre niente.
 
 Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) compare insieme al menu Mossa, Oggetto, Difendi, e resta finché non si è scelto. Oggi durante la scelta non c'è: PF e Fatica stanno solo nella riga in basso, e il riquadro si vede quando parte l'azione (`pick` in `src/scenes/SkirmishScene.ts`).
 

@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T02, T03, T04, T07, T11, uno per worktree. T01, T05, T06 e T08 sono uniti.
+T02, T03, T07, T11, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -134,16 +134,19 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T06.** Le due battute già scritte sono divise: «Ancora vivi. Bene.» è il saluto e «Fermi, che brucia.» si dice con Riposa; «Qualcuno aveva lasciato acceso un falò.» è alla luce e «Si riposarono.» al buio. Al fuoco chi è a terra si rialza con 1 PF, il resto torna dormendo. Gli acquisti fatti dopo Riposa non sono salvati, come prima.
 - **T08.** Nessuno dice a B. che cosa non va nei suoi racconti: è ciò che si impara. Bandecus è nominato solo nello scambio finale e in Tratta. In Tratta le righe sono due, non una, e non parla nessun eroe: potrebbe essere a terra.
 - **T11.** I suoi test stanno in `tests/guardians.test.ts`, per non toccare `relics.test.ts` mentre lo usa T02.
+- **T04.** A 1280 × 720 e 812 × 375 il riquadro sta nell'asse del menu, a sinistra delle scelte: in alto coprirebbe barre e freccia. In gruppo il menu può arrivare alla larghezza del quadro.
 
 ## Provato in browser
 
 - **T05.** Nero alla locanda: passaggio normale, avanti e Menu durante il nero, movimento ridotto simulato.
 - **T06.** Primo incontro, menu in tre e in quattro, negozio e ritorno, falò con un eroe a terra, risveglio dopo una sconfitta, salvataggio con il punto vecchio, negozio a 375 × 812.
+- **T04.** Riquadro alle tre misure, con quattro nemici e quattro eroi; duello a 1280 × 720.
 
 ## Non verificato
 
 - **T05.** La durata del nero in tempo reale: il pannello era nascosto e il gioco avanzava a mano.
 - **T06.** 812 × 375, audio, movimento ridotto, falò della caverna e del sentiero: li copre T41.
+- **T04.** Il menu copre le barre della fila davanti a 812 × 375, come prima. Un telefono vero e schermi più piccoli.
 
 ## Da rivedere con l'utente
 
