@@ -59,6 +59,13 @@ Oggi c'è un solo salvataggio, nel browser in cui si gioca.
 - **Già previsto nella tappa 6:** esportare e importare la partita con un codice di testo, per passare da PC a telefono.
 - **Da decidere con l'utente:** se servono più spazi di salvataggio, o altro.
 
+## [ ] Zone di erba alta che non si possono evitare
+
+In alcuni punti l'erba alta deve occupare tutto il passaggio, così per proseguire bisogna attraversarla e rischiare uno scontro.
+
+- **Da decidere:** in quali zone e quanto lunghi i tratti.
+- **Da ricontrollare dopo:** la difficoltà, perché più scontri danno più esperienza.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
