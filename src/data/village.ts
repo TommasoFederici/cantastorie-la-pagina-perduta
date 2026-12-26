@@ -246,11 +246,24 @@ export const EPITAPHS: readonly string[] = [
   'QUI GIACE OSVALDO. Di solito.',
   'A TERESA, che lo aveva detto, di non mangiare quel fungo.',
   'FAMIGLIA BRUGNOLI. Posti esauriti.',
-  'TORNO SUBITO.',
+  'IRMA, sarta. Aveva preso le misure anche per questa.',
   'QUI RIPOSA IL MUGNAIO. Non ci riesce: è ancora scritto nel libro.',
   'ARTURO. Morto a metà capitolo. Attende il finale.',
   'Il nome è stato cancellato. Accanto, con altra grafia: «meglio così».',
 ];
+
+/** La lapide in cima al cimitero, l'unica con questo epitaffio: sotto c'è il registro delle offerte (vedi bosses.ts). */
+export const LEDGER_GRAVE: Cell = { x: 26, y: 2 };
+export const LEDGER_EPITAPH = 'TORNO SUBITO.';
+/** Le lapidi che non prendono l'epitaffio dal giro qui sopra, per casella. */
+export const OWN_EPITAPHS: Readonly<Record<string, string>> = {
+  [`${LEDGER_GRAVE.x},${LEDGER_GRAVE.y}`]: LEDGER_EPITAPH,
+  '8,11': 'BRUNO, campanaro. Finalmente un po\' di silenzio.',
+  '18,13': 'QUI RIPOSA ADA. Si prega di non chiederle più niente.',
+  '7,15': 'GINO. Diceva di stare benissimo.',
+  '21,15': 'OTTAVIO. Aveva un sistema per vincere al pozzo.',
+};
+export const epitaphAt = ({ x, y }: Cell): string => OWN_EPITAPHS[`${x},${y}`] ?? EPITAPHS[(x * 5 + y * 3) % EPITAPHS.length]!;
 
 export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   axel: [['Axel', 'Buonasera. Vorremmo entrare.'], ['Cantastorie', 'La porta non rispose.'], ['Axel', 'Valeva la pena chiedere.']],

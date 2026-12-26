@@ -1,6 +1,8 @@
 import type { Cell } from '../core/grid';
 import type { Foe } from './creatures';
+import { HEROES } from './heroes';
 import type { Line } from './dialogues';
+import { LEDGER_EPITAPH } from './village';
 
 export type BossId = 'cocciniglia' | 'broumotto' | 'gramigna';
 /** Cosa è successo dopo la vittoria. Un capo assente non è ancora stato battuto. */
@@ -75,7 +77,7 @@ export const BOSSES: Record<BossId, Boss> = {
     laterWithLedger: [
       ['Esau', 'Nel registro le quaranta tuniche risultano pagate.'],
       ['Madama Cocciniglia', 'Pagate. E dov\'era, questo registro?'],
-      ['Esau', 'Nel terzo tino. A pochi passi da qui.'],
+      ['Esau', 'Al cimitero. Sotto la lapide «Torno subito».'],
       ['Madama Cocciniglia', '...Mi passi le forbici.'],
     ],
     fate: { spared: 'Madama Cocciniglia riaprì la sartoria. Quaranta tuniche verdi diventarono ottime tende.', banished: 'Madama Cocciniglia andò a cucire in una città lontana. Ogni mese spediva il conto a Rovoscuro. Ogni mese era più alto.' },
@@ -144,18 +146,35 @@ export const BOSSES: Record<BossId, Boss> = {
 /** La prima volta che i rovi si spezzano Graele torna in sé per un attimo. Gli eroi a terra non parlano. */
 export const GRAELE_WAKES: readonly Line[] = [['Graele', 'Axel?'], ['Axel', 'Graele, tutto ok?'], ['Ludo', 'Tutto ok? Davvero?']];
 
-/** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
-export const LEDGER_VAT: Cell = { x: 81, y: 14 };
+/** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È al cimitero, sotto `LEDGER_GRAVE` (vedi village.ts). */
 export const LEDGER_LINES: readonly Line[] = [
-  ['Cantastorie', 'Il terzo tino era meno profondo degli altri. Sul fondo c\'era un pacco di tela cerata, legato con molta cura.'],
+  ['Lapide', LEDGER_EPITAPH],
+  // Il Cantastorie ripete l'epitaffio: se guida Sigrid la riga sopra non si capisce.
+  ['Cantastorie', 'Sotto quel «Torno subito» la terra era smossa. Di solito, lì, la smuovono da sotto. Stavolta no.'],
+  ['Cantastorie', 'Scavarono poco. C\'era un pacco di tela cerata, legato con molta cura.'],
   ['', 'Ottieni: Registro delle offerte.'],
   ['Esau', 'Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.'],
   ['Esau', '«Tuniche, quaranta: pagate.» In verde.'],
   ['Ludo', 'C\'è molto verde.'],
   ['Sigrid', 'E ci sono io. A ogni riga.'],
 ];
+/** Se Esau non può leggerlo, che cosa c'è scritto lo dice il Cantastorie. */
+export const LEDGER_TOLD: Line = ['Cantastorie', 'Erano tutte le offerte della Congrega: in nero quelle arrivate a Bandecus, in verde le altre. Di verde ce n\'era parecchio.'];
+/** Il ritrovamento con le voci di chi è in piedi (`standing`, i nomi): chi è a terra o non c'è tace. */
+export function ledgerTalk(standing: readonly string[]): readonly Line[] {
+  const esau = LEDGER_LINES.findIndex(([who]) => who === 'Esau');
+  return LEDGER_LINES.flatMap((line, i): readonly Line[] => {
+    const [who] = line;
+    if (standing.includes(who) || !HEROES.some(({ name }) => name === who)) return [line];
+    return i === esau ? [LEDGER_TOLD] : [];
+  });
+}
 /** Cosa dice Broumotto dopo la sconfitta, prima e dopo aver trovato il registro. */
 export const LEDGER_HINT: Record<'missing' | 'found', readonly Line[]> = {
-  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.'], ['Ludo', 'E io non ho sentito. Terzo tino.']],
+  missing: [
+    ['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il contabile è uscito col registro.'],
+    ['Broumotto', 'Ha lasciato scritto che tornava subito. Tre anni fa.'],
+    ['Ludo', 'Uno di parola.'],
+  ],
   found: [['Broumotto', 'Il registro delle offerte lo avete voi? Bene. Fatene buon uso.']],
 };
