@@ -1,5 +1,8 @@
 import * as Phaser from 'phaser';
 import { Battle, ITEMS, listed, type Action, type BattleEvent, type DamageRoll, type EnemyView, type ItemId, type Outcome, type Phase, type Side, type View } from '../core/battle';
+import { eventJingle, eventSounds, fallen } from '../audio/cues';
+import { audio } from '../audio/player';
+import { MOVE_CUES } from '../audio/sounds/moves';
 import { BREW_IDS, BREWS } from '../core/brews';
 import { effectiveness, type Passive } from '../core/fighter';
 import type { Rng } from '../core/rng';
@@ -41,6 +44,9 @@ export class BattleScene extends Phaser.Scene {
   protected stage: Stage | undefined;
   /** Situazione mostrata adesso: la battaglia ha già risolto tutto il turno. */
   protected seen!: View;
+  /** L'ultima situazione di cui si sono sentiti i suoni, e se si è già sentito com'è finita. */
+  private heard!: View;
+  private over = false;
   protected auras!: Record<Side, Auras>;
   /** Mossa annunciata e, dopo il d20, com'è andata. */
   protected current: { side: Side; move: string; outcome?: Outcome } | undefined;
@@ -73,6 +79,8 @@ export class BattleScene extends Phaser.Scene {
     this.walks = {};
     this.blinks = {};
     this.fallen = {};
+    this.heard = this.battle.view();
+    this.over = false;
 
     this.add.image(0, 0, this.textures.exists(background) ? background : 'battle-bg').setOrigin(0);
     this.hero = this.add.image(HOME.hero, GROUND, heroTexture('fight', this.battle.hero)).setOrigin(0.5, 1).setDepth(DEPTH.fighter);
@@ -127,6 +135,7 @@ export class BattleScene extends Phaser.Scene {
   /** Si va al nero, e la mappa riparte da lì. A accorcia. */
   protected async leave(): Promise<void> {
     const result: Phase = this.battle.phase;
+    if (result === 'fled') audio.play('fuga');
     if (!plain()) {
       hideDialog();
       this.hud.aside(true);
@@ -208,6 +217,23 @@ export class BattleScene extends Phaser.Scene {
     if (this.enemy.texture.key !== key) this.enemy.setTexture(key);
   }
 
+  /** I suoni di un evento, quando compare a schermo. */
+  protected hear(event: BattleEvent): void {
+    for (const sound of eventSounds(event, this.heard)) audio.play(sound);
+    this.heard = event.view;
+    const jingle = eventJingle(event);
+    if (jingle) audio.jingle(jingle);
+    const { phase } = this.battle;
+    // La battaglia è già risolta: la fanfara aspetta che cada l'ultimo, o che i gregari scappino.
+    if (this.over || !(phase === 'won' ? fallen(event.view, 'enemy') || (event.type === 'text' && event.rout) : phase === 'lost' && fallen(event.view, 'hero'))) return;
+    this.over = true;
+    audio.music();
+    audio.jingle(phase === 'won' ? 'vittoria' : 'sconfitta');
+  }
+  protected landed(outcome: Outcome): void { audio.play(outcome === 'crit' ? 'critico' : outcome === 'fumble' ? 'fallimento' : 'dado-fermo'); }
+  /** I suoni di una mossa seguono i suoi movimenti: se si accelera, accelerano anche loro. */
+  protected cue(move: string): void { for (const [ms, sound] of MOVE_CUES[move] ?? []) this.time.delayedCall(ms, () => audio.play(sound)); }
+
   /** Fa passare il tempo con i numeri che scorrono. */
   protected async rolling(ms: number, spin: () => void): Promise<void> {
     this.spin = spin;
@@ -230,7 +256,9 @@ export class BattleScene extends Phaser.Scene {
     if (event.type === 'roll') {
       this.hud.clearDie();
       this.hud.castFrom(event.side);
+      audio.play('dado');
       await this.rolling(TIME.d20, () => this.hud.spin());
+      this.landed(event.outcome);
       this.hud.land({ ...event, target: event.side === 'enemy' || event.view.enemy.defense !== undefined ? event.target : undefined });
       // Prima il numero sul dado, poi il conto, poi l'esito.
       await this.wait(TIME.sum);
@@ -258,6 +286,7 @@ export class BattleScene extends Phaser.Scene {
       if (event.by) this.move(event.by, STEP, 120);
     }
     showDialog('', event.text);
+    this.hear(event);
     this.refresh(event.view, 'passive' in event ? event.passive : undefined);
     if (event.type === 'switch') this.showHeroes(event.view.active);
     if (event.type === 'damage') this.impact(event);
@@ -271,6 +300,7 @@ export class BattleScene extends Phaser.Scene {
     const by: Side = side === 'hero' ? 'enemy' : 'hero';
     this.hud.castFrom(by);
     this.hud.showDamage(roll);
+    audio.play('dadi-danno');
     await this.rolling(TIME.dice, () => this.hud.spinDamage());
     this.hud.landDamage(roll, amount);
     await this.wait(TIME.diceLanded);
@@ -284,9 +314,10 @@ export class BattleScene extends Phaser.Scene {
     const fx = MOVE_FX[move];
     const other: Side = side === 'hero' ? 'enemy' : 'hero';
     if (result === 'fumble' && !fx?.fumbles) return;
-    if (result === 'miss') this.time.delayedCall(60, () => this.move(other, -DODGE, 130));
+    if (result === 'miss') this.time.delayedCall(60, () => { audio.play('mancato'); this.move(other, -DODGE, 130); });
     if (!fx) {
       if (result === 'support') return;
+      audio.play('scatto');
       this.move(side, LUNGE, TIME.lunge);
       await this.wait(TIME.lunge);
       return;
@@ -295,6 +326,7 @@ export class BattleScene extends Phaser.Scene {
     this.walks[side]?.stop();
     this.stage = new Stage(this, side, this.sprite(side), this.sprite(other), result);
     this.hud.aside(fx.tall ?? false);
+    this.cue(move);
     await fx.play(this.stage);
     this.stage.landed();
     this.hud.aside(false);

@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { applyItem, ITEMS, listed, type ItemId } from '../../core/battle';
 import { BREW_IDS, BREWS } from '../../core/brews';
 import type { HeroState } from '../../core/heroState';
@@ -7,6 +8,7 @@ import { RING_NOTE } from '../../data/caveLines';
 import type { HeroId } from '../../data/heroes';
 import { SUIT } from '../../data/outfits';
 import { placeName } from '../../data/zones';
+import { audioMenu } from '../../ui/audioMenu';
 import type { Option } from '../../ui/battleUi';
 import type { MapContext } from './context';
 
@@ -21,15 +23,17 @@ export async function partyMenu(context: MapContext): Promise<boolean> {
   const { session } = context;
   for (;;) {
     const seals = BOSS_IDS.filter((id) => session.bosses[id]).map((id) => BOSSES[id].seal);
-    const chosen = await context.ask<'heroes' | 'bag' | 'save' | 'title'>([
+    const chosen = await context.ask<'heroes' | 'bag' | 'save' | 'audio' | 'title'>([
       { label: 'Eroi', detail: `In testa: ${session.party[0]!.name}. Sigilli: ${seals.length}/${BOSS_IDS.length}.`, value: 'heroes' },
       { label: 'Zaino', detail: `Monete: ${session.bag.coins}. ${seals.join(', ') || 'Nessun sigillo, per ora'}.`, value: 'bag' },
       { label: 'Salva', detail: `${placeName(context.map.id, context.members[0]!.to)}. Sostituisce il salvataggio precedente.`, value: 'save' },
+      { label: 'Audio', detail: 'Volume di musica ed effetti.', value: 'audio' },
       { label: 'Esci', detail: 'Torna al titolo. Da lì si continua o si ricomincia.', value: 'title' },
     ], true);
     if (chosen === undefined) return false;
     if (chosen === 'heroes') await heroes(context);
     if (chosen === 'bag') await backpack(context);
+    if (chosen === 'audio') await audioMenu((options, canCancel) => context.ask(options, canCancel));
     if (chosen === 'save') {
       await context.talk([['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare. Succede in navigazione privata o se lo spazio è finito.']]);
       return false;
@@ -91,6 +95,7 @@ const usable = ({ session: { bag, party } }: MapContext, hero?: HeroState): Opti
 
 function use(item: ItemId, hero: HeroState, context: MapContext): void {
   applyItem(context.session.bag, item, hero);
+  audio.play('pozione');
   // Se si rialza il capogruppo, torna in testa.
   if (ITEMS[item].on === 'fallen') context.regroup();
 }

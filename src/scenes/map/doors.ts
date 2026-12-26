@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { attempt, bruise, doer, hasKey, jam, jammed, openLock, type Skill } from '../../core/checks';
 import type { EncounterGroup } from '../../core/encounters';
 import type { Cell } from '../../core/grid';
@@ -42,6 +43,7 @@ async function pushBarrier(barrier: Barrier, context: MapContext): Promise<void>
     return;
   }
   const cells = barrier.xs.map((x) => ({ x, y: barrier.y }));
+  audio.play('tronchi');
   await Promise.all(cells.map((cell, i) => { const image = props.at(cell)!; return context.tween(image, { x: image.x + (i ? 14 : -14), alpha: 0 }, 450); }));
   context.openCells(cells);
   session.opened.add(barrier.id);
@@ -50,6 +52,7 @@ async function pushBarrier(barrier: Barrier, context: MapContext): Promise<void>
 
 async function clearBrambles(shortcut: Shortcut, context: MapContext): Promise<void> {
   if (context.members[0]!.facing !== shortcut.push) { await context.talk([['Cantastorie', "Erano rovi vivi, e di cattivo umore. Dall'altro lato i rami sembravano secchi."]]); return; }
+  audio.play('rovi');
   await Promise.all(shortcut.cells.map((cell) => context.tween(context.props.at(cell)!, { alpha: 0 }, 450)));
   context.openCells(shortcut.cells);
   context.session.opened.add(shortcut.id);
@@ -57,7 +60,8 @@ async function clearBrambles(shortcut: Shortcut, context: MapContext): Promise<v
 }
 
 async function openCellar(context: MapContext): Promise<void> {
-  if (!context.session.defeated.has('balestriere')) { await context.talk([['Cantastorie', 'Era chiusa a chiave. Dentro qualcuno si schiarì la voce.']]); return; }
+  if (!context.session.defeated.has('balestriere')) { audio.play('porta-chiusa'); await context.talk([['Cantastorie', 'Era chiusa a chiave. Dentro qualcuno si schiarì la voce.']]); return; }
+  audio.play('porta');
   await context.tween(context.props.at(CELLAR_DOOR)!, { alpha: 0 }, 300);
   context.openCells([CELLAR_DOOR]);
   context.session.opened.add(CELLAR);
@@ -80,6 +84,7 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
   if (chosen !== 'chiave') {
     const check = attempt(session.party, chosen, target, rng);
     if (!await context.showRoll(check)) {
+      audio.play('porta-chiusa');
       if (chosen === 'scassinare') { jam(session, id); await context.talk([['Cantastorie', 'Qualcosa si spezzò nella serratura. Restavano la chiave, o le maniere forti.']]); return; }
       const lost = bruise(check.hero, rng, 'door');
       await context.talk([['Cantastorie', `La porta resse. ${check.hero.name} sostenne che stesse per cedere.`], ...(lost ? [['', `${check.hero.name} perde ${lost} PF.`] as const] : []), ['Cantastorie', 'Il rumore, intanto, aveva attirato qualcuno.']]);
@@ -89,6 +94,7 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
     }
   }
   const forced = chosen === 'abbattere';
+  audio.play(forced ? 'sfondata' : 'porta');
   if (forced) director.shake(200, 0.01);
   await context.tween(context.props.at(door)!, { alpha: 0 }, forced ? 120 : 300);
   context.openCells([door]);

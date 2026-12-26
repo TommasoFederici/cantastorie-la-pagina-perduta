@@ -1,4 +1,5 @@
 import { total, type BattleEvent, type DamageRoll, type EffectKind, type EnemyView, type FighterView, type Side, type View } from '../core/battle';
+import { audio } from '../audio/player';
 import type { Essence, Passive } from '../core/fighter';
 import { PASSIVES } from '../data/heroCombat';
 import { BAR, fatigueBar, lifeBar } from '../art/uiArt';
@@ -301,7 +302,7 @@ export class ChoiceMenu {
       }
       button.tabIndex = -1;
       button.addEventListener('click', () => { this.index = i; this.refresh(); this.confirm(); });
-      button.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && this.index !== i) { this.index = i; this.refresh(); } });
+      button.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && this.index !== i) { this.index = i; audio.play('cursore'); this.refresh(); } });
       return button;
     });
     const grid = el('div', 'grid');
@@ -309,7 +310,7 @@ export class ChoiceMenu {
     if (canCancel) {
       const back = el('button', 'back', 'Indietro');
       back.tabIndex = -1;
-      back.addEventListener('click', () => this.close(undefined));
+      back.addEventListener('click', () => this.cancel());
       menu.replaceChildren(grid, detail, back);
     } else menu.replaceChildren(grid, detail);
     menu.hidden = false;
@@ -325,14 +326,14 @@ export class ChoiceMenu {
     const direction = controls.takeDirection();
     if (direction) {
       const next = this.index + { left: -1, right: 1, up: -2, down: 2 }[direction];
-      if (next >= 0 && next < this.options.length) { this.index = next; this.refresh(); }
+      if (next >= 0 && next < this.options.length) { this.index = next; audio.play('cursore'); this.refresh(); }
       // Oltre il bordo del menu scorre la scheda aperta sopra, se non ci sta tutta.
       else if (direction === 'up' || direction === 'down') page.scrollBy({ top: (direction === 'up' ? -0.5 : 0.5) * page.clientHeight, behavior: calm.matches ? 'auto' : 'smooth' });
     }
     // Dentro un menu anche Esc, e il pulsante Menu del telefono, tornano indietro.
     const cancel = controls.take('cancel'); const escape = controls.take('menu');
     if (controls.take('confirm')) this.confirm();
-    else if ((cancel || escape) && this.canCancel) this.close(undefined);
+    else if ((cancel || escape) && this.canCancel) this.cancel();
   }
   destroy(): void { this.finish = undefined; menu.hidden = true; menu.replaceChildren(); }
 
@@ -341,7 +342,12 @@ export class ChoiceMenu {
     this.details.forEach((detail, i) => detail.classList.toggle('on', i === this.index));
     this.look?.(this.options[this.index]!.value);
   }
-  private confirm(): void { if (!this.options[this.index]!.disabled) this.close(this.index); }
+  private confirm(): void {
+    const { disabled } = this.options[this.index]!;
+    audio.play(disabled ? 'vietato' : 'conferma');
+    if (!disabled) this.close(this.index);
+  }
+  private cancel(): void { audio.play('indietro'); this.close(undefined); }
   private close(chosen: number | undefined): void {
     const finish = this.finish;
     this.destroy();

@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { BattleEvent, GroupAction, GroupView, ItemId, Seat, Side, View } from '../core/battle';
 import { ITEMS, listed } from '../core/battle';
+import { audio } from '../audio/player';
 import { effectiveness, type Passive } from '../core/fighter';
 import { Skirmish } from '../core/skirmish';
 import { heroTexture } from '../art/fighters';
@@ -361,6 +362,7 @@ export class SkirmishScene extends BattleScene {
       if (event.roll.crit) this.cameras.main.shake(200, 0.012);
     }
     showDialog('', event.text);
+    this.hear(event);
     if (offends) await this.onField('Chiude il Libro', [], group!);
     this.refresh(event.view);
     if (wide) await this.onField(wide, this.struck, group!);
@@ -386,6 +388,7 @@ export class SkirmishScene extends BattleScene {
       den: { x, y },
       feet: marks.map(({ index, spot: [fx, fy] }) => ({ x: fx, y: fy, sheltered: group.heroes[index]!.guarding || group.heroes[index]!.hidden })),
     });
+    this.cue(move);
     await MOVE_FX[move]!.play(this.stage);
     this.stage.landed();
   }
@@ -402,10 +405,12 @@ export class SkirmishScene extends BattleScene {
     this.hud.clearDie();
     this.point('hero', active);
     this.hud.castFrom(event.side);
+    audio.play('dado');
     await this.rolling(TIME.d20, () => this.hud.spin());
+    this.landed(event.outcome);
     this.hud.land(event);
     showDialog('', event.text);
-    if (event.outcome === 'miss') this.lunge('hero', active, -LEAP);
+    if (event.outcome === 'miss') { audio.play('mancato'); this.lunge('hero', active, -LEAP); }
     await this.wait(TIME.landed);
     this.arrow.setVisible(false);
   }

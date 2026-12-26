@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { knowsBlank } from '../../core/finale';
 import type { Cell, Direction } from '../../core/grid';
 import { TOWER_ROW, TOWER_VIEW } from '../../data/cutscenes';
@@ -34,6 +35,7 @@ export async function turnAway(context: MapContext): Promise<void> {
   await context.talk(before);
   for (const glance of GLANCES) {
     look((i) => glance[i]!);
+    audio.play('salto');
     await director.hop();
     await director.pause(200);
   }
@@ -73,6 +75,7 @@ async function meetGaze(amulet: Curio, context: MapContext): Promise<void> {
   const { session, director } = context;
   const { before, vision, after: [scare, gesture, ...rest] } = amuletScene(session.party);
   await context.talk(before);
+  audio.play('visione');
   // Il lampo non è necessario: chi preferisce meno movimento vede solo il buio.
   if (!plain()) director.flash(300, 216, 180, 228);
   await director.fadeOut(600);

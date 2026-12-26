@@ -6,6 +6,7 @@ import { decodeSave, encodeSave } from '../src/core/save';
 import { createSession, freeCaptive, type Session } from '../src/core/session';
 import { DRAGON_LINES, HAND_OVER, READERS, TALES, taleLines, TITLES, type Outcome, type Variant } from '../src/data/finale';
 import { HEROES, type HeroId } from '../src/data/heroes';
+import { mapById } from '../src/data/maps';
 import { OFFERS, TREAT, TREAT_KNOWN } from '../src/data/parley/treat';
 import { TRICKS } from '../src/data/parley/trick';
 import { DRAGON, DRAGON_MAP } from '../src/data/village';
@@ -19,9 +20,9 @@ async function meet(session: Session, path: string[], die: number, result: Phase
   const ends: Outcome[] = []; const fights: FightOptions[] = []; const said: [string, string][] = []; const menus: Options[] = [];
   const left = [...path]; let defeats = 0;
   // Ciò che si vede mentre si parla: chi è a terra per scena, e se è buio.
-  const members = session.party.map(({ id }) => ({ id })) as Member[]; const stage: { text: string; down: number; dark: boolean }[] = []; let dark = false;
+  const members = session.party.map(({ id }) => ({ id, to: { x: 1, y: 1 } })) as Member[]; const stage: { text: string; down: number; dark: boolean }[] = []; let dark = false;
   const context = {
-    session, met, members,
+    session, met, members, map: mapById(DRAGON_MAP),
     director: { pause: async () => {}, fadeOut: async () => { dark = true; }, fadeIn: async () => { dark = false; } },
     film: async () => {},
     rng: () => (die - 0.5) / 20,

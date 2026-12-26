@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { audio } from '../audio/player';
 import { passiveLine } from '../data/heroCombat';
 import { HEROES } from '../data/heroes';
 import { plain } from '../fx/entrance';
@@ -13,12 +14,13 @@ export class HeroSelectScene extends Phaser.Scene {
 
   create(): void {
     controls.flush();
+    audio.prepare('campo', 'duello');
     this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0x8878a8);
     this.sprites = HEROES.map((hero, index) => {
       const sprite = this.add.image(31 + index * 59, 120, `fight-${hero.id}`).setOrigin(0.5, 1);
       sprite.setInteractive().on('pointerdown', () => {
         if (this.selected === index) this.confirm();
-        else this.select(index);
+        else { audio.play('cursore'); this.select(index); }
       });
       return sprite;
     });
@@ -29,6 +31,7 @@ export class HeroSelectScene extends Phaser.Scene {
 
   override update(time: number): void {
     const direction = controls.takeDirection();
+    if (direction === 'left' || direction === 'right') audio.play('cursore');
     if (direction === 'left') this.select((this.selected + HEROES.length - 1) % HEROES.length);
     if (direction === 'right') this.select((this.selected + 1) % HEROES.length);
     this.sprites[this.selected]?.setY(120 - (Math.floor(time / 400) % 2));
@@ -45,6 +48,7 @@ export class HeroSelectScene extends Phaser.Scene {
   }
 
   private confirm(): void {
+    audio.play('conferma');
     this.scene.start('Map', { leader: HEROES[this.selected]!.id });
   }
 }

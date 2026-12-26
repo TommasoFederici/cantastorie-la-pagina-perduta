@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { heroTexture } from '../../art/fighters';
 import { walkerFrame } from '../../art/walkers';
 import { ITEM_IDS, ITEMS, type ItemId } from '../../core/battle';
@@ -32,6 +33,7 @@ async function rescue(captive: Captive, context: MapContext): Promise<void> {
   const [body, cage] = captive.parts;
   if (cage) { await context.tween(cage, { alpha: 0 }, 350); cage.destroy(); }
   body!.setFrame(walkerFrame(directionBetween(cell, context.members[0]!.to) ?? 'down', 0));
+  audio.jingle('compagno');
   await context.talk(RESCUES[captive.id][session.party[0]!.id] ?? []);
   body!.destroy();
   context.captives = context.captives.filter((other) => other !== captive);
@@ -62,6 +64,7 @@ async function visitOrtica(context: MapContext): Promise<void> {
     await tell('ortica', context);
   } else await context.talk([['Nonna Ortica', 'Ancora vivi. Bene. Fermi, che brucia.']]);
   context.restoreAll();
+  audio.play('cura');
   await context.talk([['', context.save() ? 'Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata.' : 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
   const { bag } = session;
   for (;;) {
@@ -77,6 +80,7 @@ async function visitOrtica(context: MapContext): Promise<void> {
       await context.talk(bookTalk(session.opened, standing()));
       continue;
     }
+    audio.play('monete');
     bag.coins -= PRICES[bought];
     bag.items[bought] = (bag.items[bought] ?? 0) + 1;
   }
@@ -95,6 +99,7 @@ async function recover(relic: Relic, context: MapContext): Promise<void> {
   context.relics = context.relics.filter((other) => other !== relic);
   await context.tween(relic.sprite, { y: relic.sprite.y - 10, alpha: 0 }, 500);
   relic.sprite.destroy();
+  audio.jingle('ritrovato');
   arm(hero);
   context.members[index]!.sprite.setTexture(heroTexture('walk', hero));
   await context.talk([['', `${hero.name} ritrova: ${RELICS[hero.id].name}!`], ...found, ['', RELICS[hero.id].effect]]);
@@ -105,6 +110,7 @@ async function rest(target: Cell, context: MapContext): Promise<void> {
   const { session } = context;
   const { party, opened } = session;
   context.restoreAll();
+  audio.jingle('riposo');
   await context.talk([['Cantastorie', 'Qualcuno aveva lasciato acceso un falò. Si riposarono.'], ['', 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
   const spot = `falo-${spotName(context.map.id, target)}`;
   const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));
@@ -126,6 +132,7 @@ async function gamble(context: MapContext): Promise<void> {
       { label: 'Lascia stare', detail: 'Il pozzo ha tutto il tempo.', value: 0 },
     ], true);
     if (!stake) return;
+    audio.play('monete');
     const { mine, his, won } = wager(bag, stake, context.rng);
     await context.showRoll({ die: mine, bonus: 0, target: 0, success: true }, `Il vostro dado: ${mine}.`);
     const lines: Line[] = [['Il pozzo', his === WELL_CHEAT ? 'Ventuno.' : `Io ${his}.`]];

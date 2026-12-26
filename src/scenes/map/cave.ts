@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { KO_FRAME, walkerFrame } from '../../art/walkers';
 import { TILE } from '../../art/world';
 import { doer, type Skill } from '../../core/checks';
@@ -36,8 +37,11 @@ async function flood(context: MapContext): Promise<void> {
   const { director, session } = context;
   const [dark, coward, quake, voice] = FLOOD_WARNING;
   await context.talk(spoken([dark!, coward!], session.party));
+  audio.music();
+  audio.play('terremoto');
   director.shake(900, 0.012);
   await context.talk([quake!, voice!]);
+  audio.play('piena');
   director.shake(FLOOD_MS, 0.008);
   const wave = director.sweep('flood', FLOOD_MS);
   // A metà strada l'acqua copre tutto: lì si spegne la luce.
@@ -152,12 +156,14 @@ async function face(fight: CaveFight, context: MapContext): Promise<void> {
 async function surrender(context: MapContext): Promise<void> {
   const { session, director } = context;
   context.restoreAll();
+  audio.jingle('ritrovato');
   await context.talk(PAGE_FOUND);
   session.opened.add(LAST_PAGE);
   await context.talk(RING_FOUND);
   const wearer = (await context.ask<HeroId>(session.party.map(({ id, name }) => ({ label: name, detail: RING_ASK.note, value: id })), false))!;
   const { sprite } = context.members.find(({ id }) => id === wearer)!;
   const { name } = session.party.find(({ id }) => id === wearer)!;
+  audio.play('svanire');
   await context.tween(sprite, { alpha: 0 }, 350);
   await Promise.all([context.talk([['Cantastorie', RING_ASK.vanish(name)], ...RING_LINES[wearer]]), director.pause(RING_MS)]);
   await context.tween(sprite, { alpha: 1 }, 350);

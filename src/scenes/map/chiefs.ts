@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { walkerFrame } from '../../art/walkers';
 import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
@@ -10,6 +11,7 @@ import { tell } from './narrator';
 async function openBossDoor(id: BossId, context: MapContext): Promise<void> {
   const { door, doorLines } = BOSSES[id];
   await context.talk(doorLines);
+  audio.play('porta');
   await context.tween(context.props.at(door)!, { alpha: 0 }, 300);
   context.openCells([door]);
   context.session.opened.add(doorId(id));
@@ -41,6 +43,7 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   await context.film(closeUp(boss.cell));
   await context.talk(boss.beaten);
   if (id === 'broumotto') await context.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
+  audio.jingle('sigillo');
   const seal = context.place(`seal-${id}`, boss.cell, 0, 5);
   await context.tween(seal, { y: seal.y - 22 }, 600);
   await context.talk([['', `Ottieni: ${boss.seal}!`]]);
@@ -61,6 +64,7 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   }
   // Prima del salvataggio: chi riprende da lì non lo risente.
   await tell((['sigillo-1', 'sigillo-2', 'sigillo-3'] as const)[sealCount(bosses) - 1]!, context);
+  audio.play('incavo');
   const left = BOSS_IDS.length - sealCount(bosses);
   await context.talk([
     ['Cantastorie', left ? `Lontano, sulla Porta di Pietra, si accese un incavo. ${left === 1 ? 'Ne mancava uno.' : 'Ne mancavano due.'}` : 'Lontano, la Porta di Pietra emise un suono lungo e basso. I tre incavi erano accesi.'],
@@ -75,6 +79,7 @@ async function approachGate(context: MapContext): Promise<void> {
   if (opened.has(STONE_GATE)) { await context.talk([['Cantastorie', 'La porta era aperta. Da vicino si sentiva che aveva fatto uno sforzo.']]); return; }
   if (seals < BOSS_IDS.length) { await context.talk(seals ? GATE_WAITING(seals) : [...GATE_LINES[leader], DOME_HINT]); return; }
   await context.talk(GATE_OPENING[leader]);
+  audio.play('porta-di-pietra');
   context.director.shake(900, 0.008);
   await context.director.pause(900);
   context.props.setGate(bosses, true, false);
@@ -93,6 +98,7 @@ async function quake(context: MapContext): Promise<void> {
   await director.fadeOut();
   context.look(CANAL_BED);
   await director.fadeIn();
+  audio.play('terremoto');
   director.shake(2600, 0.006);
   await context.talk([falling!]);
   director.shake(1700, 0.01);
@@ -100,6 +106,7 @@ async function quake(context: MapContext): Promise<void> {
     const tree = props.at(cell);
     if (!tree) return;
     await director.pause(i * 130);
+    if (i % 2 === 0) audio.play('albero');
     // Cadono a turno da una parte e dall'altra, girando sulle radici.
     await context.tween(tree, { angle: i % 2 ? 84 : -84 }, 480);
     await context.tween(tree, { alpha: 0 }, 160);

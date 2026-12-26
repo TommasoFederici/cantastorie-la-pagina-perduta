@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import fine from '../art/cornice/fine.png';
 import racconto from '../art/cornice/racconto.png';
 import vuota from '../art/cornice/vuota.png';
+import { audio } from '../audio/player';
 import type { Line } from '../data/dialogues';
 import type { Variant } from '../data/finale';
 import { closing, OPENING } from '../data/tavern';
@@ -59,6 +60,7 @@ export class TavernScene extends Phaser.Scene {
     this.leaving = false;
     this.frame = -1;
     controls.flush();
+    audio.music('locanda');
     this.resize(W, H);
     this.room = this.add.image(0, 0, `tavern-${this.pages[0]!.look}`).setOrigin(0);
     this.air = this.add.graphics();
@@ -117,6 +119,7 @@ export class TavernScene extends Phaser.Scene {
   }
   private turn(page: number): void {
     if (this.leaving) return;
+    audio.play('pagina');
     if (page < this.pages.length) { this.page = page; this.show(); return; }
     this.leaving = true;
     if (this.after === 'Title' || plain()) { this.scene.start(this.after); return; }

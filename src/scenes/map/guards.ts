@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { walkerFrame } from '../../art/walkers';
 import { TILE } from '../../art/world';
 import { attempt, doer, emptied, hasKey, pickPocket, stealthTarget } from '../../core/checks';
@@ -23,6 +24,7 @@ export async function ambush(group: EncounterGroup, context: MapContext, entranc
 /** La guardia ha visto il gruppo: lo raggiunge e lo sfida. */
 export async function spotted(guard: Guard, path: readonly Cell[], context: MapContext): Promise<void> {
   const alert = context.place('alert', { x: guard.cell.x, y: guard.cell.y - 1 }, 0, 5).setY(guard.cell.y * TILE - 9);
+  audio.play('allarme');
   await context.director.pause(450);
   alert.destroy();
   for (const [i, cell] of path.entries()) {

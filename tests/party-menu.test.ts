@@ -36,11 +36,11 @@ async function open(session: Session, ...picks: string[]) {
 const labels = (options: Option<unknown>[]) => options.map(({ label }) => label);
 
 describe('menu del gruppo', () => {
-  it('ha quattro voci, con capogruppo e sigilli scritti', async () => {
+  it('ha cinque voci, con capogruppo e sigilli scritti', async () => {
     const session = full();
     session.bosses = { broumotto: 'spared' };
     const { seen, left } = await open(session);
-    expect(labels(seen[0]!)).toEqual(['Eroi', 'Zaino', 'Salva', 'Esci']);
+    expect(labels(seen[0]!)).toEqual(['Eroi', 'Zaino', 'Salva', 'Audio', 'Esci']);
     expect(seen[0]![0]!.detail).toBe('In testa: Esau. Sigilli: 1/3.');
     expect(left).toBe(false);
   });

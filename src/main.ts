@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { audio } from './audio/player';
 import { controls } from './input/controls';
 import { BattleScene } from './scenes/BattleScene';
 import { EndingScene } from './scenes/EndingScene';
@@ -12,6 +13,7 @@ const WIDTH = 240;
 const HEIGHT = 160;
 
 controls.attach();
+audio.attach();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -20,6 +22,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: '#1b1430',
   scale: { mode: Phaser.Scale.NONE },
+  // Musica ed effetti sono in src/audio.
   audio: { noAudio: true },
   scene: [TitleScene, TavernScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene, EndingScene],
 });
@@ -46,4 +49,4 @@ game.events.once(Phaser.Core.Events.READY, () => {
 });
 
 // Solo in sviluppo: permette di ispezionare lo stato dalla console.
-if (import.meta.env.DEV) Object.assign(window, { game });
+if (import.meta.env.DEV) Object.assign(window, { game, audio });

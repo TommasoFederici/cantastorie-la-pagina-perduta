@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
 import { DRAGON_LEVEL } from '../../data/bosses';
 import { FAREWELL } from '../../data/cutscenes';
@@ -7,6 +8,7 @@ import type { HeroId } from '../../data/heroes';
 import { goldBonus, OFFER_BONUS, OFFERS, TREAT, TREAT_KNOWN, type OfferId, type Scene } from '../../data/parley/treat';
 import { TRICKS, type TrickId } from '../../data/parley/trick';
 import { parleyTarget, rollParley } from '../../engine/parley';
+import { placeMusic } from './music';
 import { spoken, type Interaction, type MapContext } from './context';
 import { discuss, holdParley } from './parley';
 
@@ -78,12 +80,15 @@ async function handOver(context: MapContext): Promise<void> {
   const voice = voices(context);
   markHandedOver(session);
   await voice.talk(HAND_OVER.before);
+  audio.music();
+  audio.play('caduta');
   try {
     for (const member of members) member.down = true;
     await director.pause(FALL.lying);
     await director.fadeOut(FALL.fade);
     await director.pause(FALL.dark);
     await voice.talk(HAND_OVER.fallen);
+    audio.music('trattativa');
     await director.fadeIn(FALL.fade);
   } finally {
     for (const member of members) member.down = false;
@@ -99,6 +104,7 @@ function greeting({ session, met }: MapContext): readonly Line[] {
 
 /** Un ultimo sguardo a Bandecus, poi il nero e l'ultima pagina. */
 async function finish(outcome: Outcome, context: MapContext): Promise<void> {
+  audio.prepare(`finale-${outcome.ending}`);
   await context.film(FAREWELL);
   context.end(outcome);
 }
@@ -106,6 +112,8 @@ async function finish(outcome: Outcome, context: MapContext): Promise<void> {
 async function meetDragon(context: MapContext): Promise<void> {
   const { session, met } = context;
   const voice = voices(context);
+  audio.music('trattativa');
+  audio.prepare('bandecus');
   await voice.talk(greeting(context));
   met.add('bandecus');
   const closed = (approach: Approach) => (hasTried(session, approach) ? DONE : undefined);
@@ -117,7 +125,7 @@ async function meetDragon(context: MapContext): Promise<void> {
       ...(canHandOver(session) ? [{ label: 'Dategli la pagina', detail: 'È quello che ha chiesto.', value: 'consegnare' as const }] : []),
       { label: 'Non ancora', detail: 'Uscire in punta di piedi.', value: 'leave' },
     ], true);
-    if (!chosen || chosen === 'leave') { await voice.talk(DRAGON_LINES.leave); return; }
+    if (!chosen || chosen === 'leave') { await voice.talk(DRAGON_LINES.leave); placeMusic(context); return; }
     if (chosen === 'consegnare') { await handOver(context); continue; }
     let words: Words = {};
     if (chosen === 'combattere') {

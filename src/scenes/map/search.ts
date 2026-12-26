@@ -1,3 +1,4 @@
+import { audio } from '../../audio/player';
 import { ITEMS, type ItemId } from '../../core/battle';
 import { BREWS } from '../../core/brews';
 import { breakOne, bruise, decipher, doer, search, wasForced } from '../../core/checks';
@@ -16,6 +17,7 @@ async function rummage(key: string, loot: Loot, context: MapContext): Promise<vo
   const { session, rng } = context;
   if (session.looted.has(key)) { await context.talk([['Cantastorie', 'Lì avevano già frugato. Restava la polvere, e la lasciarono per educazione.']]); return; }
   const { hero, bonus } = doer(session.party, 'investigare');
+  audio.play('frugare');
   await context.talk([['', `${hero.name} fruga. Prova: d20 + ${bonus}.`]]);
   const smashed = HOUSES.some(({ id, crate }) => crate === key && wasForced(session, id));
   const { check, result, gains } = search(session, key, smashed ? breakOne(loot) : loot, rng);
@@ -46,6 +48,7 @@ async function readRune(key: string, rune: Rune, context: MapContext): Promise<v
   await context.talk([['Cantastorie', `C'era una pietra incisa, tiepida. ${hero.name} provò a leggerla.`], ['', `Prova: d20 + ${bonus}.`]]);
   const { check, gains } = decipher(session, key, rune, rng);
   await context.showRoll(check);
+  if (check.success) audio.play('runa');
   dim(key, context.props);
   // Le battute sono di Axel: se è a terra resta solo il Cantastorie.
   const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => who === 'Cantastorie'));
@@ -64,6 +67,7 @@ export const SUIT_CRATE: Interaction = {
     const { session: { looted, party } } = context;
     if (looted.has(SUIT.crate)) { await context.talk([['Cantastorie', 'La cassa era vuota. Il cavallo non c\'era mai stato.']]); return; }
     looted.add(SUIT.crate);
+    audio.play('frugare');
     const standing = party.filter(({ hp }) => hp > 0).map(({ name }) => name);
     const hero = party.find(({ id }) => id === SUIT.hero);
     const awake = !!hero && hero.hp > 0;

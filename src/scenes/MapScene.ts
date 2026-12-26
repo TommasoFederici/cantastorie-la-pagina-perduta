@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { heroTexture } from '../art/fighters';
+import { fightTrack, lineSound, stepSound } from '../audio/cues';
+import { audio } from '../audio/player';
 import type { Phase } from '../core/battle';
 import { isCaptive } from '../core/captivity';
 import { EncounterTracker } from '../core/encounters';
@@ -22,7 +24,7 @@ import type { HeroId } from '../data/heroes';
 import { asRead } from '../data/reading';
 import { HOUSES } from '../data/village';
 import { TILE } from '../art/world';
-import { canStand, mapById } from '../data/maps';
+import { BUILDINGS, canStand, mapById } from '../data/maps';
 import { START } from '../data/world';
 import { placeName, zoneAt } from '../data/zones';
 import { warpAt, type MapDef, type Warp } from '../engine/maps';
@@ -43,6 +45,7 @@ import { createDirector, type Director } from './map/director';
 import { fall } from './map/fall';
 import { ambush, spotted } from './map/guards';
 import { interactionAt } from './map/interactions';
+import { placeMusic } from './map/music';
 import { placeTale, skipPlaceTale } from './map/narrator';
 import { partyMenu } from './map/partyMenu';
 import { drawParty } from './map/partyView';
@@ -55,6 +58,8 @@ const WALK_MS = 190;
 const RUN_MS = 105;
 /** Dal nero alla mappa, dopo uno scontro. */
 const RETURN_MS = 300;
+/** Il suono di ogni ingresso in battaglia, e dopo quanti millisecondi parte: il colpo cade quando le due metà si toccano. */
+const CURTAIN = { grass: ['erba', 200], duel: ['sipario', 260], boss: ['sipario-capo', 400] } as const;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
 
@@ -180,6 +185,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
       } else if (this.advance && (controls.take('confirm') || controls.take('cancel'))) {
         const next = this.advance;
         this.advance = undefined;
+        audio.play('pagina');
         next();
       }
       this.draw(time);
@@ -209,6 +215,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     Object.assign(this, loaded, cast);
   }
   async travel({ map, cell, facing }: Warp['to']): Promise<void> {
+    // Le porte sono quelle degli edifici: sentiero e caverna sono all'aperto.
+    if (map !== this.map.id && (BUILDINGS[map] || BUILDINGS[this.map.id])) audio.play('porta');
     await this.director.fadeOut();
     this.arrive(map, cell, facing);
     if (onTrailWithoutPage(this)) await this.turnAway();
@@ -224,6 +232,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (map !== this.map.id) this.loadMap(map);
     for (const member of this.members) { member.from = cell; member.to = cell; member.facing = facing; }
     this.enterZone();
+    // Anche se la zona è la stessa: chi si risveglia arriva dal silenzio.
+    placeMusic(this);
     this.draw(this.time.now);
   }
   openCells(cells: readonly Cell[]): void { for (const cell of cells) clearCell(this.grid, this.props, cell); }
@@ -277,6 +287,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
       member.facing = directionBetween(member.from, member.to) ?? member.facing;
     });
     this.progress = 0;
+    audio.play(stepSound(this.grid.at(next), this.map.look?.ground));
     this.stepCount += 1;
     return true;
   }
@@ -310,6 +321,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const zone = zoneAt(to, this.map.id)?.id ?? (this.map.id === WORLD ? undefined : this.map.id);
     if (!zone || zone === this.zone) return;
     this.zone = zone;
+    placeMusic(this);
     showPlace(placeName(this.map.id, to));
   }
 
@@ -336,6 +348,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     for (const line of lines) {
       const [speaker, text] = asRead(this.session.party[0]!.id, line);
       showDialog(speaker, text);
+      const sound = lineSound(line);
+      if (sound) audio.play(sound);
       controls.flush();
       await new Promise<void>((next) => { this.advance = next; });
     }
@@ -346,8 +360,10 @@ export class MapScene extends Phaser.Scene implements MapContext {
   async showRoll(check: Check, text: string | Line = check.success ? 'La prova riesce!' : 'La prova fallisce.'): Promise<boolean> {
     const die = new Die();
     this.die = die;
+    audio.play('dado');
     await this.director.pause(900);
     this.die = undefined;
+    audio.play(check.die === 20 && check.success ? 'critico' : check.die === 1 && !check.success ? 'fallimento' : 'dado-fermo');
     // La difficoltà la sa solo il master: si vedono il totale e l'esito.
     die.land({ ...check, target: undefined, outcome: check.success ? check.die === 20 ? 'crit' : 'hit' : check.die === 1 ? 'fumble' : 'miss' });
     await this.talk([typeof text === 'string' ? ['', text] : text]);
@@ -363,7 +379,10 @@ export class MapScene extends Phaser.Scene implements MapContext {
     delete this.session.boon;
     hidePlace();
     const moving = !plain();
+    audio.music(fightTrack(foe, !!group?.led));
     if (moving) {
+      const [sound, after] = CURTAIN[curtain];
+      this.time.delayedCall(after, () => audio.play(sound));
       const { sprite } = this.members[0]!;
       // Va in campo il primo ancora in piedi, come in battaglia.
       await closeOn(this, curtain, { hero: this.session.party.find((hero) => hero.hp > 0)!, foe: group?.foes(level)[0]!.id ?? (foe as FoeId) }, sprite.x, sprite.y - 8);
@@ -375,6 +394,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
       this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, angry, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
     });
     this.regroup();
+    // Chi ha perso si risveglia altrove: la musica riparte con `arrive`.
+    if (result !== 'lost') placeMusic(this);
     // Chi ha perso resta al buio: lì comincia il risveglio.
     if (moving && result !== 'lost') await this.director.fadeIn(RETURN_MS);
     return result;

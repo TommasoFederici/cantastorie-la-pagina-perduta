@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { audio } from '../audio/player';
 import type { Session } from '../core/session';
 import { BOSS_IDS, BOSSES } from '../data/bosses';
 import { TALES, taleLines, TITLES, type Outcome } from '../data/finale';
@@ -27,6 +28,7 @@ export class EndingScene extends Phaser.Scene {
     ];
     this.page = 0;
     controls.flush();
+    audio.music(`finale-${ending}`);
     this.add.image(0, 0, `ending-${ending}`).setOrigin(0);
     this.cameras.main.fadeIn(900, 27, 20, 48);
     showTitle(TITLES[ending]);
@@ -44,6 +46,7 @@ export class EndingScene extends Phaser.Scene {
   private show(): void { const { speaker, text } = this.pages[this.page]!; showDialog(speaker, text); }
   private next(): void {
     this.page += 1;
+    audio.play('pagina');
     if (this.page < this.pages.length) this.show();
     else this.scene.start('Tavern', { variant: this.outcome.variant });
   }
