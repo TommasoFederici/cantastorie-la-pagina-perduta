@@ -203,6 +203,14 @@ Usare in battaglia le immagini messe dall'utente in `img/eroi_nuovi/`, fatte con
 - Ragazzino col quaderno: Nel libro c'è scritto così?
 - Cantastorie: ~~C'era scritto. Adesso le pagine scorrono all'indietro. Succede.~~ **Forse c'era scritto, non ricordo. Cambiamolo.**
 
+## [ ] Madama Cocciniglia: i suoi entrano nella stanza prima dello scontro
+
+Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `src/data/gangs.ts`), ma sulla mappa c'è solo lei: compaiono dal nulla in battaglia.
+
+- **Da fare:** scelto «Combatti», i tre entrano dalla porta della sartoria e si mettono ai lati, poi parte lo scontro (`meetBoss` in `src/scenes/map/chiefs.ts`). Scena breve, che si salta con A o B come le altre.
+- **Finito lo scontro** non restano nella stanza. Chi perde e ritorna li vede entrare di nuovo.
+- **Da decidere con l'utente:** se fare lo stesso per Suor Gramigna, che ha con sé tre creature dei rovi. Broumotto ha già i novizi nella stanza.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
