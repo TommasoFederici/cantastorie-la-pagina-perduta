@@ -297,6 +297,24 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 - **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
 - **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
+## [ ] Caverna: il primo scontro coi goblin è troppo duro
+
+I due Sgherri e il Corazzato si affrontano appena slegati, senza borsa né oggetti personali. Sono fissi al livello 10 e tarati per un gruppo di livello 11: chi arriva prima soffre.
+
+Vittorie su 700 scontri simulati, gruppo riposato. Prima chi divide i colpi a caso, poi chi li concentra su un nemico:
+
+| Livello del gruppo | Oggi | Proposta |
+|---|---|---|
+| 8 | 20 / 48% | 63 / 83% |
+| 9 | 60 / 81% | 90 / 98% |
+| 10 | 72 / 92% | 93 / 99% |
+| 11 | 87 / 97% | 98 / 100% |
+
+- **Proposta:** meno PF (da 49 a 41 gli Sgherri, da 94 a 78 il Corazzato) e 4 Potere in meno. In `src/data/gangs.ts` è `BARE`: da `{ hp: 1.2, power: 10 }` a `{ hp: 1, power: 6 }`.
+- **Gli altri due scontri** e Gozzo restano come sono: lì il gruppo ha di nuovo la sua roba.
+- **Da aggiornare insieme:** il test del primo scontro in `tests/goblins.test.ts`, che oggi pretende meno del 98% al livello 11, e i documenti.
+- **Da ricontrollare:** a che livello si arriva davvero nella caverna, soprattutto dopo aver cambiato riposi ed erba alta.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
