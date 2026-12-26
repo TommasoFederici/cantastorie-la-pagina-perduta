@@ -211,6 +211,18 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Finito lo scontro** non restano nella stanza. Chi perde e ritorna li vede entrare di nuovo.
 - **Da decidere con l'utente:** se fare lo stesso per Suor Gramigna, che ha con sé tre creature dei rovi. Broumotto ha già i novizi nella stanza.
 
+## [ ] Rivedere come attaccano gli avversari
+
+**Oggi:**
+
+- **Nei gruppi** il bersaglio è a caso tra chi si può colpire (`choose` in `src/core/skirmish.ts`). Fanno eccezione il Balestriere, che tira a chi aveva preso di mira, e chi si nutre di eroi avvinghiati. Nessuno guarda i PF, l'essenza o chi è pericoloso.
+- **Nei duelli** ogni nemico segue il suo schema fisso (`enemyTurn` in `src/core/battle.ts`). Le mosse speciali semplici partono a caso, 4 volte su 10, se l'eroe non ha già uno stato.
+
+**Da decidere con l'utente:** che cosa non convince. Proposta: ogni nemico sceglie il bersaglio secondo il suo carattere, e i comuni restano più sciocchi dei capi. Senza accanirsi sempre sul più debole, che stancherebbe.
+
+- **Da rimisurare dopo:** gli scontri di gruppo e i capi, con il criterio per la difficoltà in cima.
+- **Al giocatore non si spiega:** lo capisce guardando, o da un avviso in battaglia come già fa il Balestriere.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
