@@ -338,6 +338,14 @@ Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) c
   - Ragazzino educato: ~~E che cosa c'è scritto, se posso chiedere?~~ **Ma nella pagina cosa c'era scritto?**
   - Cantastorie: Eh. Se te lo dico adesso, che racconto a fare?
 
+## [ ] Il vantaggio della veglia va ricordato a inizio scontro
+
+L'utente ha trovato Bandecus già in fiamme e non ha capito perché. Non è un errore: è la veglia «Axel cura il fuoco», che fa cominciare in fiamme il nemico della battaglia dopo (`bless` in `src/core/battle.ts`). Nel codice è l'unica cosa che incendia un nemico prima che lo scontro cominci.
+Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
+
+- **Da fare:** una frase a inizio scontro per ognuna delle quattro veglie. Per Axel, per esempio: «Axel lanciò la brace che si era portato dal falò.»
+- **Da decidere con l'utente:** se il vantaggio vale anche contro Bandecus. Proposta: sì, è un premio per chi ha vegliato prima di salire alla torre.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
