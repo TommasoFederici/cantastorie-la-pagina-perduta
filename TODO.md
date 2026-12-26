@@ -96,6 +96,21 @@ La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto a
 - **Possibili rimedi:** un numero massimo di partite o di monete vinte, oppure salvare da soli dopo ogni partita.
 - **Da vedere insieme:** il pozzo che bara secondo la posta (da solo non basta contro chi ricarica) e la gestione dei salvataggi.
 
+## [ ] Oggetti personali: nemici da battere per forza, e un po' più forti
+
+Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il nemico è leggermente più forte: per cominciare, un livello in più.
+
+| Oggetto di | Nemico | Livello oggi | Si può saltare oggi? |
+|---|---|---|---|
+| Ludo | Ragno, sull'oggetto | 5 | No: l'oggetto arriva solo vincendo |
+| Sigrid | Becchino, sull'oggetto | 7 | No: l'oggetto arriva solo vincendo |
+| Axel | Zelota davanti alla tintoria | 6 | Sì: l'oggetto non controlla se è stato battuto |
+| Esau | Avvelenatrice dentro il mulino | 7 | Sì: l'oggetto non controlla se è stata battuta |
+
+- **Da fare:** legare gli oggetti di Axel e di Esau alla vittoria sul loro nemico (`RELIC_SPOTS` in `src/data/village.ts`, `recover` in `src/scenes/map/camp.ts`).
+- **Da decidere:** se togliere la Fuga da questi scontri. Con Ludo e Sigrid oggi si può fuggire e riprovare.
+- **Da vedere insieme:** riposi ed erba alta, perché anche quelli cambiano la difficoltà.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
