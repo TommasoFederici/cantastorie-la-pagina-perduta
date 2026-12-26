@@ -12,7 +12,7 @@ Ogni tappa lascia qualcosa di giocabile.
 | 5 ✓ | Capi e finali | 3 capi, sigilli, Porta di Pietra, Bandecus e i 3 finali |
 | 6 | Rifinitura | Audio (fatto), bilanciamento, esportazione e importazione del salvataggio tramite codice, prova completa in 1-2 ore, pubblicazione |
 
-Dopo la tappa 5 il lavoro segue roadmap a parte. La prima è chiusa fino alla M5 ([archivio](archivio/ultima-pagina/ROADMAP.md)). La seconda è [Due autori, una pagina](../ROADMAP.md): finale, mulino, sentiero della torre. La M_alpha, rifinitura grafica, parte solo se approvata.
+Dopo la tappa 5 il lavoro segue roadmap a parte. La prima è chiusa fino alla M5 ([archivio](archivio/ultima-pagina/ROADMAP.md)). La seconda è [Due autori, una pagina](archivio/due-autori/ROADMAP.md): finale, mulino, sentiero della torre. La terza, da avviare, è [Conti in sospeso](../ROADMAP.md): chiude i todo. La M_alpha, rifinitura grafica, parte solo se approvata.
 
 La tappa 3 è il punto di verifica: si fa provare al gruppo prima di produrre il resto dei contenuti.
 

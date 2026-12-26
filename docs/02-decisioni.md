@@ -77,7 +77,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 
 ## Due autori, una pagina
 
-Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](../ROADMAP.md).
+Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](archivio/due-autori/ROADMAP.md).
 
 | # | Tema | Decisione |
 |---|---|---|
