@@ -11,6 +11,6 @@ export const GOBLINS: Record<GoblinId, Foe> = {
     intro: 'Coraggioso, finché siete in minoranza.' },
   corazzato: { name: 'Corazzato', speed: 3, hp: 1.7, defense: 1, power: 1, noFlee: true, reward: 1, trait: 'pot', dice: { 10: [2, 10] }, attack: 'Mazzata',
     intro: 'Sotto la pentola c\'è qualcuno. La pentola è la parte sveglia.' },
-  gozzo: { name: 'Gozzo', speed: 6, hp: 4.085, power: 9, noFlee: true, reward: 4, lesson: 8, trait: 'plural', dice: { 10: [3, 6] }, attack: 'Accettata',
+  gozzo: { name: 'Gozzo', speed: 6, hp: 4.085, power: 9, noFlee: true, reward: 4, lesson: 9, trait: 'plural', dice: { 10: [3, 6] }, attack: 'Accettata',
     intro: '«Nuje simmo Gozzo. Tutti e uno.»' },
 };

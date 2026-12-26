@@ -6,7 +6,7 @@ import { createFoe, creaturesIn, type Enemy, type FoeId } from '../src/data/crea
 import { HEROES, type HeroId } from '../src/data/heroes';
 import { pickGroup } from '../src/core/encounters';
 import { ZONES } from '../src/data/zones';
-import { VILLAGE_POSTS, RELIC_SPOTS } from '../src/data/village';
+import { GUARDIAN_EDGE, VILLAGE_POSTS, RELIC_SPOTS } from '../src/data/village';
 import { CULTIST_POSTS } from '../src/data/camp';
 
 export type Policy = (battle: Battle) => Action;
@@ -124,8 +124,8 @@ export function grow(lead: number, grass: number, rng: Rng): HeroState[] {
   }
   wander('campo');
   for (const zone of ['piazza', 'frutteto', 'tintorie', 'mulino', 'cimitero']) wander(zone);
-  for (const { foe, level } of VILLAGE_POSTS) meet(foe, level);
-  for (const { guardian } of Object.values(RELIC_SPOTS)) if (guardian) meet(guardian.foe, guardian.level);
+  for (const { foe, level, relic } of VILLAGE_POSTS) meet(foe, relic ? party[0]!.level + GUARDIAN_EDGE : level);
+  for (const { guardian } of Object.values(RELIC_SPOTS)) if (guardian) meet(guardian.foe, party[0]!.level + GUARDIAN_EDGE);
   party.forEach(restore);
   return party;
 }
