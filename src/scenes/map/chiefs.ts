@@ -5,7 +5,7 @@ import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type Bo
 import { BACK, closeUp } from '../../data/cutscenes';
 import { CANAL_BED, CANAL_FALLS, CAVE_WAY, DOME_FALLS, FALLEN_TREES, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY } from '../../data/village';
 import { plain } from '../../fx/entrance';
-import { same, type Chief, type Interaction, type MapContext } from './context';
+import { same, spoken, type Chief, type Interaction, type MapContext } from './context';
 import { bringCrew, lightSocket } from './bossScenes';
 import { doorId, outside, STONE_GATE } from './doors';
 import { tell } from './narrator';
@@ -47,7 +47,7 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
 
   if (boss.freed) sprite.setTexture(`walk-${boss.freed}`, sprite.frame.name);
   await context.talk(boss.beaten);
-  if (id === 'broumotto') await context.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
+  if (id === 'broumotto') await context.talk(spoken(LEDGER_HINT[ledger ? 'found' : 'missing'], context.session.party));
   audio.jingle('sigillo');
   const seal = context.place(`seal-${id}`, boss.cell, 0, 5);
   if (plain()) seal.y -= SEAL_RISE; else await context.tween(seal, { y: seal.y - SEAL_RISE }, 600);
