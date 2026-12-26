@@ -131,7 +131,10 @@ Entrare in una casa deve valere la pena, anche solo per una storia da leggere. O
 
 - **Base:** in ogni casa almeno una cosa da leggere, legata a chi ci abitava: un diario, una lettera, un registro, un libro. Testi brevi e nel tono del gioco.
 - **Le case:** bottega del mercante, casa dei libri, casa dei segreti, locanda dei cuscini, casa del frutteto, sidreria, tintoria, casa dei filatori, mulino.
-- **Da decidere con l'utente:** solo storie, oppure anche una piccola scoperta per chi le legge tutte, per esempio un indizio su Bandecus o sull'ultima pagina.
+- **Scoperta per chi le legge tutte:** ogni testo contiene un pezzo su Bandecus; messi insieme danno un vantaggio nella trattativa finale. Niente monete o cure in più, e il finale resta raggiungibile anche senza.
+- **Al giocatore non si dice** quanti pezzi mancano né quanto vale il vantaggio: lo fa capire il racconto.
+- **Da decidere:** che cosa si scopre su Bandecus, e quanto pesa il vantaggio accanto a quelli che la trattativa ha già (`src/scenes/map/dragon.ts`).
+- **Attenzione:** quattro case sono chiuse a chiave, ma si possono sempre aprire; nessun pezzo deve potersi perdere.
 - **Da riusare:** chi legge ha già una battuta, e Sigrid legge a modo suo (`src/data/reading.ts`); le descrizioni partono da `src/scenes/map/writings.ts`.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
