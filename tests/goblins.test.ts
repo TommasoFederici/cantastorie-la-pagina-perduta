@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COURAGE, POT, type BattleEvent } from '../src/core/battle';
-import { createHero } from '../src/core/heroState';
+import { createHero, gainXp } from '../src/core/heroState';
 import { createRng } from '../src/core/rng';
 import { Skirmish } from '../src/core/skirmish';
 import { GROUPS, type GroupId } from '../src/data/gangs';
@@ -10,7 +10,7 @@ import { MOVE_FX } from '../src/fx';
 import { foes as foeFx } from '../src/fx/foes';
 import { goblins as goblinFx } from '../src/fx/goblins';
 import { groupRate, tactical, weakFirst } from './groupSimulator';
-import { CASES } from './measures';
+import { CAVE_GROUPS, lessons, measure as measureCase } from './measures';
 
 type Roll = Extract<BattleEvent, { type: 'roll' }>;
 /** 11 sul d20 se non detto altrimenti; tutti hanno PF in abbondanza. */
@@ -78,7 +78,7 @@ describe('goblin', () => {
 // Le fasce sono quelle di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs goblin`.
 describe('equilibrio dei goblin, gruppo al livello 10', () => {
   /** Vittorie su 100 a gruppo riposato: colpi divisi a caso senza infusi, poi gioco attento. */
-  const measure = (id: GroupId) => CASES.find(({ name }) => name === `${id}, gruppo a 10`)!.run();
+  const measure = (id: GroupId) => measureCase(`${id}, gruppo a 10`, ['riposato a caso', 'riposato attento']);
   const between = (value: number, min: number, max: number) => { expect(value).toBeGreaterThanOrEqual(min); expect(value).toBeLessThanOrEqual(max); };
   it('la banda del primo scontro è di due Sgherri, quella del secondo ha anche il Corazzato', () => {
     expect((['goblin-1', 'goblin-2', 'gozzo'] as const).map((id) => GROUPS[id].foes(GOBLIN_LEVEL).map((foe) => foe.id)))
@@ -98,6 +98,13 @@ describe('equilibrio dei goblin, gruppo al livello 10', () => {
     const table = measure('gozzo');
     between(table['riposato a caso']!, 66, 74); between(table['riposato attento']!, 85, 91);
     expect(table['giri attento']).toBeLessThan(9);
+  }, 60000);
+  it('chi entra nella caverna al livello 10 ne esce al 12, e su tutta la strada i punti non sono meno di quando gli scontri erano quattro', () => {
+    const hero = createHero('ludo', 10);
+    for (const id of CAVE_GROUPS) gainXp([hero], lessons(id, GOBLIN_LEVEL));
+    expect(hero.level).toBe(12);
+    // Misura di partenza: 4667 punti con due incontri nell'erba per zona.
+    expect(measureCase('livello lungo la partita')['punti in tutto']).toBeGreaterThanOrEqual(4667);
   }, 60000);
   it('Gozzo: infusi e gioco attento aiutano', () => {
     const rate = (infusi: number, policy: typeof tactical) => groupRate('gozzo', GOBLIN_LEVEL, 10, true, policy, createRng(7), 5000, infusi).rate;
