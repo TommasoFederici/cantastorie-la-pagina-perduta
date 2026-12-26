@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T02, T03, T04, T06, T07, T08, uno per worktree. T01 e T05 sono uniti.
+T02, T03, T04, T07, T08, T11, uno per worktree. T01, T05 e T06 sono uniti.
 
 ## Misure di partenza
 
@@ -131,17 +131,27 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 
 - **T01.** Nella lapide dei Borgia lo scambio si ferma alla prima battuta di chi manca o è a terra, così nessuno risponde al vuoto.
 - **T05.** Le conferme sono ferme finché la luce non è tornata del tutto. Il «nero» è il blu scurissimo delle altre dissolvenze. Menu va in fondo senza dissolvenza.
+- **T06.** Le due battute già scritte sono divise: «Ancora vivi. Bene.» è il saluto e «Fermi, che brucia.» si dice con Riposa; «Qualcuno aveva lasciato acceso un falò.» è alla luce e «Si riposarono.» al buio. Al fuoco chi è a terra si rialza con 1 PF, il resto torna dormendo. Gli acquisti fatti dopo Riposa non sono salvati, come prima.
 
 ## Provato in browser
 
 - **T05.** Nero alla locanda: passaggio normale, avanti e Menu durante il nero, movimento ridotto simulato.
+- **T06.** Primo incontro, menu in tre e in quattro, negozio e ritorno, falò con un eroe a terra, risveglio dopo una sconfitta, salvataggio con il punto vecchio, negozio a 375 × 812.
 
 ## Non verificato
 
 - **T05.** La durata del nero in tempo reale: il pannello era nascosto e il gioco avanzava a mano.
+- **T06.** 812 × 375, audio, movimento ridotto, falò della caverna e del sentiero: li copre T41.
 
 ## Da rivedere con l'utente
 
 ### Testi nuovi
+
+**T06, Nonna Ortica e falò**
+
+- Cantastorie, al falò con qualcuno a terra: «Chi era a terra si trascinò vicino al fuoco, e si rialzò. Nessuno fece domande.»
+- Riposa: «PF pieni, Fatica a zero, e la partita si salva.»
+- Acquista: «Rimedi fatti in casa. Lo sconto non esiste.»
+- Casella «Monete: N»: «Non sono in vendita. Nonna Ortica le ha già contate.»
 
 ### Sprite

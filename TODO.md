@@ -70,7 +70,9 @@ Chiusa senza modifiche: l'utente lascia l'erba alta com'è.
 
 Chiusa senza modifiche: i falò restano gratis e senza limite, e anche dopo una sconfitta si riparte con PF pieni e Fatica a zero. La difficoltà cambia con i nemici che scelgono il bersaglio e con i boss degli oggetti.
 
-## [ ] Rivedere il menu di Nonna Ortica (T06)
+## [x] Rivedere il menu di Nonna Ortica (T06)
+
+Fatto: dopo il saluto Riposa e Acquista, più «Chiedi del libro» in quattro (`visitOrtica` in `src/scenes/map/camp.ts`). La prima volta cura da sola. Le monete stanno in una casella sola.
 
 - **Monete possedute:** spostarle in un altro posto del menu. Oggi sono in fondo alla descrizione di ogni oggetto in vendita.
 - **Deciso dall'utente:** due tasti, «Riposa», che dà tutto, e «Acquista», che apre il negozio. Oggi cura e salva da sola, poi apre subito il negozio.
@@ -111,7 +113,9 @@ Ogni oggetto ha un boss che lo custodisce, e per prenderlo bisogna batterlo: non
 - **La Fuga resta:** chi scappa non prende l'oggetto, e chi arriva con pochi eroi può tornare più tardi.
 - **Già misurato:** 1500 scontri simulati per caso, ai livelli 5, 7 e 9. A +4 un gruppo di quattro vince sempre se è riposato, 92-100 volte su 100 se parte a metà PF e Fatica. In due vince 83-100 volte su 100, un eroe da solo 36-77.
 
-## [ ] Dopo una sconfitta ci si sveglia davanti a Nonna Ortica (T06)
+## [x] Dopo una sconfitta ci si sveglia davanti a Nonna Ortica (T06)
+
+Fatto: ci si sveglia in 5,4, rivolti verso di lei. I salvataggi vecchi prendono il punto nuovo (`wakeNow` in `src/storage.ts`).
 
 Quando cade tutto il gruppo, il risveglio è nella casella davanti a lei. Oggi, dopo averla conosciuta, si riparte già da casa sua ma vicino alla porta (`ORTICA_DOOR` in `src/data/camp.ts`, `fall` in `src/scenes/map/fall.ts`).
 
@@ -258,7 +262,9 @@ Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si av
 - **Da mantenere:** si può trovare anche prima di Broumotto, che allora ha già una battuta diversa. Non deve potersi perdere, perché serve per ingannare Bandecus.
 - **Da allineare se cambia il posto:** la battuta di Esau a Madama Cocciniglia («Nel terzo tino. A pochi passi da qui.»), i cartelli dei tini e i documenti.
 
-## [ ] Falò: la veglia prima di dormire (T06)
+## [x] Falò: la veglia prima di dormire (T06)
+
+Fatto: ordine nuovo in `rest` (`src/scenes/map/camp.ts`).
 
 La scelta della veglia («Ludo conta le monete», «Axel cura il fuoco» e le altre) e la sua scena vengono prima del riposo; oggi arrivano dopo il risveglio (`rest` in `src/scenes/map/camp.ts`).
 

@@ -11,7 +11,7 @@
       "files": ["src/scenes/SkirmishScene.ts", "src/scenes/BattleScene.ts", "src/ui/style.css", "tests/card.test.ts"] },
     { "id": "T05", "title": "Nero alla locanda", "model": "sonnet", "wave": 1, "after": [], "state": "fatto",
       "files": ["src/scenes/TavernScene.ts", "tests/tavern.test.ts"] },
-    { "id": "T06", "title": "Nonna Ortica, veglia e risveglio", "model": "opus", "wave": 1, "after": [], "state": "in-corso",
+    { "id": "T06", "title": "Nonna Ortica, veglia e risveglio", "model": "opus", "wave": 1, "after": [], "state": "fatto",
       "files": ["src/scenes/map/camp.ts", "src/data/camp.ts", "src/scenes/map/fall.ts", "src/storage.ts", "tests/camp.test.ts", "tests/rest.test.ts", "tests/fall.test.ts", "tests/save.test.ts"] },
     { "id": "T07", "title": "Caverna", "model": "opus", "wave": 1, "after": [], "state": "in-corso",
       "files": ["src/data/cave.ts", "src/data/caveLines.ts", "src/data/gangs.ts", "src/data/goblins.ts", "src/scenes/map/cave.ts", "src/scenes/map/director.ts", "src/art/caveBackdrop.ts", "tests/cave.test.ts", "tests/cave-map.test.ts", "tests/cave-art.test.ts", "tests/captivity.test.ts", "tests/goblins.test.ts", "tests/groups.test.ts"] },
@@ -20,7 +20,7 @@
 
     { "id": "T10", "title": "La paura fa esitare", "model": "opus", "wave": 2, "after": ["T02"], "state": "da-fare",
       "files": ["src/core/battle.ts", "src/core/skirmish.ts", "src/core/fighter.ts", "src/data/heroCombat.ts", "src/data/creatures.ts", "tests/battle.test.ts", "tests/moves.test.ts", "tests/groups.test.ts", "tests/skirmish.test.ts", "tests/fear.test.ts"] },
-    { "id": "T11", "title": "Oggetti personali e loro boss", "model": "opus", "wave": 2, "after": ["T01", "T06"], "state": "da-fare",
+    { "id": "T11", "title": "Oggetti personali e loro boss", "model": "opus", "wave": 2, "after": ["T01", "T06"], "state": "in-corso",
       "files": ["src/data/village.ts", "src/data/interiors/west.ts", "src/data/interiors/east.ts", "src/scenes/map/camp.ts", "src/scenes/map/cast.ts", "src/scenes/map/guards.ts", "tests/relics.test.ts", "tests/village.test.ts", "tests/interiors-west.test.ts", "tests/interiors-east.test.ts", "tests/interactions.test.ts", "tests/camp.test.ts"] },
     { "id": "T12", "title": "Il ponte del prologo", "model": "opus", "wave": 2, "after": ["T03", "T06"], "state": "da-fare",
       "files": ["src/data/camp.ts", "src/data/world.ts", "src/data/zones.ts", "src/data/maps.ts", "src/data/bridge.ts", "src/scenes/map/bridge.ts", "src/scenes/MapScene.ts", "tests/maps.test.ts", "tests/bridge.test.ts"] },
