@@ -218,8 +218,22 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Nei gruppi** il bersaglio è a caso tra chi si può colpire (`choose` in `src/core/skirmish.ts`). Fanno eccezione il Balestriere, che tira a chi aveva preso di mira, e chi si nutre di eroi avvinghiati. Nessuno guarda i PF, l'essenza o chi è pericoloso.
 - **Nei duelli** ogni nemico segue il suo schema fisso (`enemyTurn` in `src/core/battle.ts`). Le mosse speciali semplici partono a caso, 4 volte su 10, se l'eroe non ha già uno stato.
 
-**Da decidere con l'utente:** che cosa non convince. Proposta: ogni nemico sceglie il bersaglio secondo il suo carattere, e i comuni restano più sciocchi dei capi. Senza accanirsi sempre sul più debole, che stancherebbe.
+**Proposta accettata dall'utente:** negli scontri di gruppo ogni nemico sceglie il bersaglio secondo il suo carattere. I comuni restano sciocchi, i capi diventano pericolosi senza alzare i livelli.
 
+| Nemico | Chi colpisce |
+|---|---|
+| Novizio | Uno a caso, come oggi |
+| Zelota | Chi lo ha appena colpito |
+| Balestriere | Chi ha preso di mira, come oggi |
+| Avvelenatrice | Chi non è ancora avvelenato |
+| Radicante | Chi ha avvinghiato, come oggi |
+| Madama Cocciniglia | Chi ha la Difesa più bassa |
+| Broumotto | Fa attaccare a tutti lo stesso eroe |
+| Suor Gramigna | Chi è già avvinghiato o ferito |
+
+- **Non sempre:** una parte dei colpi resta a caso, così nessuno viene preso di mira per tutto lo scontro. Quanto spesso si decide misurando.
+- **Da completare:** le altre creature e i goblin, con la stessa idea.
+- **I duelli** per ora restano come sono.
 - **Da rimisurare dopo:** gli scontri di gruppo e i capi, con il criterio per la difficoltà in cima.
 - **Al giocatore non si spiega:** lo capisce guardando, o da un avviso in battaglia come già fa il Balestriere.
 
