@@ -1,11 +1,17 @@
 import * as Phaser from 'phaser';
+import combattere from '../art/finali/combattere.png';
+import ingannare from '../art/finali/ingannare.png';
+import trattare from '../art/finali/trattare.png';
 import { audio } from '../audio/player';
 import type { Session } from '../core/session';
 import { BOSS_IDS, BOSSES } from '../data/bosses';
-import { TALES, taleLines, TITLES, type Outcome } from '../data/finale';
+import { TALES, taleLines, TITLES, type EndingId, type Outcome } from '../data/finale';
 import { TELLER } from '../data/tavern';
 import { controls } from '../input/controls';
 import { hideDialog, hideTitle, showDialog, showTitle } from '../ui/dialog';
+
+/** Immagini di img/finali/nuove, portate qui da tools/import-scenes.py. Il titolo copre la cima, il testo la parte bassa. */
+const PICTURES: Record<EndingId, string> = { combattere, trattare, ingannare };
 
 export interface EndingData extends Outcome { session: Session }
 
@@ -16,6 +22,10 @@ export class EndingScene extends Phaser.Scene {
   private outcome!: Outcome;
 
   constructor() { super('Ending'); }
+
+  preload(): void {
+    for (const [ending, url] of Object.entries(PICTURES)) if (!this.textures.exists(`ending-${ending}`)) this.load.image(`ending-${ending}`, url);
+  }
 
   create({ session, ...outcome }: EndingData): void {
     const { ending, variant } = outcome;

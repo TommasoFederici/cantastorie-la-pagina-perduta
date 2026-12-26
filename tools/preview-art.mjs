@@ -1,4 +1,4 @@
-// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|goblins|walkers|props|relics|seals|curios|dragon|ground|world|mappa|stanze:modulo|backdrop|torre|endings|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
+// Esporta i disegni in PNG: node tools/preview-art.mjs <heroes|cultists|bosses|creatures|goblins|walkers|props|relics|seals|curios|dragon|ground|world|mappa|stanze:modulo|backdrop|torre|fx:ludo|fx:sigrid|fx:axel|fx:esau|fx:foes|fx:status|fx:entrance> <file.png> [scala]
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { createServer } from 'vite';
@@ -30,7 +30,6 @@ else if (what === 'curios') { // su erba e su terra di collina: in alto a misura
   sprites = [sheet]; columns = 1; scale = 1;
 }
 else if (what === 'torre') { sprites = [(await load('/src/art/backdrops.ts')).drawTowerBackdrop()]; columns = 1; }
-else if (what === 'endings') { sprites = Object.values((await load('/src/art/backdrops.ts')).drawEndings()); columns = 1; scale = 3; }
 else if (what === 'creatures') { sprites = Object.values((await load('/src/art/creatureArt.ts')).CREATURE_ART).map((f) => f()); columns = 4; scale = 6; }
 else if (what === 'walkers') { const m = await load('/src/art/walkers.ts'); sprites = m.WALKER_IDS.flatMap((id) => [...m.walkerFrames(id), ...(['esau', 'sigrid', 'ludo', 'axel'].includes(id) ? m.walkerFrames(id, true) : [])]); columns = 13; scale = 5; }
 else if (what === 'props') { sprites = Object.values((await load('/src/art/world.ts')).drawProps()).flat(); columns = 8; scale = 6; }

@@ -1,5 +1,4 @@
 import type * as Phaser from 'phaser';
-import { bands, drawEndings, mist } from './endingArt';
 import { addTexture, noise, Pix, type Point, type Ramp } from './pixels';
 
 const W = 240; const H = 160;
@@ -18,6 +17,21 @@ function blotch(x: number, y: number, size: number, salt: number): number {
 function mix(from: string, to: string, t: number): string {
   const channel = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
   return `#${[1, 3, 5].map((i) => Math.round(channel(from, i) * (1 - t) + channel(to, i) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+/** Fasce di colore con passaggio a retino. */
+function bands(p: Pix, colors: readonly string[], from: number, to: number): void {
+  const order = [0, 2, 3, 1];
+  for (let y = from; y < to; y += 1) for (let x = 0; x < W; x += 1) {
+    const level = ((y - from) / (to - from)) * (colors.length - 1); const base = Math.floor(level);
+    p.dot(colors[Math.min(colors.length - 1, base + ((level - base) * 4 > order[(x % 2) + (y % 2) * 2]! + 0.5 ? 1 : 0))]!, x, y);
+  }
+}
+function mist(p: Pix, c: string, from: number, to: number, salt: number, t = 0.4, floor = 0.5): void {
+  for (let y = from; y < to; y += 1) for (let x = 0; x < W; x += 1) {
+    const fade = Math.min(1, (y - from) / 6, (to - y) / 6);
+    const m = blotch(x, y * 3, 36, salt) * fade;
+    if (m > floor + 0.12 || (m > floor && (x + y) % 2 === 0)) p.dot(mix(p.get(x, y)!, c, t), x, y);
+  }
 }
 function tint(p: Pix, to: string, t: number, cx: number, cy: number, rx: number, ry: number): void {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y += 1) for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
@@ -167,9 +181,6 @@ export function drawTowerBackdrop(): Pix {
   return p;
 }
 
-export { drawEndings };
-
 export function createBackdrops(scene: Phaser.Scene): void {
   addTexture(scene, 'battle-bg-tower', [drawTowerBackdrop()]);
-  for (const [id, pix] of Object.entries(drawEndings())) addTexture(scene, `ending-${id}`, [pix]);
 }

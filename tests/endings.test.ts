@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { drawEndings } from '../src/art/backdrops';
 import type { Phase } from '../src/core/battle';
 import { allRead, READINGS, readKey, retell, type Check } from '../src/core/finale';
 import { arm } from '../src/core/heroState';
@@ -316,7 +315,8 @@ describe('finali', () => {
     expect(Object.keys(TALES)).toHaveLength(8);
     expect(Object.keys(TALES).sort()).toEqual(['battaglia', ...Object.keys(OFFERS), ...Object.keys(TRICKS)].sort());
     expect(new Set(Object.values(TITLES)).size).toBe(3);
-    expect(Object.keys(drawEndings()).sort()).toEqual(Object.keys(TITLES).sort());
+    const images = Object.keys(import.meta.glob('../src/art/finali/*.png', { query: '?url' }));
+    expect(images.map((path) => path.split('/').pop()!.replace('.png', '')).sort()).toEqual(Object.keys(TITLES).sort());
   });
   it('ognuno ha un racconto suo e quattro ultime frasi diverse', () => {
     expect(new Set(outcomes.map((outcome) => taleLines(outcome).join())).size).toBe(outcomes.length);

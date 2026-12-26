@@ -131,6 +131,7 @@ Decisioni del 2026-12-26. Il piano completo è in [ROADMAP.md](../ROADMAP.md). I
 | D103 | Scene dei capi | Prima dello scontro si vedono entrare i gregari di Madama Cocciniglia e uscire i rovi di Suor Gramigna. Dopo, si accende l'incavo sulla Porta di Pietra. Tolti lo zoom sul capo e la frase «Bandecus potrebbe tenerne conto» |
 | D104 | Sprite degli eroi | In battaglia si usano le immagini dell'utente. Le varianti che mancano si ricavano da quelle |
 | D105 | Difficoltà | Ritarata dopo paura, bersagli e Dove Fa Male: Bandecus a 436 PF, il secondo scontro goblin e i gregari di Gozzo un po' più deboli, 260 punti al secondo scontro e 900 per Gozzo. Numeri in [05-combattimento](05-combattimento.md#taratura-di-conti-in-sospeso). Cambia D88 |
+| D106 | Immagini dei finali | Ridisegnate con Gemini a partire da quelle fatte da codice, con gli eroi nuovi. Sostituiscono i disegni da codice |
 
 ## Adattamenti rispetto alla richiesta iniziale
 

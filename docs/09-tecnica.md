@@ -75,7 +75,8 @@ src/
     tiles/       terreno, tetti e torre; hill.ts la collina, mud.ts il fango
     uiArt.ts     pergamene, assi, ceralacca, dado, barre, emblemi
     cornice/     le tre immagini della locanda, 192 × 128, create da tools/import-scenes.py
-    backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
+    finali/      le tre immagini dei finali, 240 × 160, dallo stesso strumento
+    backdrops.ts torre da fuori, sfondo dell'interno
   fx/        animazioni delle mosse, un file per eroe più i nemici; entrance.ts è il sipario di ingresso in battaglia
     stage.ts     ciò che una mossa può fare in scena: disegni, movimenti, attese
     status.ts    disegni degli stati; auras.ts li tiene addosso ai combattenti
