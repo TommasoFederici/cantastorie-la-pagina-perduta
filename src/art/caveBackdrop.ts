@@ -170,9 +170,9 @@ export function drawCaveBackdrop(): Pix {
   return p;
 }
 
-const FW = 288; const FH = 176;
-/** Corpo sempre pieno da qui a lì: più largo dello schermo, così quando passa lo copre tutto. */
-const TAIL = 18; const HEAD = 262;
+const FW = 264; const FH = 224;
+/** Corpo sempre pieno da qui a lì: più alto dello schermo, così quando passa lo copre tutto. */
+const TAIL = 18; const HEAD = 204;
 
 /** Tronco travolto, di traverso. */
 function log(p: Pix, x: number, y: number, len: number, lean: number): void {
@@ -194,27 +194,27 @@ function bucket(p: Pix, x: number, y: number, turn: number): void {
   t.outline().each((c, a, b) => p.dot(c, a, b));
 }
 
-/** Un fotogramma della piena: muro d'acqua torbida che avanza verso destra. */
+/** Un fotogramma della piena: muro d'acqua torbida che scende dall'alto. */
 function wave(f: number): Pix {
   const p = new Pix(FW, FH);
   const shift = f * 17; const turn = (f / 3) * Math.PI * 2;
-  // il fronte: gobbe tonde che ribollono, la cresta sporta in alto e il piede in avanti; la coda è frastagliata
-  const lobe = (y: number, size: number, phase: number) => Math.abs(Math.sin((y + phase) / size));
-  const front = (y: number) => Math.min(FW - 3, HEAD + lobe(y, 13, shift) * 9 + lobe(y, 5, -shift * 1.7) * 3
-    + Math.max(0, 1 - Math.abs(y - 34) / 34) * 13 + Math.max(0, (y - 132) / 44) * 14 + (blotch(y, f, 5, 461) - 0.5) * 6);
-  const back = (y: number) => TAIL - 9 - Math.sin(y / 15 + turn) * 5 - blotch(y, f, 7, 462) * 4;
+  // il fronte: gobbe tonde che ribollono, più avanti in mezzo e lungo una sponda; la coda è frastagliata
+  const lobe = (x: number, size: number, phase: number) => Math.abs(Math.sin((x + phase) / size));
+  const front = (x: number) => Math.min(FH - 3, HEAD + lobe(x, 13, shift) * 8 + lobe(x, 5, -shift * 1.7) * 3
+    + Math.max(0, 1 - Math.abs(x - 104) / 52) * 8 + Math.max(0, (x - 208) / 56) * 7 + (blotch(x, f, 5, 461) - 0.5) * 6);
+  const back = (x: number) => TAIL - 9 - Math.sin(x / 15 + turn) * 5 - blotch(x, f, 7, 462) * 4;
   each(p, 0, FH, (x, y) => {
-    const d = front(y) - x; const e = x - back(y);
+    const d = front(x) - y; const e = y - back(x);
     if (d < 0 || e < 0) return undefined;
-    const bend = Math.sin((x - shift) / 31) * 11 + blotch(x - shift, y, 23, 464) * 34;
-    const swirl = Math.sin((y - x * 0.25 + bend) / 7);
+    const bend = Math.sin((y - shift) / 31) * 11 + blotch(x, y - shift, 23, 464) * 34;
+    const swirl = Math.sin((x - y * 0.25 + bend) / 7);
     let c = swirl > 0.7 ? '#33584f' : swirl < -0.55 ? '#1d3440' : '#274648';
-    const mud = blotch((x - shift * 2) * 0.3 + bend * 0.2, (y - x * 0.25 + bend) * 1.3, 11, 463); // fango trascinato, a strisce
+    const mud = blotch((x - y * 0.25 + bend) * 1.3, (y - shift * 2) * 0.3 + bend * 0.2, 11, 463); // fango trascinato, a strisce
     if (mud > 0.66) c = mud > 0.76 ? '#574860' : mud > 0.7 || (x + y) % 2 ? '#4d4057' : c;
-    if (swirl > 0.94 && noise((x - shift) >> 4, y, 465) > 0.4) c = '#5f8f86';
+    if (swirl > 0.94 && noise(x, (y - shift) >> 4, 465) > 0.4) c = '#5f8f86';
     // schiuma: folta sul fronte, poca ai margini
-    const churn = blotch(x - shift, y - f * 5, 7, 466); const big = blotch(x - shift, y, 19, 471);
-    const froth = Math.max(1 - d / (30 + big * 34), 0.8 - y / 40, (y - 154) / 30, 0.75 - e / 18) + (churn - 0.5) * 1.1;
+    const churn = blotch(x - f * 5, y - shift, 7, 466); const big = blotch(x, y - shift, 19, 471);
+    const froth = Math.max(1 - d / (30 + big * 34), 0.8 - x / 40, (x - (FW - 22)) / 30, 0.75 - e / 18) + (churn - 0.5) * 1.1;
     if (d < 2.5) return '#e2e8f2';
     if (froth > 0.84) return churn > 0.6 ? '#f1e8d6' : '#e2e8f2';
     if (froth > 0.64) return '#98a3b8';
@@ -224,24 +224,24 @@ function wave(f: number): Pix {
   });
   // cavalloni: archi di schiuma dentro il corpo, col ventre in ombra
   for (let i = 0; i < 9; i += 1) {
-    const x = TAIL + 6 + ((noise(i, 1, 467) * 200 + shift * 3) % 200); const y = 26 + ((i * 41) % 130); const r = 10 + noise(i, 3, 467) * 11;
-    for (let a = -1.9; a < 0.7; a += 0.04) {
-      const cx = x + Math.cos(a) * r * 1.5; const cy = y + Math.sin(a) * r * 0.8; const thick = Math.round(Math.max(1, 4 - Math.abs(a + 0.2) * 2.4));
-      p.rect('#16262f', cx - 2, cy + thick, 2, 2).rect(a > -0.9 && a < 0.3 ? '#98a3b8' : '#5f8f86', cx, cy, 2, thick);
-      if (thick > 2 && noise(i, Math.round(a * 25), 472) > 0.6) p.rect('#e2e8f2', cx, cy - 1, 2, 1);
+    const y = TAIL + 6 + ((noise(i, 1, 467) * 150 + shift * 3) % 150); const x = 24 + ((i * 71) % 214); const r = 10 + noise(i, 3, 467) * 11;
+    for (let a = -1.4; a < 1.2; a += 0.04) {
+      const cx = x + Math.sin(a) * r * 1.3; const cy = y + Math.cos(a) * r * 0.8; const thick = Math.round(Math.max(1, 4 - Math.abs(a) * 2.4));
+      p.rect('#16262f', cx, cy - 2, 2, 2).rect(Math.abs(a) < 0.6 ? '#98a3b8' : '#5f8f86', cx, cy, 2, thick);
+      if (thick > 2 && noise(i, Math.round(a * 25), 472) > 0.6) p.rect('#e2e8f2', cx, cy + thick - 1, 2, 1);
     }
   }
-  log(p, 40 + shift, 46 + Math.round(Math.sin(turn) * 4), 62, 14);
-  log(p, 150 + shift, 118 - Math.round(Math.sin(turn) * 5), 74, -18 + f * 3);
-  log(p, 54 + shift, 144, 34, -6);
-  bucket(p, 138 + shift, 78 + Math.round(Math.cos(turn) * 6), 0.6 + f * 0.7);
+  log(p, 34 + Math.round(Math.sin(turn) * 4), 34 + shift, 62, 22);
+  log(p, 158 - Math.round(Math.sin(turn) * 5), 118 + shift, 70, -20 + f * 3);
+  log(p, 150, 40 + shift, 34, 14);
+  bucket(p, 92 + Math.round(Math.cos(turn) * 6), 108 + shift, 0.6 + f * 0.7);
   // spruzzi oltre il fronte
   for (let i = 0; i < 40; i += 1) {
-    const y = Math.floor(noise(i, f, 468) * FH); const x = front(y) + 1 + noise(i, f, 469) * 10; const big = noise(i, f, 470) > 0.6;
+    const x = Math.floor(noise(i, f, 468) * FW); const y = front(x) + 1 + noise(i, f, 469) * 10; const big = noise(i, f, 470) > 0.6;
     p.rect(i % 3 ? '#98a3b8' : '#e2e8f2', x, y, big ? 2 : 1, big ? 2 : 1);
   }
   // un filo d'ombra stacca la schiuma da ciò che travolge
-  for (let y = 0; y < FH; y += 1) for (let x = FW - 1; x > HEAD - 12; x -= 1) if (p.get(x, y)) { if (x + 1 < FW) p.dot(INK, x + 1, y); break; }
+  for (let x = 0; x < FW; x += 1) for (let y = FH - 1; y > HEAD - 12; y -= 1) if (p.get(x, y)) { if (y + 1 < FH) p.dot(INK, x, y + 1); break; }
   return p;
 }
 

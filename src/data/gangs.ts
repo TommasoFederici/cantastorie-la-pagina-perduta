@@ -2,7 +2,7 @@ import type { BossId } from './bosses';
 import { createFoe, type Enemy, type FoeId } from './creatures';
 import type { GoblinId } from './goblins';
 
-export type GroupId = BossId | 'bandecus' | 'goblin-1' | 'goblin-2' | 'goblin-3' | 'gozzo';
+export type GroupId = BossId | 'bandecus' | 'goblin-1' | 'goblin-2' | 'gozzo';
 export interface GroupDef {
   foes: (level: number) => Enemy[];
   /** Vero: caduto il primo, gli altri scappano. Falso: si vince quando cadono tutti. */
@@ -49,10 +49,10 @@ const gang = (id: BossId): GroupDef => ({ foes: (level) => createGang(id, level)
 /** Correzioni ai PF e al Potere di una banda di goblin. */
 interface Tuning { hp: number; power: number }
 /** Il primo scontro si fa senza borsa né oggetti personali. */
-const BARE: Tuning = { hp: 1.2, power: 10 };
-const FULL: Tuning = { hp: 1.3, power: 11 };
+const BARE: Tuning = { hp: 1.1, power: 8 };
+const FULL: Tuning = { hp: 1.2, power: 9 };
 /** Con Gozzo i gregari contano meno: colpisce già lui. */
-const COURT: Tuning = { hp: 0.7, power: 4 };
+const COURT: Tuning = { hp: 0.65, power: 3 };
 function goblins(level: number, ids: readonly GoblinId[], { hp, power }: Tuning): Enemy[] {
   return ids.map((id, i) => {
     const foe = createFoe(id, level);
@@ -63,12 +63,12 @@ function goblins(level: number, ids: readonly GoblinId[], { hp, power }: Tuning)
     return foe;
   });
 }
-const band = (tuning: Tuning): GroupDef => ({ foes: (level) => goblins(level, ['sgherro', 'sgherro', 'corazzato'], tuning), led: false, background: 'battle-bg-cave' });
+const band = (ids: readonly GoblinId[], tuning: Tuning): GroupDef => ({ foes: (level) => goblins(level, ids, tuning), led: false, background: 'battle-bg-cave' });
 
 /** Gli scontri che si giocano in gruppo. */
 export const GROUPS: Record<GroupId, GroupDef> = {
   cocciniglia: gang('cocciniglia'), broumotto: gang('broumotto'), gramigna: gang('gramigna'),
-  'goblin-1': band(BARE), 'goblin-2': band(FULL), 'goblin-3': band(FULL),
+  'goblin-1': band(['sgherro', 'sgherro'], BARE), 'goblin-2': band(['sgherro', 'sgherro', 'corazzato'], FULL),
   gozzo: { foes: (level) => goblins(level, ['gozzo', 'sgherro', 'sgherro', 'corazzato'], COURT), led: true, background: 'battle-bg-cave' },
   bandecus: { foes: (level) => [createFoe('bandecus', level)], led: true, background: 'battle-bg-tower', turns: 2 },
 };

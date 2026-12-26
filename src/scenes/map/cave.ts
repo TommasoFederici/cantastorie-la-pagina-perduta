@@ -1,16 +1,19 @@
+import { heroTexture } from '../../art/fighters';
 import { audio } from '../../audio/player';
 import { KO_FRAME, walkerFrame } from '../../art/walkers';
 import { TILE } from '../../art/world';
 import { doer, type Skill } from '../../core/checks';
 import { capture, isBurned, isCaptive, plead, pull, recover } from '../../core/captivity';
-import { directionBetween, type Cell } from '../../core/grid';
-import { CAVE, FIGHTS, FLOOD_ROW, PASTOPERLUPI_ROUND, STASH, WAKE, WAKE_COMPANIONS, type CaveFight } from '../../data/cave';
+import { directionBetween, neighbour, type Cell } from '../../core/grid';
+import { CAVE, FIGHTS, FLOOD_ROW, PASTOPERLUPI_ROUND, SHARP_ROCK, STASH, WAKE, WAKE_COMPANIONS, type CaveFight } from '../../data/cave';
 import {
   CAVE_AGAIN, CAVE_BEFORE, CAVE_WON, CONFESSION, FLOOD_WARNING, GOZZO_LATER, JAILER_LATER, JAILER_OUT, PAGE_FOUND, PHRASES, RING_ASK, RING_FOUND,
   RING_LINES, ROPE, STUFF_BACK, STUFF_FIRST, STUFF_GONE, TALK, WAKING, WAY_OUT, type Phrase,
 } from '../../data/caveLines';
 import type { HeroId } from '../../data/heroes';
-import { same, spoken, type Interaction, type MapContext } from './context';
+import { plain } from '../../fx/entrance';
+import { controls } from '../../input/controls';
+import { same, spoken, type Goblin, type Interaction, type MapContext } from './context';
 import { tell } from './narrator';
 import { partyMenu } from './partyMenu';
 
@@ -19,17 +22,24 @@ export const SPENT_RING = 'anello-scarico';
 export const GOZZO_CLUE = 'indizio-gozzo';
 const FLOOD_MS = 1900;
 const RING_MS = 5000;
+/** Un passo di Gozzo verso il gruppo. */
+const STEP_MS = 170;
 
 const inCave = ({ id }: { id: string }): boolean => id === CAVE.id;
 const fought = ({ session }: MapContext, { id }: CaveFight): boolean => session.opened.has(id);
 
 // --- Piena e prigionia ---
 
-/** Il gruppo sparso attorno al punto in cui si è svegliato. */
+/** Gli eroi sulla mappa con ciò che hanno addosso adesso: gli oggetti personali vanno e vengono. */
+function redraw({ members, session }: MapContext): void {
+  for (const { id, sprite } of members) sprite.setTexture(heroTexture('walk', session.party.find((hero) => hero.id === id)!));
+}
+
+/** Il gruppo legato attorno alla roccia, ognuno con le spalle alla pietra. */
 export function lieDown({ members }: MapContext): void {
   members.forEach((member, i) => {
     const cell = i ? WAKE_COMPANIONS[i - 1]! : WAKE;
-    Object.assign(member, { from: cell, to: cell, facing: 'down' });
+    Object.assign(member, { from: cell, to: cell, facing: directionBetween(SHARP_ROCK, cell) ?? 'down' });
   });
 }
 
@@ -49,6 +59,7 @@ async function flood(context: MapContext): Promise<void> {
   await director.fadeOut(90);
   await wave;
   capture(session);
+  redraw(context);
   context.restoreAll();
   context.arrive(CAVE.id, WAKE);
   lieDown(context);
@@ -153,10 +164,50 @@ async function face(fight: CaveFight, context: MapContext): Promise<void> {
   else await context.talk(CAVE_WON[id]!);
 }
 
-/** La pagina, poi l'anello. */
+/** La strada più corta fino a una casella accanto a chi guida, senza passare su nessuno. */
+function wayToLeader({ cell: start }: Goblin, { grid, goblins, members }: MapContext): Cell[] {
+  const { to } = members[0]!;
+  const taken = (cell: Cell) => goblins.some((goblin) => same(goblin.cell, cell)) || members.some((member) => same(member.to, cell));
+  const paths: Cell[][] = [[start]];
+  const seen: Cell[] = [start];
+  for (const path of paths) {
+    const last = path.at(-1)!;
+    if (beside(last, to)) return path.slice(1);
+    for (const direction of ['down', 'left', 'right', 'up'] as const) {
+      const next = neighbour(last, direction);
+      if (!grid.isWalkable(next) || taken(next) || seen.some((cell) => same(cell, next))) continue;
+      seen.push(next);
+      paths.push([...path, next]);
+    }
+  }
+  return [];
+}
+
+/** Gozzo raggiunge il gruppo. Con A o B, o senza animazioni, è già arrivato. */
+async function approach(gozzo: Goblin, context: MapContext): Promise<void> {
+  const { sprite } = gozzo;
+  const leader = context.members[0]!;
+  const path = wayToLeader(gozzo, context);
+  let still = plain();
+  controls.flush();
+  for (const [i, cell] of path.entries()) {
+    const facing = directionBetween(gozzo.cell, cell) ?? 'down';
+    const spot = { x: (cell.x + 0.5) * TILE, y: (cell.y + 1) * TILE };
+    still ||= controls.take('confirm') || controls.take('cancel');
+    if (still) sprite.setPosition(spot.x, spot.y);
+    else await context.tween(sprite.setFrame(walkerFrame(facing, 1 + (i % 2))), spot, STEP_MS);
+    sprite.setDepth(1 + cell.y);
+    gozzo.cell = cell;
+  }
+  sprite.setFrame(walkerFrame(directionBetween(gozzo.cell, leader.to) ?? 'down', 0));
+  leader.facing = directionBetween(leader.to, gozzo.cell) ?? leader.facing;
+}
+
+/** Gozzo si avvicina e cede la pagina, poi l'anello. */
 async function surrender(context: MapContext): Promise<void> {
   const { session, director } = context;
   context.restoreAll();
+  await approach(context.goblins.find(({ id }) => id === 'gozzo')!, context);
   audio.jingle('ritrovato');
   await context.talk(PAGE_FOUND);
   session.opened.add(LAST_PAGE);
@@ -198,5 +249,5 @@ export const isFainted = (opened: ReadonlySet<string>): boolean => opened.has(FA
 export const STUFF: Interaction = {
   id: 'roba',
   matches: (target, _kind, { map }) => inCave(map) && STASH.some((cell) => same(cell, target)),
-  async run(_target, context) { if (!context.session.stash) { await context.talk(STUFF_GONE); return; } recover(context.session); await context.talk(STUFF_BACK); },
+  async run(_target, context) { if (!context.session.stash) { await context.talk(STUFF_GONE); return; } recover(context.session); redraw(context); await context.talk(STUFF_BACK); },
 };

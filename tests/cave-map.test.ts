@@ -56,8 +56,15 @@ describe('mappa della caverna', () => {
     expect(grid.at({ x: 42, y: 5 })).toBe('rock');
     for (const cell of [ENTRY.cell, WAKE, ...WAKE_COMPANIONS, ...PASTOPERLUPI_ROUND]) expect(grid.isWalkable(cell), key(cell)).toBe(true);
     expect(ENTRY.cell).toEqual({ x: 37, y: 24 });
-    for (const cell of WAKE_COMPANIONS) expect(Math.abs(cell.x - WAKE.x) + Math.abs(cell.y - WAKE.y)).toBe(1);
     expect(new Set([WAKE, ...WAKE_COMPANIONS].map(key)).size).toBe(4);
+  });
+
+  it('i quattro sono legati attorno alla roccia, uno per lato, e per rimettersi in fila non ci passano sopra', () => {
+    const tied = [WAKE, ...WAKE_COMPANIONS];
+    expect(SHARP_ROCK).toEqual({ x: 5, y: 17 });
+    expect(grid.at({ x: 3, y: 17 })).toBe('rock');
+    for (const cell of tied) expect(adjacent(cell, SHARP_ROCK), key(cell)).toBe(true);
+    tied.slice(1).forEach((cell, i) => expect([(cell.x + tied[i]!.x) / 2, (cell.y + tied[i]!.y) / 2]).not.toEqual([SHARP_ROCK.x, SHARP_ROCK.y]));
   });
 
   it('il giro di Pastoperlupi è chiuso, nella prigione e lontano dal risveglio', () => {
@@ -73,14 +80,14 @@ describe('mappa della caverna', () => {
   });
 
   it('gli scontri esistono e i goblin stanno sul pavimento, uno sul varco', () => {
-    expect(FIGHTS.map(({ id }) => id)).toEqual(['goblin-1', 'goblin-2', 'goblin-3', 'gozzo']);
+    expect(FIGHTS.map(({ id }) => id)).toEqual(['goblin-1', 'goblin-2', 'gozzo']);
     for (const { id, cells, guards } of FIGHTS) {
       expect(GROUPS[id]).toBeDefined();
       for (const cell of [...cells, ...guards.map((g) => g.cell)]) expect(grid.isWalkable(cell), `${id} ${key(cell)}`).toBe(true);
-      expect(guards).toHaveLength(id === 'gozzo' ? 4 : 3);
+      expect(guards).toHaveLength(GROUPS[id].foes(10).length);
     }
-    for (const { cells, guards } of FIGHTS.slice(0, 3)) expect(guards.map((g) => key(g.cell))).toContain(key(cells[0]!));
-    expect(FIGHTS[3]!.guards[0]!.cell).toEqual({ x: 36, y: 6 });
+    for (const { cells, guards } of FIGHTS.slice(0, 2)) expect(guards.map((g) => key(g.cell))).toContain(key(cells[0]!));
+    expect(FIGHTS[2]!.guards[0]!.cell).toEqual({ x: 36, y: 6 });
   });
 
   it('sono grotte, non stanze: pareti irregolari e quasi niente dentro', () => {
@@ -105,14 +112,13 @@ describe('mappa della caverna', () => {
   });
 
   it('ogni vittoria apre solo la zona che segue', () => {
-    const [room, rooms, corridor, river] = [0, 1, 2, 3].map((won) => reach(WAKE, won));
+    const [room, rooms, river] = [0, 1, 2].map((won) => reach(WAKE, won));
     expect([beside(room!, STASH), beside(rooms!, STASH)]).toEqual([false, true]);
-    // Un fuoco dopo la prima vittoria, uno nel dormitorio dopo la seconda, uno alla diga.
+    // Un fuoco dopo la prima vittoria, uno nel dormitorio dopo la seconda, uno alla diga dopo Gozzo.
     const fires = [FIRES[2]!, FIRES[0]!, FIRES[1]!];
-    expect([0, 1, 2, 3, 4].map((won) => fires.filter((cell) => beside(reach(WAKE, won), [cell])).length)).toEqual([0, 1, 2, 2, 3]);
+    expect([0, 1, 2, 3].map((won) => fires.filter((cell) => beside(reach(WAKE, won), [cell])).length)).toEqual([0, 1, 2, 3]);
     expect(beside(room!, [SHARP_ROCK])).toBe(true);
-    expect([rooms!.has('20,8'), corridor!.has('20,8'), corridor!.has('34,16'), river!.has('34,16')]).toEqual([false, true, false, true]);
-    expect([corridor!.has(key(ENTRY.cell)), river!.has(key(ENTRY.cell))]).toEqual([false, true]);
+    expect([rooms!, river!].map((seen) => ['20,8', '30,14', '34,16', key(ENTRY.cell)].map((cell) => seen.has(cell)))).toEqual([[false, false, false, false], [true, true, true, true]]);
     // La diga resta dietro Gozzo; l'uscita sul canale è già raggiungibile.
     expect(CAVE.warps.map(({ at }) => river!.has(key(at)))).toEqual([true]);
   });
