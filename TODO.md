@@ -344,7 +344,7 @@ L'utente ha trovato Bandecus già in fiamme e non ha capito perché. Non è un e
 Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
 
 - **Da fare:** una frase a inizio scontro per ognuna delle quattro veglie. Per Axel, per esempio: «Axel lanciò la brace che si era portato dal falò.»
-- **Da decidere con l'utente:** se il vantaggio vale anche contro Bandecus. Proposta: sì, è un premio per chi ha vegliato prima di salire alla torre.
+- **Deciso dall'utente:** il vantaggio vale anche contro Bandecus, come oggi.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
