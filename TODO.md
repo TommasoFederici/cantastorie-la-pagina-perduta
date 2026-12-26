@@ -56,7 +56,9 @@ Fatto: scena iniziale con «Nuova partita» e scena finale dopo ogni finale (`sr
 
 Vale per tutte le voci qui sotto che la toccano: il gioco non deve essere troppo semplice. Con un po' di sfortuna o giocando male si può perdere, ma non così spesso da stancare.
 
-## [ ] Gestire i salvataggi (T22)
+## [x] Gestire i salvataggi (T22)
+
+Fatto: dal titolo, voce «Codice»: «Esporta» trasforma la partita in una riga da copiare, «Importa» la riprende su un altro dispositivo, con conferma. Un codice rovinato si rifiuta senza toccare niente.
 
 Oggi c'è un solo salvataggio, nel browser in cui si gioca.
 
@@ -398,7 +400,9 @@ Dopo «Io? Io ero... oh, ma il camino va a fuoco.» l'immagine passa di colpo al
 - **Attenzione:** chi preme avanti durante il nero non deve saltare la frase dopo. Chi preferisce meno movimento vede il cambio secco di oggi.
 - **Solo lì:** gli altri cambi di immagine alla locanda restano come sono.
 
-## [ ] A partita finita, «Continua» diventa «Prova altri finali» (T22)
+## [x] A partita finita, «Continua» diventa «Prova altri finali» (T22)
+
+Fatto: dopo un finale il titolo dice «Prova altri finali» e si riparte davanti a Bandecus con tutte le scelte aperte. Torna «Continua» appena si salva o si comincia un'altra partita.
 
 Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua» si chiama «Prova altri finali» (`src/scenes/TitleScene.ts`).
 
@@ -408,7 +412,9 @@ Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua
 - **Se poi si salva di nuovo** o si comincia un'altra partita, la voce torna «Continua».
 - **Al giocatore non si dice** quanti finali ci sono né come si ottengono.
 
-## [ ] «Dategli la pagina»: si rialzano mentre è ancora buio (T22)
+## [x] «Dategli la pagina»: si rialzano mentre è ancora buio (T22)
+
+Fatto: «Si rialzarono» si sente al buio, e quando torna la luce sono già in piedi.
 
 «Qualcosa venne cancellato con cura. Si rialzarono.» va detto a schermo ancora nero, subito dopo «No. Frettoloso.». Quando torna la luce gli eroi sono già in piedi, ed Esau dice «Siamo morti per nove secondi.»
 

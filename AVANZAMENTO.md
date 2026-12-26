@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T13, T22, T31, uno per worktree. Gli altri sono uniti.
+T13, T30, T31, uno per worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -143,6 +143,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T10.** Gozzo conta come capo; Predicatore e custodi degli oggetti come comuni. Oltre a Soffio e Carica, la paura non toglie Dardo Mirato, Riposo, il ritorno di Gozzo sparito, Badilata Memorabile e filo perso. Dopo Quello Dietro di Me non si esita. Esitare non consuma la paura.
 - **T20:** quota di carattere al 70%. «Ferito» per Suor Gramigna vuol dire sotto metà PF. Cocciniglia guarda la Difesa effettiva. Per Sporone anche la paura è uno stato. Broumotto indica qualcuno anche al Riposo; senza novizi solo alla Carica. Minatore, Panettiere, Becchino, Ragno, Predicatore e Gozzo scelgono a caso.
 - **T20:** unito con un test rosso noto, la fascia del secondo scontro coi goblin (94,7% contro un minimo di 95): la sistema T31.
+- **T22:** «Nuova partita» confermata fa tornare «Continua» anche se poi non si salva; il salvataggio resta quello davanti a Bandecus. Dopo una sconfitta e un ritorno alla torre si riparte dall'ultimo arrivo. L'importazione chiede conferma anche sopra un salvataggio rovinato. Se il browser non permette di salvare, il finale si vede lo stesso.
 
 ## Provato in browser
 
@@ -154,6 +155,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T11.** I quattro oggetti con custode in piedi, Fuga e vittoria; zelota già battuto in un salvataggio; biglietto con due eroi a terra. Nemici forzati.
 - **T12.** Ponte da soli e in quattro, tasto tenuto premuto e corsa, ricarica dopo la prima battuta, fine prologo, animazioni ridotte; visibile dalla partenza alle tre misure.
 - **T21.** Registro con Axel e con Sigrid in testa, con il solo Ludo in piedi, già preso, terzo tino, indizio con e senza registro. Scene avviate da console.
+- **T22 (agente):** esporta, copia, appunti negati, codice rovinato o con a capo, conferma, tasti mentre si scrive; importa anche in formato telefono. Consegna al buio, sconfitta e ritorno, tre finali di fila. Partita costruita a mano, dadi forzati, drago a 1 PF.
 
 ## Non verificato
 
@@ -166,6 +168,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T11.** Sconfitta contro un custode, apertura della casa del frutteto dalla porta e agguato allo zelota nel gioco vero.
 - **T10.** Battute sulla paura e nota della Mano mai viste a schermo (T41).
 - **T20:** le battute di Broumotto a schermo e il ritmo degli scontri: da vedere in T41.
+- **T22:** telefono vero (tastiera, incolla con pressione lunga, Safari), incolla con Ctrl+V. In browser mancano il finale con la tratta riuscita e quello dopo la consegna senza sconfitta: li coprono i test.
 
 ## Da rivedere con l'utente
 
@@ -212,5 +215,11 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - Cinque epitaffi: «IRMA, sarta. Aveva preso le misure anche per questa.» «BRUNO, campanaro. Finalmente un po' di silenzio.» «QUI RIPOSA ADA. Si prega di non chiederle più niente.» «GINO. Diceva di stare benissimo.» «OTTAVIO. Aveva un sistema per vincere al pozzo.»
 
 - **Broumotto indica chi attaccare (T20):** «Broumotto indica Axel col bastone. «Tutti là. Insieme, stavolta.»»; «Punta Axel. «Tutti dietro!»»; «Broumotto indica Axel con la pipa. «Riposo per me. Voi, là.»».
+
+- **Locanda, voce «Fine» (T22):** «Grazie di aver giocato. Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.»
+
+- **Titolo e menu Codice (T22):** «Prova altri finali»; «Per portare la partita su un altro dispositivo.»; «La partita salvata diventa un codice da copiare.»; «Non c'è nessuna partita salvata.»; «Riprende qui una partita di un altro dispositivo.»; «Tutto il codice, in una riga sola.»; «Da tastiera, Invio esce dal riquadro e torna qui.»; «La partita salvata qui va persa.»
+
+- **Foglio del codice (T22):** «Copia questo codice. Sull'altro dispositivo si incolla da Codice, Importa.»; «Copiato. Sull'altro dispositivo si incolla da Codice, Importa.»; «Il browser non permette di copiare da qui. Il codice è selezionato: copialo a mano.»; «Incolla qui il codice, poi scegli Importa.»; «Il riquadro è vuoto. Prima incolla il codice.»; «Il codice è rovinato o incompleto. Non è cambiato niente.»; «Il browser non permette di salvare. Non è cambiato niente.»; «Partita importata.»
 
 ### Sprite
