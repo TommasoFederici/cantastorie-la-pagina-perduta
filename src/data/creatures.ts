@@ -99,11 +99,45 @@ export interface Enemy extends Fighter {
   remarks: Partial<Record<Remark, string>>;
   /** Impietrito da Quello Dietro di Me: salta il prossimo turno. */
   stunned: boolean;
+  /** Capo, Gozzo o Bandecus: la paura lo ferma meno spesso. */
+  chief: boolean;
+  /** Ha perso l'ultima azione per la paura: la prossima non la perde. */
+  hesitated: boolean;
   /** Preso alle spalle: salta il primo turno. */
   surprised?: boolean;
 }
 
 export const FOES: Record<FoeId, Foe> = { ...CREATURES, ...CULTISTS, ...GOBLINS, ...BOSS_FOES };
+
+/** Cosa si legge la prima volta che quel tipo di nemico esita per la paura, in uno scontro. */
+export const FREEZES: Record<FoeId, (name: string) => string> = {
+  spinello: (name) => `${name} trema tutto e non attacca. Dice che è allergia.`,
+  radicante: (name) => `${name} torna sottoterra per un attimo. Lì non lo guarda nessuno.`,
+  sporone: (name) => `${name} trattiene la tosse e spera di passare inosservato.`,
+  minatore: (name) => `${name} smette di scavare. È la prima volta.`,
+  panettiere: (name) => `${name} si nasconde dietro un filone. Non basta.`,
+  becchino: (name) => `${name} per una volta ricorda tutto, e non si muove.`,
+  ragno: (name) => `${name} chiude gli occhi e resta fermo. Ci mette un po': sono otto.`,
+  novizio: (name) => `${name} si nasconde dietro il falcetto. È piccolo, il falcetto.`,
+  balestriere: (name) => `${name} chiude anche l'altro occhio, e non tira.`,
+  avvelenatrice: (name) => `${name} trema, e le fiale tintinnano. Non attacca.`,
+  zelota: (name) => `${name} urla, ma stavolta di paura. Il colpo non arriva.`,
+  predicatore: (name) => `${name} cerca la pagina sul coraggio. Manca.`,
+  sgherro: (name) => `${name} si fa coraggio. Non ne trova.`,
+  corazzato: (name) => `${name} conta fino a tre per farsi forza. Al due ricomincia.`,
+  gozzo: (name) => `«Nun tenimmo paura», dice ${name}, e resta dov'è.`,
+  cocciniglia: (name) => `A ${name} tremano le mani. Così non si cuce.`,
+  broumotto: (name) => `${name} resta dietro il bastone. La chiama strategia.`,
+  gramigna: (name) => `${name} abbassa la falce e prega. Per sé, stavolta.`,
+  bandecus: (name) => `${name} si ferma e si guarda alle spalle. Negherà tutto.`,
+};
+/** Le volte dopo, a rotazione. Vanno bene per chiunque. */
+export const FREEZES_AGAIN: readonly ((name: string) => string)[] = [
+  (name) => `${name} esita, e il momento passa.`,
+  (name) => `${name} fa un passo avanti e due indietro.`,
+  (name) => `${name} controlla l'ombra alle proprie spalle. Due volte.`,
+  (name) => `${name} ci ripensa e non attacca.`,
+];
 
 export function createFoe(id: FoeId, level: number): Enemy {
   const c = FOES[id];
@@ -123,6 +157,7 @@ export function createFoe(id: FoeId, level: number): Enemy {
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
     thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, potted: c.trait === 'pot', offended: false, inhaling: false, untilBreath: 0, sweeping: false, remarks: { ...c.remarks },
     status: undefined, scared: 0, hidden: false, fury: undefined, defenseDown: undefined, stunned: false,
+    chief: id in BOSS_FOES || c.lesson !== undefined, hesitated: false,
   };
 }
 

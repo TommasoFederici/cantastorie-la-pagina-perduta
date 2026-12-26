@@ -1,5 +1,5 @@
 import { GRAELE_WAKES } from '../data/bosses';
-import type { Enemy, Remark } from '../data/creatures';
+import { FREEZES, FREEZES_AGAIN, type Enemy, type FoeId, type Remark } from '../data/creatures';
 import { BREW_BONUS, BREWS, type BrewId } from './brews';
 import { clearFieldEffects, effectiveness, SPREAD, type Dice, type Essence, type Fighter, type Move, type Passive, type StatusKind } from './fighter';
 import { gainXp, type HeroState } from './heroState';
@@ -98,7 +98,11 @@ export const POT = 3;
 export const COURAGE = 2;
 /** Ogni quanti turni Gozzo sparisce. */
 export const VANISH_EVERY = 3;
-const SCARED_FOR = 2;
+/**
+ * La paura. `lasts`: attacchi che dura. `aim`: quanto toglie al tiro per colpire.
+ * `freeze`: quanto spesso un nemico esita e perde l'azione, tra i comuni e tra i capi. Gli eroi non esitano mai.
+ */
+export const FEAR = { lasts: 2, aim: { hero: 3, enemy: 2 }, freeze: { common: 0.3, chief: 0.15 } } as const;
 const STATUS_TURNS: Record<Exclude<StatusKind, 'spaventato'>, number> = { avvelenato: Infinity, inFiamme: 3, avvinghiato: Infinity };
 const STATUS_TEXT: Record<StatusKind, string> = {
   avvelenato: 'ha il veleno in corpo', inFiamme: 'va a fuoco', spaventato: 'ha paura', avvinghiato: 'resta in trappola',
@@ -116,6 +120,11 @@ export const ORDERS = [
   { name: 'Riposo', defense: -2, note: 'Riposo: Difesa -2', shout: '«Riposo!» Broumotto tira fuori la pipa.' },
 ] as const;
 export const orderOf = ({ trait, rounds }: Pick<Enemy, 'trait' | 'rounds'>): (typeof ORDERS)[number] | undefined => (trait === 'orders' ? ORDERS[rounds % ORDERS.length] : undefined);
+/**
+ * Ha già fatto vedere cosa farà, o perde già l'azione da sé: la paura non gliela toglie.
+ * Soffio (tutta l'attesa), Carica e Riposo, Dardo Mirato, Gozzo sparito, Badilata Memorabile, filo perso.
+ */
+const committed = (e: Enemy): boolean => e.inhaling || (orderOf(e)?.name ?? 'Guardia') !== 'Guardia' || !!e.aiming || e.hidden || e.remembering || e.lostThread;
 /** PF che Suor Gramigna recupera a fine turno. */
 export const rootsHeal = (level: number): number => Math.floor(level / 2) + 1;
 const BREATH: Move = { name: 'Soffio di Miasma', cost: 0, dice: [4, 8], damageFactor: 1.5, essence: 'miasma', note: '', sureHit: true, targets: 4, sheltered: true };
@@ -202,6 +211,9 @@ export class Battle {
   /** Chi ha vegliato, finché non lo si è ricordato. */
   private keeper: HeroId | undefined;
   protected studied = 0;
+  /** Tipi di nemico che hanno già detto la loro battuta sulla paura, e quante di quelle comuni sono uscite. */
+  private readonly frozen = new Set<FoeId>();
+  private freezes = 0;
   /** Il colpo che ha abbattuto il nemico era a contatto. */
   protected felledClose = false;
 
@@ -352,11 +364,29 @@ export class Battle {
     return ok;
   }
 
+  /**
+   * Chi ha paura a volte perde l'azione. Mai due di fila, contando anche quella tolta da Quello Dietro di Me.
+   * Si tira a ogni azione, anche per chi ne ha più d'una per giro. Esitare non consuma la paura, che si conta in attacchi.
+   */
+  private hesitates(): boolean {
+    const { enemy } = this;
+    const again = enemy.hesitated;
+    enemy.hesitated = false;
+    if (!enemy.scared || again || committed(enemy) || this.rng() >= FEAR.freeze[enemy.chief ? 'chief' : 'common']) return false;
+    enemy.hesitated = true;
+    // La prima volta ogni tipo di nemico ha la sua battuta, poi girano quelle comuni.
+    const line = this.frozen.has(enemy.id) ? FREEZES_AGAIN[this.freezes++ % FREEZES_AGAIN.length]! : FREEZES[enemy.id];
+    this.frozen.add(enemy.id);
+    this.say(line(enemy.name));
+    return true;
+  }
+
   protected enemyTurn(): void {
     if (this.enemy.hp <= 0 || this.hero.hp <= 0) return;
-    if (this.enemy.surprised) { this.enemy.surprised = false; this.say(`${this.enemy.name} guarda ancora dall'altra parte.`); return; }
-    if (this.enemy.stunned) { this.enemy.stunned = false; this.say(`${this.enemy.name} non osa muoversi.`); return; }
     const enemy = this.enemy;
+    if (enemy.surprised) { enemy.surprised = false; this.say(`${enemy.name} guarda ancora dall'altra parte.`); return; }
+    if (enemy.stunned) { enemy.stunned = false; enemy.hesitated = true; this.say(`${enemy.name} non osa muoversi.`); return; }
+    if (this.hesitates()) return;
     if (enemy.trait === 'roots' && !enemy.rooted && !enemy.bloomed && enemy.hp * 2 < enemy.maxHp) {
       enemy.rooted = enemy.bloomed = true;
       this.announce('enemy', 'Rifiorisce', `${enemy.name} canta piano. I rovi rifioriscono.`);
@@ -608,7 +638,7 @@ export class Battle {
     const dice = user.hidden ? [this.d(20), this.d(20)] : [this.d(20)];
     const die = Math.max(...dice);
     const known = user.passive === 'hoContato' && this.counted ? 1 : 0;
-    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.aim : 0) + (move.hitBonus ?? 0) - (user.scared ? 3 : 0) - (target.hidden ? 5 : 0);
+    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.aim : 0) + (move.hitBonus ?? 0) - (user.scared ? FEAR.aim[side] : 0) - (target.hidden ? 5 : 0);
     const defense = this.defenseFor(target);
     const critFrom = ((user.hidden ? move.critFromHidden : undefined) ?? move.critFrom ?? 20) - (target.exposed?.by === user.id ? target.exposed.amount : 0);
     const outcome: Outcome = die === 1 ? 'fumble' : die >= critFrom ? 'crit' : die + bonus >= defense ? 'hit' : 'miss';
@@ -677,7 +707,7 @@ export class Battle {
     if (kind === 'spaventato') {
       // Chi ha già paura ne riprende la durata piena, senza sommarla.
       const news = !target.scared;
-      target.scared = Math.max(target.scared, SCARED_FOR + longer);
+      target.scared = Math.max(target.scared, FEAR.lasts + longer);
       if (news) this.say(`${target.name} ${STATUS_TEXT[kind]}!`);
       return;
     }

@@ -76,7 +76,7 @@ export interface Fighter {
   moves: Move[];
   passive?: Passive | undefined;
   status: Status | undefined;
-  /** Attacchi ancora tirati con la paura. Convive con un altro stato. */
+  /** Attacchi ancora tirati con la paura. Convive con un altro stato. Regole e numeri: `FEAR` in core/battle.ts. */
   scared: number;
   hidden: boolean;
   fury: { power: number; turns: number } | undefined;
