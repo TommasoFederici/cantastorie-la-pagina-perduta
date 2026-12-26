@@ -139,6 +139,24 @@ export const FREEZES_AGAIN: readonly ((name: string) => string)[] = [
   (name) => `${name} ci ripensa e non attacca.`,
 ];
 
+/**
+ * Chi preferisce colpire un nemico negli scontri di gruppo. Chi manca sceglie a caso: Gozzo non si mette d'accordo con sé stesso.
+ * Balestriere (chi ha preso di mira) e Radicante (chi è avvinghiato) hanno la loro regola in core/skirmish.ts.
+ * `lastHitter`: chi lo ha colpito dal suo turno prima; `lastCloseHitter`: solo da vicino. `lowGuard`: la Difesa più bassa.
+ * `hurt`: chi è avvinghiato o ferito. `ordered`: chi ha indicato Broumotto. `pack`: chi è stato colpito dal compagno che ha agito prima.
+ */
+export type Temper = 'lastHitter' | 'lastCloseHitter' | 'unpoisoned' | 'untouched' | 'lowGuard' | 'hurt' | 'ordered' | 'pack';
+export const TEMPERS: Partial<Record<FoeId, Temper>> = {
+  zelota: 'lastHitter', corazzato: 'lastHitter', spinello: 'lastCloseHitter', avvelenatrice: 'unpoisoned', sporone: 'untouched',
+  cocciniglia: 'lowGuard', gramigna: 'hurt', broumotto: 'ordered', novizio: 'ordered', sgherro: 'pack',
+};
+/** Come Broumotto indica ai novizi chi attaccare, secondo l'ordine che ha appena gridato. */
+export const POINTS_AT: Record<'Guardia' | 'Carica' | 'Riposo', (name: string) => string> = {
+  Guardia: (name) => `Broumotto indica ${name} col bastone. «Tutti là. Insieme, stavolta.»`,
+  Carica: (name) => `Punta ${name}. «Tutti dietro!»`,
+  Riposo: (name) => `Broumotto indica ${name} con la pipa. «Riposo per me. Voi, là.»`,
+};
+
 export function createFoe(id: FoeId, level: number): Enemy {
   const c = FOES[id];
   const g = level - 3;
