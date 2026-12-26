@@ -66,6 +66,13 @@ In alcuni punti l'erba alta deve occupare tutto il passaggio, così per prosegui
 - **Da decidere:** in quali zone e quanto lunghi i tratti.
 - **Da ricontrollare dopo:** la difficoltà, perché più scontri danno più esperienza.
 
+## [ ] Rivedere i riposi, perché il gioco non sia troppo semplice
+
+Oggi i falò e Nonna Ortica ridanno tutti i PF e azzerano la Fatica, gratis e quante volte si vuole.
+
+- **Da decidere:** come limitarli, per esempio un numero di riposi, un costo o un recupero parziale.
+- **Da vedere insieme:** l'erba alta che non si può evitare, perché anche quella cambia la difficoltà.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
