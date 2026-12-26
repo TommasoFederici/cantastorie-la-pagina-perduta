@@ -18,7 +18,7 @@
     { "id": "T08", "title": "Le nove letture", "model": "opus", "wave": 1, "after": [], "state": "fatto",
       "files": ["src/data/books.ts", "tests/books.test.ts"] },
 
-    { "id": "T10", "title": "La paura fa esitare", "model": "opus", "wave": 2, "after": ["T02"], "state": "in-corso",
+    { "id": "T10", "title": "La paura fa esitare", "model": "opus", "wave": 2, "after": ["T02"], "state": "fatto",
       "files": ["src/core/battle.ts", "src/core/skirmish.ts", "src/core/fighter.ts", "src/data/heroCombat.ts", "src/data/creatures.ts", "tests/battle.test.ts", "tests/moves.test.ts", "tests/groups.test.ts", "tests/skirmish.test.ts", "tests/fear.test.ts"] },
     { "id": "T11", "title": "Oggetti personali e loro boss", "model": "opus", "wave": 2, "after": ["T01", "T06"], "state": "fatto",
       "files": ["src/data/village.ts", "src/data/interiors/west.ts", "src/data/interiors/east.ts", "src/scenes/map/camp.ts", "src/scenes/map/cast.ts", "src/scenes/map/guards.ts", "tests/guardians.test.ts", "tests/village.test.ts", "tests/interiors-west.test.ts", "tests/interiors-east.test.ts", "tests/interactions.test.ts", "tests/camp.test.ts"] },
@@ -27,7 +27,7 @@
     { "id": "T13", "title": "Sprite nuovi degli eroi", "model": "opus", "wave": 2, "after": ["T02"], "state": "in-corso",
       "files": ["src/art/imported.ts", "src/art/heroArt.ts", "src/art/withImported.ts", "src/art/fighters.ts", "src/fx/axel.ts", "src/fx/esau.ts", "src/fx/ludo.ts", "src/fx/sigrid.ts", "tools/import-sprites.py", "tools/derive-heroes.py", "tools/preview-art.mjs", "img/eroi_ricavati/*", "tests/imported.test.ts", "tests/outfit.test.ts", "tests/fx.test.ts"] },
 
-    { "id": "T20", "title": "Bersagli secondo il carattere", "model": "opus", "wave": 3, "after": ["T10"], "state": "da-fare",
+    { "id": "T20", "title": "Bersagli secondo il carattere", "model": "opus", "wave": 3, "after": ["T10"], "state": "in-corso",
       "files": ["src/core/skirmish.ts", "src/core/battle.ts", "src/data/creatures.ts", "tests/skirmish.test.ts", "tests/groups.test.ts", "tests/targets.test.ts"] },
     { "id": "T21", "title": "Il registro sotto la lapide", "model": "sonnet", "wave": 3, "after": ["T01", "T03", "T11"], "state": "in-corso",
       "files": ["src/data/bosses.ts", "src/data/village.ts", "src/scenes/map/search.ts", "src/scenes/map/writings.ts", "tests/bosses.test.ts", "tests/village.test.ts", "tests/interactions.test.ts", "tests/checks.test.ts", "tests/ledger.test.ts"] },

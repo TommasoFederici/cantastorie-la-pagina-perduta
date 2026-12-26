@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T10, T13, T21, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T13, T20, T21, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -140,6 +140,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T07.** Riprovando il secondo scontro si dice solo «Chiano. Ce sta chi drome.»; «Gozzo penza ancora.» sparisce con il terzo scontro. Finita la scena Gozzo resta accanto al gruppo, e ricaricando torna al suo posto. Chi aveva salvato dove ora c'è la roccia riparte da 5,18 (modifica del master in `MapScene.ts`).
 - **T11.** Agguato e borseggio sui custodi usano ancora il livello del luogo, non il +4. Anche le battute del ritrovamento e il biglietto di Graele si fermano a chi è a terra. Il livello del custode si legge in battaglia, come per ogni nemico.
 - **T12.** La battuta arriva dopo la dissolvenza, quando il ponte si rivede. Il singolare vale solo se il gruppo ha un eroe; il conto delle battute è unico.
+- **T10.** Gozzo conta come capo; Predicatore e custodi degli oggetti come comuni. Oltre a Soffio e Carica, la paura non toglie Dardo Mirato, Riposo, il ritorno di Gozzo sparito, Badilata Memorabile e filo perso. Dopo Quello Dietro di Me non si esita. Esitare non consuma la paura.
 
 ## Provato in browser
 
@@ -160,6 +161,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T02.** Suono di Dove Fa Male mai ascoltato; stato «Esposto» e frasi della veglia da vedere in gioco (T41).
 - **T07.** Caverna dal telefono, suoni, animazioni ridotte e salto della camminata di Gozzo nel gioco vero.
 - **T11.** Sconfitta contro un custode, apertura della casa del frutteto dalla porta e agguato allo zelota nel gioco vero.
+- **T10.** Battute sulla paura e nota della Mano mai viste a schermo (T41).
 
 ## Da rivedere con l'utente
 
@@ -191,5 +193,10 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 
 - Cantastorie: «Attraversò il ponte. Dall'altra parte c'era il ponte.»
 - Cantastorie: «Ci riprovò, più in fretta. Il ponte aspettava.»
+
+**T10, paura**
+
+- Mano dall'Altrove, nota: «Spaventa: mira peggio, e a volte esita.»
+- Una battuta per ogni tipo di nemico e quattro comuni: `FREEZES` e `FREEZES_AGAIN` in `src/data/creatures.ts`.
 
 ### Sprite
