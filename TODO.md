@@ -351,9 +351,13 @@ Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
 All'inizio del prologo, a sud del punto di partenza, si vede un ponte. Chi lo attraversa per andarsene si ritrova lì, all'inizio. Lo dice già il prologo: «Cercò aiuto, ma ogni strada tornava al ponte. Tre volte su tre». Oggi laggiù ci sono solo alberi e il ponte non si vede.
 
 - **Come funziona:** arrivati in fondo al ponte c'è una dissolvenza, e il gruppo rientra dallo stesso ponte, rivolto verso il campo.
-- **Battute del Cantastorie,** da scrivere e approvare: le prime tre volte diverse, poi una breve. Oppure nessuna dopo la prima, se stancano.
+- **Battute del Cantastorie,** approvate dall'utente, una per volta le prime tre; dopo si torna indietro in silenzio:
+  1. Attraversarono il ponte. Dall'altra parte c'era il ponte.
+  2. Ci riprovarono, più in fretta. Il ponte li aspettava.
+  3. Alla terza il ponte cominciò a offendersi.
+- **All'inizio l'eroe è da solo:** le prime due servono anche al singolare («Attraversò il ponte...», «Ci riprovò, più in fretta. Il ponte aspettava.»).
 - **Mappa:** il campo è in fondo alla mappa unica (`CAMP_MAP` in `src/data/camp.ts`, partenza in 19,45). Le righe nuove si aggiungono in basso, così le posizioni già salvate non si spostano.
-- **Da decidere con l'utente:** se vale solo nel prologo o per tutta la partita. Proposta: per tutta la partita, perché da Rovoscuro non si esce finché non si finisce la storia.
+- **Deciso dall'utente:** il ponte resta per tutta la partita. Da Rovoscuro non si esce finché non si finisce la storia.
 - **Da non confondere** con il Ponte Rotto, più a nord: lì il Cantastorie dice già «Quello era un altro».
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
