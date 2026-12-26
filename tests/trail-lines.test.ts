@@ -46,6 +46,8 @@ describe('I testi del sentiero', () => {
   it('la voce parla in due tempi la prima volta, poi una volta sola', () => {
     expect([voiceScene(false).before.length, voiceScene(false).after.length]).toEqual([1, 1]);
     expect([voiceScene(true).before.length, voiceScene(true).after.length]).toEqual([0, 1]);
+    // Parla della storia, non del gioco.
+    expect(voiceScene(false).after[0]![1]).toBe('Non potete andare da Bandecus senza l\'ultima pagina. La storia non era pensata così!');
   });
   it('quattro visioni diverse, ognuna col nome di chi guida', () => {
     expect(new Set(Object.values(VISIONS)).size).toBe(4);

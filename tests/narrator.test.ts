@@ -3,7 +3,7 @@ import { decodeSave, encodeSave, WORLD } from '../src/core/save';
 import { createSession } from '../src/core/session';
 import type { Line } from '../src/data/dialogues';
 import { MAPS, mapById } from '../src/data/maps';
-import { EVENT_TALES, HERO_TALES, leaderTale, PLACE_TALES, type EventTale } from '../src/data/narrator';
+import { EVENT_TALES, FALLS, HERO_TALES, leaderTale, PLACE_TALES, type EventTale } from '../src/data/narrator';
 import { NOTES, POLITE, SMALL, SWORD, TELLER } from '../src/data/tavern';
 import { START } from '../src/data/world';
 import { zoneAt, ZONES } from '../src/data/zones';
@@ -59,6 +59,10 @@ describe('Cantastorie durante il gioco', () => {
   it('ogni eroe ha la sua descrizione, senza numeri', () => {
     for (const text of Object.values(HERO_TALES)) expect(text).not.toMatch(/\d/);
     expect(new Set(Object.values(HERO_TALES)).size).toBe(4);
+  });
+  it('le battute approvate: la seconda sconfitta e la pagina dopo Gozzo', () => {
+    expect(FALLS[1]!.at(-1)).toEqual([TELLER, 'Forse c\'era scritto, non ricordo. Cambiamolo.']);
+    expect(EVENT_TALES.pagina[0]).toEqual([POLITE, 'Ma nella pagina cosa c\'era scritto?']);
   });
   it('un momento si racconta una volta sola', async () => {
     for (const id of Object.keys(EVENT_TALES) as EventTale[]) {

@@ -23,7 +23,7 @@ export const voiceScene = (again: boolean): Scene => again
   ? { before: [], after: [['Cantastorie', 'Ancora voi. L\'ultima pagina. Nella caverna, sotto il canale.']] }
   : {
     before: [['Cantastorie', 'Ehi... sì, dico a voi.']],
-    after: [['Cantastorie', 'Non potete andare da Bandecus senza l\'ultima pagina. Non è così che è stato pensato il gioco!']],
+    after: [['Cantastorie', 'Non potete andare da Bandecus senza l\'ultima pagina. La storia non era pensata così!']],
   };
 
 /** La pagina alla luce, poco prima della cima. */
