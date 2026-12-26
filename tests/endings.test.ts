@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { drawEndings } from '../src/art/backdrops';
 import type { Phase } from '../src/core/battle';
-import { retell } from '../src/core/finale';
+import { allRead, READINGS, readKey, retell, type Check } from '../src/core/finale';
 import { arm } from '../src/core/heroState';
 import { decodeSave, encodeSave, type SavedGame } from '../src/core/save';
 import { createSession, freeCaptive, type Session } from '../src/core/session';
+import { BOOKS_PLEA } from '../src/data/books';
 import { DRAGON_LINES, HAND_OVER, READERS, TALES, taleLines, TITLES, type Outcome, type Variant } from '../src/data/finale';
 import { HEROES, type HeroId } from '../src/data/heroes';
 import { mapById } from '../src/data/maps';
@@ -23,7 +24,7 @@ const party = (): Session => { const s = createSession('axel'); for (const id of
 const standing = (session: Session): SavedGame => ({ session, map: DRAGON_MAP, at: FRONT, facing: 'up', respawnMap: ORTICA_MAP, respawn: ORTICA_DOOR, savedAt: 1 });
 /** Parla col drago scegliendo dai menu le voci di `path`; alle domande risponde sempre la prima. `die`: il tiro finale. */
 async function meet(session: Session, path: string[], die: number, result: Phase = 'won', met = new Set<string>()) {
-  const ends: Outcome[] = []; const fights: FightOptions[] = []; const said: [string, string][] = []; const menus: Options[] = [];
+  const ends: Outcome[] = []; const fights: FightOptions[] = []; const said: [string, string][] = []; const menus: Options[] = []; const checks: Check[] = [];
   const left = [...path]; let defeats = 0;
   // Come in `MapScene`: la fotografia si fa arrivando, e si scrive solo con il finale.
   let photo = ''; const written: SavedGame[] = []; const raised: number[] = [];
@@ -37,12 +38,12 @@ async function meet(session: Session, path: string[], die: number, result: Phase
     rng: () => (die - 0.5) / 20,
     talk: async (lines: [string, string][]) => { said.push(...lines); for (const [, text] of lines) stage.push({ text, down: members.filter(({ down }) => down).length, dark }); },
     ask: async (options: Options) => { menus.push(options); const found = options.find(({ label, disabled }) => label === left[0] && !disabled); if (found) { left.shift(); return found.value; } return options[0]!.label in { Combatti: 0 } ? undefined : options[0]!.value; },
-    showRoll: async ({ success }: { success: boolean }) => success,
+    showRoll: async (check: Check) => { checks.push(check); return check.success; },
     fight: async (_foe: string, _level: number, options: FightOptions) => { fights.push(options); return result; },
     defeat: async () => { defeats += 1; }, end: (outcome: Outcome) => { ends.push(outcome); written.push(retell(photo, 2)!); },
   };
   await DRAGON_TALK.run({ x: 0, y: 0 }, context as unknown as MapContext);
-  return { ends, fights, said, menus, defeats, left, stage, members, dark, written, raised };
+  return { ends, checks, fights, said, menus, defeats, left, stage, members, dark, written, raised };
 }
 
 describe('davanti a Bandecus', () => {
@@ -216,6 +217,42 @@ describe('la pagina bianca, scelta per scelta', () => {
     expect(menus.map((menu) => labels(menu).includes(GIVE))).toEqual([true, false]);
     expect(heard(said, DRAGON_LINES.fightKnown)).toBe(1);
     expect(ends).toEqual([{ ending: 'combattere', variant: 'battaglia' }]);
+  });
+});
+
+describe('le letture nelle case, davanti a Bandecus', () => {
+  const read = (count: number): Session => { const s = party(); s.ledger = true; for (const id of READINGS.slice(0, count)) s.opened.add(readKey(id)); return s; };
+  const rolled = async (count: number, die: number): Promise<Check> => (await meet(read(count), ['Tratta', OFFERS.racconto.label], die)).checks[0]!;
+  it('i racconti si nominano solo con tutte e nove, dopo l\'offerta e prima dell\'esito', async () => {
+    for (const { label, won, plea } of Object.values(OFFERS).flatMap((offer) => ('won' in offer ? [offer] : []))) {
+      const { said } = await meet(read(9), ['Tratta', label], 20);
+      expect(heard(said, [...plea, ...BOOKS_PLEA, ...won]), label).toBe(1);
+      for (const count of [0, 8]) expect(heard((await meet(read(count), ['Tratta', label], 20)).said, BOOKS_PLEA)).toBe(0);
+    }
+    const trick = await meet(read(9), ['Inganna', TRICKS.registro.label], 20);
+    expect(heard(trick.said, BOOKS_PLEA)).toBe(0);
+  });
+  it('con nove il tiro vale due in più, con otto niente, e la difficoltà è la stessa', async () => {
+    let turned = 0;
+    for (let die = 1; die <= 20; die += 1) {
+      const [none, eight, all] = [await rolled(0, die), await rolled(8, die), await rolled(9, die)];
+      expect(eight).toEqual(none);
+      expect([all.target, all.bonus]).toEqual([none.target, none.bonus + 2]);
+      if (all.success && !none.success) turned += 1;
+    }
+    expect(turned).toBeGreaterThan(0);
+  });
+  it('senza letture si arriva lo stesso a un finale, per ogni strada', async () => {
+    for (const path of [['Combatti'], ...Object.values(OFFERS).map(({ label }) => ['Tratta', label]), ...Object.values(TRICKS).map(({ label }) => ['Inganna', label])]) {
+      expect((await meet(read(0), path, 20)).ends, path.join()).toHaveLength(1);
+    }
+  });
+  it('restano in «Prova altri finali», e valgono di nuovo', async () => {
+    const { written: [again] } = await meet(read(9), ['Tratta', OFFERS.racconto.label], 20);
+    const { session } = decodeSave(encodeSave(again!))!;
+    expect([allRead(session), session.opened.has('tentato-trattare')]).toEqual([true, false]);
+    const { said, ends } = await meet(session, ['Tratta', OFFERS.racconto.label], 20);
+    expect([heard(said, BOOKS_PLEA), ends.length]).toEqual([1, 1]);
   });
 });
 

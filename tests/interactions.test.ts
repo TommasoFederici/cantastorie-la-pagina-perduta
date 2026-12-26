@@ -4,6 +4,7 @@ import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
 import { BARRACKS, TRAINEES } from '../src/data/barracks';
+import { BOOKS } from '../src/data/books';
 import { BOSS_IDS, BOSSES } from '../src/data/bosses';
 import { CAVE, FIGHTS, PASTOPERLUPI_ROUND, STASH } from '../src/data/cave';
 import { CURIOS, TRAIL, TRAIL_SIGNS } from '../src/data/trail';
@@ -51,7 +52,7 @@ describe('eventi della mappa', () => {
       ['porta-di-pietra', outside([GATE])], ['bandecus', [{ map: DRAGON_MAP, cell: DRAGON }]], ['registro', outside([LEDGER_GRAVE])], ['pozzo', outside([WELL])],
       ['goblin', FIGHTS.flatMap(({ guards }) => guards.map(({ cell }) => ({ map: CAVE.id, cell })))], ['carceriere', [{ map: CAVE.id, cell: PASTOPERLUPI_ROUND[0]! }]],
       ['roba', STASH.map((cell) => ({ map: CAVE.id, cell }))], ['oggetto-del-sentiero', CURIOS.map(({ cell }) => ({ map: TRAIL.id, cell }))],
-      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', [...outside(Object.keys(SIGNS).map(cellOf)), ...Object.keys(TRAIL_SIGNS).map((key) => ({ map: TRAIL.id, cell: cellOf(key.split(':')[1]!) }))]],
+      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['lettura', BOOKS.map(({ map, at: cell }) => ({ map, cell }))], ['descrizione', [...outside(Object.keys(SIGNS).map(cellOf)), ...Object.keys(TRAIL_SIGNS).map((key) => ({ map: TRAIL.id, cell: cellOf(key.split(':')[1]!) }))]],
     ];
     const contexts = new Map(MAPS.map(({ id }) => [id, start(id)]));
     for (const [id, places] of expected) for (const place of places) expect(at(place.cell, contexts.get(place.map ?? WORLD)), placeKey(place)).toBe(id);

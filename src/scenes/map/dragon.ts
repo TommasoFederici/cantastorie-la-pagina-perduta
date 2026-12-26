@@ -1,5 +1,6 @@
 import { audio } from '../../audio/player';
-import { canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
+import { allRead, canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
+import { BOOKS_PLEA } from '../../data/books';
 import { DRAGON_LEVEL } from '../../data/bosses';
 import { FAREWELL } from '../../data/cutscenes';
 import type { Line } from '../../data/dialogues';
@@ -50,6 +51,7 @@ async function treat(context: MapContext): Promise<Words> {
   }
   const scene: Scene = offer === 'lettore' ? OFFERS.lettore.readers[reader!] : OFFERS[offer];
   await voice.talk(scene.plea);
+  if (allRead(session)) await voice.talk(BOOKS_PLEA);
   const bonus = treatBonus(session, offer === 'oro' ? goldBonus(bag.coins) : OFFER_BONUS[offer]);
   const success = await context.showRoll(rollParley(parleyTarget(parley, chosen), bonus, context.rng));
   await voice.talk(success ? scene.won : scene.lost);

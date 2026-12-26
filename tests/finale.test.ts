@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasTried, markTried, readers, strikeDown, treatBonus, trickBonus } from '../src/core/finale';
+import { hasTried, markTried, readers, READINGS, readKey, strikeDown, treatBonus, trickBonus } from '../src/core/finale';
 import { decodeSave, encodeSave } from '../src/core/save';
 import { createSession, freeCaptive, type Session } from '../src/core/session';
 import { BOSS_IDS, BOSSES, LEDGER_HINT, LEDGER_LINES, type BossFates } from '../src/data/bosses';
@@ -15,6 +15,16 @@ const spared = (count: number): BossFates => Object.fromEntries(BOSS_IDS.map((id
 describe('finali', () => {
   it('trattare vale +1 per ogni capo risparmiato', () => {
     expect([0, 1, 2, 3].map((n) => treatBonus(at(spared(n)), 4))).toEqual([4, 5, 6, 7]);
+  });
+  it('trattare vale +2 con tutte e nove le letture, e niente con otto; ingannare non cambia', () => {
+    const session = at(spared(1));
+    expect(READINGS.map((id) => { session.opened.add(readKey(id)); return treatBonus(session, 4); })).toEqual([5, 5, 5, 5, 5, 5, 5, 5, 7]);
+    expect(trickBonus(session, 5)).toBe(5);
+    for (const missing of READINGS) {
+      const other = at({});
+      for (const id of READINGS) if (id !== missing) other.opened.add(readKey(id));
+      expect(treatBonus(other, 4), missing).toBe(4);
+    }
   });
   it('ingannare vale +1 per ogni indizio sul libro', () => {
     const session = at({});

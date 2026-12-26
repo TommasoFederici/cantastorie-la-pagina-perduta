@@ -1,3 +1,5 @@
+import type { Cell } from '../core/grid';
+import type { ReadingId } from '../core/finale';
 import type { HeroState } from '../core/heroState';
 import type { Line } from './dialogues';
 import { HEROES, type HeroId } from './heroes';
@@ -11,9 +13,11 @@ export type Companion = Exclude<HeroId, 'sigrid'>;
 export interface SigridReading { reads: string; told: Readonly<Record<Companion, string>>; retort: string }
 export interface Book {
   /** L'id della casa. Letta: `lettura-<id>` in `opened`. */
-  id: string;
+  id: ReadingId;
   /** L'id della mappa in cui sta, in `data/interiors`. */
   map: string;
+  /** Dove stanno le carte: una casella dell'arredo che le porta. */
+  at: Cell;
   title: string;
   read: readonly string[];
   bySigrid: SigridReading;
@@ -23,7 +27,7 @@ export type Readers = readonly Pick<HeroState, 'id' | 'hp'>[];
 
 export const BOOKS: readonly Book[] = [
   {
-    id: 'casa-mercante', map: 'casa-mercante', title: 'Registro di bottega',
+    id: 'casa-mercante', map: 'casa-mercante', at: { x: 4, y: 3 }, title: 'Registro di bottega',
     read: [
       'Al signor B., fuori paese: inchiostro, un barile. Carta, quattro risme. Ritira di notte, dal tetto.',
       'Paga in monete di tre secoli fa. Ho controllato il peso. La storia non la tratto.',
@@ -41,7 +45,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'casa-libri', map: 'casa-libri', title: 'Lettera, brutta copia',
+    id: 'casa-libri', map: 'casa-libri', at: { x: 8, y: 3 }, title: 'Lettera, brutta copia',
     read: [
       '«Gentile B., ho letto il suo racconto d\'un fiato.» Cancellato: «Volevo che finisse».',
       '«Dodici personaggi, e nessuno resta in sospeso.» Cancellato: «Muoiono tutti. Anche quello che passava».',
@@ -59,7 +63,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'casa-segreti', map: 'casa-segreti', title: 'Quaderno dei segreti',
+    id: 'casa-segreti', map: 'casa-segreti', at: { x: 4, y: 3 }, title: 'Quaderno dei segreti',
     read: [
       'Segreto 12: il fornaio compra il pane. Non dirlo a nessuno.',
       'Segreto 13: l\'oste cuce le monete nei cuscini. Non dirlo a chi ci dorme.',
@@ -78,7 +82,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'casa-cuscini', map: 'casa-cuscini', title: 'Libro degli ospiti',
+    id: 'casa-cuscini', map: 'casa-cuscini', at: { x: 7, y: 1 }, title: 'Libro degli ospiti',
     read: [
       'Stanza 1: «Cuscini ottimi. Il mio tintinna.»',
       'Stanza 2: «Sul comodino c\'era il racconto di un certo B. Alla fine dormono tutti. Poi ho capito che non dormivano.»',
@@ -96,7 +100,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'casa-frutteto', map: 'casa-frutteto', title: 'Lunario del frutteto',
+    id: 'casa-frutteto', map: 'casa-frutteto', at: { x: 8, y: 1 }, title: 'Lunario del frutteto',
     read: [
       'Luna nuova. Piantati sei meli in fila. La fila non è d\'accordo.',
       'Mezza luna. B. manda un racconto su un melo. Il melo muore. Muoiono il contadino, la moglie e le pere, che non c\'entravano.',
@@ -114,7 +118,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'magazzino', map: 'magazzino', title: 'Verbale della serata',
+    id: 'magazzino', map: 'magazzino', at: { x: 7, y: 5 }, title: 'Verbale della serata',
     read: [
       'Primo boccale. Si legge un racconto di B.: una cena tra vecchi amici. Promette bene.',
       'Terzo boccale. È morto il cuoco. Gli amici chiedono il bis.',
@@ -132,7 +136,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'tintoria', map: 'tintoria', title: 'Ricettario dei colori',
+    id: 'tintoria', map: 'tintoria', at: { x: 10, y: 7 }, title: 'Ricettario dei colori',
     read: [
       'Rosso: robbia, tre bagni. Blu: guado, cinque bagni. Nero: come il blu, ma distratti.',
       'Verde: lo chiede B., per una copertina. Il campione è duro, lucido, grande come un piatto. Non è stoffa.',
@@ -150,7 +154,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'casa-filatori', map: 'casa-filatori', title: 'Biglietti tra i turni',
+    id: 'casa-filatori', map: 'casa-filatori', at: { x: 7, y: 4 }, title: 'Biglietti tra i turni',
     read: [
       'Turno di giorno: altro racconto di B. Il filo è buono, ma lo taglia sempre nello stesso punto.',
       'Turno di notte: letto. Erano sei fratelli. Adesso no.',
@@ -168,7 +172,7 @@ export const BOOKS: readonly Book[] = [
     },
   },
   {
-    id: 'mulino', map: 'mulino', title: 'Lettera al mugnaio',
+    id: 'mulino', map: 'mulino', at: { x: 8, y: 1 }, title: 'Lettera al mugnaio',
     read: [
       '«Egregio, lei mi loda la carta. Del finale non dice nulla. B.»',
       'Sotto, a matita: «Nel finale muore il mugnaio. Il mugnaio sono io.»',
