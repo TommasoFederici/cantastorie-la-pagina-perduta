@@ -125,6 +125,15 @@ Quando cade tutto il gruppo, il risveglio è nella casella davanti a lei. Oggi, 
 - **Attenzione:** `ORTICA_DOOR` serve anche ai salvataggi vecchi. Chi ha già salvato conserva il punto di risveglio di prima, quindi va aggiornato.
 - **Da vedere insieme:** la revisione dei riposi, perché dopo una sconfitta si torna con PF pieni e Fatica a zero.
 
+## [ ] Qualcosa da scoprire dentro le case
+
+Entrare in una casa deve valere la pena, anche solo per una storia da leggere. Oggi dentro si trovano casse e scaffali da frugare; tutto il resto è arredo muto, e gli scaffali senza bottino dicono la stessa frase in ogni casa.
+
+- **Base:** in ogni casa almeno una cosa da leggere, legata a chi ci abitava: un diario, una lettera, un registro, un libro. Testi brevi e nel tono del gioco.
+- **Le case:** bottega del mercante, casa dei libri, casa dei segreti, locanda dei cuscini, casa del frutteto, sidreria, tintoria, casa dei filatori, mulino.
+- **Da decidere con l'utente:** solo storie, oppure anche una piccola scoperta per chi le legge tutte, per esempio un indizio su Bandecus o sull'ultima pagina.
+- **Da riusare:** chi legge ha già una battuta, e Sigrid legge a modo suo (`src/data/reading.ts`); le descrizioni partono da `src/scenes/map/writings.ts`.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
