@@ -106,22 +106,31 @@ Un solo stato negativo alla volta, a parte la paura, che si aggiunge a qualunque
 |---|---|---|
 | Avvelenato | -1/10 dei PF massimi a fine turno. La doppia dose dell'Avvelenatrice lo fa agire anche subito | Oggetto o guaritrice |
 | In fiamme | 1d4 danni a fine turno | 3 turni |
-| Spaventato | -3 a colpire | Dopo 2 attacchi di chi ha paura |
+| Spaventato | -3 a colpire un eroe, -2 un nemico, che a volte esita | Dopo 2 attacchi di chi ha paura |
 | Avvinghiato | Niente cambio né fuga | d20 ≥ 12 a fine turno |
 | Nascosto | Il nemico ha -5 a colpire. Il primo attacco è furtivo: vantaggio e +2d6 | Al primo attacco di chi è nascosto |
 
 La paura si conta in attacchi, non in turni. Spaventare di nuovo chi ha già paura riporta la durata piena, senza sommarla. Con il Teschio delle maledizioni gli attacchi sono 3.
+
+**Esitazione.** Un nemico che ha paura, al suo turno, può perdere l'azione: 30% i nemici comuni, 15% i tre capi, Gozzo e Bandecus. Predicatore e custodi degli oggetti contano come comuni. Gli eroi non esitano mai.
+
+- Mai due volte di fila. Dopo un turno saltato per Quello Dietro di Me non si esita.
+- Esitare non consuma la paura, che si conta in attacchi.
+- Non ferma ciò che è già deciso: Soffio trattenuto, Carica e Riposo di Broumotto, Dardo Mirato, il ritorno di Gozzo sparito, Badilata Memorabile, Predicatore che ha perso il filo.
+- La prima volta, in uno scontro, ogni tipo di nemico ha la sua battuta: [12-dialoghi](12-dialoghi.md#quando-la-paura-ferma-un-nemico).
 
 Altri effetti temporanei:
 
 | Effetto | Durata |
 |---|---|
 | Furia | 3 turni dopo quello in cui si usa |
-| Calo di Potere (Tasche Altrui) | 2 attacchi di chi lo subisce |
+| Esposto (Dove Fa Male) | Fino al prossimo attacco di Ludo su quel nemico, a segno o no |
 | Calo di Difesa (Urlo Rovente, critico di Sigrid, Sussurro Viola con il Teschio) | 3 turni, 2 con il Teschio |
 | Bloccato (Quello Dietro di Me su chi ha già paura) | Il prossimo turno, una volta per battaglia |
 
 Cambiando eroe, chi esce perde paura, Nascosto, Furia, cali e Avvinghiato.
+
+**Esposto.** Il prossimo attacco di Ludo contro quel nemico fa critico da 2 numeri prima: Lama Curva e Freccia dal Nulla con 17, Colpo Basso con 18, o 16 da Nascosto, Dove Fa Male stesso con 18. Finisce con la battaglia e non si salva.
 
 ## Capi
 
@@ -140,7 +149,7 @@ Tra l'annuncio e il Soffio passa un giro intero: ogni eroe ha un turno per ripar
 
 ## Scontri di gruppo
 
-I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/gangs.ts`. Schermo in `src/scenes/SkirmishScene.ts`. Anche Bandecus si affronta così: è solo, ma agisce due volte per giro.
+I tre capi, 4 contro 4, e i goblin della caverna (vedi [07-nemici](07-nemici.md#goblin)). Regole in `src/core/skirmish.ts`, gregari in `src/data/gangs.ts`. Schermo in `src/scenes/SkirmishScene.ts`. Anche Bandecus si affronta così: è solo, ma agisce due volte per giro.
 
 **Turni.** All'inizio ognuno tira 1d6 + Velocità; a parità decide un d20. L'ordine resta lo stesso per tutto lo scontro. Ogni azione è un duello tra un eroe e un nemico, con le regole di sempre. Stati e durate scattano alla fine del turno di chi li ha.
 
@@ -151,10 +160,29 @@ I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/g
 | Spallata del Menhir | Sigrid prende la rincorsa e colpisce a fine giro. Conta se è stata colpita dal suo ultimo turno |
 | Vortice di Brace | Se colpisce, gli altri nemici perdono 1d6, con l'essenza ma senza Potere. Prende fuoco solo il bersaglio |
 | Nascosto | I nemici scelgono un altro, finché c'è |
+| Veglia al falò | Il vantaggio vale per tutto lo scontro: [06-mappa](06-mappa.md#prove) |
 | Avvinghiato | Non può difendersi e ha -2 Difesa |
 | Ho Contato | Dopo due turni di Esau si vede la Difesa di tutti i nemici. Conta anche il turno in cui ne abbatte uno, se altri restano in piedi |
 
-I nemici scelgono a caso tra chi vedono. Il Balestriere segue chi ha preso di mira, il Radicante chi è avvinghiato.
+### Chi colpiscono i nemici
+
+Ogni nemico ha un carattere e sette volte su dieci lo segue. Le altre volte, o se chi vorrebbe non si può colpire, sceglie a caso tra chi vede. A pari merito sceglie a caso tra quelli. Prima del carattere vengono il Balestriere, che segue chi ha preso di mira, e il Radicante, che segue chi è avvinghiato.
+
+| Nemico | Preferisce |
+|---|---|
+| Zelota, Corazzato | Chi lo ha colpito dal suo turno prima |
+| Spinello | Chi lo ha colpito da vicino dal suo turno prima |
+| Avvelenatrice | Chi non è avvelenato |
+| Sporone | Chi non ha stati e non ha paura |
+| Madama Cocciniglia | La Difesa più bassa |
+| Suor Gramigna | Chi è avvinghiato o sotto metà PF |
+| Broumotto, Novizi | Chi Broumotto ha indicato, uno a caso a ogni turno. Lo dice a voce |
+| Sgherri | Chi ha colpito il nemico che ha agito prima |
+| Gli altri | A caso |
+
+Braci di Vortice e petardi non contano come colpi.
+
+**Scheda di chi sceglie.** Insieme al menu si vede il riquadro dell'eroe di turno, con la domanda «Cosa fa *Nome*?».
 
 **Schermo.** Le squadre sono schierate su due file, il capo davanti, ognuno con la sua barra dei PF. In alto i ritratti dicono chi agisce adesso e chi viene dopo; quelli sbiaditi sono del giro seguente. Una freccia indica chi sceglie e il bersaglio. Durante un'azione i due escono dalla fila e combattono come sempre, con le loro schede; gli altri vanno in ombra e restano solo i primi tre ritratti. Le braci e chi cade fuori dal duello si vedono sul campo intero. I turni dei gregari scorrono più in fretta.
 
@@ -163,12 +191,14 @@ I nemici scelgono a caso tra chi vedono. Il Balestriere segue chi ha preso di mi
 | Capo | Gregari | Cosa cambia |
 |---|---|---|
 | Suor Gramigna | Radicante, Sporone, Spinello | Ogni pianta viva aggiunge 2 PF alla cura dei rovi |
-| Broumotto | Tre Novizi | La Guardia dà Difesa solo con almeno un novizio in piedi. Quando grida Carica dice chi punta; i danni sono ×1,5 invece che doppi |
+| Broumotto | Tre Novizi | La Guardia dà Difesa solo con almeno un novizio in piedi. A ogni ordine indica chi attaccare; con la Carica i danni sono ×1,5 invece che doppi |
 | Madama Cocciniglia | Zelota, Balestriere, Avvelenatrice | Cambia abito ogni 2 giri e veste anche loro, che prendono la sua essenza |
 
 Il capo ha il 15-18% di PF in più e circa 1 Potere in più per livello. Caduto lui, gli altri scappano. Esperienza e monete sono quelle del capo.
 
-Vittorie su 2000 scontri a pari livello, ai livelli 6 / 8 / 10, e giri in media, dopo la revisione di critico e livelli. "Attento" ha tre infusi:
+#### Vittorie contro i capi
+
+Misure precedenti a Conti in sospeso: quelle di oggi sono in [Taratura](#taratura-di-conti-in-sospeso). Vittorie su 2000 scontri a pari livello, ai livelli 6 / 8 / 10, e giri in media, dopo la revisione di critico e livelli. "Attento" ha tre infusi:
 
 | Capo | Solo sul capo | Prima i deboli | Con oggetti, prima i deboli | Con oggetti, attento | Giri |
 |---|---|---|---|---|---|
@@ -220,13 +250,33 @@ Si trovano frugando con 19-20 sul d20, non si comprano. Si bevono in battaglia d
 Il livello è **uno solo per tutto il gruppo**, come l'esperienza. Vale anche per chi non ha combattuto e per chi è KO, che cresce ma resta a terra. Un eroe liberato nel prologo entra a quel livello.
 
 Per salire servono **livello × 60** punti. Il livello massimo è 12. Le mosse nuove arrivano a tutti ai livelli 5 e 8.
-Ogni nemico vale livello × 10 punti e livello × 3 monete: il doppio per il ragno. I tre capi e Gozzo danno otto volte i punti e quattro volte le monete.
+Ogni nemico vale livello × 10 punti e livello × 3 monete: il doppio per il ragno. I tre capi danno otto volte i punti e quattro volte le monete; Gozzo nove e quattro, cioè 900 punti. Uno Sgherro vale la metà; nel secondo scontro coi goblin i punti sono × 1,3, in tutto 260. Dove il capo cade e gli altri scappano, contano solo i suoi.
 
 ## Sconfitta
 
 Quando tutta la squadra è KO, il gruppo si risveglia da Nonna Ortica, curato e con il 10% di monete in meno. Sigilli e oggetti restano.
 Nella caverna si risveglia invece nella prigione dei goblin, slegato. Finché la roba è sequestrata non si perdono monete.
 Nel prologo si riparte invece dall'ultimo compagno liberato, senza perdere nulla.
+
+## Taratura di Conti in sospeso
+
+Dopo paura, bersagli e Dove Fa Male. Sono i numeri di oggi: tutte le tabelle più sotto sono precedenti e restano come storia. Si rifanno con `node tools/measure.mjs` (o una sezione sola: `capi`, `bandecus`, `goblin`, `guardiani`, `duelli`, `strada`). I casi stanno in `tests/measures.ts`, le fasce nei test.
+
+**Cosa è cambiato.** Secondo scontro coi goblin: Potere +8 invece di +9. Gregari di Gozzo: PF × 0,64 invece di 0,65. Bandecus: PF × 1,02. Punti: 260 al secondo scontro, 900 a Gozzo.
+
+Vittorie su 2000 scontri, in percentuale, gruppo riposato. «A caso» divide i colpi tra i nemici; «attento» usa le mosse bene e la borsa.
+
+| Scontro | A caso | Attento |
+|---|---|---|
+| Cocciniglia, Broumotto, Gramigna a pari livello (6, 8, 10) | 92-100 | 97-100 |
+| Goblin, primo scontro, gruppo a 10 | 100 | 100 |
+| Goblin, secondo scontro, gruppo a 10 | 90 | 97 |
+| Gozzo, gruppo a 10 / 11 | 70 / 83 | 90 / 97 |
+| Bandecus, gruppo a 10 / 11 / 12 | 24 / 56 / 84 | 45 / 79 / 96 |
+
+- Stanchi, cioè con metà PF e metà Fatica libera, i capi scendono al 45-93% per chi è attento e al 24-81% a caso.
+- Un custode di oggetto, 4 livelli sopra il gruppo, si batte quasi sempre in quattro e riposati (99,9-100%); in quattro e stanchi almeno il 91%. Da soli è dura: 36-78%.
+- Partita di fila senza allenamento: livello 8,2 prima dei capi, 11,6 dopo, 12 davanti a Bandecus.
 
 ## Critico, livello unico e oggetti
 
@@ -251,7 +301,7 @@ Per restare qui i punti per salire passano da livello × 40 a × 60, e capi e Go
 | Goblin senza roba / con la roba, gruppo a 11 | 97 / 96% | 97 / 97% |
 | Gozzo, gruppo a 11 | 92% | 92% |
 
-I capi sono nella tabella degli [scontri di gruppo](#scontri-di-gruppo). Un eroe da solo contro le creature cambia di 0-1 punti; Ludo guadagna fino a 6 punti contro il Ragno gigante.
+I capi sono nella tabella degli [scontri di gruppo](#vittorie-contro-i-capi). Un eroe da solo contro le creature cambia di 0-1 punti; Ludo guadagna fino a 6 punti contro il Ragno gigante.
 
 **Oggetti nuovi.** Vittorie su 1000 scontri, un livello sotto quello normale:
 
@@ -284,7 +334,7 @@ Simulazione del 2026-12-23: un eroe da solo, solo mossa base, senza efficacia, F
 
 I tre scontri obbligati del prologo sono provati con ognuno dei quattro eroi e la sola mossa base: in `tests/camp.test.ts` devono essere vinti almeno nell'85% dei casi.
 
-Gli oggetti personali sono provati in `tests/relics.test.ts`. In `tests/village.test.ts` un gruppo di quattro, senza oggetti e allo stesso livello del nemico, vince tutti gli scontri fissi del villaggio: a pari livello sono facili.
+Gli oggetti personali sono provati in `tests/relics.test.ts`. In `tests/village.test.ts` un gruppo di quattro riposati, senza oggetti personali, vince più del 95% delle volte tutti gli scontri fissi del villaggio: le guardie a pari livello, i custodi degli oggetti 4 livelli sopra.
 
 ## Tappa 5
 
@@ -340,10 +390,12 @@ Le schede compaiono alla fine. Chi ha chiesto al sistema meno movimento passa su
 | Rovi | Avvinghiato |
 | Occhio barrato | Nascosto |
 | Scoppio rosso | Furia |
-| Spada con freccia in giù | Potere calato |
+| Punto rosso con una lama | Esposto |
 | Scudo spezzato | Difesa calata |
 | Mirino | Prende la mira |
 | Lucchetto | Bloccato |
+| Scudo in quattro parti | In guardia |
+| Boccetta | Pozione rara |
 
 Gli avvisi dei capi ("In conto: +12 danni") restano scritti, con un punto esclamativo. Quando una passiva fa effetto, il suo nome appare lì con una stella d'oro fino al messaggio dopo.
 

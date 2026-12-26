@@ -33,3 +33,9 @@
 
 - [ ] I testi segnati «da rivedere con l'utente» in [12-dialoghi](12-dialoghi.md) vanno bene?
 - [x] I nomi dei luoghi. Scelti: vedi D84 in [02-decisioni](02-decisioni.md).
+
+## Conti in sospeso
+
+- [ ] I testi nuovi in [12-dialoghi](12-dialoghi.md) vanno bene?
+- [ ] Gli sprite degli eroi ricavati dai disegni dell'utente vanno bene? Il confronto è in `img/eroi_ricavati/confronto.png`; la tutina è quella da guardare meglio.
+- [ ] Vanno bene i due numeri cambiati di poco nella taratura: Potere del secondo scontro coi goblin e PF dei gregari di Gozzo ([05-combattimento](05-combattimento.md#taratura-di-conti-in-sospeso))?

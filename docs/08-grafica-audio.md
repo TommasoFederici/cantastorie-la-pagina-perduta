@@ -8,7 +8,7 @@
 | Tile | 16 × 16 |
 | Personaggi sulla mappa | 16 × 24, 4 direzioni, 3 fotogrammi |
 | Sprite in battaglia | 64 × 64, Bandecus 104 × 92 |
-| Colori | Massimo 16 per sprite |
+| Colori | Massimo 16 per sprite disegnato da codice, 24 per quelli importati |
 
 Sono limiti d'epoca, non uno stile da copiare. Sprite, tileset, riquadri, caratteri e disposizione della battaglia sono disegnati da zero.
 
@@ -64,7 +64,7 @@ Fatti con «Due autori, una pagina»:
 - la torre sulla collina, vista da fuori
 - i cinque oggetti del sentiero
 
-Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature, i 5 cultisti e i 3 capi con le loro varianti in battaglia: sono ridisegnati con Gemini a partire dai nostri sprite e convertiti in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
+Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione, in battaglia, le immagini convertite in `src/art/imported.ts` (64×64, 24 colori; Bandecus 104×92): creature, cultisti, capi, goblin e Bandecus, con le loro varianti, ridisegnati con Gemini a partire dai nostri sprite; e i quattro eroi, con e senza oggetto personale e con Esau in tutina, dai disegni dell'utente. Le varianti degli eroi che mancavano sono ricavate con `tools/derive-heroes.py`. I disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 

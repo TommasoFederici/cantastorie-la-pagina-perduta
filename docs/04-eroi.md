@@ -11,6 +11,8 @@ Riferimenti visivi in `img/img_ref/`. I numeri sono tarati col simulatore: vedi 
 
 Si gioca nei panni di uno dei quattro. Gli altri si uniscono nel prologo e lo seguono.
 
+In battaglia gli eroi sono disegnati dalle immagini dell'utente, con e senza oggetto personale.
+
 ## Critico
 
 Con un critico i dadi raddoppiano e ogni eroe aggiunge il suo effetto: Ludo torna Nascosto, Sigrid toglie 2 Difesa per 3 turni, Esau spaventa, Axel smaltisce 2 Fatica. Regole in [05-combattimento](05-combattimento.md#colpire).
@@ -42,12 +44,14 @@ Due mosse all'inizio, la terza al livello 5, la quarta al livello 8. I numeri so
 | Sigrid | Il Sangue Chiama (era Cade il Cielo) | 8 | 4 | 3d10 | -2 a colpire. Se manca fa metà danni, con 1 naturale nulla | Tre spiriti azzurri attaccano per lei, un dado ciascuno: la madre, il padre e la vecchia maga della tribù |
 | Ludo | Lama Curva | 1 | 0 | 1d6 | Critico con 19-20 | Taglio curvo bianco |
 | Ludo | Dietro il Muretto | 1 | 2 | - | Nascosto. Il primo attacco dopo è un Attacco Furtivo: vantaggio (due d20, vale il più alto) e +2d6 | Spunta un muretto |
-| Ludo | Tasche Altrui | 5 | 1 | 1d6 | Solo se colpisce: -2 Potere al nemico per i suoi 2 attacchi successivi. La prima volta nella battaglia ruba anche: monete (da 3 a 8) 4 volte su 6, un infuso 1 su 6, un miele 1 su 6 | Scatta oltre il nemico e torna con qualcosa in mano |
+| Ludo | Dove Fa Male | 5 | 2 | 1d8 | Da vicino. Se colpisce, il prossimo attacco di Ludo su quel nemico fa critico da 2 numeri prima | Un segno rosso si accende sul nemico, Ludo scatta e colpisce lì |
 | Ludo | Colpo Basso | 8 | 3 | 2d10 | Critico con 18-20 se nascosto, e prende anche l'Attacco Furtivo | Due tagli dal basso |
 | Axel | Dardo Infuocato (era Scintilla) | 1 | 0 | 1d8 | - | Fiammella che scoppia sul nemico |
 | Axel | Vortice di Brace | 1 | 2 | 2d6 | Incendia | Spirale di fuoco attorno al nemico |
 | Axel | Urlo Rovente | 5 | 2 | 1d8 | Colpisce sempre, senza d20. -2 Difesa per 3 turni | Onde di calore e ombra di una testa di drago |
 | Axel | Sangue di Drago | 8 | 5 | 4d8 | +2d8 se il nemico è in fiamme. Con 1 naturale si ferisce | Un drago di fuoco attraversa lo schermo |
+
+Dove Fa Male prende il posto di Tasche Altrui: Ludo non ruba più in battaglia.
 
 La paura può stare insieme a un altro stato. Regole di Furia, vantaggio e paura in [05-combattimento](05-combattimento.md).
 
@@ -75,10 +79,12 @@ La Congrega li confisca nell'imboscata. Fino al recupero ogni eroe usa le mosse 
 
 | Oggetto | Dove si trova | Chi lo custodisce |
 |---|---|---|
-| Arco di Perin | Frutteto Storto, angolo a sud-ovest | Ragno gigante, livello 5 |
-| Bastone magico | Filanda, capannone a ovest | Uno Zelota all'ingresso |
-| Teschio delle maledizioni | Mulino a Secco, dentro il mulino | Un'Avvelenatrice nella stanza |
-| Artiglio | Cimitero Sveglio, terrazza più alta | Becchino Smemorato, livello 7 |
+| Arco di Perin | Casa del frutteto, in basso a sinistra | Ragno gigante |
+| Bastone magico | Filanda, dentro la tintoria | Uno Zelota |
+| Teschio delle maledizioni | Mulino a Secco, dentro il mulino | Un'Avvelenatrice |
+| Artiglio | Cimitero Sveglio, terrazza più alta | Becchino Smemorato |
+
+Ogni oggetto si prende solo battendo chi lo custodisce, al livello del gruppo più 4. La casa del frutteto si apre con la chiave, scassinando o a spallate.
 
 Precisazioni:
 
