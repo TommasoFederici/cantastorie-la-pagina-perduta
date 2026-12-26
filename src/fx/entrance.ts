@@ -94,6 +94,8 @@ const halves = (scene: Phaser.Scene, kind: Entrance, away: number, depth: number
 
 /** Chi preferisce poco movimento passa subito alla battaglia. */
 export const plain = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Fa tremare lo schermo, ma non a chi preferisce poco movimento. */
+export const jolt = (camera: Phaser.Cameras.Scene2D.Camera, ms: number, force: number): void => { if (!plain()) camera.shake(ms, force); };
 
 type Prop = Phaser.GameObjects.GameObject;
 /** Seconda inquadratura, ferma, sopra quella che zooma: mostra solo i pezzi che riceve. */

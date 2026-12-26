@@ -1,6 +1,6 @@
 import { Pix, type Point } from '../art/pixels';
 import { flash, scatter } from './foes';
-import { plain } from './entrance';
+import { jolt } from './entrance';
 import { GROUND, type Foot, type FxPack, type MoveFx, type Stage } from './stage';
 
 /** Verdi del miasma, dal più scuro. */
@@ -93,7 +93,7 @@ const inhale = (): Pix[] => [0, 1, 2, 3].map((n) => {
 });
 
 const missed = (s: Stage): boolean => s.result === 'miss';
-const shake = (s: Stage, ms: number, force: number): void => { if (!plain()) s.scene.cameras.main.shake(ms, force); };
+const shake = (s: Stage, ms: number, force: number): void => jolt(s.scene.cameras.main, ms, force);
 /** Dove arriva il colpo: chi è mancato resta un poco più in là. */
 const marks = (s: Stage): readonly Foot[] => (missed(s) ? s.feet.map((foot) => ({ ...foot, x: foot.x + s.way * -30 })) : s.feet);
 /** Un punto rispetto ai piedi di Bandecus: `ahead` è in avanti, `up` in alto. */

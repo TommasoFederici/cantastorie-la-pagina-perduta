@@ -18,7 +18,7 @@ import { Auras } from '../fx/auras';
 import { MOVE_FX } from '../fx';
 import { DEPTH, GROUND, HOME, Stage, type Result } from '../fx/stage';
 import { controls } from '../input/controls';
-import { openOn, plain, type Entrance } from '../fx/entrance';
+import { jolt, openOn, plain, type Entrance } from '../fx/entrance';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
@@ -377,7 +377,7 @@ export class BattleScene extends Phaser.Scene {
         : { x: HOME[side] + back * (roll.crit ? 12 : 7), duration: 60, hold: 60, yoyo: true, ease: 'Quad.easeOut' }) });
     }
     this.hud.pop(amount, HOME[side], roll?.crit ?? false);
-    if (roll?.crit) this.cameras.main.shake(200, 0.012);
+    if (roll?.crit) jolt(this.cameras.main, 200, 0.012);
   }
   /** Cade all'indietro; chi è troppo grosso si accascia. */
   private fall(side: Side): void {

@@ -344,8 +344,8 @@ Aggiornato dopo T41.
 - **«E Esau si unì a loro»:** col primo compagno ora si legge «E Esau si unì al viaggio. Ripresero fiato insieme.»
 - **Quadro del finale:** Esau resta col cappotto anche se porta la tutina.
 - **Merge su `main`:** sì, in locale.
+- **Movimento ridotto:** tolti anche i lampi della Porta di Pietra e il tremore sui colpi critici.
 
 ### Da decidere
 
-- **Movimento ridotto:** restano i lampi della Porta di Pietra (`src/scenes/map/chiefs.ts`) e il tremore sui colpi critici in battaglia.
 - **Titolo a 812 × 375:** il menu copre in parte le rose decorative.

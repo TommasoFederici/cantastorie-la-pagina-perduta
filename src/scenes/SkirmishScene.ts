@@ -11,6 +11,7 @@ import type { FoeId } from '../data/creatures';
 import { GROUPS, type GroupId } from '../data/gangs';
 import type { HeroId } from '../data/heroes';
 import { Auras } from '../fx/auras';
+import { jolt } from '../fx/entrance';
 import { MOVE_FX } from '../fx';
 import { GROUND, HOME, Stage } from '../fx/stage';
 import type { ChoiceMenu, Face, Option } from '../ui/battleUi';
@@ -392,7 +393,7 @@ export class SkirmishScene extends BattleScene {
       this.hud.castFrom(event.side === 'hero' ? 'enemy' : 'hero');
       this.hud.showDamage(event.roll);
       this.hud.landDamage(event.roll, event.amount);
-      if (event.roll.crit) this.cameras.main.shake(200, 0.012);
+      if (event.roll.crit) jolt(this.cameras.main, 200, 0.012);
     }
     showDialog('', event.text);
     this.hear(event);

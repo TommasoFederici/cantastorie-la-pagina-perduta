@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { plain } from '../../fx/entrance';
+import { jolt, plain } from '../../fx/entrance';
 import type { Member } from './context';
 
 /** Le poche cose che servono a mettere in scena un evento. Le scene restano funzioni `async`. */
@@ -42,8 +42,8 @@ export function createDirector(scene: Phaser.Scene, members: () => readonly Memb
     // Si porta subito alla fine: aspettando il giro dopo, un fotogramma mostrerebbe la mappa.
     blackout() { camera().fadeOut(1, 0, 0, 0).fadeEffect.update(0, 1); },
     async fadeIn(ms = FADE_MS) { camera().fadeIn(ms, 0, 0, 0); await pause(ms); },
-    shake(ms, force = 0.01) { if (!plain()) camera().shake(ms, force); },
-    flash(ms, red, green, blue) { camera().flash(ms, red, green, blue); },
+    shake(ms, force = 0.01) { jolt(camera(), ms, force); },
+    flash(ms, red, green, blue) { if (!plain()) camera().flash(ms, red, green, blue); },
     sweep(texture, ms) {
       if (plain()) return pause(ms);
       const { width, height } = camera();
