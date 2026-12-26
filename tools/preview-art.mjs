@@ -7,7 +7,7 @@ const [what, out, scaleArg] = process.argv.slice(2);
 const server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true }, cacheDir: `node_modules/.vite-preview-${process.pid}` });
 const load = (path) => server.ssrLoadModule(path);
 let sprites; let columns = 5; let scale = 4;
-if (what === 'heroes') { sprites = Object.values((await load('/src/art/heroArt.ts')).HERO_ART).flatMap((f) => [f(), f(true)]); columns = 4; scale = 6; }
+if (what === 'heroes') { const art = await load('/src/art/heroArt.ts'); sprites = Object.values({ ...art.HERO_ART, ...art.OUTFIT_ART }).flatMap((f) => [f(), f(true)]); columns = 4; scale = 6; }
 else if (what === 'cultists') { sprites = Object.values((await load('/src/art/cultistArt.ts')).CULTIST_ART).map((f) => f()); scale = 6; }
 else if (what === 'bosses') { const { BOSS_ART } = await load('/src/art/bossArt.ts'); sprites = [BOSS_ART.cocciniglia(), BOSS_ART.cocciniglia('rovo'), BOSS_ART.cocciniglia('ossa'), BOSS_ART.broumotto(), BOSS_ART.broumotto('riposo'), BOSS_ART.gramigna(), BOSS_ART.gramigna('spoglia'), BOSS_ART.bandecus(), BOSS_ART.bandecus('offeso')]; columns = 4; scale = 5; }
 else if (what === 'goblins') { sprites = Object.values((await load('/src/art/goblinArt.ts')).GOBLIN_ART).map((f) => f()); scale = 6; }

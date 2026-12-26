@@ -59,7 +59,9 @@ export const ludo: FxPack = {
   moves: {
     'Lama Curva': { async play(s) { await s.dash(36, 130); await cut(s, 'slash'); } },
     'Freccia dal Nulla': { async play(s) {
-      const shot = s.put('arrow', s.from.x + s.way * 26, s.from.y + 3);
+      // Parte da quella incoccata nel disegno, e sale verso il petto.
+      const shot = s.put('arrow', s.from.x + s.way * 14, s.from.y + 9);
+      void s.move(shot, { y: s.to.y + 3 }, 150);
       await s.move(shot, { x: s.to.x + (s.result === 'miss' ? s.way * 90 : -s.way * 6) }, s.result === 'miss' ? 260 : 170);
       void s.move(shot, { alpha: 0 }, 120);
     } },
@@ -74,9 +76,9 @@ export const ludo: FxPack = {
       const spot = s.put('sore', s.to.x, s.to.y + 4, { still: true });
       await s.frames(spot, [0, 1, 0, 1], 70);
       await s.dash(46, 120);
-      const blade = s.put('thrust', s.to.x - s.way * 26, s.to.y + 4);
+      const blade = s.put('thrust', s.to.x - s.way * 26, s.to.y + 8); // all'altezza del pugno
       if (missed) spot.setVisible(false);
-      void s.move(blade, { x: s.to.x - s.way * 16 }, 50);
+      void s.move(blade, { x: s.to.x - s.way * 16, y: s.to.y + 5 }, 50);
       await s.dash(36, 50);
       void s.frames(blade, [1], 110, false);
       if (!missed) { spot.setFrame(2); void s.wait(260).then(() => s.move(spot, { alpha: 0 }, 160)); }
