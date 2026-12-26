@@ -131,6 +131,7 @@ export class SkirmishScene extends BattleScene {
   protected override async run(intro: string): Promise<void> {
     showDialog(`${this.battle.boss.name}, livello ${this.battle.boss.level}`, intro);
     await this.wait(2100);
+    await this.remember();
     await this.tell(this.battle.start());
     while (this.battle.phase === 'choose') await this.tell(this.battle.actInGroup(await this.pick()));
     this.leave();
