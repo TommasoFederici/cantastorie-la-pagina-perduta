@@ -32,9 +32,9 @@ describe('grafica della caverna', () => {
 
   it('la piena ha tre fotogrammi uguali di misura che coprono lo schermo', () => {
     const frames = drawFlood();
-    expect(frames.map((f) => [f.w, f.h])).toEqual([[288, 176], [288, 176], [288, 176]]);
-    // una fascia piena larga quanto lo schermo
-    for (const f of frames) for (let y = 0; y < f.h; y += 1) for (let x = 20; x < 20 + 240; x += 1) expect(f.get(x, y) ? '' : `${x},${y}`).toBe('');
+    expect(frames.map((f) => [f.w, f.h])).toEqual([[264, 224], [264, 224], [264, 224]]);
+    // una fascia piena alta quanto lo schermo, larga più dello schermo
+    for (const f of frames) for (let y = 25; y < 25 + 160; y += 1) for (let x = 0; x < f.w; x += 1) expect(f.get(x, y) ? '' : `${x},${y}`).toBe('');
   });
 
   it('niente verdi del miasma', () => {
