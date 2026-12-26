@@ -183,6 +183,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     void this.script(async () => {
       await this.film(OPENING);
       await this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf)));
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      await this.talk([['', `Per correre, tieni premuto ${touch ? 'B' : 'X o Shift'} mentre cammini.`]]);
     });
   }
 

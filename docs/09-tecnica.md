@@ -169,6 +169,8 @@ Il movimento è a caselle. Si conserva la lista delle ultime posizioni dell'eroe
 | Menu; dentro un menu, torna indietro | Esc | Pulsante menu |
 | Silenzio | M | Menu, Audio |
 
+Una partita nuova spiega come si corre subito dopo il prologo, con il tasto giusto per PC o telefono.
+
 Su telefono si gioca in orizzontale o in verticale; in verticale i controlli stanno sotto lo schermo di gioco.
 
 ## Salvataggi
