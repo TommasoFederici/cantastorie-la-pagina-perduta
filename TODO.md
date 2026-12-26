@@ -159,6 +159,11 @@ Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/v
   - Sigrid: Vedi? Nemmeno loro sanno scrivere.
 - **Da controllare:** che nessun altro testo scritto abbia lo stesso problema, e che non parli chi manca o è a terra.
 
+## [ ] Cambiare una mossa di Ludo
+
+- **Da chiarire con l'utente:** quale mossa, e che cosa non va: effetto, forza, costo in Fatica o nome.
+- **Da ricontrollare dopo:** i suoni e gli effetti legati al nome della mossa, e l'equilibrio degli scontri.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
