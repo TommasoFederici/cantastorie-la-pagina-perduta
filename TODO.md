@@ -297,25 +297,25 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 - **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
 - **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
-## [ ] Caverna: tarare tutti gli scontri sul livello 10
+## [ ] Caverna: due scontri più Gozzo, e goblin più deboli
 
-I due Sgherri e il Corazzato si affrontano appena slegati, senza borsa né oggetti personali. Sono fissi al livello 10 e tarati per un gruppo di livello 11: chi arriva prima soffre.
+I goblin oggi sono troppo forti: tarati per un gruppo di livello 11, mentre l'utente è arrivato al 10. Decisione dell'utente: gli scontri prima di Gozzo passano da tre a due, tutti tarati sul livello 10 e verso il basso.
 
-Vittorie su 700 scontri simulati, gruppo riposato. Prima chi divide i colpi a caso, poi chi li concentra su un nemico:
+| Scontro | Nemici | PF e Potere oggi | Proposta | Vittorie al livello 10 oggi | Con la proposta |
+|---|---|---|---|---|---|
+| Primo, senza roba | 3 Sgherri (prima 2 Sgherri e 1 Corazzato) | × 1,2 e +10 | × 1 e +8 | 72 / 92% | 98 / 99% |
+| Secondo, con la roba | 2 Sgherri e 1 Corazzato | × 1,3 e +11 | × 1,1 e +7 | 76 / 89% | 96 / 99% |
+| Gozzo | Gozzo, 2 Sgherri e 1 Corazzato | gregari × 0,7 e +4 | gregari × 0,6 e +2; Gozzo 15% di PF e 3 Potere in meno | 53 / 78% | 82 / 97% |
 
-| Livello del gruppo | Oggi | Proposta |
-|---|---|---|
-| 8 | 20 / 48% | 63 / 83% |
-| 9 | 60 / 81% | 90 / 98% |
-| 10 | 72 / 92% | 93 / 99% |
-| 11 | 87 / 97% | 98 / 100% |
+Gruppo riposato, 400 scontri simulati per caso. Il primo numero è per chi divide i colpi a caso senza infusi, il secondo per chi si concentra su un nemico alla volta, con tre infusi dal secondo scontro in poi.
 
-- **Proposta:** meno PF (da 49 a 41 gli Sgherri, da 94 a 78 il Corazzato) e 4 Potere in meno. In `src/data/gangs.ts` è `BARE`: da `{ hp: 1.2, power: 10 }` a `{ hp: 1, power: 6 }`.
-- **Provato dall'utente:** è arrivato al livello 10, dividendo i colpi, e lo ha trovato troppo duro. Torna con la simulazione: 72%.
-- **Anche gli altri scontri sono tarati sul livello 11.** Al 10, partendo riposati, con colpi divisi e senza infusi, poi con colpi concentrati e tre infusi: secondo e terzo scontro 76 / 89%, Gozzo 53 / 78%. In gioco si arriva più stanchi, quindi va peggio.
-- **Deciso dall'utente:** tutta la caverna si tara sul livello 10. Il primo scontro come nella proposta qui sopra; secondo e terzo intorno a 90%; Gozzo resta il più duro, tra 70 e 90%. I valori di `FULL`, `COURT` e Gozzo si trovano col simulatore, contando anche che ci si arriva stanchi.
+- **Numeri** in `src/data/gangs.ts` (`BARE`, `FULL`, `COURT`) e `src/data/goblins.ts` (Gozzo).
+- **Si toglie il terzo scontro** (`goblin-3`), nel cunicolo prima del fiume: il passaggio resta libero. Vanno sistemati `FIGHTS` in `src/data/cave.ts`, le guardie sulla mappa e i test.
+- **Battute** in `src/data/caveLines.ts`: nel primo scontro parla un Corazzato che non c'è più. Lo scambio «Gozzo penza. / Da solo? / Mai.» del terzo è da salvare, spostandolo nel secondo.
+- **Salvataggi:** chi ha già passato il terzo scontro, o è tra il secondo e il terzo, deve poter continuare.
+- **Arrivare stanchi pesa moltissimo:** con PF al 60% e metà Fatica, dividendo i colpi, si vince il 45% del primo, il 41% del secondo e il 18% di Gozzo. Oggi c'è un falò prima del secondo e uno prima di Gozzo: se si limitano i riposi, questi due devono restare.
+- **Meno esperienza:** con uno scontro in meno si arriva a Bandecus un po' più indietro. Da ricontrollare anche quello.
 - **Da aggiornare insieme:** i test di equilibrio in `tests/goblins.test.ts`, che oggi misurano un gruppo di livello 11, e i documenti.
-- **Da ricontrollare:** a che livello si arriva nella caverna dopo aver cambiato riposi ed erba alta.
 
 ## [ ] Scontri di gruppo: il riquadro dell'eroe insieme al menu
 
