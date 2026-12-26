@@ -346,6 +346,16 @@ Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
 - **Da fare:** una frase a inizio scontro per ognuna delle quattro veglie. Per Axel, per esempio: «Axel lanciò la brace che si era portato dal falò.»
 - **Deciso dall'utente:** il vantaggio vale anche contro Bandecus, come oggi.
 
+## [ ] Prologo: il ponte da cui non si va via
+
+All'inizio del prologo, a sud del punto di partenza, si vede un ponte. Chi lo attraversa per andarsene si ritrova lì, all'inizio. Lo dice già il prologo: «Cercò aiuto, ma ogni strada tornava al ponte. Tre volte su tre». Oggi laggiù ci sono solo alberi e il ponte non si vede.
+
+- **Come funziona:** arrivati in fondo al ponte c'è una dissolvenza, e il gruppo rientra dallo stesso ponte, rivolto verso il campo.
+- **Battute del Cantastorie,** da scrivere e approvare: le prime tre volte diverse, poi una breve. Oppure nessuna dopo la prima, se stancano.
+- **Mappa:** il campo è in fondo alla mappa unica (`CAMP_MAP` in `src/data/camp.ts`, partenza in 19,45). Le righe nuove si aggiungono in basso, così le posizioni già salvate non si spostano.
+- **Da decidere con l'utente:** se vale solo nel prologo o per tutta la partita. Proposta: per tutta la partita, perché da Rovoscuro non si esce finché non si finisce la storia.
+- **Da non confondere** con il Ponte Rotto, più a nord: lì il Cantastorie dice già «Quello era un altro».
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
