@@ -6,7 +6,7 @@ import { directionBetween, type Cell } from '../../core/grid';
 import { arm } from '../../core/heroState';
 import { STAKES, wager, WELL_CHEAT } from '../../core/pastimes';
 import { WORLD } from '../../core/save';
-import { freeCaptive } from '../../core/session';
+import { freeCaptive, type Session } from '../../core/session';
 import { VIGILS } from '../../data/campfire';
 import { bookTalk, orticaWelcome, RESCUES, type Line } from '../../data/dialogues';
 import { RELICS } from '../../data/heroCombat';
@@ -14,7 +14,6 @@ import { HEROES, type HeroId } from '../../data/heroes';
 import { spotName } from '../../data/maps';
 import { RELIC_SPOTS, WELL, WELL_NOTE } from '../../data/village';
 import { ORTICA, ORTICA_DOOR, ORTICA_MAP } from '../../data/world';
-import type { Option } from '../../ui/battleUi';
 import { leaderTale } from '../../data/narrator';
 import { tell } from './narrator';
 import { nameOf, same, type Captive, type Interaction, type MapContext, type Relic } from './context';
@@ -53,33 +52,56 @@ async function rescue(captive: Captive, context: MapContext): Promise<void> {
   }
 }
 
+const standing = ({ party }: Session): HeroId[] => party.filter(({ hp }) => hp > 0).map(({ id }) => id);
+
 async function visitOrtica(context: MapContext): Promise<void> {
   const { session } = context;
-  const standing = () => session.party.filter(({ hp }) => hp > 0).map(({ id }) => id);
   if (!session.metOrtica) {
     session.metOrtica = true;
     context.respawn = ORTICA_DOOR;
     context.respawnMap = ORTICA_MAP;
-    await context.talk(orticaWelcome(standing()));
+    await context.talk(orticaWelcome(standing(session)));
     await tell('ortica', context);
-  } else await context.talk([['Nonna Ortica', 'Ancora vivi. Bene. Fermi, che brucia.']]);
+    // La prima volta cura da sola: poi si sa che si può chiedere.
+    await tend(context);
+  } else await context.talk([['Nonna Ortica', 'Ancora vivi. Bene.']]);
+  for (;;) {
+    const chosen = await context.ask<'riposa' | 'acquista' | 'libro'>([
+      { label: 'Riposa', detail: 'PF pieni, Fatica a zero, e la partita si salva.', value: 'riposa' },
+      { label: 'Acquista', detail: 'Rimedi fatti in casa. Lo sconto non esiste.', value: 'acquista' },
+      ...(session.party.length === HEROES.length ? [{ label: 'Chiedi del libro', detail: 'Nonna Ortica sa più di quanto venda.', value: 'libro' as const }] : []),
+    ], true);
+    if (!chosen) return;
+    if (chosen === 'riposa') {
+      await context.talk([['Nonna Ortica', 'Fermi, che brucia.']]);
+      await tend(context);
+    } else if (chosen === 'acquista') await shop(context);
+    else {
+      session.opened.add(BOOK_CLUE);
+      await context.talk(bookTalk(session.opened, standing(session)));
+    }
+  }
+}
+
+/** PF pieni, Fatica a zero, chi è a terra si rialza, partita salvata. */
+async function tend(context: MapContext): Promise<void> {
   context.restoreAll();
   audio.play('cura');
   await context.talk([['', context.save() ? 'Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata.' : 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
-  const { bag } = session;
+}
+
+async function shop(context: MapContext): Promise<void> {
+  const { bag } = context.session;
   for (;;) {
-    const options: Option<ItemId | 'libro'>[] = ITEM_IDS.map((item) => ({
-      label: `${ITEMS[item].name} · ${PRICES[item]} monete`, detail: `${ITEMS[item].note} Ne hai ${bag.items[item] ?? 0}. Monete: ${bag.coins}.`, value: item,
-      disabled: bag.coins < PRICES[item] ? 'Monete insufficienti.' : undefined,
-    }));
-    if (session.party.length === HEROES.length) options.push({ label: 'Chiedi del libro', detail: 'Nonna Ortica sa più di quanto venda.', value: 'libro' });
-    const bought = await context.ask(options, true);
+    const bought = await context.ask<ItemId>([
+      ...ITEM_IDS.map((item) => ({
+        label: `${ITEMS[item].name} · ${PRICES[item]} monete`, detail: `${ITEMS[item].note} Ne hai ${bag.items[item] ?? 0}.`, value: item,
+        disabled: bag.coins < PRICES[item] ? 'Monete insufficienti.' : undefined,
+      })),
+      // Solo da leggere: resta in vista qualunque cosa si guardi.
+      { label: `Monete: ${bag.coins}`, detail: 'Nonna Ortica le ha già contate.', value: 'infuso', disabled: 'Non sono in vendita.' },
+    ], true);
     if (!bought) return;
-    if (bought === 'libro') {
-      session.opened.add(BOOK_CLUE);
-      await context.talk(bookTalk(session.opened, standing()));
-      continue;
-    }
     audio.play('monete');
     bag.coins -= PRICES[bought];
     bag.items[bought] = (bag.items[bought] ?? 0) + 1;
@@ -107,25 +129,38 @@ async function recover(relic: Relic, context: MapContext): Promise<void> {
 
 /** Il riposo a schermo nero, in millisecondi: si fa buio, silenzio, si dorme, torna la luce. */
 const NIGHT = { fall: 700, dark: 500, sleep: 900, rise: 1000 };
-/** Riposo, e una volta per eroe una veglia. */
+/** Una volta per eroe una veglia, poi si dorme. Chi non ne sceglie nessuna dorme lo stesso. */
 async function rest(target: Cell, context: MapContext): Promise<void> {
   const { director, session } = context;
-  const { party, opened } = session;
+  await context.talk([['Cantastorie', 'Qualcuno aveva lasciato acceso un falò.']]);
+  const fallen = session.party.filter(({ hp }) => hp <= 0);
+  if (fallen.length) {
+    // Il resto dei PF torna dormendo.
+    for (const hero of fallen) hero.hp = 1;
+    context.regroup();
+    await context.talk([['Cantastorie', 'Chi era a terra si trascinò vicino al fuoco, e si rialzò. Nessuno fece domande.']]);
+  }
+  await vigil(target, context);
   await director.fadeOut(NIGHT.fall);
   audio.jingle('riposo');
   context.restoreAll();
   await director.pause(NIGHT.dark);
-  await context.talk([['Cantastorie', 'Qualcuno aveva lasciato acceso un falò. Si riposarono.']]);
+  await context.talk([['Cantastorie', 'Si riposarono.']]);
   await director.pause(NIGHT.sleep);
   await director.fadeIn(NIGHT.rise);
   await context.talk([['', 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
+}
+
+/** La scelta di chi veglia, la sua scena e il vantaggio. In quattro, una volta per falò. */
+async function vigil(target: Cell, context: MapContext): Promise<void> {
+  const { party, opened, boon } = context.session;
   const spot = `falo-${spotName(context.map.id, target)}`;
   const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));
-  if (party.length < HEROES.length || opened.has(spot) || session.boon || !awake.length) return;
+  if (party.length < HEROES.length || opened.has(spot) || boon || !awake.length) return;
   const chosen = await context.ask<HeroId>(awake.map(({ id }) => ({ label: VIGILS[id].label, detail: VIGILS[id].detail, value: id })), true);
   if (!chosen) return;
   opened.add(spot).add(`veglia-${chosen}`);
-  session.boon = chosen;
+  context.session.boon = chosen;
   await context.talk([...VIGILS[chosen].lines, ['', VIGILS[chosen].boon]]);
 }
 
