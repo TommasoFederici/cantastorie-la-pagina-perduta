@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BACK, closeUp, FAREWELL, OPENING, TOWER_ROW, TOWER_VIEW, type Shot } from '../src/data/cutscenes';
+import { BACK, closeUp, FAREWELL, GATE_LIGHTS, OPENING, TOWER_ROW, TOWER_VIEW, type Shot } from '../src/data/cutscenes';
 import { TRAIL, TRAIL_TOWER } from '../src/data/trail';
 import { Reel } from '../src/scenes/map/reel';
 
 const home = { x: 100, y: 100, zoom: 1 };
 const reel = () => { const fade = vi.fn(); return { fade, reel: new Reel(() => home, fade) }; };
-const FILMS: Record<string, readonly Shot[]> = { inizio: OPENING, capo: closeUp({ x: 6, y: 2 }), ritorno: BACK, torre: TOWER_VIEW, finale: FAREWELL };
+const FILMS: Record<string, readonly Shot[]> = { inizio: OPENING, capo: closeUp({ x: 6, y: 2 }), ritorno: BACK, porta: GATE_LIGHTS, torre: TOWER_VIEW, finale: FAREWELL };
 const length = (shots: readonly Shot[]) => shots.reduce((sum, { ms, hold = 0 }) => sum + ms + hold, 0);
 
 describe('cutscene', () => {

@@ -1,5 +1,5 @@
 import { GRAELE_WAKES } from '../data/bosses';
-import type { Enemy, Remark } from '../data/creatures';
+import { FREEZES, FREEZES_AGAIN, type Enemy, type FoeId, type Remark } from '../data/creatures';
 import { BREW_BONUS, BREWS, type BrewId } from './brews';
 import { clearFieldEffects, effectiveness, SPREAD, type Dice, type Essence, type Fighter, type Move, type Passive, type StatusKind } from './fighter';
 import { gainXp, type HeroState } from './heroState';
@@ -53,7 +53,7 @@ export type GroupAction =
 export type Outcome = 'hit' | 'miss' | 'crit' | 'fumble';
 export type Phase = 'choose' | 'replace' | 'won' | 'lost' | 'fled';
 
-export type EffectKind = StatusKind | 'nascosto' | 'furia' | 'potere' | 'difesa' | 'mira' | 'bloccato' | 'guardia' | 'pozione';
+export type EffectKind = StatusKind | 'nascosto' | 'furia' | 'esposto' | 'difesa' | 'mira' | 'bloccato' | 'guardia' | 'pozione';
 /** `left`: turni o attacchi rimasti, se finisce da solo. */
 export interface Effect { kind: EffectKind; amount?: number; left?: number }
 export interface FighterView {
@@ -98,7 +98,11 @@ export const POT = 3;
 export const COURAGE = 2;
 /** Ogni quanti turni Gozzo sparisce. */
 export const VANISH_EVERY = 3;
-const SCARED_FOR = 2;
+/**
+ * La paura. `lasts`: attacchi che dura. `aim`: quanto toglie al tiro per colpire.
+ * `freeze`: quanto spesso un nemico esita e perde l'azione, tra i comuni e tra i capi. Gli eroi non esitano mai.
+ */
+export const FEAR = { lasts: 2, aim: { hero: 3, enemy: 2 }, freeze: { common: 0.3, chief: 0.15 } } as const;
 const STATUS_TURNS: Record<Exclude<StatusKind, 'spaventato'>, number> = { avvelenato: Infinity, inFiamme: 3, avvinghiato: Infinity };
 const STATUS_TEXT: Record<StatusKind, string> = {
   avvelenato: 'ha il veleno in corpo', inFiamme: 'va a fuoco', spaventato: 'ha paura', avvinghiato: 'resta in trappola',
@@ -116,6 +120,11 @@ export const ORDERS = [
   { name: 'Riposo', defense: -2, note: 'Riposo: Difesa -2', shout: '«Riposo!» Broumotto tira fuori la pipa.' },
 ] as const;
 export const orderOf = ({ trait, rounds }: Pick<Enemy, 'trait' | 'rounds'>): (typeof ORDERS)[number] | undefined => (trait === 'orders' ? ORDERS[rounds % ORDERS.length] : undefined);
+/**
+ * Ha già fatto vedere cosa farà, o perde già l'azione da sé: la paura non gliela toglie.
+ * Soffio (tutta l'attesa), Carica e Riposo, Dardo Mirato, Gozzo sparito, Badilata Memorabile, filo perso.
+ */
+const committed = (e: Enemy): boolean => e.inhaling || (orderOf(e)?.name ?? 'Guardia') !== 'Guardia' || !!e.aiming || e.hidden || e.remembering || e.lostThread;
 /** PF che Suor Gramigna recupera a fine turno. */
 export const rootsHeal = (level: number): number => Math.floor(level / 2) + 1;
 const BREATH: Move = { name: 'Soffio di Miasma', cost: 0, dice: [4, 8], damageFactor: 1.5, essence: 'miasma', note: '', sureHit: true, targets: 4, sheltered: true };
@@ -154,8 +163,8 @@ function effectsOf(f: Fighter): Effect[] {
   if (f.hidden) list.push({ kind: 'nascosto' });
   // Il turno in cui si usa non conta.
   if (f.fury) list.push({ kind: 'furia', left: Math.min(FURY_TURNS, f.fury.turns) });
-  if (f.powerDown) list.push({ kind: 'potere', amount: -f.powerDown.amount, left: f.powerDown.turns });
   if (f.defenseDown) list.push({ kind: 'difesa', amount: -f.defenseDown.amount, left: f.defenseDown.turns });
+  if (f.exposed) list.push({ kind: 'esposto' });
   // Il Fumo si vede già come Nascosto.
   if (f.brew && !f.brew.spent && f.brew.id !== 'fumo') list.push({ kind: 'pozione' });
   return list;
@@ -192,7 +201,6 @@ export class Battle {
   protected events: BattleEvent[] = [];
   /** È in corso un attacco a più bersagli. */
   private spreading = false;
-  private stolen = false;
   private petrified = false;
   /** Eroi colpiti in questo turno. */
   protected readonly struck = new Set<string>();
@@ -200,7 +208,12 @@ export class Battle {
   /** Sigrid ha allenato tutti: +1 a colpire e ai danni degli eroi. */
   private trained = false;
   private purse = 1;
+  /** Chi ha vegliato, finché non lo si è ricordato. */
+  private keeper: HeroId | undefined;
   protected studied = 0;
+  /** Tipi di nemico che hanno già detto la loro battuta sulla paura, e quante di quelle comuni sono uscite. */
+  private readonly frozen = new Set<FoeId>();
+  private freezes = 0;
   /** Il colpo che ha abbattuto il nemico era a contatto. */
   protected felledClose = false;
 
@@ -213,10 +226,17 @@ export class Battle {
 
   /** Vantaggio del falò, prima di cominciare. Contro un gruppo le fiamme prendono il capo. */
   bless(by: HeroId): void {
+    this.keeper = by;
     if (by === 'esau') this.studied = COUNT_TURNS;
     else if (by === 'sigrid') this.trained = true;
     else if (by === 'ludo') this.purse = 2;
     else this.enemy.status = { kind: 'inFiamme', turns: STATUS_TURNS.inFiamme };
+  }
+  /** Di chi è la veglia da ricordare a inizio scontro, una volta sola: la frase è in data/campfire.ts, `opening`. */
+  recall(): HeroId | undefined {
+    const { keeper } = this;
+    this.keeper = undefined;
+    return keeper;
   }
   private training(f: Fighter): number { return this.trained && !('trait' in f) ? 1 : 0; }
 
@@ -344,11 +364,29 @@ export class Battle {
     return ok;
   }
 
+  /**
+   * Chi ha paura a volte perde l'azione. Mai due di fila, contando anche quella tolta da Quello Dietro di Me.
+   * Si tira a ogni azione, anche per chi ne ha più d'una per giro. Esitare non consuma la paura, che si conta in attacchi.
+   */
+  private hesitates(): boolean {
+    const { enemy } = this;
+    const again = enemy.hesitated;
+    enemy.hesitated = false;
+    if (!enemy.scared || again || committed(enemy) || this.rng() >= FEAR.freeze[enemy.chief ? 'chief' : 'common']) return false;
+    enemy.hesitated = true;
+    // La prima volta ogni tipo di nemico ha la sua battuta, poi girano quelle comuni.
+    const line = this.frozen.has(enemy.id) ? FREEZES_AGAIN[this.freezes++ % FREEZES_AGAIN.length]! : FREEZES[enemy.id];
+    this.frozen.add(enemy.id);
+    this.say(line(enemy.name));
+    return true;
+  }
+
   protected enemyTurn(): void {
     if (this.enemy.hp <= 0 || this.hero.hp <= 0) return;
-    if (this.enemy.surprised) { this.enemy.surprised = false; this.say(`${this.enemy.name} guarda ancora dall'altra parte.`); return; }
-    if (this.enemy.stunned) { this.enemy.stunned = false; this.say(`${this.enemy.name} non osa muoversi.`); return; }
     const enemy = this.enemy;
+    if (enemy.surprised) { enemy.surprised = false; this.say(`${enemy.name} guarda ancora dall'altra parte.`); return; }
+    if (enemy.stunned) { enemy.stunned = false; enemy.hesitated = true; this.say(`${enemy.name} non osa muoversi.`); return; }
+    if (this.hesitates()) return;
     if (enemy.trait === 'roots' && !enemy.rooted && !enemy.bloomed && enemy.hp * 2 < enemy.maxHp) {
       enemy.rooted = enemy.bloomed = true;
       this.announce('enemy', 'Rifiorisce', `${enemy.name} canta piano. I rovi rifioriscono.`);
@@ -504,15 +542,12 @@ export class Battle {
     else { this.say('Era quella per i nemici.'); this.hurt('enemy', this.d(4), ''); }
   }
 
-  private powerOf(f: Fighter): number { return f.power + this.training(f) + (f.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.power : 0) + (f.fury?.power ?? 0) - (f.powerDown?.amount ?? 0); }
-  /** Un attacco speso: consuma ciò che dura un certo numero di attacchi. */
-  private tire(f: Fighter): void {
-    if (f.scared) f.scared -= 1;
-    if (f.powerDown && --f.powerDown.turns <= 0) f.powerDown = undefined;
-  }
+  private powerOf(f: Fighter): number { return f.power + this.training(f) + (f.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.power : 0) + (f.fury?.power ?? 0); }
 
   /** Riparo dai colpi che lo permettono: basta uno dei due modi, non si sommano. */
   protected shelter(f: Fighter): string { return f.hidden ? 'Nascosto: il grosso passa sopra.' : ''; }
+  /** Un attacco è andato a segno: da che parte veniva, e se era da vicino. Contro o da parte di `hero`. */
+  protected landed(_by: Side, _close: boolean): void { /* Conta solo in gruppo. */ }
   /** Eroi colpiti da una mossa nemica, per indice. Nel duello è sempre quello in campo. */
   protected reach(_move: Move): number[] { return [this.active]; }
 
@@ -561,7 +596,9 @@ export class Battle {
     const { outcome, die } = move.sureHit ? { outcome: 'hit' as const, die: 0 } : this.rollToHit(side, user, target, move);
     const power = this.powerOf(user);
     const wasScared = target.scared > 0;
-    if (last) { user.hidden = false; this.tire(user); }
+    if (last) { user.hidden = false; if (user.scared) user.scared -= 1; }
+    // Vale per un attacco solo, anche se manca.
+    if (target.exposed?.by === user.id) target.exposed = undefined;
 
     if (outcome === 'fumble' && move.fumbleDice) this.hurt(side, this.sum(move.fumbleDice), 'La magia sfugge di mano.');
     const hit = outcome === 'hit' || outcome === 'crit';
@@ -577,6 +614,7 @@ export class Battle {
       // Sangue Caldo: 19-20 sul d20, oppure 8 sul dado di una mossa che non tira.
       const ignites = hit && user.passive === 'sangueCaldo' && (move.sureHit ? rolls[0]!.value === 8 : die >= 19);
       const inflicts = move.inflicts ?? (ignites ? 'inFiamme' : undefined);
+      if (hit) this.landed(side, !!move.contact);
       if (hit) this.aftermath(user, target, outcome, move, inflicts, wasScared);
       if (move.contact && target === this.enemy && target.hp <= 0) this.felledClose = true;
       // Chi lo abbatte non si punge.
@@ -595,6 +633,7 @@ export class Battle {
     if (!hit && target.passive === 'contropiede' && target.hp > 0 && user.hp > 0) {
       this.announce(other, 'Contropiede', `${target.name} risponde al volo!`, 'contropiede');
       this.strike(side, { rolls: this.throwDice(COUNTER), power: 0, factor: 1, crit: false }, '');
+      this.landed(other, true);
     }
     return outcome;
   }
@@ -603,9 +642,9 @@ export class Battle {
     const dice = user.hidden ? [this.d(20), this.d(20)] : [this.d(20)];
     const die = Math.max(...dice);
     const known = user.passive === 'hoContato' && this.counted ? 1 : 0;
-    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.aim : 0) + (move.hitBonus ?? 0) - (user.scared ? 3 : 0) - (target.hidden ? 5 : 0);
+    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.aim : 0) + (move.hitBonus ?? 0) - (user.scared ? FEAR.aim[side] : 0) - (target.hidden ? 5 : 0);
     const defense = this.defenseFor(target);
-    const critFrom = (user.hidden ? move.critFromHidden : undefined) ?? move.critFrom ?? 20;
+    const critFrom = ((user.hidden ? move.critFromHidden : undefined) ?? move.critFrom ?? 20) - (target.exposed?.by === user.id ? target.exposed.amount : 0);
     const outcome: Outcome = die === 1 ? 'fumble' : die >= critFrom ? 'crit' : die + bonus >= defense ? 'hit' : 'miss';
     const text = outcome === 'fumble'
       ? `${user.name} ${FUMBLES[Math.floor(this.rng() * FUMBLES.length)]!}`
@@ -625,7 +664,6 @@ export class Battle {
         this.say(`${who}: «${text}»`);
       }
     }
-    if (move.steals && !this.stolen) this.steal(user);
     if (outcome === 'crit' && target === this.enemy && this.enemy.potted) {
       this.enemy.potted = false;
       this.announce('enemy', 'Pentola Caduta', `La pentola vola via. Sotto, ${target.name} ha un bernoccolo e meno certezze.`);
@@ -637,9 +675,9 @@ export class Battle {
       target.fatigue = Math.min(target.maxFatigue, target.fatigue + move.tires);
       this.say(`Resta sullo stomaco: ${target.name} ha ${move.tires} Fatica in più.`);
     }
-    if (move.powerDown) {
-      if (!target.powerDown) this.say(`${target.name}: il Potere cala.`);
-      target.powerDown = { amount: move.powerDown, turns: 2 };
+    if (move.exposes) {
+      target.exposed = { by: user.id, amount: move.exposes };
+      this.say(`${user.name} ha visto dove fa male.`);
     }
     if (move.petrifies && wasScared && !this.petrified && target === this.enemy) {
       this.petrified = true;
@@ -660,20 +698,6 @@ export class Battle {
     if (hero.id === 'esau') this.inflict(target, 'spaventato', hero.armed ? 1 : 0);
   }
 
-  private steal(thief: Fighter): void {
-    this.stolen = true;
-    const luck = this.d(6);
-    if (luck > 4) {
-      const item: ItemId = luck === 6 ? 'miele' : 'infuso';
-      this.bag.items[item] += 1;
-      this.say(`${thief.name} sfila qualcosa: ${ITEMS[item].name}.`);
-      return;
-    }
-    const coins = 2 + this.d(6);
-    this.bag.coins += coins;
-    this.say(`${thief.name} sfila ${coins} monete.`);
-  }
-
   /** Non si somma e non sostituisce un calo più forte. */
   private lowerDefense(target: Fighter, move: Pick<Move, 'defenseDown' | 'defenseDownTurns'>): void {
     if (!move.defenseDown) return;
@@ -687,7 +711,7 @@ export class Battle {
     if (kind === 'spaventato') {
       // Chi ha già paura ne riprende la durata piena, senza sommarla.
       const news = !target.scared;
-      target.scared = Math.max(target.scared, SCARED_FOR + longer);
+      target.scared = Math.max(target.scared, FEAR.lasts + longer);
       if (news) this.say(`${target.name} ${STATUS_TEXT[kind]}!`);
       return;
     }

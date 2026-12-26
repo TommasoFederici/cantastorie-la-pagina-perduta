@@ -5,7 +5,7 @@ import type { Rng } from '../src/core/rng';
 import { Skirmish } from '../src/core/skirmish';
 import type { Enemy } from '../src/data/creatures';
 import { GROUPS, type GroupId } from '../src/data/gangs';
-import { orderedParty } from './simulator';
+import { orderedParty, worthExposing } from './simulator';
 
 export type GroupPolicy = (battle: Skirmish) => GroupAction;
 const living = ({ foes }: Skirmish): Enemy[] => foes.filter(({ hp }) => hp > 0);
@@ -40,12 +40,14 @@ export const careful: GroupPolicy = (battle) => {
     return index >= 0 && battle.refusalInGroup(action) === undefined ? action : undefined;
   };
   const when = (yes: boolean, name: string, foe = boss) => (yes ? move(name, foe) : undefined);
-  const combo = when(boss.rooted || (!boss.status && followers.length > 0), 'Vortice di Brace') ?? when(hero.hidden, 'Colpo Basso') ?? when(!hero.hidden && hero.level >= 9, 'Dietro il Muretto')
+  const combo = when(boss.rooted || (!boss.status && followers.length > 0), 'Vortice di Brace') ?? when(hero.hidden, 'Colpo Basso') ?? when(hero.level >= 9 && worthExposing(hero, boss), 'Dove Fa Male') ?? when(!hero.hidden && hero.level >= 9, 'Dietro il Muretto')
     ?? when(boss.status?.kind === 'inFiamme', 'Sangue di Drago') ?? when(boss.scared > 0, 'Quello Dietro di Me') ?? when(!boss.scared, "Mano dall'Altrove") ?? when(boss.scared > 0, 'Patto Scomodo')
     ?? when(boss.hp > 60 && !hero.fury, 'Grido alle Stelle');
   if (combo) return combo;
   const easy = followers.map((foe) => ({ foe, value: strongest(battle, foe).value / foe.hp })).sort((a, b) => b.value - a.value)[0];
-  return strike(battle, easy ? easy.foe : boss);
+  const foe = easy ? easy.foe : boss;
+  // Con la Fatica che avanza Ludo cerca dove fa male, invece del colpo gratuito.
+  return when(!hero.moves[strongest(battle, foe).index]!.cost && worthExposing(hero, foe, true), 'Dove Fa Male', foe) ?? strike(battle, foe);
 };
 
 export function brawl(party: HeroState[], id: GroupId, level: number, rng: Rng, policy: GroupPolicy, bag: Bag = { coins: 0, items: { infuso: 0, miele: 0 } }) {
@@ -89,7 +91,7 @@ export const dragonslayer: GroupPolicy = (battle) => {
     const action = { type: 'move' as const, index: hero.moves.findIndex((m) => m.name === name), target: 0 };
     return action.index >= 0 && battle.refusalInGroup(action) === undefined ? action : undefined;
   };
-  return (dragon.inhaling && !hero.hidden ? move('Dietro il Muretto') : undefined) ?? (hero.hidden ? move('Colpo Basso') : undefined)
+  return (dragon.inhaling && !hero.hidden ? move('Dietro il Muretto') : undefined) ?? (hero.hidden ? move('Colpo Basso') : undefined) ?? (worthExposing(hero, dragon) ? move('Dove Fa Male') : undefined)
     ?? move(dragon.status?.kind === 'inFiamme' ? 'Sangue di Drago' : 'Vortice di Brace')
     ?? (dragon.scared ? move('Quello Dietro di Me') ?? move('Patto Scomodo') : move("Mano dall'Altrove")) ?? strike(battle, dragon);
 };

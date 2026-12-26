@@ -7,13 +7,14 @@ import { createWalkers } from '../art/walkers';
 import { createBattleBackdrop, createLantern, createWorldArt } from '../art/world';
 import { createFx } from '../fx';
 import { audio } from '../audio/player';
-import { HEROES } from '../data/heroes';
-import { placeName } from '../data/zones';
 import { controls } from '../input/controls';
-import { readSave } from '../storage';
+import { readSave, writeSave } from '../storage';
 import { audioMenu } from '../ui/audioMenu';
 import { ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideTitle, showTitle } from '../ui/dialog';
+import { codeMenu, summary } from '../ui/saveCode';
+
+type Choice = 'continue' | 'new' | 'code' | 'audio';
 
 /** Avvio: riprende la partita salvata o ne comincia una nuova. */
 export class TitleScene extends Phaser.Scene {
@@ -37,7 +38,7 @@ export class TitleScene extends Phaser.Scene {
     audio.prepare('locanda');
     this.add.image(0, 0, 'title-bg').setOrigin(0).setTint(0xb8a8d0);
     this.menu = new ChoiceMenu();
-    showTitle('Cantastorie', 'La pagina perduta');
+    this.title();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.menu.destroy(); hideTitle(); });
     void this.choose();
   }
@@ -48,27 +49,45 @@ export class TitleScene extends Phaser.Scene {
     controls.take('menu');
   }
 
+  private title(): void { showTitle('Cantastorie', 'La pagina perduta'); }
+
   private async choose(): Promise<void> {
-    const save = readSave();
-    const options: Option<'continue' | 'new' | 'audio'>[] = [{ label: 'Nuova partita', detail: 'Quattro eroi, un libro, una pessima giornata.', value: 'new' }];
-    if (save === 'broken') options.push({ label: 'Continua', detail: '', value: 'continue', disabled: 'Il salvataggio è rovinato o di una versione diversa.' });
-    else if (save !== 'none') {
-      const leader = save.session.party[0]!;
-      const when = new Date(save.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      options.unshift({ label: 'Continua', detail: `${HEROES.find(({ id }) => id === leader.id)!.name}, livello ${leader.level} · ${placeName(save.map, save.at)} · ${when}`, value: 'continue' });
-    }
-    options.push({ label: 'Audio', detail: 'Volume di musica ed effetti.', value: 'audio' });
+    let save = readSave();
+    let options = this.options(save);
     for (;;) {
       const chosen = await this.menu.ask(options, false);
       if (chosen === 'audio') { await audioMenu((choices, canCancel) => this.menu.ask(choices, canCancel)); continue; }
+      if (chosen === 'code') {
+        // Il foglio del codice va dove sta il titolo.
+        hideTitle();
+        await codeMenu((choices, canCancel) => this.menu.ask(choices, canCancel));
+        this.title();
+        // Può essere arrivata un'altra partita.
+        save = readSave();
+        options = this.options(save);
+        continue;
+      }
       if (chosen === 'continue' && typeof save === 'object') { this.scene.start('Map', { save }); return; }
       if (typeof save !== 'object') break;
       const sure = await this.menu.ask([
         { label: 'No, torna indietro', detail: 'La partita salvata resta dov\'è.', value: false },
         { label: 'Sì, da capo', detail: 'La partita salvata resta finché non salvi di nuovo.', value: true },
       ], true);
-      if (sure) break;
+      if (!sure) continue;
+      // Chi ne comincia un'altra ritrova «Continua», anche se poi non salva.
+      const { finished, ...rest } = save;
+      if (finished) writeSave(rest);
+      break;
     }
     this.scene.start('Tavern', {});
+  }
+
+  private options(save: ReturnType<typeof readSave>): Option<Choice>[] {
+    const options: Option<Choice>[] = [{ label: 'Nuova partita', detail: 'Quattro eroi, un libro, una pessima giornata.', value: 'new' }];
+    if (save === 'broken') options.push({ label: 'Continua', detail: '', value: 'continue', disabled: 'Il salvataggio è rovinato o di una versione diversa.' });
+    else if (save !== 'none') options.unshift({ label: save.finished ? 'Prova altri finali' : 'Continua', detail: summary(save), value: 'continue' });
+    options.push({ label: 'Codice', detail: 'Per portare la partita su un altro dispositivo.', value: 'code' });
+    options.push({ label: 'Audio', detail: 'Volume di musica ed effetti.', value: 'audio' });
+    return options;
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { heroTexture } from '../src/art/fighters';
-import { HERO_ART, OUTFIT_ART } from '../src/art/heroArt';
+import { DRAWN_HEROES, DRAWN_OUTFITS, HERO_ART, OUTFIT_ART } from '../src/art/heroArt';
 import type { Pix } from '../src/art/pixels';
 import { walkerFrames } from '../src/art/walkers';
 
@@ -14,12 +14,15 @@ const RED = ['#8c2a3a', '#c8402f', '#e0644a'];
 /** Cappotto, pelo, camicia e foulard dei disegni normali. */
 const WALK_COAT = ['#2a2033', '#493a50', '#6a5668', '#9a8c7c', '#cfc3b2', '#ece2d0', '#c23c40'];
 // Il pelo del cappotto non c'è: ha i colori del teschio e della punta del corno.
-const FIGHT_COAT = ['#2b1f2b', '#46333f', '#6d5260', '#1b3a4c', '#2d5c70', '#8c2a2e'];
+const DRAWN_COAT = ['#2b1f2b', '#46333f', '#6d5260', '#1b3a4c', '#2d5c70', '#8c2a2e'];
+/** Gli stessi, nell'immagine importata: camicia e foulard; il cappotto ha i colori degli stivali. */
+const FIGHT_COAT = ['#1a394d', '#2c5b6f', '#90272b', '#c94447'];
 
 describe.each([false, true])('La tutina di Esau (teschio: %s)', (armed) => {
   const cases: [string, Pix[], Pix[], string[]][] = [
     ['sulla mappa', walkerFrames('esau', armed, 'fantino'), walkerFrames('esau', armed), WALK_COAT],
     ['in battaglia', [OUTFIT_ART['esau-fantino'](armed)], [HERO_ART.esau(armed)], FIGHT_COAT],
+    ['in battaglia, disegnato da codice', [DRAWN_OUTFITS['esau-fantino'](armed)], [DRAWN_HEROES.esau(armed)], DRAWN_COAT],
   ];
   it.each(cases)('%s ha le misure di sempre, è rossa e non ha il cappotto', (_, suit, coat, coatColors) => {
     expect(sizes(suit)).toEqual(sizes(coat));

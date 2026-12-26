@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { arm, createHero, gainXp, xpToNext } from '../src/core/heroState';
 import { decodeSave, encodeSave, SAVE_VERSION, stepOutside, type SavedGame } from '../src/core/save';
 import { createSession, freeCaptive } from '../src/core/session';
 import { BOSS_IDS } from '../src/data/bosses';
 import { canStand, FOOTPRINTS, MAPS } from '../src/data/maps';
 import { ORTICA_DOOR, ORTICA_MAP, START } from '../src/data/world';
+import { readSave, writeSave } from '../src/storage';
 
 function prologue(): SavedGame {
   const session = createSession('ludo');
@@ -50,6 +51,34 @@ function tampered(change: (data: any) => void): string {
   change(data);
   return JSON.stringify(data);
 }
+
+describe('punto di risveglio da Nonna Ortica', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const stored = (text: string | null) => {
+    let kept = text;
+    vi.stubGlobal('localStorage', { getItem: () => kept, setItem: (_key: string, value: string) => { kept = value; } });
+  };
+  it('chi aveva salvato con quello vicino alla porta prende quello davanti a lei, e il resto non cambia', () => {
+    stored(null);
+    const old: SavedGame = { ...village(), respawnMap: ORTICA_MAP, respawn: { x: 6, y: 8 } };
+    expect(writeSave(old)).toBe(true);
+    expect(readSave()).toEqual({ ...old, respawn: ORTICA_DOOR });
+  });
+  it('gli altri punti di risveglio restano dove sono', () => {
+    stored(null);
+    const game: SavedGame = { ...village(), respawnMap: 'cantina', respawn: { x: 6, y: 8 } };
+    writeSave(game);
+    expect(readSave()).toEqual(game);
+  });
+  it('dalla mappa unica ci si risveglia davanti a lei', () => {
+    stored(ONE_MAP);
+    expect(readSave()).toMatchObject({ respawnMap: ORTICA_MAP, respawn: ORTICA_DOOR });
+  });
+  it('senza salvataggio, o con uno rovinato, lo si dice come prima', () => {
+    stored(null); expect(readSave()).toBe('none');
+    stored('{'); expect(readSave()).toBe('broken');
+  });
+});
 
 describe('salvataggi', () => {
   it('a metà prologo torna tutto uguale', () => {
@@ -209,6 +238,13 @@ describe('salvataggi', () => {
     const game = village();
     game.session.bag.items = { infuso: 1, miele: 0, nonna: 2, sali: 0, petardo: 3 };
     expect(decodeSave(encodeSave(game))).toEqual(game);
+  });
+  it('la partita finita si riconosce, e salvando di nuovo non lo è più', () => {
+    const game: SavedGame = { ...village(), finished: true };
+    expect(decodeSave(encodeSave(game))).toEqual(game);
+    expect(JSON.parse(encodeSave(game)).version).toBe(SAVE_VERSION);
+    expect('finished' in decodeSave(encodeSave(village()))!).toBe(false);
+    for (const old of [STAGE_4, ONE_MAP]) expect('finished' in decodeSave(old)!).toBe(false);
   });
   it('rifiuta le altre versioni', () => {
     expect(SAVE_VERSION).toBe(4);

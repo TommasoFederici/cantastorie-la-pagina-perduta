@@ -1,525 +1,294 @@
-# Roadmap: Due autori, una pagina
+# Roadmap: Conti in sospeso
 
-**Stato: approvata dall'utente il 25 dicembre 2026**, da T01 a T41. La M_alpha resta esclusa e va approvata a parte.
+Chiude i todo di [TODO.md](TODO.md) decisi con l'utente il 26 dicembre 2026. **Stato: approvata e avviata dall'utente il 26 dicembre 2026.**
 
-Punto di partenza: ramo `roadmap/ultima-pagina`, 705 test verdi. La roadmap precedente è chiusa fino alla M5 e sta in [docs/archivio/ultima-pagina](docs/archivio/ultima-pagina/ROADMAP.md).
+Punto di partenza: `main`, 1037 test verdi. Le roadmap precedenti sono in [docs/archivio](docs/archivio/).
 
 | File | A cosa serve |
 |---|---|
-| Questo | Cosa fare e perché |
+| Questo | Decisioni, metodo e brief |
+| [TODO.md](TODO.md) | Il dettaglio di ogni voce: testi approvati, cause, punti del codice. I brief ci rimandano |
+| [tasks.json](tasks.json) | Dipendenze, ondate e file riservati a ogni task |
 | [AVANZAMENTO.md](AVANZAMENTO.md) | A che punto siamo. Lo scrive solo il master |
-| [tasks.json](tasks.json) | Task, dipendenze, ondate e file riservati a ognuno |
 | `tools/tasks.mjs` | Dice quali task sono pronti e se un ramo ha toccato file non suoi |
-| [TODO.md](TODO.md) | Cose aperte fuori da questa roadmap |
 
-**Indice:** [1. Decisioni](#1-decisioni) · [2. Obiettivi](#2-obiettivi) · [3. Contratti condivisi](#3-contratti-condivisi) · [4. Milestone e ondate](#4-milestone-e-ondate) · [5. Come lavora il master](#5-come-lavora-il-master) · [6. Brief dei task](#6-brief-dei-task) · [7. M_alpha](#7-m_alpha)
-
----
-
-## 1. Decisioni
-
-### Prese dall'utente
+## 1. Decisioni dell'utente
 
 | Tema | Decisione |
 |---|---|
-| Bandecus | Combatte per scrivere lui il finale sulla pagina bianca |
-| Consegnare la pagina | È una quarta scelta, con la scena di 2.1 |
-| Mulino | La storia resta, l'acqua no |
-| Tessssoro | Gozzo: «'O tessssoro mio!» Esau: «Quattro esse. Ne bastava una.» |
-| Senza la pagina | Sul sentiero parla la voce narrante e i quattro tornano indietro |
-| Torre | Oltre la Porta di Pietra c'è un sentiero a curve fino alla torre in cima alla collina, come nello sfondo di battaglia |
-| Scala caverna-torre | **Tolta.** Dalla caverna si esce solo dal canale: dal sentiero devono passare tutti |
-| Visioni dell'amuleto | Quelle scritte in 2.6 |
-| Oggetti sul sentiero | Mantello dei Marchi Rossi, insegna del Gigante Addormentato, lancia da giostra, amuleto con l'occhio, zampa di coboldo |
-| Rifinitura grafica | Diventa M_alpha, in fondo, solo su approvazione |
-| Nomi dei luoghi | Todo aperto, fuori da questa roadmap |
+| Falò, sconfitta, erba alta | Restano come oggi |
+| Nonna Ortica | Due tasti: **Riposa** (dà tutto) e **Acquista** (apre il negozio) |
+| Pozzo | Bara di più se la posta è alta: 40, 50 e 60% per 5, 10 e 20 monete. Nessun salvataggio automatico e nessun limite: l'utente aveva vinto puntando sempre 20 |
+| Salvataggi | Uno spazio solo, più un codice di testo per esportare e importare |
+| Mossa di Ludo | Al posto di Tasche Altrui c'è **Dove Fa Male**: 1d8, 2 Fatica. Se colpisce, il suo prossimo attacco su quel nemico fa critico da 2 numeri prima |
+| Registro | Sotto la lapide «TORNO SUBITO». Broumotto dà solo l'indovinello |
+| Letture nelle case | Nove pezzi: Bandecus voleva fare l'autore, e gli abitanti gli hanno respinto i racconti. Lette tutte: +2 a Tratta |
+| Goblin | Primo scontro con 2 soli Sgherri, PF × 1,1 e Potere +8. Secondo scontro e Gozzo come nella tabella di `TODO.md` |
+| Capi | Entrano in scena sia i gregari di Madama Cocciniglia sia i rovi di Suor Gramigna |
+| Porta di Pietra | Breve scena: l'incavo si accende |
+| Sprite | Le varianti che mancano si ricavano dalle immagini dell'utente. Le giudica alla fine |
+| Testi nuovi | Si scrivono in autonomia, l'utente li approva alla fine |
+| Rami | Tutto su un ramo a parte. Merge su `main` solo dell'utente, nessun push |
+| M_alpha | **Fuori.** Finiti i todo ci si ferma |
 
-### Assunzioni
+Le altre decisioni sono già in `TODO.md`. Resta fuori anche la voce «Solo se si pubblica».
 
-| # | Assunzione |
-|---|---|
-| S1 | L'interno della torre (36 × 16) non cambia. Cambia solo come la si vede da fuori |
-| S2 | Sul sentiero non ci sono scontri né erba alta. C'è il falò che oggi sta nel cortile |
-| S3 | Gli oggetti del sentiero si guardano e basta: niente zaino, niente bonus. L'amuleto sparisce dopo la visione |
-| S4 | Il nome «Mulino Sommerso» resta: i nomi si rivedono con il todo |
-| S5 | Il fango del mulino non si attraversa, come l'acqua di oggi. Così percorsi e guardie non cambiano |
-| S6 | Il salvataggio resta alla versione 3: bastano voci nuove in `opened` |
-| S7 | I tre titoli, gli otto esiti, le tre immagini e tutti i numeri di battaglia e trattativa restano uguali |
+## 2. Contratti
 
----
+- **Boss degli oggetti.** `CultistPost` ha un campo facoltativo `relic?: HeroId` (lo aggiunge T06, lo usa T11). Chi ce l'ha, e i guardiani in `RELIC_SPOTS`, combattono al livello del gruppo più 4, calcolato all'inizio dello scontro.
+- **Dove Fa Male.** In `Move` il campo `exposes?: number`. Lo stato vive nella battaglia, legato alla coppia Ludo-nemico: non si salva. Mosse e livelli non cambiano ordine.
+- **Letture.** `src/data/books.ts` esporta `BOOKS`, nove voci: `{ id, map, title, read, bySigrid }`. `id` è l'id della casa. T30 aggiunge la casella. Letta: `lettura-<id>` in `opened`.
+- **Partita finita.** `SavedGame` ha un campo facoltativo `finished?: true`. La versione del salvataggio non cambia: un campo che manca vuol dire «non finita».
+- **Ponte.** Le righe si aggiungono solo in fondo a `CAMP_MAP`: nessuna coordinata esistente si sposta.
 
-## 2. Obiettivi
+## 3. Ondate
 
-I testi qui sotto sono bozze: chi scrive può limarli, non cambiarne il senso. Le battute **decise** dall'utente si copiano tali e quali. Nessuna riga supera i 150 caratteri. Chi è a terra tace, quindi ogni fatto necessario lo dice il narratore.
-
-### 2.1 Due autori, una pagina
-
-**Oggi:** Bandecus vuole leggere la fine, gli eroi gliela portano, eppure si combatte.
-
-**Atteso:** la pagina è bianca, e il finale lo scrive chi la tiene. Gli eroi vogliono salvare il villaggio. Bandecus ha già il suo finale: muoiono tutti.
-
-**Prima: la pagina alla luce.** Una volta sola, sul sentiero, poco prima della cima (`pagina-bianca`).
-
-> *In cima alla salita, dalle finestre della torre, scende abbastanza luce per leggere.*
-> *La pagina si apre in quattro. Davanti è bianca. Dietro anche.*
-> **Sigrid:** L'avevo detto.
-> **Ludo:** Per una volta che leggi bene.
-> *Ciò che è scritto nel Libro accade. Qui non è scritto niente: il finale lo decide chi lo scrive.*
-> **Axel:** Allora lo scriviamo noi. Con garbo.
-> **Esau:** Il drago non lo sa. Non è una bugia finché non lo chiede.
-
-**L'incontro.** `DRAGON_LINES.before`:
-
-> *Su un letto di offerte, un drago verde tiene aperto un libro con un'unghia. Non alza gli occhi.*
-> **Bandecus:** Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.
-> **Bandecus:** E avete portato la mia ultima pagina. La sento da qui: sa di goblin.
-> **Esau:** «Mia» non è esatto.
-> **Bandecus:** Una precisazione. Non ne ricevevo una da decenni. Datemela.
-
-**Le scelte.** Chi sa che la pagina è bianca si segna con `pagina-rivelata`.
-
-| Scelta | Cosa succede | `pagina-rivelata` |
+| Ondata | Task | Contenuto |
 |---|---|---|
-| Combatti | Gli dicono che è bianca e che la scrivono loro. Lui vuole la penna | Sì |
-| Tratta | Lo scopre nella terza domanda. Se fallisce vuole scrivere lui il finale | Sì, alla terza domanda |
-| Inganna | Come oggi | Solo se fallisce il finale falso |
-| Dategli la pagina | La scena qui sotto. Poi si torna al menu | Sì |
-| Non ancora | Come oggi | No |
+| 0 | master | Ramo, controlli, misure di partenza |
+| 1 | T01-T08 | Testi, Ludo, capi, riquadro, locanda, Ortica, caverna, letture |
+| 2 | T10-T13 | Paura, oggetti personali, ponte, sprite |
+| 3 | T20-T22 | Bersagli, registro, salvataggi e altri finali |
+| 4 | T30-T31 | Letture nelle case, taratura |
+| 5 | T40 | Documenti |
+| 6 | T41 | Prova completa |
 
-Se `pagina-rivelata` c'è già:
+Un task parte appena sono fatti quelli da cui dipende, anche se l'ondata prima non è finita. Quanti sotto-agenti usare, e quanti insieme, lo decide il master.
 
-- «Leggergli un finale falso» e «Rivelargli il finale» sono spenti: «Sa già che è bianca.» Il registro resta;
-- «Dategli la pagina» non compare più;
-- prima di combattere si usa la versione corta.
+## 4. Come lavora il master
 
-**Combatti:**
+Coordina, rivede, unisce. Scrive codice solo per i conflitti e per i task che riprende lui. Lavora in autonomia fino a T41, poi si ferma.
 
-> *La pagina si apre davanti al drago. È bianca.*
-> **Sigrid:** Il finale lo scriviamo noi.
-> **Bandecus:** Bianca. Allora lo scrivo io. Ne ho uno pronto: muoiono tutti. È un classico.
-> **Ludo:** Noi compresi?
-> **Bandecus:** Soprattutto.
-> *Il drago posa il libro. Per la prima volta in tre anni sembra sveglio.*
+### 4.1 Avvio
 
-Versione corta, se lo sa già:
+1. Leggi questo file, `TODO.md`, `AVANZAMENTO.md`, `docs/09-tecnica.md` e le voci dei personaggi in `docs/12-dialoghi.md`.
+2. Crea il ramo `roadmap/conti-in-sospeso` da `main` e fai commit di questa roadmap.
+3. `npx tsc --noEmit`, `npx vitest run --dir tests`, `npm run build`, `node tools/tasks.mjs verifica`: tutto verde.
+4. **Misure di partenza**, prima di ogni modifica: i casi di 6.1, scritti in `AVANZAMENTO.md`. Senza, T31 non ha un confronto.
 
-> **Bandecus:** La pagina. E la penna, già che ci siete.
-> **Sigrid:** Vieni a prenderle.
+### 4.2 Ogni task
 
-**Tratta.** Le prime due domande restano. La terza diventa:
+1. `node tools/tasks.mjs pronti`. In `tasks.json` metti `in-corso` e fai commit: da lì quei file sono di quel task.
+2. Un sotto-agente per task, nel suo worktree, con il modello indicato. Riceve il brief comune, il suo brief, la voce di `TODO.md` citata e il commit di partenza.
+3. `node tools/tasks.mjs controlla T10 <ramo>`: file toccati fuori dal permesso.
+4. Rivedi le differenze contro brief, contratti e regole dei testi. Se qualcosa non va, torna allo stesso agente.
+5. Unisci un ramo alla volta, con tipi e test dopo ogni merge.
+6. Prova in browser il tratto toccato, poi `npm run build`.
+7. Stato `fatto`, riga in `AVANZAMENTO.md`, commit. Segna `[x]` la voce di `TODO.md` con una riga «Fatto: …». Togli il worktree unito.
 
-> *La pagina si apre sul libro. È bianca.*
-> **Bandecus:** Dunque il finale è da scrivere. Il mio è pronto: muoiono tutti. È un classico.
-> **Bandecus:** Voi che finale mi proponete?
-
-Ogni offerta fallita dice perché si combatte: il finale vuole scriverlo lui. Ogni offerta riuscita dice, o lascia capire, che la pagina resta agli eroi. L'eccezione è l'oro: il finale lo scrive F.K. Cola, come oggi.
-
-**Inganna.** I trucchi restano. «L'avete trovata» diventa «Volete leggermela voi», perché Bandecus sa già che ce l'hanno. Il finale falso e il registro falliti aggiungono il motivo:
-
-> **Bandecus:** La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.
-
-> **Bandecus:** Il registro lo leggerò dopo. Prima la pagina.
-
-**Dategli la pagina.** Descrizione nel menu: «È quello che ha chiesto.» Una volta sola (`pagina-consegnata`).
-
-> *La pagina passa dalle vostre mani ai suoi artigli. La gira. La rigira. La annusa.*
-> **Bandecus:** È bianca. Meglio: ho sempre voluto scrivere.
-> *Intinge un'unghia nell'inchiostro.*
-> **Bandecus:** «Morirono tutti.» Punto.
-> *(tutti a terra, pausa, buio)*
-> **Bandecus:** No. Frettoloso.
-> *(luce)* *Qualcosa viene cancellato con cura. Vi rialzate.*
-> **Esau:** Siamo morti per nove secondi.
-> **Ludo:** Questa la riprendo io.
-> *La pagina torna nel vostro zaino prima che il drago se ne accorga.*
-> **Bandecus:** Restituitela. Ci stavo prendendo gusto.
-
-PF, Fatica e chi è a terra restano identici a prima della scena.
-
-**Racconto della battaglia vinta** (`TALES.battaglia`). La pagina bianca non è più una sorpresa:
-
-> All'alba il libro è ancora aperto. L'ultima pagina torna al suo posto, e combacia. È ancora bianca, e la penna è vostra.
-
-Le tre righe seguenti restano.
-
-**Accettazione:**
-
-- chi gioca capisce prima dello scontro perché si combatte, da ogni strada;
-- gli otto esiti si raggiungono ancora;
-- difficoltà e conseguenze non si vedono mai;
-- la scena della consegna non cambia PF, Fatica, monete né fila.
-
-### 2.2 'O tessssoro mio
-
-Quando l'orecchino si stacca (`RING_FOUND`), subito dopo la riga di Gozzo. Battute **decise**:
-
-> **Gozzo:** 'O tessssoro mio!
-> **Esau:** Quattro esse. Ne bastava una.
-
-### 2.3 Dalla caverna si esce dal canale
-
-- Si toglie la scala in 42,5 della caverna: la casella diventa roccia e il passaggio sparisce.
-- Dopo l'anello, il narratore indica la strada: «Si esce da dove si è entrati: giù lungo il letto del fiume, fino al canale.»
-- **Accettazione:** vinto Gozzo, si raggiunge il canale a piedi. Nessuna mappa porta alla torre se non il sentiero.
-
-### 2.4 Mulino asciutto
-
-**Perché regge:** i goblin hanno chiuso la diga sotto il canale. Il canale si è seccato e il mulino, che era sommerso, si è svuotato. Restano il fango, il segno dell'acqua sui muri e la ruota ferma. L'acqua dietro la diga, nella caverna, resta.
-
-| Dove | Oggi | Diventa |
-|---|---|---|
-| Vasca fuori e pozze dentro | Acqua `^` | Fango `N`: crepe, qualche asse, riga dell'acqua sui bordi |
-| Ruota | Nell'acqua | Ferma nel fango |
-| Cartello 79,31 | «...Il nuoto non era previsto.» | MULINO SOMMERSO. Pericolo: sei annegati su dieci. L'acqua se n'è andata, gli annegati no. |
-| Cartello 82,46 | «...scivolare è gratis.» | PONTILE. Correre è vietato, scivolare è gratis. Per l'acqua, ripassare. |
-| Balestriere | «Sott'acqua.» | Mi farà fare dieci giri del mulino. Nel fango. |
-| Zelota | «È ANCHE SOTT'ACQUA» | IL MULINO È CHIUSO! ERA ANCHE SOTT'ACQUA, MA SOPRATTUTTO È CHIUSO! |
-| Scaffale 79,37 | «L'unica cosa asciutta» | Un infuso. È l'unica cosa ancora umida del mulino. |
-| Guardando il fango | - | Fango secco. Sul muro, il segno dell'acqua arriva più in alto di Ludo. |
-
-- **Accettazione:** nessuna casella d'acqua fuori dalla caverna; nessun testo dà il mulino ancora allagato; guardie, casse e porta della caserma si raggiungono come prima.
-
-### 2.5 La voce narrante
-
-Chi varca la Porta di Pietra senza l'ultima pagina arriva sul sentiero. I quattro sono sparsi, non uno sopra l'altro.
-
-1. Parla la **Voce narrante**: «Ehi... sì, dico a voi.»
-2. I quattro saltellano e si guardano intorno, ognuno in una direzione.
-3. **Voce narrante:** «Non potete andare da Bandecus senza l'ultima pagina. Non è così che è stato pensato il gioco!»
-4. Si girano verso sud. Dissolvenza: sono davanti alla Porta di Pietra, lato villaggio.
-
-Dalla seconda volta (`voce-sentiero`) salta il punto 1 e la battuta è: «Ancora voi. L'ultima pagina. Nella caverna, sotto il canale.» Il saltello resta.
-
-- **Casi limite:** un eroe solo, un eroe a terra (non salta), chi tiene premuto il tasto.
-- **Accettazione:** senza pagina non si fa un passo libero sul sentiero; con la pagina la voce non si sente mai.
-
-### 2.6 Il sentiero della torre
-
-**Oggi:** oltre la Porta c'è subito il cortile, con mastio e serre nella mappa esterna.
-
-**Atteso:** oltre la Porta la strada entra nel bosco e porta a una mappa nuova, `sentiero`. Si sale a curve lungo la collina fino alla torre. Riferimento: la collina in `drawBackdrop` (`node tools/preview-art.mjs backdrop <file.png>`): una torre alta e rovinata in cima, finestre verdi, miasma sopra.
-
-**Rivisto dall'utente dopo T24:** «sentiero e torre non sono bellissimi. Il sentiero è troppo regolare. La torre solo torre senza stanza accanto, e esteticamente più elaborata». Lo fanno T42 e T43, che superano il primo disegno di T20-T22.
-
-| Cosa | Regola |
-|---|---|
-| Misura | Circa 34 × 46, da sud a nord |
-| Percorso | Salita ondeggiante e naturale: curve morbide a gradini di una casella, tratti di lunghezza e inclinazione diverse, larghezza che varia (almeno 2 caselle), qualche slargo, scarpate irregolari. Percorso unico, tra 50 e 75 passi dall'ingresso alla porta: chi perde lo rifà |
-| Partenza | Uno spiazzo di almeno 4 × 3, dove i quattro stanno affiancati |
-| Cima | Spiazzo davanti alla torre, falò, cartello |
-| Torre | Vista da fuori: 7 × 12, sola, senza corpo basso, porta a sud al centro. Più alta e più elaborata. Sempre aperta: chi arriva fin qui ha la pagina |
-| Colore | Dal verde del villaggio al viola della collina, sempre più miasma |
-
-**Cartelli.** In basso quello che oggi sta in 45,9, con lo stesso testo. Accanto alla porta: «SI RICEVE SOLO CON L'ULTIMA PAGINA. Gli altri lascino un'offerta e se stessi.»
-
-**Mappa esterna.** Le righe 0-10 tra x 31 e 66 perdono torre, serre e cortile e diventano bosco. Restano le caselle di sentiero oltre la Porta, che portano a `sentiero`. La Porta di Pietra non cambia.
-
-**Salvataggi.** Chi ha salvato, o si risveglia, nel vecchio cortile (`mondo`, x 31-66, y 0-10) riparte da 47,13, davanti alla Porta. Vale per le versioni 1, 2 e 3. Chi è dentro `torre` ci resta.
-
-#### Oggetti lungo il percorso
-
-Uno per tratto, sul bordo: non bloccano la strada. In ordine dal basso.
-
-| Id | Cosa si vede | Testo |
-|---|---|---|
-| `mantello` | Mantello rosso bordeaux impigliato a un ramo | *Un mantello rosso bordeaux. È quello dei Marchi Rossi.* **Axel:** Il proprietario avrà freddo. **Ludo:** Non più. |
-| `insegna` | Insegna di locanda, rotta | **Cartello:** IL GIGANTE ADDORMENTATO. *È l'insegna di una locanda, rovinata. La locanda non c'è.* **Esau:** Forse si è svegliato. |
-| `lancia` | Lancia da giostra a strisce, piantata storta | *Una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.* **Sigrid:** La mia spada è più corta e ha vinto di più. |
-| `amuleto` | Amuleto con un occhio al centro | Vedi sotto |
-| `zampa` | Zampa di coboldo, bruciacchiata | *La zampa di un coboldo. Da sola.* **Esau:** Deve essergli saltata mentre maneggiava polvere nera. **Ludo:** Gli serviva una mano. |
-
-Se Esau indossa la tutina, la lancia finisce così: **Ludo:** Manca solo il cavallo. **Esau:** Manca ancora.
-
-**Amuleto.** Riguarda chi guida il gruppo, una volta sola (`amuleto-gettato`).
-
-> *Un amuleto con un occhio al centro. L'occhio si muove. Guarda {nome}.*
-> *(lampo, lo schermo si scurisce)* la visione
-> *(si torna)* {nome} getta l'amuleto oltre la scarpata.
-
-| Chi | Visione | Dopo |
-|---|---|---|
-| Axel | *Piove. Una mano tiene accesa una fiamma. La fiamma si spegne.* | **Axel:** Non era niente. Andiamo, vi prego. |
-| Esau | *Una libreria in fiamme. Esau entra di corsa per salvare i libri. Il tetto crolla.* | **Esau:** Non so che cos'era. Non lo voglio sapere. |
-| Sigrid | *Il villaggio di una tribù. La sua spada è a terra. Nessuno la raccoglie. Nemmeno lei.* | **Sigrid:** Pesava. |
-| Ludo | *Una voce alle spalle: «Finalmente ti abbiamo trovato, gnomo.» Poi una freccia, nella schiena.* | **Ludo:** Axel, da adesso cammini dietro di me. **Axel:** Ti ringrazio della fiducia. |
-
-Le quattro visioni sono **decise** dall'utente. Il testo dice che chi guarda si è spaventato e che non ha capito. Non dice mai «morte»: lo intuisce chi gioca.
-
-**Accettazione:**
-
-- il percorso è uno solo e ogni oggetto si raggiunge;
-- i cinque oggetti si riconoscono a misura reale;
-- nella mappa esterna non resta traccia di torre e cortile;
-- un salvataggio nel vecchio cortile si apre;
-- la strada è leggibile anche da telefono.
-
----
-
-## 3. Contratti condivisi
-
-Li crea T01. Dopo li cambia solo il master.
-
-### 3.1 Caselle nuove
-
-| Simbolo | Tipo | Si cammina | Disegno |
-|---|---|---|---|
-| `N` | `mud`, fango del mulino | No | `src/art/tiles/mud.ts` |
-| `R` | `cliff`, scarpata della collina | No | `src/art/tiles/hill.ts` |
-
-`RoofStyle` riceve `'spire'`, la torre sulla collina: il disegno sta in `src/art/tiles/tower.ts`. `MapLook` riceve `hill?: boolean`, che accende i colori della collina.
-
-### 3.2 Mappa `sentiero`
-
-```ts
-// src/data/trail.ts. Non importa da maps.ts.
-export const TRAIL: MapDef;                                  // id 'sentiero', name 'Sentiero della Torre'
-export const TRAIL_ENTRY: Cell;                              // dove si arriva dalla Porta di Pietra
-export const TRAIL_PLACES: readonly [Cell, Cell, Cell, Cell]; // i quattro affiancati; la prima è TRAIL_ENTRY
-export const TRAIL_TOWER: { area: readonly [number, number, number, number]; door: Cell };
-export const LIGHT_ROW: number;                              // da questa riga in su si guarda la pagina
-export const TRAIL_SIGNS: Readonly<Record<string, string>>;  // 'sentiero:x,y' -> testo
-export type CurioId = 'mantello' | 'insegna' | 'lancia' | 'amuleto' | 'zampa';
-export const CURIOS: readonly { id: CurioId; cell: Cell }[];
-```
-
-`TRAIL.warps` contiene solo il ritorno a `mondo` 47,13. Il passaggio alla torre lo aggiunge T24. Le immagini degli oggetti si chiamano `curio-<id>`. L'amuleto ha 3 fotogrammi: occhio al centro, a sinistra, a destra.
-
-### 3.3 Scena
-
-```ts
-// src/scenes/map/context.ts
-interface Member { /* ... */ lift?: number; /** A terra solo per scena. */ down?: boolean }  // li usa drawParty
-interface Curio { id: CurioId; cell: Cell; sprite: Image }
-interface MapCast { /* ... */ curios: Curio[] }
-// src/scenes/map/director.ts
-hop(times?: number): Promise<void>;                     // salta chi è in piedi, sfasati tra loro
-```
-
-### 3.4 Voci nuove in `opened`
-
-`pagina-bianca` · `pagina-rivelata` · `pagina-consegnata` · `voce-sentiero` · `amuleto-gettato`
-
----
-
-## 4. Milestone e ondate
-
-Ogni milestone lascia il gioco finibile dall'inizio alla fine.
-
-| M | Contenuto | Task |
-|---|---|---|
-| M0 | Contratti condivisi | T01 |
-| M1 | Mulino asciutto, tessssoro, scala tolta | T10, T11 |
-| M2 | Sentiero, torre, oggetti, voce narrante | T20-T25 |
-| M3 | Due autori, una pagina | T30, T31 |
-| M4 | Documenti e prova completa | T40-T43 |
-| **M_alpha** | Rifinitura grafica. **Non si comincia senza approvazione** | A1-A5 |
-
-```mermaid
-graph LR
-  T01[T01 Contratti] --> T10[T10 Mulino]
-  T01 --> T20[T20 Mappa sentiero]
-  T01 --> T21[T21 Collina]
-  T01 --> T22[T22 Torre]
-  T01 --> T23[T23 Oggetti]
-  T11[T11 Tessssoro e scala] --> T24[T24 Integrazione]
-  T30[T30 Testi finale] --> T31[T31 Scelte finale]
-  T01 --> T31
-  T10 --> T24
-  T20 --> T24
-  T21 --> T24
-  T22 --> T24
-  T23 --> T24
-  T25[T25 Testi sentiero] --> T24
-  T24 --> T40[T40 Documenti]
-  T31 --> T40
-  T40 --> T41[T41 Prova completa]
-  T40 --> T42[T42 Sentiero naturale]
-  T40 --> T43[T43 Torre sola]
-  T41 -. approvazione .-> MA[M_alpha]
-```
-
-| Ondata | Task | Perché insieme |
-|---|---|---|
-| 1 | T01 | Tutti gli altri si appoggiano ai contratti |
-| 2 | T10, T11, T20, T21, T30 | File separati |
-| 3 | T22, T23, T25, T31 | File separati |
-| 4 | T24 | Tocca le parti comuni: va da solo |
-| 5 | T40 | Racconta il gioco finito |
-| 6 | T41, T42, T43 | T41 prova tutto tranne i file di T42 e T43. La salita la riprova il master dopo l'unione |
-
----
-
-## 5. Come lavora il master
-
-Il master è una sessione Opus. Coordina, rivede e unisce: scrive codice solo per i conflitti e per i task che riprende lui. Lavora in autonomia fino a T41, poi si ferma.
-
-### 5.1 Avvio
-
-1. Leggi questo file, `AVANZAMENTO.md`, `docs/09-tecnica.md` e le voci dei personaggi in `docs/12-dialoghi.md`.
-2. Crea il ramo `roadmap/due-autori` da `roadmap/ultima-pagina`.
-3. Controlla che tipi, test e build siano verdi prima di toccare qualcosa.
-4. `node tools/tasks.mjs verifica`: l'elenco dei task è coerente.
-
-### 5.2 Un'ondata
-
-1. **Scegli.** `node tools/tasks.mjs pronti` elenca i task che si possono cominciare.
-2. **Riserva.** In `tasks.json` metti lo stato `in-corso` e fai commit. Da qui quei file sono di quel task.
-3. **Delega.** Un sotto-agente per task, ognuno nel suo worktree, con il modello indicato. Riceve il brief comune, il suo brief, le sezioni citate e il commit di partenza.
-4. **Controlla il ramo.** `node tools/tasks.mjs controlla T10 <ramo>` elenca i file toccati fuori dal permesso.
-5. **Rivedi.** Differenze contro brief, contratti e regole dei testi. Se qualcosa non va, rimandalo allo stesso agente.
-6. **Unisci** un ramo alla volta, con tipi e test dopo ogni merge.
-7. **Prova in browser** il tratto toccato, poi `npm run build`.
-8. **Chiudi.** Stato `fatto` in `tasks.json`, riga in `AVANZAMENTO.md`, commit. Rimuovi i worktree uniti.
-
-### 5.3 Conflitti
+### 4.3 Quando qualcosa non va
 
 | Caso | Regola |
 |---|---|
-| Due task vogliono lo stesso file | Non vanno nella stessa ondata. `verifica` lo segnala |
-| A un agente serve un file non suo | Si ferma e lo scrive nel rapporto. Il master allarga il permesso, oppure fa lui la modifica |
-| Un contratto della sezione 3 non basta | Lo cambia il master sul ramo principale, e lo dice a tutti gli agenti attivi |
-| Conflitto nel merge | Lo risolve il master, tenendo il comportamento di entrambi. Mai scegliere un lato alla cieca |
-| Dopo un merge i test si rompono | Si annulla quel merge, si rimanda il ramo all'agente con l'errore |
+| A un agente serve un file non suo | Si ferma e lo scrive. Il master allarga il permesso in `tasks.json`, se nessun task in corso lo usa, oppure fa lui la modifica |
+| Un test di un altro task si rompe per un cambio voluto | Come sopra: si aggiorna con un controllo equivalente, non si indebolisce |
+| Conflitto nel merge | Lo risolve il master, tenendo il comportamento di entrambi |
+| Dopo un merge i test si rompono | Si annulla il merge e il ramo torna all'agente con l'errore |
 | Un task fallisce due volte | Lo riprende il master |
 | Un task resta bloccato | Stato `bloccato`, motivo in `AVANZAMENTO.md`, si prosegue con ciò che non ne dipende |
+| Manca una decisione | Si sceglie l'opzione più prudente, la si scrive in `AVANZAMENTO.md` e si va avanti |
 
-**File del solo master:** `AVANZAMENTO.md`, `tasks.json`, `ROADMAP.md`, `TODO.md`, `package.json`, `package-lock.json`. `README.md` e `docs/` li tocca solo T40, tranne la tabella dei simboli che è di T01.
+**File del solo master:** `ROADMAP.md`, `AVANZAMENTO.md`, `tasks.json`, `TODO.md`, `.gitignore`, `package.json`, `package-lock.json`. `README.md` e `docs/` li toccano solo T40 e T41.
 
-### 5.4 Regole fisse
+### 4.4 Regole fisse
 
-- Niente merge su `main`. Push solo se lo chiede l'utente. Nessun comando su server remoti.
+- Nessun merge su `main`, nessun push, nessun comando su server remoti.
 - Commit solo su percorsi espliciti, mai `git add -A`.
-- I test si lanciano con `npx vitest run --dir tests`: altrimenti Vitest legge anche quelli dei worktree.
-- Nei dubbi si sceglie l'opzione più prudente, la si scrive in `AVANZAMENTO.md` e si va avanti.
-- I testi nuovi si elencano in `AVANZAMENTO.md`, «Da rivedere con l'utente».
-- Se la sessione si interrompe, chi riprende parte da `AVANZAMENTO.md`, `tasks.json` e `git log`.
+- `img/eroi_nuovi/` e `img/nemici_nuovi/` non sono in git: nei worktree non ci sono. Si leggono dalla cartella principale, con il percorso assoluto, e non si modificano.
+- Se la sessione si interrompe, chi riprende parte da `AVANZAMENTO.md`, `node tools/tasks.mjs pronti` e `git log`.
 
----
+## 5. Brief comune
+
+> **Progetto.** «Cantastorie: La pagina perduta», gioco di ruolo 2D per browser: TypeScript strict, Phaser 4, Vite, Vitest. Testi e commenti in italiano, nomi nel codice in inglese. Cupo ma ironico.
+>
+> **Per prima cosa** controlla che il tuo ramo parta dal commit indicato dal master. Poi leggi il tuo brief, la voce di `TODO.md` citata, la sezione 2 di `ROADMAP.md` e `docs/09-tecnica.md`. Per i testi anche `docs/12-dialoghi.md`, «Voci»; per i disegni `docs/13-stile.md`.
+>
+> **Regole.**
+> - Modifica solo i file che `tasks.json` assegna al tuo task: vale quell'elenco, non il brief. Se ne serve un altro, fermati e scrivilo nel rapporto.
+> - `core/` ed `engine/` non importano Phaser. `engine/` non importa da `core/`, `data/`, `scenes/`.
+> - Al giocatore non si mostrano mai difficoltà, soglie, probabilità o conseguenze nascoste.
+> - I testi approvati in `TODO.md` si copiano alla lettera.
+> - Ludo parla poco ma punge, soprattutto con Axel, mai «Mh». Esau è preciso e letterale, e la battuta non è mai sul suo essere autistico. Sigrid non ammette di non saper leggere. Axel ringrazia sempre. Solo i goblin parlano storto. Il Cantastorie racconta al passato.
+> - Chi è a terra o non è nel gruppo tace: nessun fatto necessario affidato a un eroe solo.
+> - Una riga di dialogo sta in 150 caratteri e usa solo i caratteri di `src/ui/glyphs.ts`.
+> - Le scene nuove si saltano con A o B. Con le animazioni ridotte non si muove nulla, e il risultato è lo stesso.
+> - I salvataggi vecchi continuano a funzionare.
+> - Non indebolire un test per farlo passare. Se il comportamento cambia apposta, aggiornalo con un controllo equivalente.
+>
+> **Prima di consegnare:** `npx tsc --noEmit` e `npx vitest run --dir tests` verdi, un solo commit sul tuo ramo. Nel rapporto: cosa hai fatto, cosa non hai verificato, dubbi, testi nuovi parola per parola.
 
 ## 6. Brief dei task
 
-I file permessi a ogni task sono in `tasks.json`: vale quello, non il brief.
+Tra «virgolette» il titolo della voce di `TODO.md` da leggere.
 
-### Brief comune
+### Ondata 1
 
-> **Progetto.** "I Sigilli di Rovoscuro", gioco di ruolo 2D per browser: TypeScript strict, Phaser 4, Vite, Vitest. Testi e commenti in italiano, nomi nel codice in inglese. Cupo ma ironico.
->
-> **Per prima cosa** controlla che il tuo ramo parta dal commit indicato dal master. Se no, riallinealo prima di lavorare.
->
-> **Leggi:** le sezioni citate di `ROADMAP.md`, `docs/09-tecnica.md`; per i disegni `docs/13-stile.md`; per i testi `docs/12-dialoghi.md`, "Voci".
->
-> **Regole.**
-> - Modifica solo i file che `tasks.json` assegna al tuo task. Se ne serve un altro, fermati e scrivilo nel rapporto.
-> - Non cambiare i contratti della sezione 3.
-> - `core/` ed `engine/` non importano Phaser. `engine/` non importa da `core/`, `data/`, `scenes/`.
-> - Non mostrare mai al giocatore difficoltà, soglie, probabilità o conseguenze nascoste.
-> - Tutto originale, tranne le citazioni chieste dall'utente: «tessssoro», Marchi Rossi, Gigante Addormentato. Nessun'altra.
-> - Ludo parla poco ma punge, mai "Mh". Esau è preciso e letterale, e la battuta non è mai sul suo essere autistico. Sigrid non ammette di non saper leggere. Axel ringrazia sempre. Solo i goblin parlano storto.
-> - Chi è a terra tace: nessun fatto necessario affidato a un eroe.
-> - Una riga di dialogo sta in 150 caratteri. Usa solo i caratteri di `src/ui/glyphs.ts`.
-> - Non indebolire un test per farlo passare. Se il comportamento cambia apposta, aggiorna il test con un controllo equivalente.
->
-> **Prima di consegnare:** `npx tsc --noEmit` e `npx vitest run --dir tests` verdi. Un solo commit sul tuo ramo. Nel rapporto: cosa hai fatto, cosa non hai verificato, dubbi, testi nuovi.
+**T01 · Testi già approvati e pozzo** · Sonnet
+- **Voci:** «La lapide dei Borgia quando guida Sigrid», «Cambiare una battuta del Cantastorie dopo una sconfitta», «La voce sul sentiero parla della storia», la parte alla locanda di «Dopo Gozzo», «Il pozzo bara di più».
+- **Fai:** i testi alla lettera. Il pozzo, quando perderebbe, bara nel 40, 50 e 60% dei casi per 5, 10 e 20 monete.
+- **Controlla:** nella lapide con Sigrid in testa la risposta di Esau regge anche se manca qualcuno; nessun altro testo scritto ha lo stesso problema. Quelli fuori dai tuoi file vanno nel rapporto.
+- **Test:** frequenza del barare per ogni posta; la lapide con ogni eroe in testa e con chi è a terra.
 
-### M0. Contratti
+**T02 · Dove Fa Male e frasi della veglia** · Opus
+- **Voci:** «Cambiare una mossa di Ludo», «Il vantaggio della veglia va ricordato».
+- **Mossa:** sostituisce Tasche Altrui, sempre al livello 5. 2 Fatica, 1d8, acciaio, da vicino. Se colpisce, il prossimo attacco di Ludo contro quel nemico fa critico da 2 numeri prima: Lama Curva e Freccia dal Nulla da 17, Colpo Basso da 18, da nascosto da 16. Si consuma con quell'attacco, anche se manca, e finisce con la battaglia. Usarla di nuovo non somma: consuma il vantaggio e, se colpisce, lo ridà.
+- **Si vede:** uno stato sul nemico, come gli altri. Nota senza numeri del dado, per esempio «Il prossimo colpo di Ludo fa critico più spesso.»
+- **Togli** furto e calo di Potere solo se nessun altro li usa. Suono ed effetto nuovi, legati al nome della mossa.
+- **Veglia:** una frase del Cantastorie a inizio scontro per ognuna delle quattro, nei duelli e nei gruppi, al passato. Quella di Axel è già scritta. Il vantaggio vale anche contro Bandecus.
+- **Test:** soglie di critico con e senza vantaggio, con e senza arco, nascosto e no; consumo; due nemici diversi nel gruppo; le quattro frasi, una volta sola.
 
-**T01 · Contratti condivisi** · Opus · M
-- **Fai:** tutta la sezione 3. Caselle nuove con un disegno provvisorio nei loro file, così i disegnatori lavorano da soli. `src/data/trail.ts` con una mappa minima valida, **non** ancora in `MAPS`. `lift`, `down`, `hop` e `curios`, per ora vuoto. `spire` disegnata per ora come `keep`. Gli agganci in `world.ts` sono tutti tuoi: la ruota accanto al fango poggia sul fango, e i bordi del canale trattano `mud` come `water`.
-- **Accettazione:** il gioco è identico a prima. Ogni simbolo nuovo si disegna. `hop` provato in browser.
+**T03 · Scene dei capi** · Opus
+- **Voci:** «Risparmiare un capo», «Controllare l'animazione del sigillo», «Madama Cocciniglia», «Niente zoom sul capo dopo lo scontro».
+- **Gregari:** scelto «Combatti», i tre di Cocciniglia entrano dalla porta della sartoria e si mettono ai lati. I tre rovi di Gramigna spuntano dal pavimento tra i sarcofagi. Finito lo scontro non restano.
+- **Sigillo:** prova dal vivo i tre capi, in ordini diversi, con i dialoghi letti e saltati. Se non parte, correggi la causa.
+- **Incavo:** dopo la battuta del Cantastorie l'inquadratura va sulla Porta di Pietra, l'incavo si accende con il suo suono, si torna al gruppo. Il capo sta in un interno e la porta fuori: mostrare la porta non deve cambiare posizione, risveglio, zona o musica, né rifare il salvataggio dal posto sbagliato.
+- **Accettazione:** provato in browser per tutti e tre; ricaricando subito dopo ci si ritrova dove si era.
 
-### M1. Mulino e caverna
+**T04 · Riquadro dell'eroe insieme al menu** · Sonnet
+- **Voce:** «Scontri di gruppo: il riquadro dell'eroe insieme al menu».
+- **Accettazione:** immagini a 1280 × 720, 375 × 812 e 812 × 375, con quattro nemici e quattro eroi: il riquadro non copre ordine dei turni, barre e freccia, nemmeno scegliendo mossa, bersaglio e oggetto. I duelli non cambiano.
 
-**T10 · Mulino asciutto** · Sonnet · M · dopo T01
-- **Fai:** 2.4. Il disegno del fango, `^` che diventa `N` nel villaggio e in `mulino`, la ruota ferma, i testi.
-- **Test:** nessuna casella `water` fuori dalla caverna.
-- **Accettazione:** quella di 2.4. Anteprima di vasca e interno, prima e dopo. Il bordo del canale accanto alla vasca non ha salti.
+**T05 · Nero alla locanda** · Sonnet
+- **Voce:** «Finale alla locanda: un attimo di nero».
+- **Test:** premere avanti durante il nero non salta la frase dopo; il tasto Menu porta sempre in fondo.
 
-**T11 · Tessssoro e scala tolta** · Sonnet · S
-- **Fai:** 2.2 e 2.3. I test che oggi si aspettano la scala controllano invece l'uscita dal canale.
-- **Accettazione:** quella di 2.3, provata in browser da dopo Gozzo fino al ponte.
+**T06 · Nonna Ortica, veglia e risveglio** · Opus
+- **Voci:** «Rivedere il menu di Nonna Ortica», «Dopo una sconfitta ci si sveglia davanti a Nonna Ortica», «Falò: la veglia prima di dormire».
+- **Menu:** dopo il saluto, **Riposa** (PF pieni, Fatica a zero, chi è a terra si rialza, partita salvata: quello che oggi succede da solo) e **Acquista** (il negozio). Con il gruppo al completo c'è anche «Chiedi del libro», come terza voce. «Indietro» dal negozio torna qui.
+- **Monete:** si leggono una volta sola nel menu, non più in fondo a ogni oggetto.
+- **Primo incontro:** la prima volta cura e salva da sola come oggi, poi apre il menu.
+- **Risveglio:** nella casella davanti a lei, (5,4) nella sua mappa, rivolti verso di lei. PF e Fatica come oggi. Chi ha salvato con il punto vecchio prende quello nuovo.
+- **Falò:** ordine della voce. Restano illimitati.
+- **Contratto:** aggiungi `relic?: HeroId` a `CultistPost`, senza usarlo.
+- **Test:** menu con gruppo parziale e completo; salvataggio vecchio; falò con un eroe a terra, senza veglia scelta e con veglie finite.
 
-### M2. Sentiero
+**T07 · Caverna** · Opus
+- **Voci:** «Caverna: la piena scende dall'alto», «Caverna: senza oggetti anche sulla mappa», «Caverna: due scontri più Gozzo», la camminata di «Dopo Gozzo».
+- **Numeri:** quelli approvati nella tabella della voce. Dopo T10 e T20 li rimisura T31.
+- **Primo scontro:** restano due guardie, e una tappa il cunicolo in (14,17). Il test della pentola del Corazzato passa a `goblin-2`.
+- **Salvataggi:** chi è legato, chi è tra il secondo e il terzo scontro, chi ha già vinto il terzo.
+- **Accettazione:** in browser, dalla piena all'uscita. Mani vuote dopo la piena e oggetti di nuovo in mano dopo le casse, anche ricaricando in mezzo e con Esau in tutina. Pastoperlupi non passa sopra a nessuno.
 
-**T20 · Mappa del sentiero** · Sonnet · M · dopo T01
-- **Fai:** la mappa di 2.6, con posizioni, cartelli e oggetti, al posto di quella minima.
-- **Test:** misure e passi nei limiti; percorso unico; `TRAIL_PLACES` libere e distinte; ogni oggetto e cartello raggiungibile e fuori dalla strada; `LIGHT_ROW` sempre attraversata prima della torre; righe regolari.
-- **Accettazione:** vista dall'alto sembra una salita, non un labirinto.
+**T08 · Le nove letture** · Opus
+- **Voce:** «Qualcosa da scoprire dentro le case».
+- **Fai:** solo `src/data/books.ts`. Nove testi brevi, ognuno di chi abitava lì e con la sua voce: 3-5 righe tra lettere, registri, diari, ricevute. Ogni testo vale da solo come battuta e contiene un pezzo.
+- **Filo:** anni prima di prendere il libro, un certo «B.» mandava i suoi racconti agli abitanti di Rovoscuro. Glieli hanno respinti con cortesia, uno dopo l'altro. Le storie finivano sempre allo stesso modo: morivano tutti. Nessun testo dice «Bandecus»: ci si arriva mettendoli insieme.
+- **Con Sigrid in testa** (`bySigrid`): legge a modo suo, e un compagno in piedi dice il contenuto.
+- **Altri due testi:** lo scambio tra gli eroi quando si legge l'ultimo pezzo, e la riga che si aggiunge a Tratta. Fanno capire che ora si sa come parlargli, senza nominare vantaggi.
+- **Non contraddire** `docs/03-storia.md`: il libro è di F.K. Cola, Bandecus lo ha da tre anni, l'ultima pagina è bianca e non lo si anticipa.
 
-**T21 · Disegno della collina** · Sonnet · M · dopo T01
-- **Fai:** scarpate, bordi del sentiero e colori di `look.hill`, solo in `hill.ts`. Lavora su una griglia di prova: la mappa vera arriva da T20.
-- **Accettazione:** si capisce cosa è alto e cosa è basso; niente ripetizioni evidenti; le altre mappe non cambiano.
+### Ondata 2
 
-**T22 · Torre sulla collina** · Sonnet · M · dopo T01
-- **Fai:** `spire` in `tower.ts`, con il corpo basso di fianco, come nello sfondo di battaglia.
-- **Accettazione:** accanto allo sfondo si riconosce la stessa torre. La porta si vede.
+**T10 · La paura fa esitare** · Opus
+- **Voce:** «Rivedere lo spavento di Esau».
+- **Partenza:** un nemico spaventato perde il turno 3 volte su 10, e il malus a colpire scende da 3 a 2. Per i capi e Bandecus 15%. Mai due esitazioni di fila per lo stesso nemico.
+- **Quello Dietro di Me** resta l'unico modo sicuro di far saltare un turno. Un turno già annunciato (Soffio, Carica) non si perde: lì vale solo il malus.
+- **Eroi:** quando sono loro ad avere paura resta il -3 di oggi, senza esitare.
+- **Testi:** una battuta per tipo di nemico o poche comuni, a rotazione. Le note delle mosse non dicono quanto spesso.
+- **Test:** `tests/fear.test.ts`, con tutte le regole qui sopra, nei duelli e nei gruppi.
 
-**T23 · Oggetti del sentiero** · Sonnet · S · dopo T01
-- **Fai:** `src/art/curios.ts` con `drawCurios(): Record<CurioId, Pix[]>` e `createCurios(scene)`. Voce `curios` in `tools/preview-art.mjs`.
-- **Accettazione:** i cinque si riconoscono a misura reale; bordeaux diverso dal rosso della tutina; l'occhio si muove.
+**T11 · Oggetti personali e loro boss** · Opus
+- **Voce:** «Oggetti personali: ognuno ha il suo boss», con i luoghi e i nemici decisi lì.
+- **Fai:** livello del gruppo più 4 per tutti e quattro, oggetti di Axel ed Esau legati alla vittoria, arco di Ludo nella casa del frutteto, zelota dentro la tintoria.
+- **Provare a prendere l'oggetto** con il guardiano ancora in piedi fa partire il suo scontro.
+- **Test:** ogni oggetto senza vittoria, con Fuga e con vittoria; chi ha già battuto lo zelota o l'avvelenatrice in una partita salvata; chi ha già l'arco; ogni guardiano e oggetto raggiungibile e non sopra un arredo.
 
-**T25 · Testi del sentiero** · Sonnet · S · dopo T01
-- **Fai:** `src/data/trailLines.ts`: voce narrante, pagina alla luce, oggetti, amuleto per ogni eroe, variante della tutina.
-- **Test:** lunghezza, nomi di chi parla, quattro visioni diverse, senso intatto togliendo un eroe qualsiasi.
+**T12 · Il ponte del prologo** · Opus
+- **Voce:** «Prologo: il ponte da cui non si va via».
+- **Fai:** strada e ponte a sud della partenza, ben visibili dal punto iniziale. In fondo dissolvenza e rientro dallo stesso ponte, verso nord. Tre battute approvate, una volta l'una, al singolare se l'eroe è solo; poi in silenzio.
+- **Accettazione:** nessuna coordinata esistente si sposta; tenendo premuto il tasto non si torna a girare da soli; dopo una ricarica le battute già dette non tornano. Vale per tutta la partita, anche dopo il prologo.
 
-**T24 · Integrazione del sentiero** · Opus · L · dopo T10, T11, T20-T23, T25
-- **Fai:** 2.5 e 2.6 nel gioco.
-  - `sentiero` in `MAPS`, zona senza incontri, passaggi Porta ↔ sentiero ↔ torre. La torre non ha più `needs`.
-  - `BUILDINGS.torre` sulla mappa `sentiero`; bosco al posto di torre e cortile.
-  - Oggetti in scena, falò, cartelli, amuleto.
-  - Voce narrante all'arrivo senza pagina, pagina alla luce a `LIGHT_ROW`.
-  - Via `TOWER_DOOR` e `TOWER_NOTE`. Spostamento dei salvataggi dal cortile, per tutte le versioni.
-- **File nuovo:** `src/scenes/map/trail.ts`.
-- **Accettazione:** quelle di 2.5 e 2.6. Provati in browser: senza pagina due volte, con pagina, un salvataggio nel vecchio cortile, sconfitta da Bandecus e ritorno.
-- **Rischio:** i test della torre e del villaggio contano caselle del cortile. Vanno riscritti con gli stessi controlli sul sentiero, non tolti.
+**T13 · Sprite nuovi degli eroi** · Opus
+- **Voce:** «Nuovi sprite per gli eroi».
+- **Ricava** le varianti che mancano sulla griglia di 64 quadretti: Axel e Sigrid senza oggetto, Ludo ed Esau con l'oggetto, Esau con la tutina, con e senza teschio. Si cambia solo l'oggetto, e la mano o il fondo che scopre. I disegni di oggi, in `src/art/heroArt.ts` e `img/eroi/`, dicono forma e posizione. Salvale in `img/eroi_ricavati/`, con lo strumento che le rifà.
+- **Importa** insieme ai nemici: le voci dei nemici in `src/art/imported.ts` devono restare identiche.
+- **Tutto o niente:** un eroe passa agli sprite nuovi solo se tutte le sue varianti sono dello stesso livello. Altrimenti resta com'è, e lo si scrive.
+- **Accettazione:** foglio con le varianti prima e dopo, a misura reale e ingrandite; ogni mossa parte dal punto giusto; ritratti nell'ordine dei turni e scheda dell'eroe a posto; sulla mappa si riconoscono ancora.
 
-### M3. Finale
+### Ondata 3
 
-**T30 · Testi del finale** · Sonnet · M
-- **Fai:** 2.1 in `finale.ts`, `treat.ts`, `trick.ts`. In `DRAGON_LINES` aggiungi `fightKnown` (versione corta) e `handOver`, diviso in `before`, `fallen`, `after`. `handOver` sta fuori dal `Record` di righe semplici, se serve ai tipi. Le strade fallite dicono perché si combatte; quelle riuscite, a chi resta la pagina.
-- **Non toccare:** risposte, modificatori, bonus, titoli.
-- **Accettazione:** letti di fila, incontro, scelta, esito e finale non si contraddicono, per ognuno degli otto esiti.
+**T20 · Bersagli secondo il carattere** · Opus
+- **Voce:** «Rivedere come attaccano gli avversari», con la tabella approvata.
+- **Partenza:** il carattere decide 7 volte su 10, il resto è a caso come oggi. Le eccezioni di oggi (mira, avvinghiato, nascosto) vengono prima.
+- **Completa la tabella:**
 
-**T31 · Scelte del finale** · Opus · M · dopo T01, T30
-- **Fai:** la tabella di 2.1 in `dragon.ts`: `pagina-rivelata`, trucchi spenti, «Dategli la pagina» con la sua scena, ritorno al menu.
-- **Test:** ogni riga della tabella; la consegna non cambia lo stato del gruppo; gli otto esiti si raggiungono; salvataggio e ritorno delle voci nuove; una partita vecchia con strade già tentate.
-- **Accettazione:** quella di 2.1. Provato in browser: la consegna, poi una battaglia persa, poi il menu. Con cinque voci il menu resta leggibile da telefono.
+| Nemico | Chi colpisce |
+|---|---|
+| Spinello | Chi lo ha appena colpito da vicino |
+| Sporone | Chi non ha ancora uno stato |
+| Sgherro | Lo stesso eroe colpito dal goblin prima di lui |
+| Corazzato | Chi lo ha appena colpito |
+| Gozzo | A caso: non si mette d'accordo con sé stesso |
+| Bandecus | Come oggi |
 
-### M4. Chiusura
+- **Broumotto:** il bersaglio scelto da lui vale per tutti i novizi fino al suo turno dopo. Una sua battuta lo fa capire.
+- **Duelli:** invariati.
+- **Test:** ogni riga delle due tabelle; bersaglio caduto o nascosto; nessun eroe può essere bersagliato con certezza per tutto lo scontro.
 
-**T40 · Documenti** · Sonnet · M · dopo T24, T31
-- **Fai:** allinea `README.md` e `docs/` al gioco: storia, mappa, dialoghi nuovi in `docs/12-dialoghi.md`, decisioni nuove da D63 in poi. Aggiungi l'archivio all'elenco dei documenti. Le decisioni superate si segnano, non si cancellano.
+**T21 · Il registro sotto la lapide** · Sonnet
+- **Voce:** «Rivedere l'indizio e il nascondiglio del registro».
+- **Nascondiglio:** la lapide in (26,2), in cima al cimitero, oggi già «TORNO SUBITO». Le altre cinque con lo stesso testo prendono un altro epitaffio: deve essercene una sola.
+- **Indizio di Broumotto:** «Qualcuno ruba sulle paghe dei miei ragazzi. Il contabile è uscito col registro.» / «Ha lasciato scritto che tornava subito. Tre anni fa.» Poi una battuta di Ludo che non spiega.
+- **Alla lapide:** si legge l'epitaffio, si nota la terra smossa, si trova il registro. Funziona anche prima di Broumotto e con Sigrid in testa.
+- **Allinea:** `LEDGER_LINES`, la battuta di Esau a Madama Cocciniglia, il terzo tino, che torna un tino qualsiasi. Il cartello dei tini resta.
+- **Salvataggi:** chi ha già il registro lo tiene, e la lapide non lo ridà.
+
+**T22 · Codice di salvataggio e altri finali** · Opus
+- **Voci:** «Gestire i salvataggi», «A partita finita, Continua diventa Prova altri finali», «Dategli la pagina».
+- **Codice:** al titolo, voce «Codice»: esporta (testo in un riquadro e tasto Copia) e importa (si incolla). Testo in una riga sola, con un controllo contro gli errori di copia. Passa da `decodeSave`, quindi legge anche le versioni vecchie. Prima di sostituire una partita chiede conferma. Un codice rovinato lascia tutto com'è e lo dice.
+- **Mentre si scrive** nel riquadro i tasti non comandano il gioco. Funziona da telefono, e se gli appunti non sono permessi il testo si può selezionare.
+- **Altri finali:** la partita si fotografa arrivando davanti a Bandecus, prima di ogni scelta, e si scrive solo a finale raggiunto, con `finished`. Alla scrittura si riaprono le strade già tentate, si toglie ciò che il drago sa della pagina e la pagina torna consegnabile. Salvare di nuovo toglie `finished`.
+- **Testo alla locanda:** «Il salvataggio è fermo a prima di questo finale» non è più vero: va riscritto senza dire quanti finali ci sono.
+- **Consegna:** si rialzano al buio, come nella voce.
+- **Test:** andata e ritorno del codice, spazi e a capo aggiunti incollando, codice tagliato; finale raggiunto dopo una trattativa fallita e una sconfitta; browser chiuso prima del finale; spazio di salvataggio negato.
+
+### Ondata 4
+
+**T30 · Le letture nelle case** · Opus
+- **Voce:** «Qualcosa da scoprire dentro le case».
+- **Fai:** una lettura per casa, in una casella raggiungibile, con un arredo adatto e senza prendere il posto di un bottino. Si rilegge quando si vuole. Letta la nona, lo scambio di T08, una volta sola.
+- **Vantaggio:** +2 a Tratta con tutte e nove, in `treatBonus`. A Inganna niente. In Tratta la riga di T08, solo con tutte e nove. Nessun conteggio visibile.
+- **Se Sigrid è l'unica in piedi** la lettura non conta, e si può rifare.
+- **Test:** nove case, nove letture; nessuna si può perdere; bonus con otto e con nove; `parleyTarget` non cambia; il finale resta raggiungibile senza.
+
+**T31 · Taratura** · Opus
+- **Fai:** rimisura i casi di 6.1 e correggi con i numeri, non con le regole. Prima PF e Potere dei gregari, poi dei capi, per ultime le quote di esitazione e di carattere, che possono muoversi tra 20 e 35% e tra 50 e 80%.
+- **Obiettivi:** quelli di 6.1. Tra due valori che li rispettano si sceglie il più teso.
+- **Consegna:** tabella prima e dopo, per `AVANZAMENTO.md` e `docs/05-combattimento.md`.
+
+### 6.1 Misure
+
+Con `tests/simulator.ts` e `tests/groupSimulator.ts`, almeno 1000 scontri per caso. Due modi di giocare: colpi divisi a caso senza infusi, e gioco attento con tre infusi. Gruppo riposato, e gruppo a metà PF e metà Fatica.
+
+| Caso | Obiettivo a gruppo riposato (a caso / attento) |
+|---|---|
+| Cocciniglia, Broumotto e Gramigna ai livelli 6, 8 e 10 | Entro 5 punti dalle misure di partenza |
+| Bandecus, gruppo a 10, 11 e 12 | Entro 5 punti dalle misure di partenza |
+| Primo scontro coi goblin, livello 10, senza oggetti | Numeri fissati dall'utente: si misura e non si tocca. Oggi 100 / 100% |
+| Secondo scontro, livello 10 | 86-93 / 95-99% |
+| Gozzo, livello 10 | 66-74 / 85-91% |
+| Guardiani degli oggetti, livelli 5, 7 e 9, gruppo +4 | In quattro a metà PF e Fatica almeno 85% |
+| Duelli contro creature e cultisti | Entro 5 punti dalle misure di partenza |
+
+- **Esperienza:** con uno scontro e un Corazzato in meno nella caverna, chi segue la strada normale deve arrivare a Bandecus allo stesso livello di oggi. Se non succede, i punti mancanti vanno al secondo scontro e a Gozzo.
+- **Gruppo stanco:** si misura e si scrive, senza obiettivo, tranne per i guardiani. I due falò della caverna restano dove sono.
+
+### Ondate 5 e 6
+
+**T40 · Documenti** · Sonnet
+- **Fai:** allinea `README.md` e `docs/` al gioco: mosse, paura, bersagli, mappa, nemici, dialoghi nuovi, salvataggi. Le decisioni nuove vanno in `docs/02-decisioni.md` da D89 in poi; quelle superate si segnano, non si cancellano.
 - **Accettazione:** nessuna frase smentita dal codice.
 
-**T41 · Prova completa** · Opus · M · dopo T40
-- **Fai:** partita dal prologo a un finale, poi gli otto esiti da un salvataggio davanti a Bandecus. Salvataggi delle versioni 1, 2 e 3, schermo da telefono, Sigrid alla guida. Correzioni comprese.
-- **Accettazione:** nessun errore in console, nessun blocco. In `AVANZAMENTO.md` ciò che è stato provato con strumenti e ciò che non è verificato.
+**T41 · Prova completa** · Opus
+- **Fai:** una partita intera dal prologo a un finale, poi «Prova altri finali» e gli altri esiti. Salvataggi delle versioni 1-4, presi prima di questa roadmap. Esportazione e importazione. Telefono (375 × 812 e 812 × 375), movimento ridotto, Sigrid in testa. Correzioni comprese.
+- **Accettazione:** nessun errore in console, nessun blocco. In `AVANZAMENTO.md` ciò che è stato provato, con quali aiuti, e ciò che non è verificato.
 
-**T42 · Sentiero naturale** · Opus · M · dopo T40, richiesto dall'utente
-- **Fai:** la salita ondeggiante di 2.6, con bordi e scarpate irregolari, vegetazione e rocce sparse. La mappa resta 34 × 46.
-- **Contratto con T43:** `TRAIL_TOWER = { area: [12, 1, 18, 12], door: { x: 15, y: 12 } }`.
-- **Accettazione:** non si vedono tratti dritti e angoli retti ripetuti; valgono ancora i limiti di 2.6; il falò conserva il nome salvato; chi ha salvato su una casella che non c'è più non resta bloccato.
+## 7. Fine
 
-**T43 · Torre sola** · Opus · M · dopo T40, richiesto dall'utente
-- **Fai:** `spire` senza corpo basso, alta e imponente: base allargata, contrafforti, cornici, cima rotta, finestre verdi diverse, rampicanti, crepe, portone curato, miasma.
-- **Accettazione:** accanto allo sfondo di battaglia si riconosce la stessa torre; la porta si vede.
+Con T41 fatto il master si ferma e consegna all'utente:
 
----
-
-## 7. M_alpha
-
-**Ultima milestone. Non si comincia da soli.** Servono entrambe le condizioni:
-
-1. l'utente la approva in chat;
-2. non ci sono todo aperti in `TODO.md`, né task aperti qui sopra, salvo che l'utente dica diversamente.
-
-È la vecchia M6. Si resta dentro `docs/13-stile.md`: più cura, non un aspetto nuovo. Di ogni zona si mostra un prima e dopo, e si tiene solo ciò che l'utente approva.
-
-| Task | Modello | Contenuto | Dopo |
-|---|---|---|---|
-| A1 Terreno | Sonnet | Sentieri, erba, canale, muri e palizzate | Approvazione |
-| A2 Vegetazione e arredi | Sonnet | Alberi, erba alta, lapidi, tini, casse, in un file proprio | A1 |
-| A3 Sfondi di battaglia | Sonnet | Villaggio e torre al livello di quello della caverna | A1 |
-| A4 Documenti | Sonnet | Allineare README e `docs/` | A2, A3 |
-| A5 Prova completa | Opus | Partita intera, correzioni comprese | A4 |
-
-I brief dettagliati sono T60-T64 della [roadmap archiviata](docs/archivio/ultima-pagina/ROADMAP.md). Prima di partire il master aggiunge A1-A5 a `tasks.json` con i file riservati. La collina e la torre nuove (T21, T22) entrano nel confronto prima e dopo.
+1. i testi nuovi da approvare, task per task;
+2. il foglio degli sprite, eroe per eroe;
+3. la tabella della difficoltà, prima e dopo;
+4. le decisioni prese da solo e ciò che non è verificato;
+5. la scelta sul merge. La M_alpha resta da approvare a parte: i brief sono nella [roadmap archiviata](docs/archivio/due-autori/ROADMAP.md#7-m_alpha).

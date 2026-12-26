@@ -4,10 +4,11 @@ import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
 import { BARRACKS, TRAINEES } from '../src/data/barracks';
-import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
+import { BOOKS } from '../src/data/books';
+import { BOSS_IDS, BOSSES } from '../src/data/bosses';
 import { CAVE, FIGHTS, PASTOPERLUPI_ROUND, STASH } from '../src/data/cave';
 import { CURIOS, TRAIL, TRAIL_SIGNS } from '../src/data/trail';
-import { DRAGON, DRAGON_MAP, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL } from '../src/data/village';
+import { DRAGON, DRAGON_MAP, GATE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, WELL, LEDGER_GRAVE } from '../src/data/village';
 import { MAPS, spotName } from '../src/data/maps';
 import { SUIT } from '../src/data/outfits';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_MAP, POSTS, PRISONS, SIGNS } from '../src/data/world';
@@ -48,10 +49,10 @@ describe('eventi della mappa', () => {
       ['oggetto-personale', Object.values(RELIC_SPOTS)], ['ortica', [{ map: ORTICA_MAP, cell: ORTICA }]],
       ['sbarramento', outside(BARRIERS.flatMap(({ xs, y }) => xs.map((x) => ({ x, y }))))], ['rovi', outside(SHORTCUTS.flatMap(({ cells }) => cells))],
       ['cantina', outside([CELLAR_DOOR])], ['porta-capo', outside(BOSS_IDS.map((id) => BOSSES[id].door))], ['casa-chiusa', outside(HOUSES.map(({ door }) => door))],
-      ['porta-di-pietra', outside([GATE])], ['bandecus', [{ map: DRAGON_MAP, cell: DRAGON }]], ['registro', outside([LEDGER_VAT])], ['pozzo', outside([WELL])],
+      ['porta-di-pietra', outside([GATE])], ['bandecus', [{ map: DRAGON_MAP, cell: DRAGON }]], ['registro', outside([LEDGER_GRAVE])], ['pozzo', outside([WELL])],
       ['goblin', FIGHTS.flatMap(({ guards }) => guards.map(({ cell }) => ({ map: CAVE.id, cell })))], ['carceriere', [{ map: CAVE.id, cell: PASTOPERLUPI_ROUND[0]! }]],
       ['roba', STASH.map((cell) => ({ map: CAVE.id, cell }))], ['oggetto-del-sentiero', CURIOS.map(({ cell }) => ({ map: TRAIL.id, cell }))],
-      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['descrizione', [...outside(Object.keys(SIGNS).map(cellOf)), ...Object.keys(TRAIL_SIGNS).map((key) => ({ map: TRAIL.id, cell: cellOf(key.split(':')[1]!) }))]],
+      ['tutina', placesOf('crates').filter(({ map, cell }) => spotName(map, cell) === SUIT.crate)], ['cassa', looted], ['runa', outside(Object.keys(RUNES).map(cellOf))], ['lettura', BOOKS.map(({ map, at: cell }) => ({ map, cell }))], ['descrizione', [...outside(Object.keys(SIGNS).map(cellOf)), ...Object.keys(TRAIL_SIGNS).map((key) => ({ map: TRAIL.id, cell: cellOf(key.split(':')[1]!) }))]],
     ];
     const contexts = new Map(MAPS.map(({ id }) => [id, start(id)]));
     for (const [id, places] of expected) for (const place of places) expect(at(place.cell, contexts.get(place.map ?? WORLD)), placeKey(place)).toBe(id);
@@ -70,7 +71,7 @@ describe('eventi della mappa', () => {
   it('ciò che è già successo lascia il posto a ciò che c\'è sotto', () => {
     const context = start();
     context.session.ledger = true;
-    expect(at(LEDGER_VAT, context)).toBe('descrizione');
+    expect(at(LEDGER_GRAVE, context)).toBe('descrizione');
     context.guards = [];
     expect(at(POSTS[0]!.cell, context)).toBeUndefined();
     const door = HOUSES[0]!.door;
@@ -121,6 +122,14 @@ describe('saltello e a terra per scena', () => {
     const none = hopping([member({ down: true })], false);
     await none.director.hop();
     expect([none.tweens.length, none.waits.length]).toEqual([0, 0]);
+  });
+  it('col movimento ridotto lo schermo non trema', () => {
+    for (const calm of [false, true]) {
+      vi.stubGlobal('window', { matchMedia: () => ({ matches: calm }) });
+      const shake = vi.fn();
+      createDirector({ cameras: { main: { shake } } } as never, () => [], () => true).shake(900);
+      expect(shake).toHaveBeenCalledTimes(calm ? 0 : 1);
+    }
   });
   it('`lift` alza il disegno e `down` lo stende, senza toccare i PF', () => {
     const seen: { y: number; frame: number }[] = [];

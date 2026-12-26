@@ -8,11 +8,12 @@ export interface Director {
   fadeIn(ms?: number): Promise<void>;
   /** Nero subito, senza dissolvenza. */
   blackout(): void;
+  /** Chi preferisce meno movimento non vede tremare niente. */
   shake(ms: number, force?: number): void;
   /** Lampo di colore, che parte pieno e svanisce. */
   flash(ms: number, red: number, green: number, blue: number): void;
   pause(ms: number): Promise<void>;
-  /** Un'immagine animata che attraversa lo schermo da sinistra a destra, per esempio la piena. A metà del tempo lo copre tutto, se è abbastanza larga. */
+  /** Un'immagine animata che attraversa lo schermo dall'alto in basso, per esempio la piena. A metà del tempo lo copre tutto, se è abbastanza alta. Chi preferisce meno movimento vede solo la pausa. */
   sweep(texture: string, ms: number): Promise<void>;
   hideParty(hidden: boolean): void;
   /** Un saltello, o più, per chi è in piedi, sfasati tra loro. Chi preferisce meno movimento vede solo la pausa. */
@@ -41,15 +42,16 @@ export function createDirector(scene: Phaser.Scene, members: () => readonly Memb
     // Si porta subito alla fine: aspettando il giro dopo, un fotogramma mostrerebbe la mappa.
     blackout() { camera().fadeOut(1, 0, 0, 0).fadeEffect.update(0, 1); },
     async fadeIn(ms = FADE_MS) { camera().fadeIn(ms, 0, 0, 0); await pause(ms); },
-    shake(ms, force = 0.01) { camera().shake(ms, force); },
+    shake(ms, force = 0.01) { if (!plain()) camera().shake(ms, force); },
     flash(ms, red, green, blue) { camera().flash(ms, red, green, blue); },
     sweep(texture, ms) {
+      if (plain()) return pause(ms);
       const { width, height } = camera();
       const image = scene.add.image(0, 0, texture, 0).setOrigin(0).setScrollFactor(0).setDepth(FRONT);
-      image.setPosition(-image.width, (height - image.height) / 2);
+      image.setPosition((width - image.width) / 2, -image.height);
       const frames = image.texture.getFrameNames().length || 1;
       return new Promise((done) => {
-        scene.tweens.add({ targets: image, x: width, duration: ms, onComplete: () => { image.destroy(); done(); },
+        scene.tweens.add({ targets: image, y: height, duration: ms, onComplete: () => { image.destroy(); done(); },
           onUpdate: (tween) => { image.setFrame(Math.floor((tween.progress * ms) / FRAME_MS) % frames); } });
       });
     },

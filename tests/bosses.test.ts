@@ -6,6 +6,7 @@ import { createRng } from '../src/core/rng';
 import { BOSS_IDS, bossLevel, sealCount, sparedCount } from '../src/data/bosses';
 import { createFoe, type FoeId } from '../src/data/creatures';
 import { HEROES, type HeroId } from '../src/data/heroes';
+import { measure as measureCase, progress } from './measures';
 import { clever, fight, grow, plain, winRate } from './simulator';
 
 const HIT = 99; const MISS = -99;
@@ -193,13 +194,14 @@ describe('bilanciamento dei capi', () => {
     const runs = 100;
     let mean = 0;
     for (let i = 0; i < runs; i += 1) {
-      const levels = grow(i, 2, rng).map(({ level }) => level);
-      expect(new Set(levels).size).toBe(1);
-      mean += levels[0]! / runs;
+      const party = grow(i, 2, rng);
+      expect(new Set(party.map(({ level }) => level)).size).toBe(1);
+      mean += progress(party[0]!) / runs;
     }
     console.log(`Livello prima dei capi: ${mean.toFixed(2)}`);
-    expect(mean).toBeGreaterThan(6);
-    expect(mean).toBeLessThan(8);
+    // I custodi dei cinque oggetti, 4 livelli sopra il gruppo, insegnano mezzo livello più di prima: 8,2 invece di 7,6.
+    expect(mean).toBeGreaterThan(7.5);
+    expect(mean).toBeLessThan(8.5);
   }, 60000);
 
   it('la vittoria su un capo insegna a tutta la squadra, ma non rialza chi è KO', () => {
@@ -235,5 +237,19 @@ describe('bilanciamento dei capi', () => {
     }
     console.log(`Partita di fila: livelli ${levels.map((l) => l.toFixed(1)).join(' ')}, primo tentativo ${wins.map((w) => `${Math.round(w * 100)}%`).join(' ')}`);
     wins.forEach((rate, step) => expect.soft(rate, `scontro ${step + 1}`).toBeGreaterThan(0.75));
+  }, 60000);
+});
+
+// Entro 5 punti dalle misure di partenza di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs capi bandecus`.
+describe('fasce degli scontri di gruppo, a gruppo riposato', () => {
+  it.each([
+    ['cocciniglia liv. 6', 98.8, 100], ['cocciniglia liv. 8', 95.9, 99.7], ['cocciniglia liv. 10', 93.8, 96],
+    ['broumotto liv. 6', 100, 99.9], ['broumotto liv. 8', 99.7, 99.8], ['broumotto liv. 10', 99.8, 99.6],
+    ['gramigna liv. 6', 99.2, 99.8], ['gramigna liv. 8', 98.3, 99.9], ['gramigna liv. 10', 95.6, 99],
+    ['Bandecus, gruppo a 10', 26.7, 45], ['Bandecus, gruppo a 11', 55.8, 76.2], ['Bandecus, gruppo a 12', 86, 93],
+  ])('%s: %f a caso, %f con attenzione', (name, scattered, attentive) => {
+    const table = measureCase(name, ['riposato a caso', 'riposato attento']);
+    expect.soft(Math.abs(table['riposato a caso']! - scattered), 'a caso').toBeLessThanOrEqual(5);
+    expect.soft(Math.abs(table['riposato attento']! - attentive), 'con attenzione').toBeLessThanOrEqual(5);
   }, 60000);
 });

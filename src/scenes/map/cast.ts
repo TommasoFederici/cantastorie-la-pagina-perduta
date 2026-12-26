@@ -32,7 +32,8 @@ export function createCast(scene: Phaser.Scene, session: Session, map: string): 
       if (prison.caged) parts.push(placeImage(scene, 'cage', prison.cell, 0, 0.1));
       return [{ id, prison, parts }];
     }),
-    relics: HEROES.filter(({ id }) => at(RELIC_SPOTS[id]) && !session.party.some((hero) => hero.id === id && hero.armed))
+    // Ciò che hanno in mano i goblin non è tornato al suo posto.
+    relics: HEROES.filter(({ id }) => at(RELIC_SPOTS[id]) && !session.party.some((hero) => hero.id === id && hero.armed) && !session.stash?.armed.includes(id))
       .map(({ id }) => ({ id, cell: RELIC_SPOTS[id].cell, sprite: placeImage(scene, `relic-${id}`, RELIC_SPOTS[id].cell) })),
     chiefs: BOSS_IDS.filter((id) => at(BOSSES[id]) && (BOSSES[id].freed || session.bosses[id] !== 'banished'))
       .map((id) => ({ id, sprite: placeImage(scene, `walk-${(session.bosses[id] && BOSSES[id].freed) ?? id}`, BOSSES[id].cell, walkerFrame('down', 0)) })),

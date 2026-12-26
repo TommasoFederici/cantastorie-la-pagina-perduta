@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, type BattleEvent, type Side } from '../src/core/battle';
 import { arm, createHero, type HeroState } from '../src/core/heroState';
+import { Skirmish } from '../src/core/skirmish';
 import { createFoe, type FoeId } from '../src/data/creatures';
+import { createGang } from '../src/data/gangs';
 import type { HeroId } from '../src/data/heroes';
 
 const HIT = 99; const MISS = -99;
@@ -48,17 +50,100 @@ describe('Ludo', () => {
     dice.queue = [face(4, 20), face(17, 20)];
     expect(rolls(use('Lama Curva'), 'hero')[0]).toMatchObject({ die: 17, other: 4 });
   });
-  it('Tasche Altrui: un solo furto, di monete o di un oggetto; il Potere cala per 2 attacchi', () => {
-    const { battle, enemy, use, dice } = duel('ludo', { enemyAim: HIT });
-    const power = () => hits(battle.act({ type: 'move', index: 0 }), 'hero')[0]!.roll!.power;
-    // d20, dado danno, furto: 5 è un infuso.
-    dice.queue = [face(10, 20), face(3, 6), face(5, 6)];
-    const events = use('Tasche Altrui');
-    expect(battle.bag.items.infuso).toBe(1);
-    expect(hits(events, 'hero')[0]!.roll!.power).toBe(enemy.power - 2);
-    expect([power(), power()]).toEqual([enemy.power - 2, enemy.power]);
-    use('Tasche Altrui');
-    expect([battle.bag.items.infuso, battle.bag.items.miele, battle.bag.coins]).toEqual([1, 0, 0]);
+  describe('Dove Fa Male', () => {
+    /** Il d20 più basso che fa critico, tirato davvero. */
+    const critFrom = (move: string, { exposed = false, hidden = false, bow = false } = {}) => {
+      for (let die = 2; die <= 20; die += 1) {
+        const { use, hero, dice } = duel('ludo');
+        if (bow) { arm(hero); hero.aim = HIT; hero.maxFatigue = 99; }
+        if (exposed) use('Dove Fa Male');
+        if (hidden) hero.hidden = true;
+        dice.queue = hidden ? [face(die, 20), face(2, 20)] : [face(die, 20)];
+        if (rolls(use(move), 'hero')[0]!.outcome === 'crit') return die;
+      }
+      return undefined;
+    };
+    it('si impara al livello 5, costa 2 Fatica e fa 1d8 da vicino', () => {
+      expect([4, 5].map((level) => createHero('ludo', level).moves.map(({ name }) => name).includes('Dove Fa Male'))).toEqual([false, true]);
+      const { hero, use } = duel('ludo');
+      const events = use('Dove Fa Male');
+      expect(hero.fatigue).toBe(2);
+      expect(hits(events, 'enemy')[0]!.roll!.rolls.map(({ sides }) => sides)).toEqual([8]);
+      expect(hero.moves[2]).toMatchObject({ name: 'Dove Fa Male', essence: 'acciaio', contact: true });
+    });
+    it.each([
+      ['Lama Curva', {}, 19, 17], ['Freccia dal Nulla', { bow: true }, 19, 17], ['Colpo Basso', {}, 20, 18], ['Colpo Basso', { hidden: true }, 18, 16],
+      ['Colpo Basso', { hidden: true, bow: true }, 18, 16], ['Lama Curva', { hidden: true }, 19, 17], ['Dove Fa Male', {}, 20, 18],
+    ] as const)('%s %o: critico da %i, con il vantaggio da %i', (move, how, plain, better) => {
+      expect([critFrom(move, how), critFrom(move, { ...how, exposed: true })]).toEqual([plain, better]);
+    });
+    const marked = (battle: Battle) => battle.view().enemy.effects.some(({ kind }) => kind === 'esposto');
+    it('si vede sul nemico e si consuma con un attacco, anche se manca', () => {
+      for (const aim of [HIT, MISS]) {
+        const { battle, hero, use } = duel('ludo');
+        use('Dove Fa Male');
+        expect(marked(battle)).toBe(true);
+        hero.aim = aim;
+        use('Lama Curva');
+        expect(marked(battle)).toBe(false);
+      }
+    });
+    it('se manca non dà niente, e nascondersi o rispondere al volo non lo consuma', () => {
+      const missed = duel('ludo', { aim: MISS });
+      missed.use('Dove Fa Male');
+      expect(marked(missed.battle)).toBe(false);
+      const { battle, use } = duel('ludo', { enemyAim: MISS });
+      use('Dove Fa Male');
+      expect(texts(use('Dietro il Muretto'))).toContain('risponde al volo');
+      expect(marked(battle)).toBe(true);
+    });
+    it('usarla di nuovo non somma: consuma il vantaggio e, se colpisce, lo ridà', () => {
+      const { battle, hero, enemy, use, dice } = duel('ludo');
+      use('Dove Fa Male'); use('Dove Fa Male');
+      expect(enemy.exposed).toEqual({ by: 'ludo', amount: 2 });
+      dice.queue = [face(16, 20)];
+      expect(rolls(use('Lama Curva'), 'hero')[0]!.outcome).toBe('hit');
+      use('Dove Fa Male'); hero.aim = MISS; use('Dove Fa Male');
+      expect(marked(battle)).toBe(false);
+    });
+    it('vale solo per Ludo: gli altri non lo usano e non lo consumano, e resta se lui esce', () => {
+      const party = [createHero('ludo', 9), createHero('axel', 9)];
+      const enemy = createFoe('panettiere', 9);
+      for (const f of [...party, enemy]) { f.maxHp = 9999; f.hp = 9999; f.aim = HIT; }
+      const queue: number[] = [];
+      const battle = new Battle(party, enemy, { coins: 0, items: { infuso: 0, miele: 0 } }, () => queue.shift() ?? 0.5);
+      battle.act({ type: 'move', index: 2 });
+      battle.act({ type: 'switch', index: 1 });
+      party[1]!.speed = 99;
+      queue.push(face(19, 20));
+      expect(rolls(battle.act({ type: 'move', index: 0 }), 'hero')[0]!.outcome).toBe('hit');
+      expect(marked(battle)).toBe(true);
+    });
+    it('in gruppo ogni nemico ha il suo: colpirne un altro non lo consuma', () => {
+      const ludo = createHero('ludo', 9);
+      const foes = createGang('cocciniglia', 9);
+      for (const f of [ludo, ...foes]) { f.maxHp = 9999; f.hp = 9999; f.aim = MISS; }
+      Object.assign(ludo, { aim: HIT, maxFatigue: 99, passive: undefined });
+      const queue: number[] = [];
+      const battle = new Skirmish([ludo], foes, { coins: 0, items: { infuso: 0, miele: 0 } }, () => queue.shift() ?? 0.5);
+      battle.start();
+      const seen = () => battle.view().group!.foes.map(({ effects }) => effects.some(({ kind }) => kind === 'esposto'));
+      const outcome = (index: number, target: number, die: number) => { queue.push(face(die, 20)); return rolls(battle.actInGroup({ type: 'move', index, target }), 'hero')[0]!.outcome; };
+      outcome(2, 1, 10);
+      expect(seen()).toEqual([false, true, false, false]);
+      expect(outcome(0, 2, 17)).toBe('hit');
+      expect(seen()).toEqual([false, true, false, false]);
+      outcome(2, 2, 10);
+      expect(seen()).toEqual([false, true, true, false]);
+      expect(outcome(0, 1, 17)).toBe('crit');
+      expect(seen()).toEqual([false, false, true, false]);
+    });
+    it('finisce con la battaglia: su Ludo non resta niente', () => {
+      const { battle, hero, enemy, use } = duel('ludo');
+      use('Dove Fa Male'); enemy.hp = 1; use('Lama Curva');
+      expect(battle.phase).toBe('won');
+      expect('exposed' in hero).toBe(false);
+    });
   });
   it('Contropiede: chi lo manca riceve 1d6, e il nascondiglio resta', () => {
     const { use, hero } = duel('ludo', { enemyAim: MISS });
@@ -203,7 +288,7 @@ it('gli oggetti personali lasciano le passive e gli effetti nuovi', () => {
 
 describe('Spine dello Spinello', () => {
   const pricks = (events: BattleEvent[]) => hits(events, 'hero').filter((e) => e.text.startsWith('Le spine')).map((e) => e.amount);
-  it.each([['sigrid', 'Pugno di Pietra'], ['sigrid', 'Spallata del Menhir'], ['ludo', 'Lama Curva'], ['ludo', 'Tasche Altrui'], ['ludo', 'Colpo Basso']] as const)('%s si punge con %s', (id, move) => {
+  it.each([['sigrid', 'Pugno di Pietra'], ['sigrid', 'Spallata del Menhir'], ['ludo', 'Lama Curva'], ['ludo', 'Dove Fa Male'], ['ludo', 'Colpo Basso']] as const)('%s si punge con %s', (id, move) => {
     expect(pricks(duel(id, { foe: 'spinello' }).use(move))).toEqual([3]);
   });
   it.each([['sigrid', 'Il Sangue Chiama'], ['axel', 'Dardo Infuocato'], ['esau', 'Sussurro Viola']] as const)('%s non si punge con %s', (id, move) => {
@@ -343,8 +428,10 @@ describe('Novizio', () => {
     }
   });
   it('prega al primo turno e mai due volte di fila', () => {
-    const { use, dice } = duel('sigrid', { foe: 'novizio' });
+    const { use, dice, enemy } = duel('sigrid', { foe: 'novizio' });
     expect(prays(use('Pugno di Pietra'))).toBe(true);
+    // La prima lo spaventa: qui non deve esitare, vedi fear.test.ts.
+    enemy.scared = 0;
     dice.value = 0.1;
     expect([1, 2, 3, 4].map(() => prays(use('Pugno di Pietra')))).toEqual([false, true, false, true]);
     dice.value = 0.5;

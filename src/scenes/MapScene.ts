@@ -6,15 +6,16 @@ import type { Phase } from '../core/battle';
 import { isCaptive } from '../core/captivity';
 import { EncounterTracker } from '../core/encounters';
 import { restore } from '../core/fighter';
-import type { Check } from '../core/finale';
+import { retell, type Check } from '../core/finale';
 import { directionBetween, neighbour, type Cell, type Direction, type Grid } from '../core/grid';
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
-import { WORLD, type SavedGame } from '../core/save';
+import { encodeSave, WORLD, type SavedGame } from '../core/save';
 import type { HeroState } from '../core/heroState';
 import { createSession, lead, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import type { BossId } from '../data/bosses';
+import { CAVE, WAKE } from '../data/cave';
 import type { FoeId } from '../data/creatures';
 import { OPENING, type Shot } from '../data/cutscenes';
 import { prologue, type Line } from '../data/dialogues';
@@ -35,11 +36,12 @@ import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { hideHeroPage, showHeroPage } from '../ui/heroPage';
 import { drill } from './map/barracks';
+import { bridgeStep } from './map/bridge';
 import { wellNote } from './map/camp';
 import { captivity, caveStep, lieDown } from './map/cave';
 import { canResume } from './map/doors';
 import { isTaken } from './map/cast';
-import { nameOf, type Captive, type Chief, type Curio, type Drilling, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
+import { nameOf, type Captive, type Chief, type Curio, type Drilling, type FightOptions, type FilmOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import type { Darkness } from './map/darkness';
 import { createDirector, type Director } from './map/director';
 import { fall } from './map/fall';
@@ -51,7 +53,7 @@ import { partyMenu } from './map/partyMenu';
 import { drawParty } from './map/partyView';
 import { Reel } from './map/reel';
 import { onTrailWithoutPage, trailStep, turnAway, watchLeader } from './map/trail';
-import { clearCell, closeMap, openMap } from './map/travel';
+import { clearCell, closeMap, openMap, type LoadedMap } from './map/travel';
 import { type MapProps, placeImage } from './MapProps';
 
 const WALK_MS = 190;
@@ -85,11 +87,17 @@ export class MapScene extends Phaser.Scene implements MapContext {
   respawn: Cell = START;
   respawnMap = WORLD;
   graceSteps = 0;
+  /** La partita com'era davanti a Bandecus, già scritta: vedi `remember`. */
+  private arrival: string | undefined;
   private encounters!: EncounterTracker;
   private die: Die | undefined;
   /** Casella inquadrata al posto del gruppo, durante una scena. */
   private focus: Cell | undefined;
   private reel!: Reel;
+  /** Cosa si muove insieme alla scena in corso. */
+  private onFilm: ((delta: number) => void) | undefined;
+  /** L'altra mappa che si sta guardando: vedi `glimpse`. */
+  private elsewhere: LoadedMap | undefined;
   private zone: string | undefined;
   private ground: Phaser.GameObjects.Image | undefined;
   private darkness!: Darkness;
@@ -122,12 +130,13 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.respawnMap = safe ? save.respawnMap : WORLD;
     this.ground = undefined;
     this.zone = undefined;
+    this.arrival = undefined;
     this.busy = false;
     this.advance = undefined;
     this.stale = undefined;
     this.battleOver = undefined;
     this.members = [];
-    this.focus = undefined;
+    this.focus = this.onFilm = this.elsewhere = undefined;
     this.reel = new Reel(() => { const { x, y } = this.members[0]?.sprite ?? { x: 0, y: 0 }; return { x, y: y - 8, zoom: 1 }; }, (way, ms) => {
       const { main } = this.cameras;
       if (way === 'none') main.resetFX(); else if (way === 'in') main.fadeIn(ms, 0, 0, 0); else main.fadeOut(ms, 0, 0, 0);
@@ -138,6 +147,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
     // Case frugate quando non erano ancora chiuse.
     for (const { id, crate } of HOUSES) if (this.session.looted.has(crate)) this.session.opened.add(id);
+    // Dove prima si poteva stare e ora c'è la roccia dei prigionieri: si resta nella caverna.
+    if (save?.map === CAVE.id && !canStand(save.map, save.at)) save.at = WAKE;
     const known = save && canResume(save.map, save.at, this.session.opened);
     this.loadMap(known ? save.map : this.respawnMap);
     const at = known ? save.at : this.respawn;
@@ -181,7 +192,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     drill(this, delta, this.busy);
     if (this.busy) {
       if (this.reel.playing) {
-        if (controls.take('confirm') || controls.take('cancel')) this.reel.skip(); else this.reel.update(delta);
+        if (controls.take('confirm') || controls.take('cancel')) this.reel.skip(); else { this.reel.update(delta); this.onFilm?.(delta); }
       } else if (this.advance && (controls.take('confirm') || controls.take('cancel'))) {
         const next = this.advance;
         this.advance = undefined;
@@ -222,7 +233,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (onTrailWithoutPage(this)) await this.turnAway();
     else await this.director.fadeIn();
   }
-  /** Chi tiene premuto il tasto non deve rientrare da solo. */
+  /** Chi tiene premuto il tasto non deve rientrare da solo. Vale anche per il ponte del prologo, in `finishStep`. */
   private async turnAway(): Promise<void> {
     await turnAway(this);
     this.stale = controls.direction;
@@ -252,9 +263,11 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (hero) showHeroPage(hero, this.textures.get(heroTexture('fight', hero)).getSourceImage() as HTMLCanvasElement);
     else hideHeroPage();
   }
-  save(): boolean {
+  save(): boolean { return writeSave(this.snapshot()); }
+  remember(): void { this.arrival = encodeSave(this.snapshot()); }
+  private snapshot(): SavedGame {
     const leader = this.members[0]!;
-    return writeSave({ session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() });
+    return { session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() };
   }
 
   /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */
@@ -300,6 +313,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const warp = warpAt(this.map, at);
     if (warp) { void this.script(() => this.travel(warp.to)); return; }
     this.enterZone();
+    const crossing = bridgeStep(at, this);
+    if (crossing) { void this.script(async () => { await crossing(); this.stale = controls.direction; }); return; }
     const event = caveStep(at, this) ?? trailStep(at, this);
     if (event) { void this.script(event); return; }
     if (this.graceSteps === 0) for (const guard of this.guards) {
@@ -371,7 +386,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     return check.success;
   }
 
-  async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise, angry }: FightOptions = {}): Promise<Phase> {
+  async fight(foe: FoeId | GroupId, level: number, { hint, entrance, surprise, angry, extras = [] }: FightOptions = {}): Promise<Phase> {
     const group = (GROUPS as Partial<Record<string, GroupDef>>)[foe];
     const curtain = entrance ?? (group?.led ? 'boss' : 'duel');
     // Il vantaggio del falò vale per una battaglia sola, comunque finisca.
@@ -389,6 +404,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     }
     const result = await new Promise<Phase>((done) => {
       this.battleOver = done;
+      this.events.once(Phaser.Scenes.Events.SLEEP, () => { for (const extra of extras) extra.destroy(); });
       this.scene.sleep();
       // Prima di conoscere Nonna Ortica la sconfitta non costa nulla, e nemmeno con la borsa sequestrata.
       this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, angry, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
@@ -403,7 +419,12 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   defeat(): Promise<void> { return fall(this); }
 
-  end(outcome: Outcome): void { this.scene.start('Ending', { ...outcome, session: this.session }); }
+  end(outcome: Outcome): void {
+    const again = this.arrival && retell(this.arrival, Date.now());
+    // Se il browser non permette di salvare il finale si vede lo stesso, e resta il salvataggio di prima.
+    if (again) writeSave(again);
+    this.scene.start('Ending', { ...outcome, session: this.session });
+  }
   toTitle(): void { this.scene.start('Title'); }
 
   // --- Disegno ---
@@ -414,12 +435,37 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
 
   look(cell?: Cell): void { this.focus = cell; }
-  async film(shots: readonly Shot[]): Promise<void> {
+  async film(shots: readonly Shot[], { frame, still = plain() }: FilmOptions = {}): Promise<void> {
     controls.flush();
-    await this.reel.play(shots, plain());
+    let ms = 0;
+    this.onFilm = frame && ((delta) => { ms += delta; frame(ms); });
+    await this.reel.play(shots, still);
+    this.onFilm = undefined;
+    frame?.(Infinity);
     // Lo zoom si tocca solo qui e mentre la scena va: durante l'ingresso in battaglia è di `closeOn`.
     if (!this.reel.view) this.cameras.main.setZoom(1);
     controls.flush();
+  }
+
+  async glimpse(map: string, shots: readonly Shot[], frame: (ms: number, props: MapProps) => void): Promise<void> {
+    const { main } = this.cameras;
+    await this.director.fadeOut();
+    const bounds = main.getBounds();
+    // Chi è qui resta com'è, solo nascosto: `map`, `grid` e il resto della partita non cambiano mai.
+    const here = (this.children.list as Phaser.GameObjects.Image[]).filter(({ visible }) => visible);
+    for (const thing of here) thing.setVisible(false);
+    const there = this.elsewhere = openMap(this, mapById(map)!, this.session);
+    frame(0, there.props);
+    // L'inquadratura è ferma: va bene anche per chi preferisce meno movimento.
+    await this.film(shots, { frame: (ms) => frame(ms, there.props), still: false });
+    await this.director.fadeOut();
+    this.elsewhere = undefined;
+    closeMap(there, { ...there.cast, members: [] });
+    for (const thing of here) thing.setVisible(true);
+    this.reel.view = undefined;
+    main.setBounds(bounds.x, bounds.y, bounds.width, bounds.height).setZoom(1);
+    this.draw(this.time.now);
+    await this.director.fadeIn();
   }
 
   private draw(time: number): void {
@@ -427,14 +473,16 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const leader = this.members[0]!.sprite;
     watchLeader(this);
     const { view } = this.reel;
+    const { to } = this.members[0]!;
     if (view) {
-      this.props.update(time, { x: Math.floor(view.x / TILE), y: Math.floor(view.y / TILE) });
+      const props = this.elsewhere?.props ?? this.props; const darkness = this.elsewhere?.darkness ?? this.darkness;
+      props.update(time, { x: Math.floor(view.x / TILE), y: Math.floor(view.y / TILE) }, this.elsewhere ? undefined : to);
       this.cameras.main.setZoom(view.zoom).centerOn(view.x, view.y);
       // La luce segue l'inquadratura, non il gruppo.
-      this.darkness.update(time, view.x, view.y + 8);
+      darkness.update(time, view.x, view.y + 8);
       return;
     }
-    this.props.update(time, this.focus ?? this.members[0]!.to);
+    this.props.update(time, this.focus ?? to, to);
     if (this.focus) this.cameras.main.centerOn((this.focus.x + 0.5) * TILE, this.focus.y * TILE);
     else this.cameras.main.centerOn(leader.x, leader.y - 8);
     this.darkness.update(time, leader.x, leader.y);

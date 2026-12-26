@@ -6,7 +6,7 @@ Un villaggio in rovina, un culto che venera un drago, quattro eroi, tre sigilli 
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Musica ed effetti ci sono. Mancano esportazione del salvataggio e pubblicazione, che sono della tappa 6.
+**Stato:** tappa 6 in corso. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Musica ed effetti, esportazione e importazione del salvataggio ci sono. Manca la pubblicazione.
 
 ## La storia
 
@@ -17,7 +17,7 @@ Rovoscuro è marcito da quando il drago verde Bandecus si è insediato nella tor
 1. **Prologo:** si sceglie un eroe e si liberano gli altri tre.
 2. **Villaggio:** tre capi e tre sigilli, in qualsiasi ordine.
 3. **Porta di Pietra:** con i tre sigilli si apre. Nello stesso momento cede il muro del canale.
-4. **Caverna:** l'ultima pagina è là sotto, con i goblin. Si esce dal canale.
+4. **Caverna:** l'ultima pagina è là sotto, con i goblin: due scontri e poi Gozzo. Si esce dal canale.
 5. **Sentiero della Torre:** si sale a tornanti sulla collina. Senza la pagina si torna indietro.
 6. **Torre:** Bandecus. Si combatte, si tratta o si inganna.
 
@@ -42,11 +42,11 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test (oggi 1037), `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 1375), `npm run build` crea il sito statico in `dist/`.
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu, M per il silenzio. I volumi stanno in **Audio**, nel titolo e nel menu del gruppo. Su telefono compaiono i controlli a schermo.
 
-Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
+Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca; per portarlo su un altro dispositivo c'è **Codice**, nel titolo. Dopo un finale «Continua» diventa **Prova altri finali** e riporta davanti a Bandecus.
 
 ## Documenti
 
@@ -66,6 +66,7 @@ Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da No
 | [11-domande-aperte](docs/11-domande-aperte.md) | Cosa manca da decidere |
 | [12-dialoghi](docs/12-dialoghi.md) | Voci degli eroi e tutti i dialoghi |
 | [13-stile](docs/13-stile.md) | Guida per chi disegna da codice |
-| [archivio/ultima-pagina](docs/archivio/ultima-pagina/ROADMAP.md) | La roadmap precedente, chiusa fino alla M5, con il suo [avanzamento](docs/archivio/ultima-pagina/AVANZAMENTO.md) |
+| [archivio/ultima-pagina](docs/archivio/ultima-pagina/ROADMAP.md) | La prima roadmap, chiusa fino alla M5, con il suo [avanzamento](docs/archivio/ultima-pagina/AVANZAMENTO.md) |
+| [archivio/due-autori](docs/archivio/due-autori/ROADMAP.md) | La seconda, finita, con il suo [avanzamento](docs/archivio/due-autori/AVANZAMENTO.md) |
 
 La roadmap in corso è [ROADMAP.md](ROADMAP.md), con lo stato in [AVANZAMENTO.md](AVANZAMENTO.md) e le cose aperte in [TODO.md](TODO.md).

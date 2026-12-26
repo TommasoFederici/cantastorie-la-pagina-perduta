@@ -1,7 +1,9 @@
+import { directionBetween } from '../../core/grid';
 import { CAVE, WAKE } from '../../data/cave';
 import { CAVE_DEFEAT } from '../../data/caveLines';
 import type { Line } from '../../data/dialogues';
 import { CAVE_FALL, EARLY_FALL, FALLS, ORTICA_WAKES, OUTDOOR_WAKE } from '../../data/narrator';
+import { ORTICA, ORTICA_MAP } from '../../data/world';
 import type { MapContext } from './context';
 
 /** La prossima battuta di un giro. Quelle già dette stanno in `opened`: finito il giro si ricomincia. */
@@ -28,7 +30,8 @@ export async function fall(context: MapContext): Promise<void> {
   await context.talk(tale(context));
   context.restoreAll();
   if (inCave) context.arrive(CAVE.id, WAKE);
-  else context.arrive(context.respawnMap, context.respawn);
+  // Da Nonna Ortica ci si sveglia con lei davanti.
+  else context.arrive(context.respawnMap, context.respawn, context.respawnMap === ORTICA_MAP ? directionBetween(context.respawn, ORTICA) : undefined);
   await director.fadeIn();
   await context.talk(inCave ? CAVE_DEFEAT : session.metOrtica ? [nextOf(ORTICA_WAKES, 'risveglio', session.opened)] : OUTDOOR_WAKE);
 }

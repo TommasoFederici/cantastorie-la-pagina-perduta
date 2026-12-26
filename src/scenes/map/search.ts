@@ -3,10 +3,10 @@ import { ITEMS, type ItemId } from '../../core/battle';
 import { BREWS } from '../../core/brews';
 import { breakOne, bruise, decipher, doer, search, wasForced } from '../../core/checks';
 import type { Cell } from '../../core/grid';
-import { LEDGER_LINES, LEDGER_VAT } from '../../data/bosses';
+import { ledgerTalk } from '../../data/bosses';
 import type { Line } from '../../data/dialogues';
 import { SUIT } from '../../data/outfits';
-import { HOUSES, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/village';
+import { HOUSES, LEDGER_GRAVE, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/village';
 import { zoneAt } from '../../data/zones';
 import { isOn, spotName } from '../../data/maps';
 import { same, type Interaction, type MapContext } from './context';
@@ -97,6 +97,10 @@ export const RUNE: Interaction = {
 };
 export const LEDGER: Interaction = {
   id: 'registro',
-  matches: (target, _kind, { session, map }) => !session.ledger && isOn(map.id, {}) && same(target, LEDGER_VAT),
-  run: (_target, context) => { context.session.ledger = true; return context.talk(LEDGER_LINES); },
+  matches: (target, _kind, { session, map }) => !session.ledger && isOn(map.id, {}) && same(target, LEDGER_GRAVE),
+  run: (_target, context) => {
+    const { session } = context;
+    session.ledger = true;
+    return context.talk(ledgerTalk(session.party.filter(({ hp }) => hp > 0).map(({ name }) => name)));
+  },
 };

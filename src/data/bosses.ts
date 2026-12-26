@@ -1,6 +1,8 @@
 import type { Cell } from '../core/grid';
 import type { Foe } from './creatures';
+import { HEROES } from './heroes';
 import type { Line } from './dialogues';
+import { LEDGER_EPITAPH } from './village';
 
 export type BossId = 'cocciniglia' | 'broumotto' | 'gramigna';
 /** Cosa è successo dopo la vittoria. Un capo assente non è ancora stato battuto. */
@@ -43,15 +45,20 @@ export interface Boss {
   laterWithLedger?: readonly Line[];
   /** Chi era posseduto: dopo la vittoria torna sé stesso e resta sempre, qualunque sia la scelta. */
   freed?: 'graele';
+  /** I gregari che si vedono arrivare prima dello scontro. `door`: entrano da lì; senza, spuntano dal pavimento. I posti sono più del necessario: quelli del gruppo si saltano. */
+  crew?: { door?: Cell; spots: readonly Cell[] };
   /** La scelta dopo la vittoria, se non riguarda il capo. */
   choice?: Record<BossFate, { label: string; detail: string }>;
   fate: Record<BossFate, string>;
 }
 
+const cells = (...list: [number, number][]): Cell[] => list.map(([x, y]) => ({ x, y }));
+
 /** Dialoghi in docs/12-dialoghi.md. */
 export const BOSSES: Record<BossId, Boss> = {
   cocciniglia: {
     seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, map: 'sartoria', cell: { x: 6, y: 2 },
+    crew: { door: { x: 6, y: 10 }, spots: cells([4, 3], [8, 3], [9, 2], [3, 2], [3, 4], [9, 4], [10, 3]) },
     doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['Cantastorie', 'Da dentro venne uno scatto di forbici. La porta era accostata, e dalla fessura usciva un filo verde.']],
     before: [
       ['Madama Cocciniglia', 'Pulitevi i piedi. Siete qui per pagare?'],
@@ -70,7 +77,7 @@ export const BOSSES: Record<BossId, Boss> = {
     laterWithLedger: [
       ['Esau', 'Nel registro le quaranta tuniche risultano pagate.'],
       ['Madama Cocciniglia', 'Pagate. E dov\'era, questo registro?'],
-      ['Esau', 'Nel terzo tino. A pochi passi da qui.'],
+      ['Esau', 'Al cimitero. Sotto la lapide «Torno subito».'],
       ['Madama Cocciniglia', '...Mi passi le forbici.'],
     ],
     fate: { spared: 'Madama Cocciniglia riaprì la sartoria. Quaranta tuniche verdi diventarono ottime tende.', banished: 'Madama Cocciniglia andò a cucire in una città lontana. Ogni mese spediva il conto a Rovoscuro. Ogni mese era più alto.' },
@@ -96,6 +103,7 @@ export const BOSSES: Record<BossId, Boss> = {
   },
   gramigna: {
     seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, map: 'cripta', cell: { x: 6, y: 2 },
+    crew: { spots: cells([3, 5], [9, 5], [9, 7], [3, 7], [2, 5], [10, 5], [10, 7]) },
     doorLines: [
       ['Cantastorie', 'Dietro la porta della cripta qualcuno cantava piano. Era intonata, ed era la cosa peggiore.'],
       ['Axel', 'È Graele.'],
@@ -125,7 +133,7 @@ export const BOSSES: Record<BossId, Boss> = {
     ],
     freed: 'graele',
     choice: {
-      spared: { label: 'Risparmia il rovo', detail: 'Graele lo ripianta al cimitero. Bandecus potrebbe tenerne conto.' },
+      spared: { label: 'Risparmia il rovo', detail: 'Graele lo ripianta al cimitero.' },
       banished: { label: 'Brucia il rovo', detail: 'Ci pensa Axel. Dei rovi non resta nulla.' },
     },
     spared: [['Graele', 'Lasciatelo a me. Piantato bene, terrà i morti a letto.'], ['Sigrid', 'E se ci riprova?'], ['Graele', 'Adesso so potare.']],
@@ -138,18 +146,35 @@ export const BOSSES: Record<BossId, Boss> = {
 /** La prima volta che i rovi si spezzano Graele torna in sé per un attimo. Gli eroi a terra non parlano. */
 export const GRAELE_WAKES: readonly Line[] = [['Graele', 'Axel?'], ['Axel', 'Graele, tutto ok?'], ['Ludo', 'Tutto ok? Davvero?']];
 
-/** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
-export const LEDGER_VAT: Cell = { x: 81, y: 14 };
+/** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È al cimitero, sotto `LEDGER_GRAVE` (vedi village.ts). */
 export const LEDGER_LINES: readonly Line[] = [
-  ['Cantastorie', 'Il terzo tino era meno profondo degli altri. Sul fondo c\'era un pacco di tela cerata, legato con molta cura.'],
+  ['Lapide', LEDGER_EPITAPH],
+  // Il Cantastorie ripete l'epitaffio: se guida Sigrid la riga sopra non si capisce.
+  ['Cantastorie', 'Sotto quel «Torno subito» la terra era smossa. Di solito, lì, la smuovono da sotto. Stavolta no.'],
+  ['Cantastorie', 'Scavarono poco. C\'era un pacco di tela cerata, legato con molta cura.'],
   ['', 'Ottieni: Registro delle offerte.'],
   ['Esau', 'Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.'],
   ['Esau', '«Tuniche, quaranta: pagate.» In verde.'],
   ['Ludo', 'C\'è molto verde.'],
   ['Sigrid', 'E ci sono io. A ogni riga.'],
 ];
+/** Se Esau non può leggerlo, che cosa c'è scritto lo dice il Cantastorie. */
+export const LEDGER_TOLD: Line = ['Cantastorie', 'Erano tutte le offerte della Congrega: in nero quelle arrivate a Bandecus, in verde le altre. Di verde ce n\'era parecchio.'];
+/** Il ritrovamento con le voci di chi è in piedi (`standing`, i nomi): chi è a terra o non c'è tace. */
+export function ledgerTalk(standing: readonly string[]): readonly Line[] {
+  const esau = LEDGER_LINES.findIndex(([who]) => who === 'Esau');
+  return LEDGER_LINES.flatMap((line, i): readonly Line[] => {
+    const [who] = line;
+    if (standing.includes(who) || !HEROES.some(({ name }) => name === who)) return [line];
+    return i === esau ? [LEDGER_TOLD] : [];
+  });
+}
 /** Cosa dice Broumotto dopo la sconfitta, prima e dopo aver trovato il registro. */
 export const LEDGER_HINT: Record<'missing' | 'found', readonly Line[]> = {
-  missing: [['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.'], ['Ludo', 'E io non ho sentito. Terzo tino.']],
+  missing: [
+    ['Broumotto', 'Qualcuno ruba sulle paghe dei miei ragazzi. Il contabile è uscito col registro.'],
+    ['Broumotto', 'Ha lasciato scritto che tornava subito. Tre anni fa.'],
+    ['Ludo', 'Uno di parola.'],
+  ],
   found: [['Broumotto', 'Il registro delle offerte lo avete voi? Bene. Fatene buon uso.']],
 };

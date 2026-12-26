@@ -188,11 +188,6 @@ export const MOVE_SOUND_LIST: Partial<Record<SoundId, Sound>> = {
     { wave: 'noise', ms: 160, hz: [500, 2300, 900], attack: 45, curve: 1.4 },
     { wave: 'triangle', ms: 90, hz: [150, 80], gain: 0.5, curve: 2 },
   ] },
-  furto: { gain: 0.34, vary: 0.06, layers: [
-    { wave: 'noise', ms: 90, hz: [1800, 3600], gain: 0.5, attack: 25 },
-    { wave: 'triangle', ms: 110, hz: [380, 820], gain: 0.5, attack: 8, curve: 1.2 },
-    ...[1480, 1980, 1760].map((hz, i): Layer => ({ wave: 'bell', at: 90 + i * 48, ms: 170, hz, gain: 0.5, curve: 2.4 })), // Monete
-  ] },
   nascosto: { gain: 0.3, vary: 0.07, layers: [
     { wave: 'noise', ms: 280, hz: [2400, 700, 300], attack: 25, curve: 1.3 },
     { wave: 'triangle', ms: 240, hz: [520, 300, 170], gain: 0.4, attack: 15, curve: 1.4 },
@@ -225,7 +220,7 @@ export const MOVE_CUES: Readonly<Record<string, readonly (readonly [ms: number, 
   'Lama Curva': [[0, 'scatto'], [120, 'lama']],
   'Freccia dal Nulla': [[0, 'arco'], [30, 'freccia']],
   'Dietro il Muretto': [[0, 'terra'], [260, 'nascosto']],
-  'Tasche Altrui': [[0, 'scatto'], [150, 'furto']],
+  'Dove Fa Male': [[0, 'nascosto'], [260, 'scatto'], [380, 'freccia']],
   'Colpo Basso': [[0, 'nascosto'], [240, 'lama'], [420, 'lama']],
   Contropiede: [[0, 'scatto'], [80, 'lama']],
   // Sigrid

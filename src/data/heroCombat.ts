@@ -9,7 +9,7 @@ export interface HeroCombat {
 export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   esau: { essence: 'ombra', passive: 'hoContato', hp: 26, aim: 5, power: 3, defense: 12, speed: 5, maxFatigue: 8, moves: [
     { name: 'Sussurro Viola', cost: 0, dice: [1, 8], essence: 'ombra', note: 'Nessun punto debole.' },
-    { name: "Mano dall'Altrove", cost: 2, dice: [1, 8], essence: 'ombra', inflicts: 'spaventato', note: 'Spaventa: -3 a colpire.' },
+    { name: "Mano dall'Altrove", cost: 2, dice: [1, 8], essence: 'ombra', inflicts: 'spaventato', note: 'Spaventa: mira peggio, e a volte esita.' },
     { name: 'Patto Scomodo', cost: 2, dice: [2, 8], essence: 'ombra', recoil: 4, pact: true, note: 'Costa 4 PF. Se il nemico ha paura, invece, cura.' },
     { name: 'Quello Dietro di Me', cost: 4, dice: [3, 8], essence: 'ombra', inflicts: 'spaventato', petrifies: true, note: 'Spaventa. Chi ha già paura salta un turno.' },
   ] },
@@ -22,7 +22,7 @@ export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   ludo: { essence: 'acciaio', passive: 'contropiede', hp: 24, aim: 6, power: 3, defense: 13, speed: 8, maxFatigue: 6, moves: [
     { name: 'Lama Curva', cost: 0, dice: [1, 6], essence: 'acciaio', contact: true, critFrom: 19, note: 'Critico con 19-20.' },
     { name: 'Dietro il Muretto', cost: 2, essence: 'acciaio', hides: true, note: 'Nascosto: -5 al nemico, poi Attacco Furtivo.' },
-    { name: 'Tasche Altrui', cost: 1, dice: [1, 6], essence: 'acciaio', contact: true, steals: true, powerDown: 2, note: 'Ruba una volta. -2 Potere al nemico.' },
+    { name: 'Dove Fa Male', cost: 2, dice: [1, 8], essence: 'acciaio', contact: true, exposes: 2, note: 'Il prossimo colpo di Ludo fa critico più spesso.' },
     { name: 'Colpo Basso', cost: 3, dice: [2, 10], essence: 'acciaio', contact: true, critFromHidden: 18, note: 'Critico con 18-20 se nascosto.' },
   ] },
   axel: { essence: 'brace', passive: 'sangueCaldo', hp: 22, aim: 5, power: 5, defense: 11, speed: 6, maxFatigue: 8, moves: [

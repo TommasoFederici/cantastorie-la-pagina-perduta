@@ -13,7 +13,7 @@ import type { HeroId } from '../data/heroes';
 import { Auras } from '../fx/auras';
 import { MOVE_FX } from '../fx';
 import { GROUND, HOME, Stage } from '../fx/stage';
-import type { Face, Option } from '../ui/battleUi';
+import type { ChoiceMenu, Face, Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 import { BattleScene, TIME, type BattleData } from './BattleScene';
 
@@ -63,6 +63,9 @@ export class SkirmishScene extends BattleScene {
   private struck: number[] = [];
   /** Ultimo bersaglio di ogni eroe: il menu riparte da lì. */
   private readonly aims = new Map<number, number>();
+  /** Il riquadro di chi è di turno, e se sta accanto al menu. */
+  private card!: HTMLElement;
+  private choosing = false;
 
   constructor() { super('Skirmish'); }
 
@@ -73,6 +76,8 @@ export class SkirmishScene extends BattleScene {
     this.pace = PACE.full;
     this.aims.clear();
     this.struck = [];
+    this.choosing = false;
+    this.card = document.querySelector<HTMLElement>('#hud .card.hero')!;
     // Chiusa a metà di una mossa accelerata, la scena non deve restare veloce.
     this.events.once('shutdown', () => this.stage?.landed());
     addTexture(this, 'skirmish-shield', [symbol('guardia')]);
@@ -111,6 +116,8 @@ export class SkirmishScene extends BattleScene {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
+    // Il telefono può girarsi a menu aperto.
+    if (this.choosing) this.placeCard();
     for (const { auras } of this.ranks) auras.update(delta);
   }
   protected override wait(ms: number): Promise<void> { return super.wait(ms * this.pace); }
@@ -124,6 +131,7 @@ export class SkirmishScene extends BattleScene {
   protected override async run(intro: string): Promise<void> {
     showDialog(`${this.battle.boss.name}, livello ${this.battle.boss.level}`, intro);
     await this.wait(2100);
+    await this.remember();
     await this.tell(this.battle.start());
     while (this.battle.phase === 'choose') await this.tell(this.battle.actInGroup(await this.pick()));
     this.leave();
@@ -150,17 +158,20 @@ export class SkirmishScene extends BattleScene {
     this.clearStage();
     this.hud.clearDie();
     await this.fallIn();
-    this.refresh(this.battle.view());
+    const view = this.battle.view();
+    this.refresh(view);
+    // Nello schieramento `refresh` non tocca le schede: quella di chi sceglie si riempie qui.
+    this.hud.update(view);
+    this.choosing = true;
     hideDialog();
     const { hero, active } = this.battle;
     const mine = () => this.point('hero', active);
     try {
       for (;;) {
         mine();
-        const state = `PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue}`;
         const guard: GroupAction = { type: 'guard' };
-        const kind = await this.menu.ask([
-          { label: 'Mossa', detail: `Cosa fa ${hero.name}? ${state}`, value: 'move' },
+        const kind = await this.choose([
+          { label: 'Mossa', detail: `Cosa fa ${hero.name}?`, value: 'move' },
           { label: 'Oggetto', detail: 'Per sé o per un compagno.', value: 'item' },
           { label: 'Difendi', detail: '+2 Difesa fino al prossimo turno, -1 Fatica.', value: 'guard', disabled: this.battle.refusalInGroup(guard) },
         ], false);
@@ -168,7 +179,29 @@ export class SkirmishScene extends BattleScene {
         const action = kind === 'move' ? await this.pickMove() : await this.pickItem();
         if (action) return action;
       }
-    } finally { this.arrow.setVisible(false); }
+    } finally {
+      this.arrow.setVisible(false);
+      this.stowCard();
+    }
+  }
+
+  private choose<T>(...args: Parameters<typeof ChoiceMenu.prototype.ask<T>>): Promise<T | undefined> {
+    const answer = this.menu.ask<T>(...args);
+    // Ogni domanda rifà il menu da capo.
+    this.placeCard();
+    return answer;
+  }
+  /** Con spazio sopra il quadro il riquadro sta dove sta nei duelli; altrimenti lì coprirebbe barre e freccia, e passa nel menu. */
+  private placeCard(): void {
+    const roomy = document.querySelector('#stage')!.classList.contains('roomy');
+    const home = document.querySelector<HTMLElement>(roomy ? '#hud' : '#menu')!;
+    if (this.card.parentElement !== home) home.prepend(this.card);
+    this.card.classList.remove('aside');
+  }
+  private stowCard(): void {
+    this.choosing = false;
+    this.card.classList.add('aside');
+    document.querySelector('#hud')!.prepend(this.card);
   }
 
   private async pickMove(): Promise<GroupAction | undefined> {
@@ -176,7 +209,7 @@ export class SkirmishScene extends BattleScene {
     let start = 0;
     for (;;) {
       this.point('hero', active);
-      const index = await this.menu.ask(hero.moves.map((move, value): Option<number> => ({
+      const index = await this.choose(hero.moves.map((move, value): Option<number> => ({
         label: move.name, detail: `${move.note}${move.splash ? ' Scotta anche gli altri nemici.' : ''}`, value, disabled: this.battle.refusalInGroup({ type: 'move', index: value }),
         tag: { essence: move.essence, text: `${move.dice ? `${move.dice[0]}d${move.dice[1]} · ` : ''}${move.cost ? `Fatica +${move.cost}` : 'Gratis'}`, edge: undefined },
       })), true, undefined, start);
@@ -187,7 +220,7 @@ export class SkirmishScene extends BattleScene {
       const { foes } = this.battle.view().group!;
       const standing = foes.map((foe, target) => ({ foe, target })).filter(({ foe }) => foe.hp > 0);
       const last = standing.findIndex((entry) => entry.target === this.aims.get(active));
-      const target = await this.menu.ask(standing.map(({ foe, target: value }): Option<number> => {
+      const target = await this.choose(standing.map(({ foe, target: value }): Option<number> => {
         const factor = effectiveness(move.essence, foe.essence);
         return { label: foe.name, value, detail: [foe.defense === undefined ? '' : `Difesa ${foe.defense}.`, foe.note && `${foe.note}.`].filter((part) => part).join(' ') || `${move.name} contro ${foe.name}.`,
           tag: { essence: foe.essence, text: `PF ${foe.hp}/${foe.maxHp}`, edge: factor > 1 ? 'forte' : factor < 1 ? 'debole' : undefined } };
@@ -204,11 +237,11 @@ export class SkirmishScene extends BattleScene {
     const sample = (item: ItemId) => (ITEMS[item].on === 'fallen' ? Math.max(0, party.findIndex(({ hp }) => hp <= 0)) : active);
     for (;;) {
       this.point('hero', active);
-      const item = await this.menu.ask<ItemId | (GroupAction & { type: 'brew' })>([...listed(bag).map((value): Option<ItemId> => ({ label: `${ITEMS[value].name} ×${bag.items[value]}`, detail: ITEMS[value].note, value, disabled: this.battle.refusalInGroup({ type: 'item', item: value, target: sample(value) }) })), ...this.brews()], true);
+      const item = await this.choose<ItemId | (GroupAction & { type: 'brew' })>([...listed(bag).map((value): Option<ItemId> => ({ label: `${ITEMS[value].name} ×${bag.items[value]}`, detail: ITEMS[value].note, value, disabled: this.battle.refusalInGroup({ type: 'item', item: value, target: sample(value) }) })), ...this.brews()], true);
       if (!item) return undefined;
       if (typeof item === 'object') return item;
       if (ITEMS[item].on === 'foes') return { type: 'item', item, target: active };
-      const target = await this.menu.ask(party.map((hero, value): Option<number> => ({ label: hero.name, value, detail: `PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue}`, disabled: this.battle.refusalInGroup({ type: 'item', item, target: value }) })),
+      const target = await this.choose(party.map((hero, value): Option<number> => ({ label: hero.name, value, detail: `PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue}`, disabled: this.battle.refusalInGroup({ type: 'item', item, target: value }) })),
         true, (value) => this.point('hero', value), active);
       if (target !== undefined) return { type: 'item', item, target };
     }

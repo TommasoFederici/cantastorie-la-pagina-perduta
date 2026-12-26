@@ -16,7 +16,7 @@ function interior({ id, name, door, look, rows, spots = {}, people = {} }: Plan)
 }
 
 export const EAST: readonly Interior[] = [
-  // Tini in mezzo, panni stesi; la cassa della tutina sta nel ripostiglio in fondo.
+  // Tini in mezzo, panni stesi; tra i tini il bastone, con lo zelota accanto; la cassa della tutina sta nel ripostiglio in fondo.
   interior({
     id: 'tintoria', name: 'Tintoria', door: { x: 73, y: 10 }, look: { ground: 'stone' },
     rows: [
@@ -32,7 +32,7 @@ export const EAST: readonly Interior[] = [
       '######U######',
     ],
     spots: { '1,1': '71,6', '1,8': '75,6', '11,1': 'tutina' },
-    people: { axel: { cell: { x: 4, y: 3 } } },
+    people: { axel: { cell: { x: 4, y: 3 } }, 'tintorie-zelota': { cell: { x: 4, y: 2 }, facing: 'left' } },
   }),
   // Ancora in uso: la passatoia porta dritta da Madama Cocciniglia.
   interior({
@@ -67,12 +67,12 @@ export const EAST: readonly Interior[] = [
     ],
     spots: { '1,1': '88,15', '8,1': '92,15' },
   }),
-  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango.
+  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango. La lettera è in cima alla libreria, dove l'acqua non arrivava.
   interior({
     id: 'mulino', name: 'Mulino a Secco', door: { x: 80, y: 42 }, look: { ground: 'stone', cold: true },
     rows: [
       '###############',
-      '#h__nn#______b#',
+      '#h__nn#_L____b#',
       '#_____#__NN___#',
       '#_____#__NNN__#',
       '#y_qq_#_______#',

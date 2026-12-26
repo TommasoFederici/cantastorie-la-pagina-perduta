@@ -55,9 +55,14 @@ export const JAILER_OUT: readonly Line[] = [['Cantastorie', 'Pastoperlupi russav
 
 /** Prima dello scontro, la prima volta. Se si riprova si taglia corto. */
 export const CAVE_BEFORE: Partial<Record<GroupId, readonly Line[]>> = {
-  'goblin-1': [['Corazzato', 'Fremi! Stavate legati!'], ['Esau', 'Sì. Prima.'], ['Sgherro', 'Tre contro quattro. Simmo \'e cchiù.']],
-  'goblin-2': [['Sgherro', '\'A llà se dorme. Avite pernotato?'], ['Sigrid', 'Sì.'], ['Corazzato', 'Nun ce sta nisciuna Sì ncopp\'a lista.']],
-  'goblin-3': [['Corazzato', '\'A qua nun se passa. Gozzo penza.'], ['Ludo', 'Da solo?'], ['Sgherro', 'Mai.']],
+  'goblin-1': [['Sgherro', 'Fremi! Stavate legati!'], ['Esau', 'Sì. Prima.'], ['Sgherro', 'Due contro quattro. Simmo \'e cchiù.']],
+  'goblin-2': [
+    ['Sgherro', '\'A llà se dorme. Avite pernotato?'],
+    ['Sigrid', 'Sì.'],
+    ['Corazzato', 'Nun ce sta nisciuna Sì ncopp\'a lista. \'A qua nun se passa. Gozzo penza.'],
+    ['Ludo', 'Da solo?'],
+    ['Sgherro', 'Mai.'],
+  ],
   gozzo: [
     ['Gozzo', 'Nuje simmo Gozzo, re d\'o sotto, padorne d\'a leva. \'E tutt\'e ddoje \'e leve.'],
     ['Esau', 'Quale delle due apre la diga?'],
@@ -68,13 +73,15 @@ export const CAVE_BEFORE: Partial<Record<GroupId, readonly Line[]>> = {
   ],
 };
 export const CAVE_AGAIN: Partial<Record<GroupId, readonly Line[]>> = {
-  'goblin-1': [['Corazzato', 'N\'ata vota vuje! V\'avevamo rimesso a sopto!']], 'goblin-2': [['Sgherro', 'Chiano. Ce sta chi drome.']],
-  'goblin-3': [['Corazzato', 'Gozzo penza ancora.']], gozzo: [['Gozzo', 'Ce site macanti. A dduje \'e nuje, armeno.']],
+  'goblin-1': [['Sgherro', 'N\'ata vota vuje! V\'avevamo rimesso a sopto!']], 'goblin-2': [['Sgherro', 'Chiano. Ce sta chi drome.']],
+  gozzo: [['Gozzo', 'Ce site macanti. A dduje \'e nuje, armeno.']],
 };
 export const CAVE_WON: Partial<Record<GroupId, readonly Line[]>> = {
   'goblin-1': [['Cantastorie', 'I goblin si trascinarono via nel buio. Poco più avanti c\'era un fuoco, e due casse dall\'aria familiare.']],
-  'goblin-2': [['Cantastorie', 'I goblin tornarono a dormire. Uno chiese se poteva avere la sua pentola.']],
-  'goblin-3': [['Cantastorie', 'Il passaggio era libero. Si sentiva l\'acqua, trattenuta da qualcosa che non ne aveva voglia.']],
+  'goblin-2': [
+    ['Cantastorie', 'I goblin tornarono a dormire. Uno chiese se poteva avere la sua pentola.'],
+    ['Cantastorie', 'Il passaggio era libero. Si sentiva l\'acqua, trattenuta da qualcosa che non ne aveva voglia.'],
+  ],
 };
 export const STUFF_FIRST: readonly Line[] = [['Cantastorie', 'Stavano per andarci a mani vuote. La loro roba era nelle casse accanto al fuoco, giù al deposito.']];
 export const STUFF_BACK: readonly Line[] = [

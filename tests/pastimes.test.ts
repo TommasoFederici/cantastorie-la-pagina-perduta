@@ -101,21 +101,23 @@ describe('falò', () => {
 });
 
 describe('pozzo', () => {
-  it('chi ha il dado più alto vince, il pari è del pozzo', () => {
+  // Il dado più alto è vostro 19 volte su 40; da lì il pozzo bara secondo la posta.
+  it.each([[STAKES[0], 0.4, 0.145], [STAKES[1], 0.5, 0.2875], [STAKES[2], 0.6, 0.43]])('con %i monete bara %f volte, quando perderebbe', (stake, cheating, loss) => {
     const rng = createRng(5);
-    let balance = 0; let cheats = 0; const n = 20000;
+    let balance = 0; let cheats = 0; let lost = 0; const n = 100000;
     for (let i = 0; i < n; i += 1) {
       const purse = bag(100);
-      const { mine, his, won } = wager(purse, STAKES[1], rng);
+      const { mine, his, won } = wager(purse, stake, rng);
       expect(won).toBe(mine > his);
-      expect(purse.coins).toBe(won ? 120 : 90);
+      expect(purse.coins).toBe(won ? 100 + stake * 2 : 100 - stake);
       balance += purse.coins - 100;
+      // Barando aveva un dado che non bastava: si conta insieme alle volte in cui ha perso davvero.
       if (his === WELL_CHEAT) cheats += 1;
+      if (his === WELL_CHEAT || won) lost += 1;
     }
-    expect(cheats).toBeGreaterThan(0);
-    // Su una posta di 10 se ne perde in media 1,45: a lungo andare il pozzo vince sempre.
-    expect(balance / n).toBeLessThan(-1);
-    expect(balance / n).toBeGreaterThan(-2);
+    expect(cheats / lost).toBeCloseTo(cheating, 1);
+    expect(Math.abs(cheats / lost - cheating)).toBeLessThan(0.01);
+    expect(Math.abs(-balance / n / stake - loss)).toBeLessThan(0.015);
   });
 });
 

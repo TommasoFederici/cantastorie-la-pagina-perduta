@@ -1,8 +1,14 @@
 # Mappa: Rovoscuro
 
-Una mappa continua di **96 × 100 tile** da 16 px, pensata come un dungeon all'aperto: il villaggio occupa le 50 righe in alto, il prologo le 50 in basso, al centro. Un canale secco attraversa il villaggio da nord-ovest a sud-est e fa da riferimento per orientarsi. Un secondo tratto passa sotto il Ponte Rotto.
+Una mappa continua di **96 × 108 tile** da 16 px, pensata come un dungeon all'aperto: il villaggio occupa le 50 righe in alto, il prologo le 58 in basso, al centro. Un canale secco attraversa il villaggio da nord-ovest a sud-est e fa da riferimento per orientarsi. Un secondo tratto passa sotto il Ponte Rotto.
 
 **Tana dei Goblin** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord, e si esce solo di lì: non ci sono scale.
+
+- **La piena** scende dall'alto. Il gruppo si sveglia legato attorno alla roccia su cui logorare la corda, ognuno con le spalle alla pietra. Finché la roba è nelle casse gli eroi si vedono senza i loro oggetti.
+- **Tre scontri**, in cunicoli larghi una casella e nella grotta della diga: due Sgherri, poi Corazzato e due Sgherri, poi Gozzo con la sua corte. Vedi [07-nemici](07-nemici.md#goblin). Nei salvataggi vecchi un vecchio terzo scontro vinto non conta più.
+- **Dopo la resa** Gozzo si avvicina al gruppo e cede la pagina e l'anello.
+
+**Ponte del prologo.** La strada a sud del campo arriva a un ponte. Chi lo attraversa per andarsene se lo ritrova davanti: le prime tre volte parla il Cantastorie. Resta così per tutta la partita. Non è il Ponte Rotto, che è più a nord.
 
 Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: servono quattro eroi e aver parlato con lei.
 
@@ -28,10 +34,10 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Ponte Rotto | 3 | Arbusti | Passaggio verso il villaggio |
 | Casa di Nonna Ortica | - | Nessuno | Cure, negozio, ritorno dopo la sconfitta |
 | Piazza del Pozzo | 3-4 | Cultisti, incontri misti | Snodo centrale, cartelli |
-| Frutteto Storto | 4-5 | Arbusti, ragni | Arco di Perin (Ludo) |
-| Filanda Scucita | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
+| Frutteto Storto | 4-5 | Arbusti, ragni | Arco di Perin (Ludo), nella Casa del frutteto |
+| Filanda Scucita | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel |
 | Mulino a Secco | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
-| Cimitero Sveglio | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
+| Cimitero Sveglio | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid), registro delle offerte |
 | Sentiero della Torre | 10-12 | Nessuno | Cinque oggetti, falò, cartelli (mappa a parte) |
 | Torre di Bandecus | 10-12 | Arbusti, non morti, ragni | Bandecus |
 
@@ -61,15 +67,25 @@ Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I
 | Ruota | Broumotto | Mulino a Secco |
 | Radice | Suor Gramigna | Cimitero Sveglio |
 
+Battuto un capo, si vede da vicino il suo incavo accendersi sulla porta.
+
 Il livello di ogni capo dipende dai sigilli già ottenuti: **6** con nessuno, **8** con uno, **10** con due. Così ogni ordine funziona.
 
-Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
+Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare. In sartoria si vedono entrare i gregari, nella cripta escono i rovi.
 
 Nella caserma tre novizi, gli stessi che combattono con Broumotto, si allenano camminando. Non sfidano nessuno e non passano mai davanti alla porta. Se Broumotto è risparmiato continuano; se è cacciato restano fermi dove sono.
 
 ## Registro delle offerte
 
-È in fondo al terzo tino della Filanda, quello «con rammarico». Si può prendere in qualsiasi momento, anche prima di incontrare Broumotto. Serve per ingannare Bandecus.
+È al cimitero, sotto la lapide in cima, quella con scritto «TORNO SUBITO.». Broumotto, battuto, dà solo un indovinello: il contabile è uscito col registro e ha lasciato scritto che tornava subito. Si può prendere in qualsiasi momento, anche prima di incontrarlo. Serve per ingannare Bandecus.
+
+Al cimitero cinque lapidi hanno un epitaffio solo loro, compresa quella del registro.
+
+## Letture nelle case
+
+Nove carte, una per casa: bottega del mercante, casa dei libri, casa dei segreti, locanda dei cuscini, casa del frutteto, magazzino, tintoria, casa dei filatori e mulino. Si leggono dal mobile che le porta, quante volte si vuole, e raccontano che un certo B. mandava i suoi racconti agli abitanti, che li respingevano con cortesia. Se guida Sigrid serve un compagno in piedi, altrimenti la lettura non conta.
+
+Lette tutte, una volta sola, il gruppo mette insieme i pezzi, e in Tratta ha +2. Vedi [03-storia](03-storia.md#le-letture-nelle-case).
 
 ## Mulino asciutto
 
@@ -118,9 +134,11 @@ Il giocatore vede il bonus, il totale ("12 + 7 = 19") e l'esito. Le difficoltà 
 | Decifrare una runa | Axel | Quella della pietra |
 | Agguato e borseggio | Ludo | 9 + livello della guardia |
 
+Per chi custodisce un oggetto vale il livello segnato sulla mappa, non quello a cui combatte.
+
 ### Case chiuse
 
-Non contengono nulla di necessario. La guardia sconfitta lascia la chiave.
+La guardia sconfitta lascia la chiave. Quella del frutteto custodisce l'arco di Ludo, le altre nulla di necessario.
 
 | Casa | Difficoltà | Chi ha la chiave |
 |---|---|---|
@@ -170,7 +188,7 @@ Se si parla a una guardia da un lato in cui non guarda, e Ludo è in piedi, oltr
 
 ## Falò
 
-Quattro: Piazza, Frutteto, Filanda e cima del sentiero. Riposare recupera i PF e azzera la Fatica, sempre. In più, con il gruppo al completo, a ogni falò si può scegliere **una veglia**: una per falò e una per eroe. Il vantaggio vale per la battaglia dopo, comunque finisca, e si salva. Non se ne possono tenere due.
+Quattro: Piazza, Frutteto, Filanda e cima del sentiero. Riposare recupera i PF e azzera la Fatica, sempre. Con il gruppo al completo, prima di dormire si può scegliere **una veglia**: una per falò e una per eroe. Chi è a terra si rialza prima, così può vegliare anche lui. Il vantaggio vale per la battaglia dopo, comunque finisca, e si salva. Non se ne possono tenere due. All'inizio di quella battaglia il Cantastorie lo ricorda.
 
 | Eroe | Vantaggio |
 |---|---|
@@ -181,7 +199,11 @@ Quattro: Piazza, Frutteto, Filanda e cima del sentiero. Riposare recupera i PF e
 
 ## Dadi col pozzo
 
-Si scommettono 5, 10 o 20 monete, un d20 a testa. Vince il più alto: il gruppo guadagna il doppio della posta, oppure la perde. Il pari è del pozzo. Due volte su cinque, quando perderebbe, il pozzo bara e dichiara 21. In media il giocatore ci rimette circa il 15% della posta.
+Si scommettono 5, 10 o 20 monete, un d20 a testa. Vince il più alto: il gruppo guadagna il doppio della posta, oppure la perde. Il pari è del pozzo. Il pozzo bara di più se la posta è alta: con il 40% delle probabilità per 5 monete, il 50% per 10 e il 60% per 20, quando perderebbe dichiara 21. In media il giocatore ci rimette circa il 14, il 29 e il 43% della posta.
+
+## Nonna Ortica
+
+Il primo incontro cura e salva da solo. Dopo: **Riposa** (PF pieni, Fatica a zero, chi è a terra si rialza, partita salvata), **Acquista** (il negozio) e, con il gruppo al completo, **Chiedi del libro**. Dopo una sconfitta ci si sveglia davanti a lei.
 
 ## Sigrid davanti ai cartelli
 
@@ -207,13 +229,15 @@ Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto 
 | Filanda | 3 |
 | Mulino a Secco | 3 |
 
+Lo Zelota della Filanda sta dentro la tintoria e l'Avvelenatrice del mulino dentro il mulino: custodiscono un oggetto.
+
 Frutteto, Cimitero, sentiero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).
 
 **Sentieri e interni** sono sicuri, salvo i cultisti. Un cartello all'ingresso di ogni zona dà un'indicazione ironica del pericolo.
 
 ## Equipaggiamento confiscato
 
-Ogni eroe ha un oggetto personale da recuperare, che lo potenzia: gli effetti sono in [04-eroi](04-eroi.md). La zona in cui si trova è indicata in tabella. È un motivo per esplorare prima di sfidare i capi.
+Ogni eroe ha un oggetto personale da recuperare, che lo potenzia: gli effetti sono in [04-eroi](04-eroi.md). La zona in cui si trova è indicata in tabella. Ognuno ha un custode, da battere per forza, al livello del gruppo più 4: [07-nemici](07-nemici.md#guardie-del-villaggio). È un motivo per esplorare prima di sfidare i capi.
 
 ## Gruppo
 

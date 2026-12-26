@@ -2,7 +2,7 @@
 
 Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5), e i messaggi nuovi di "Battaglia". Cartelli, lapidi e casse sono in `src/data/village.ts`.
 
-I testi nuovi o cambiati di «Due autori, una pagina» sono **da rivedere con l'utente**, salvo quelli indicati come decisi da lui.
+I testi nuovi o cambiati di «Due autori, una pagina» e di «Conti in sospeso» sono **da rivedere con l'utente**, salvo quelli indicati come decisi da lui.
 
 ## Voci
 
@@ -72,6 +72,8 @@ Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di
 > **Cantastorie:** Io? Io ero... oh, ma il camino va a fuoco.
 > *Si voltano verso il camino, un momento solo. Poi la sedia è vuota. Il conto è ancora lì.*
 
+Tra il camino e la sedia vuota lo schermo si fa nero un momento. In coda, con il nome **Fine**: «Grazie di aver giocato.» Se la partita salvata è arrivata a un finale si aggiunge (**da approvare**): «Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.»
+
 | Esito | Commento |
 |---|---|
 | `battaglia` | **Ragazzina con la spada di legno:** Lo sapevo che finiva a botte! Papà dice che non risolvono niente. Papà non ha mai visto un drago. |
@@ -96,8 +98,8 @@ Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di
 
 **Piazza del Pozzo**
 > **Cantastorie:** La piazza era deserta. In mezzo c'era un pozzo, e il pozzo parlava.
-> **Ragazzino col quaderno:** I pozzi non parlano. È l'eco. Ho letto in un libro che...
-> **Cantastorie:** L'eco non gioca a dadi.
+> **Ragazzino col quaderno:** I pozzi non parlano. È l'eco. Ho letto...
+> **Cantastorie:** Il tuo eco gioca a dadi? questo sì.
 
 **Frutteto**
 > **Cantastorie:** Poi c'era un frutteto. Tutto storto.
@@ -175,7 +177,7 @@ Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di
 > **Cantastorie:** La racconti tu o la racconto io?
 
 **Dopo l'ultima pagina e l'anello**
-> **Ragazzino educato:** E che cosa c'è scritto, se posso chiedere?
+> **Ragazzino educato:** Ma nella pagina cosa c'era scritto?
 > **Cantastorie:** Eh. Se te lo dico adesso, che racconto a fare?
 
 ## Menu del gruppo
@@ -216,7 +218,7 @@ Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'
 **2**
 > **Cantastorie:** E qui caddero.
 > **Ragazzino col quaderno:** Nel libro c'è scritto così?
-> **Cantastorie:** C'era scritto. Adesso le pagine scorrono all'indietro. Succede.
+> **Cantastorie:** Forse c'era scritto, non ricordo. Cambiamolo.
 
 **3**
 > **Ragazzina con la spada di legno:** Hanno perso?!
@@ -342,9 +344,11 @@ Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'
 
 ## Oggetti ritrovati
 
-**Da approvare.** Scritti nella tappa 4. In corsivo la voce narrante.
+**Da approvare.** Scritti nella tappa 4. Ogni oggetto ha un guardiano: si prende solo dopo averlo battuto. Le battute si fermano al primo che dovrebbe parlare ed è a terra.
 
 ### Arco di Perin
+
+Nella Casa del frutteto, in basso a sinistra.
 
 Prima dello scontro:
 
@@ -405,7 +409,15 @@ Se Esau non è in piedi, al posto della sua domanda: *Restava da capire come fin
 
 ### Le volte dopo
 
-> **Nonna Ortica:** Ancora vivi. Bene. Fermi, che brucia.
+> **Nonna Ortica:** Ancora vivi. Bene.
+
+Poi il menu (**da approvare**). La prima volta cura e salva da sola, senza menu di mezzo.
+
+| Voce | Descrizione | Dopo |
+|---|---|---|
+| Riposa | PF pieni, Fatica a zero, e la partita si salva. | **Nonna Ortica:** Fermi, che brucia. Poi: Il gruppo recupera i PF e smaltisce la Fatica. Partita salvata. |
+| Acquista | Rimedi fatti in casa. Lo sconto non esiste. | Il negozio. In cima: Monete: *N*, «Nonna Ortica le ha già contate.» Se si sceglie: «Non sono in vendita.» |
+| Chiedi del libro | Nonna Ortica sa più di quanto venda. | Vedi sotto |
 
 ### Chiedi del libro
 
@@ -447,6 +459,16 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 > **Lapide:** ARTURO. Morto a metà capitolo. Attende il finale.
 
+**Lapidi con un posto fisso** (da approvare)
+> **Lapide:** TORNO SUBITO.
+> **Lapide:** IRMA, sarta. Aveva preso le misure anche per questa.
+> **Lapide:** BRUNO, campanaro. Finalmente un po' di silenzio.
+> **Lapide:** QUI RIPOSA ADA. Si prega di non chiederle più niente.
+> **Lapide:** GINO. Diceva di stare benissimo.
+> **Lapide:** OTTAVIO. Aveva un sistema per vincere al pozzo.
+
+Sotto «TORNO SUBITO.», in cima al cimitero, c'è il [registro delle offerte](#registro-delle-offerte). «IRMA» è nel giro degli epitaffi comuni, le altre quattro e «TORNO SUBITO.» stanno sempre sulla stessa tomba.
+
 ## Porta di Pietra
 
 **Da approvare.** Parla l'eroe in testa al gruppo.
@@ -481,7 +503,7 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 **Broumotto**
 > **Cartello:** CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.
-> **Cantastorie:** Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto. Così, per ore. Così, per ore.
+> **Cantastorie:** Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto. Così, per ore.
 
 **Suor Gramigna**
 > **Cantastorie:** Dietro la porta della cripta qualcuno cantava piano. Era intonata, ed era la cosa peggiore.
@@ -505,6 +527,11 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 > **Ludo:** Certo. Il generale Graele.
 > **Axel:** Ludo, ti prego.
 
+Le righe di chi è a terra saltano. Se Esau non può leggere, dopo le prime righe parla il Cantastorie, poi si riprende da «Dovremmo cercarla»:
+
+> **Cantastorie:** Il biglietto diceva: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».
+> **Cantastorie:** L'inchiostro era sbiadito. Quella cena era di settimane prima.
+
 ## I signori Borgia
 
 **Da approvare.** La lapide doppia sulla terrazza della cripta, al cimitero.
@@ -514,6 +541,17 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 > **Axel:** Esau... i tuoi genitori come stanno?
 > **Esau:** Non scrivono da un po'.
 > **Ludo:** Bella domanda, Axel. Complimenti.
+
+Se guida Sigrid lo scambio cambia:
+
+> **Lapide:** SIGNORE E SIGNORA BORGIA.
+> **Sigrid:** Quattro me nella stessa tomba. Stavo stretta.
+> **Esau:** C'è scritto «Signore e signora Borgia». Come i miei genitori.
+> **Axel:** Esau... i tuoi genitori come stanno?
+> **Esau:** Non scrivono da un po'.
+> **Sigrid:** Vedi? Nemmeno loro sanno scrivere.
+
+Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si ferma.
 
 ## Sigrid legge
 
@@ -548,6 +586,16 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 | Primo Novizio | Destro, sinistro, destro. Poi c'è un altro destro, e lì mi perdo. | Adesso siamo la guardia del villaggio. Mia madre non lo deve sapere. | L'ultimo ordine era «fermi». Nessuno ha detto fino a quando. |
 | Secondo Novizio | Il manichino mi ha battuto due volte. Oggi mi sembra stanco. | Ho parato! Cioè, il falcetto era lì, e il colpo è arrivato. | Il manichino chiede quando torna il sergente. Non so cosa dirgli. |
 | Terzo Novizio | Non posso parlare, sono in marcia. Da martedì. | Il sergente dice che miglioro. Prima diceva solo «no». | Abbiamo provato a darci gli ordini da soli. Ha vinto «riposo». |
+
+## Il ponte a sud del campo
+
+**Da approvare.** In `src/data/bridge.ts`. Chi attraversa il ponte per andarsene se lo ritrova davanti. Le prime tre volte parla il Cantastorie, poi più nulla.
+
+| Volta | Con un eroe solo | In gruppo |
+|---|---|---|
+| 1 | Attraversò il ponte. Dall'altra parte c'era il ponte. | Attraversarono il ponte. Dall'altra parte c'era il ponte. |
+| 2 | Ci riprovò, più in fretta. Il ponte aspettava. | Ci riprovarono, più in fretta. Il ponte li aspettava. |
+| 3 | Alla terza il ponte cominciò a offendersi. | Alla terza il ponte cominciò a offendersi. |
 
 ## Guardie del villaggio
 
@@ -687,7 +735,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 **Più tardi, se risparmiata e con il registro** (nuovo)
 > **Esau:** Nel registro le quaranta tuniche risultano pagate.
 > **Madama Cocciniglia:** Pagate. E dov'era, questo registro?
-> **Esau:** Nel terzo tino. A pochi passi da qui.
+> **Esau:** Al cimitero. Sotto la lapide «Torno subito».
 > **Madama Cocciniglia:** ...Mi passi le forbici.
 
 **Nel finale, se risparmiata**
@@ -715,8 +763,11 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > **Broumotto:** Sono anni che lo spiego: prima si ascolta l'ordine. Voi lo avete fatto.
 
 **Indizio, se il registro non è ancora stato trovato**
-> **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il registro vero è nel terzo tino della Filanda. Io non ho detto niente.
-> **Ludo:** E io non ho sentito. Terzo tino.
+> **Broumotto:** Qualcuno ruba sulle paghe dei miei ragazzi. Il contabile è uscito col registro.
+> **Broumotto:** Ha lasciato scritto che tornava subito. Tre anni fa.
+> **Ludo:** Uno di parola.
+
+Chi è a terra tace.
 
 **Indizio, se il registro c'è già**
 > **Broumotto:** Il registro delle offerte lo avete voi? Bene. Fatene buon uso.
@@ -814,14 +865,20 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 ## Registro delle offerte
 
-**Da approvare.** Nel terzo tino della Filanda.
+**Da approvare.** Al cimitero, sotto la lapide in cima, quella con scritto «TORNO SUBITO.». Si trova anche prima di aver battuto Broumotto.
 
-> **Cantastorie:** Il terzo tino era meno profondo degli altri. Sul fondo c'era un pacco di tela cerata, legato con molta cura.
+> **Lapide:** TORNO SUBITO.
+> **Cantastorie:** Sotto quel «Torno subito» la terra era smossa. Di solito, lì, la smuovono da sotto. Stavolta no.
+> **Cantastorie:** Scavarono poco. C'era un pacco di tela cerata, legato con molta cura.
 > *Ottieni: Registro delle offerte.*
 > **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
 > **Esau:** «Tuniche, quaranta: pagate.» In verde.
 > **Ludo:** C'è molto verde.
 > **Sigrid:** E ci sono io. A ogni riga.
+
+Se Esau non può leggerlo, al posto delle sue due righe:
+
+> **Cantastorie:** Erano tutte le offerte della Congrega: in nero quelle arrivate a Bandecus, in verde le altre. Di verde ce n'era parecchio.
 
 ## La caverna
 
@@ -905,12 +962,12 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 ### Scontri
 
 **Primo scontro**
-> **Corazzato:** Fremi! Stavate legati!
+> **Sgherro:** Fremi! Stavate legati!
 > **Esau:** Sì. Prima.
-> **Sgherro:** Tre contro quattro. Simmo 'e cchiù.
+> **Sgherro:** Due contro quattro. Simmo 'e cchiù.
 
 **Primo scontro, di nuovo**
-> **Corazzato:** N'ata vota vuje! V'avevamo rimesso a sopto!
+> **Sgherro:** N'ata vota vuje! V'avevamo rimesso a sopto!
 
 **Primo scontro, vinto**
 > **Cantastorie:** I goblin si trascinarono via nel buio. Poco più avanti c'era un fuoco, e due casse dall'aria familiare.
@@ -918,23 +975,15 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Secondo scontro**
 > **Sgherro:** 'A llà se dorme. Avite pernotato?
 > **Sigrid:** Sì.
-> **Corazzato:** Nun ce sta nisciuna Sì ncopp'a lista.
+> **Corazzato:** Nun ce sta nisciuna Sì ncopp'a lista. 'A qua nun se passa. Gozzo penza.
+> **Ludo:** Da solo?
+> **Sgherro:** Mai.
 
 **Secondo scontro, di nuovo**
 > **Sgherro:** Chiano. Ce sta chi drome.
 
 **Secondo scontro, vinto**
 > **Cantastorie:** I goblin tornarono a dormire. Uno chiese se poteva avere la sua pentola.
-
-**Terzo scontro**
-> **Corazzato:** 'A qua nun se passa. Gozzo penza.
-> **Ludo:** Da solo?
-> **Sgherro:** Mai.
-
-**Terzo scontro, di nuovo**
-> **Corazzato:** Gozzo penza ancora.
-
-**Terzo scontro, vinto**
 > **Cantastorie:** Il passaggio era libero. Si sentiva l'acqua, trattenuta da qualcosa che non ne aveva voglia.
 
 **Gozzo**
@@ -966,6 +1015,9 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 ### Pagina e anello
 
 **Resa**
+
+Gozzo si avvicina al gruppo, poi parla.
+
 > **Gozzo:** Basta! Ce arrennimmo. Tutti, tranne uno, ma 'o convincimmo.
 > **Cantastorie:** Da sotto la corona tirò fuori un foglio piegato in quattro.
 > *Ottieni: l'ultima pagina.*
@@ -1023,6 +1075,204 @@ Nello zaino: "Un anello scarico. Prima faceva qualcosa."
 **Gozzo, dopo**
 > **Gozzo:** Si scrivete 'a fine, mettetece pure a nuje. Tutti e uno.
 
+## Le letture nelle case
+
+**Da approvare.** Testi in `src/data/books.ts`. Nove carte, una per casa. Si leggono dal mobile che le porta, quante volte si vuole. Chi è in testa legge il testo, con il titolo al posto del nome. Se guida Sigrid legge a modo suo, un compagno in piedi dice che cosa c'è scritto (Axel, Esau e Ludo si alternano di casa in casa) e lei ha l'ultima parola. Se è sola, la lettura non conta.
+
+### Registro di bottega
+
+Bottega del mercante.
+
+> **Registro di bottega:** Al signor B., fuori paese: inchiostro, un barile. Carta, quattro risme. Ritira di notte, dal tetto.
+> **Registro di bottega:** Paga in monete di tre secoli fa. Ho controllato il peso. La storia non la tratto.
+> **Registro di bottega:** Offre a saldo un suo racconto, «Il mercato del giovedì». Muoiono tutti, venditori e clienti. Una piazza poco promettente.
+> **Registro di bottega:** Reso, con i miei complimenti per la rilegatura. Tegole rotte: undici. Messe in conto.
+
+Con Sigrid in testa:
+
+> **Sigrid:** Un elenco di cose. SIGRID, SIGRID, e in fondo il totale: SIGRID.
+> **Axel:** Un certo B. ritirava l'inchiostro dal tetto e offriva racconti in cambio. Muoiono tutti. Il mercante ha reso, con i complimenti.
+> **Esau:** B. compra un barile d'inchiostro e offre un racconto in cui muoiono tutti. Reso. Le tegole rotte sono undici.
+> **Ludo:** Un certo B. passa dal tetto e paga in racconti. Muoiono tutti. Merce resa.
+> **Sigrid:** Il totale era giusto, però.
+
+### Lettera, brutta copia
+
+Casa dei libri.
+
+> **Lettera, brutta copia:** «Gentile B., ho letto il suo racconto d'un fiato.» Cancellato: «Volevo che finisse».
+> **Lettera, brutta copia:** «Dodici personaggi, e nessuno resta in sospeso.» Cancellato: «Muoiono tutti. Anche quello che passava».
+> **Lettera, brutta copia:** «Purtroppo lo scaffale delle tragedie è al completo.» Cancellato: «Da quando scrive lei».
+> **Lettera, brutta copia:** «Provi dai filatori. Hanno molta pazienza.» Questa non è cancellata. È sottolineata due volte.
+
+Con Sigrid in testa:
+
+> **Sigrid:** Una lettera per me. «Gentile SIGRID.» Finalmente qualcuno educato.
+> **Axel:** È per un certo B., temo. Nel suo racconto muoiono tutti, e lo respingono con molta grazia. Le parole vere sono cancellate.
+> **Esau:** È per B. Dodici personaggi, dodici morti. Racconto rifiutato. Le frasi sincere sono quelle cancellate.
+> **Ludo:** È per un certo B. Nel suo racconto muoiono tutti. Gli dicono che lo scaffale è pieno. Guardati intorno.
+> **Sigrid:** Le parti cancellate le ho saltate. Per educazione.
+
+### Quaderno dei segreti
+
+Casa dei segreti.
+
+> **Quaderno dei segreti:** Segreto 12: il fornaio compra il pane. Non dirlo a nessuno.
+> **Quaderno dei segreti:** Segreto 13: l'oste cuce le monete nei cuscini. Non dirlo a chi ci dorme.
+> **Quaderno dei segreti:** Segreto 14: i racconti di B. non piacciono a nessuno. Muoiono sempre tutti. Non dirlo a B.
+> **Quaderno dei segreti:** Segreto 15: a B. scriviamo che manca lo spazio sugli scaffali. C'è chi non ha scaffali.
+> **Quaderno dei segreti:** Segreto 16: B. ha ringraziato. La lettera sapeva di palude e da allora dormo male. Questo dillo pure.
+
+Con Sigrid in testa:
+
+> **Sigrid:** Un quaderno di segreti. Il primo è SIGRID. Il secondo non ve lo dico.
+> **Axel:** I racconti di un certo B. non piacevano a nessuno: morivano sempre tutti. A lui scrissero che mancava lo spazio. Che pena.
+> **Esau:** Il segreto 14 dice che nei racconti di B. muoiono tutti e non piacciono. Il 15 dice che a lui hanno parlato di scaffali.
+> **Ludo:** I racconti di B. non piacevano a nessuno. Muoiono sempre tutti. A lui hanno dato la colpa agli scaffali.
+> **Sigrid:** Ecco. Adesso non è più un segreto.
+
+### Libro degli ospiti
+
+Locanda dei cuscini.
+
+> **Libro degli ospiti:** Stanza 1: «Cuscini ottimi. Il mio tintinna.»
+> **Libro degli ospiti:** Stanza 2: «Sul comodino c'era il racconto di un certo B. Alla fine dormono tutti. Poi ho capito che non dormivano.»
+> **Libro degli ospiti:** Stanza 3: «Letto anch'io. Ho passato la notte con la candela accesa. E con la stanza 2.»
+> **Libro degli ospiti:** L'oste: reso a B., con un cuscino in omaggio. Qui gli ospiti devono svegliarsi, almeno per pagare.
+
+Con Sigrid in testa:
+
+> **Sigrid:** «SIGRID, SIGRID, SIGRID.» Non ci ho mai dormito e già mi rimpiangono.
+> **Axel:** Parlano di un racconto di B. in cui muoiono tutti. L'oste lo ha reso con un cuscino in omaggio. Un gesto squisito.
+> **Esau:** Nel racconto di B. sembra che dormano. Sono tutti morti. L'oste lo ha restituito, con un cuscino.
+> **Ludo:** Un racconto di B., sul comodino. Muoiono tutti, e gli ospiti non dormono. Reso, con cuscino.
+> **Sigrid:** Un cuscino per un racconto. Ci sto.
+
+### Lunario del frutteto
+
+Casa del frutteto.
+
+> **Lunario del frutteto:** Luna nuova. Piantati sei meli in fila. La fila non è d'accordo.
+> **Lunario del frutteto:** Mezza luna. B. manda un racconto su un melo. Il melo muore. Muoiono il contadino, la moglie e le pere, che non c'entravano.
+> **Lunario del frutteto:** Luna piena. Rimandato con una cesta di mele, per il disturbo. Ho scritto che di libri non me ne intendo.
+> **Lunario del frutteto:** Luna calante. Mi è tornato il manico della cesta. Morsicato.
+
+Con Sigrid in testa:
+
+> **Sigrid:** Qui ci sono disegnate le lune. Piena, mezza, SIGRID.
+> **Axel:** B. aveva dedicato un racconto a un melo. Muoiono tutti, pere comprese. Il contadino lo ha reso con una cesta di mele. Che signore.
+> **Esau:** Nel racconto di B. muoiono tutti, anche le pere. Rimandato con una cesta di mele. È tornato solo il manico.
+> **Ludo:** Un racconto di B. Muore anche la frutta. Lo rimandano con una cesta di mele. Lui si mangia la cesta.
+> **Sigrid:** Le lune, però, le ho lette bene.
+
+### Verbale della serata
+
+Magazzino.
+
+> **Verbale della serata:** Primo boccale. Si legge un racconto di B.: una cena tra vecchi amici. Promette bene.
+> **Verbale della serata:** Terzo boccale. È morto il cuoco. Gli amici chiedono il bis.
+> **Verbale della serata:** Quinto boccale. Sono morti tutti. Si brinda a ognuno, per nome. Al cane due volte.
+> **Verbale della serata:** Settimo boccale. Si scrive a B. che è bellissimo, bellissimo, ma no. Firmano i presenti. Firma anche la botte.
+
+Con Sigrid in testa:
+
+> **Sigrid:** La scrittura peggiora a ogni riga. In fondo dice SGIRID.
+> **Axel:** È il verbale di una lettura. Nel racconto di B. muoiono tutti. Lo hanno respinto con grande affetto, e poca mira.
+> **Esau:** Sette boccali, un racconto di B., tutti morti. Nel racconto. L'hanno rifiutato, e una firma è di una botte.
+> **Ludo:** Hanno letto B. e hanno bevuto. Muoiono tutti. Gli hanno detto di no prima di cadere dalla sedia.
+> **Sigrid:** La firma più bella è quella tonda.
+
+### Ricettario dei colori
+
+Tintoria.
+
+> **Ricettario dei colori:** Rosso: robbia, tre bagni. Blu: guado, cinque bagni. Nero: come il blu, ma distratti.
+> **Ricettario dei colori:** Verde: lo chiede B., per una copertina. Il campione è duro, lucido, grande come un piatto. Non è stoffa.
+> **Ricettario dei colori:** Il racconto parla di noi. I tintori cadono nel tino uno dopo l'altro. L'ultimo, per educazione.
+> **Ricettario dei colori:** Risposto: bella tinta, ma i libri non li trattiamo. Il campione l'ho tenuto. Non stinge, e ferma la porta.
+
+Con Sigrid in testa:
+
+> **Sigrid:** Ricette. Si prende SIGRID, si aggiunge acqua, e viene verde.
+> **Axel:** I tintori rifiutano un racconto di B. in cui muoiono tutti nel tino. Del suo campione di verde, però, sono molto grati.
+> **Esau:** Nel racconto di B. i tintori muoiono tutti. Rifiutato. Il suo campione di verde è rigido e non è stoffa.
+> **Ludo:** Un racconto di B. Tutti morti nel tino. No, grazie. Il campione verde se lo sono tenuto: ferma la porta.
+> **Sigrid:** SIGRID non stinge. Questo c'è scritto di sicuro.
+
+### Biglietti tra i turni
+
+Casa dei filatori.
+
+> **Biglietti tra i turni:** Turno di giorno: altro racconto di B. Il filo è buono, ma lo taglia sempre nello stesso punto.
+> **Biglietti tra i turni:** Turno di notte: letto. Erano sei fratelli. Adesso no.
+> **Biglietti tra i turni:** Turno di giorno: rispondete voi, con tatto. Ditegli che siamo commossi e che abbiamo le mani occupate.
+> **Biglietti tra i turni:** Turno di notte: fatto. Per abitudine ho chiuso con «a presto». Scusate.
+
+Con Sigrid in testa:
+
+> **Sigrid:** «SIGRID?» «SIGRID!» Si scrivevano tra loro. Litigavano per me.
+> **Axel:** Cercavano il modo di dire no a B. senza ferirlo. Nei suoi racconti muoiono tutti. Hanno chiuso con «a presto». Capisco la fatica.
+> **Esau:** Rifiutano un racconto di B. in cui muoiono tutti, e poi scrivono «a presto». Le due cose non vanno insieme.
+> **Ludo:** Dovevano dire no a B. Muoiono sempre tutti. Hanno chiuso con «a presto». Sembra una lettera di Axel.
+> **Sigrid:** A me «a presto» non lo scrive mai nessuno. Hanno paura.
+
+### Lettera al mugnaio
+
+Mulino.
+
+> **Lettera al mugnaio:** «Egregio, lei mi loda la carta. Del finale non dice nulla. B.»
+> **Lettera al mugnaio:** Sotto, a matita: «Nel finale muore il mugnaio. Il mugnaio sono io.»
+> **Lettera al mugnaio:** «Muoiono tutti, è un classico. Ma al mulino, immagino, arriva soltanto il grano.»
+> **Lettera al mugnaio:** Sotto, a matita: «Arriva anche l'acqua.»
+> **Lettera al mugnaio:** Più sotto: «Risposto che la carta è davvero ottima. Firma con un'unghia: ha bucato il foglio.»
+
+Con Sigrid in testa:
+
+> **Sigrid:** Due che si scrivono sullo stesso foglio. Uno è SIGRID. Anche l'altro.
+> **Axel:** Un certo B. vuole un parere sul finale. Muoiono tutti, mugnaio compreso. Il mugnaio, da gran signore, gli loda la carta.
+> **Esau:** B. firma con un'unghia. Nel suo racconto muoiono tutti, anche il mugnaio. Il mugnaio risponde che la carta è ottima.
+> **Ludo:** Nel racconto di B. muoiono tutti. Anche il mugnaio, che gli fa i complimenti per la carta.
+> **Sigrid:** La carta è ottima. L'ho notato subito.
+
+### Messe in fila
+
+Dopo l'ultima delle nove, una volta sola. Chi è a terra tace.
+
+> **Cantastorie:** Messe in fila, quelle carte avevano un autore solo. In cima alla collina, di B., ne conoscevano uno.
+> **Esau:** Bandecus. Coincidono l'unghia, il tetto e il finale.
+> **Ludo:** Gli rifiutavano i racconti. Si è preso il libro.
+> **Axel:** Sono stati tutti così gentili. Nessuno ha avuto il cuore di dirgli la verità.
+> **Sigrid:** Se vuole un parere glielo do io. Ho letto tutto.
+> **Cantastorie:** Con un drago non avrebbero saputo da dove cominciare. Con un autore sì: dai suoi racconti.
+
+### In Tratta
+
+Solo con tutte le letture: dopo l'offerta e prima del tiro, che ha +2.
+
+> **Cantastorie:** Poi qualcuno nominò i racconti firmati «B.». Il drago dimenticò di sembrare annoiato.
+> **Bandecus:** Mi risposero tutti con estrema cortesia. Che cosa non andasse, non me lo scrisse nessuno.
+
+## Il titolo e il codice della partita
+
+**Da approvare.** Testi in `src/scenes/TitleScene.ts` e `src/ui/saveCode.ts`. Dopo un finale «Continua» diventa **Prova altri finali**.
+
+| Voce | Descrizione o avviso |
+|---|---|
+| Codice | Per portare la partita su un altro dispositivo. |
+| Esporta | La partita salvata diventa un codice da copiare. Senza partita: Non c'è nessuna partita salvata. |
+| Importa | Riprende qui una partita di un altro dispositivo. |
+| Riquadro, esporta | Copia questo codice. Sull'altro dispositivo si incolla da Codice, Importa. |
+| Copia | Tutto il codice, in una riga sola. |
+| Copiato | Copiato. Sull'altro dispositivo si incolla da Codice, Importa. |
+| Appunti negati | Il browser non permette di copiare da qui. Il codice è selezionato: copialo a mano. |
+| Riquadro, importa | Incolla qui il codice, poi scegli Importa. |
+| Importa, nel riquadro | Da tastiera, Invio esce dal riquadro e torna qui. |
+| Riquadro vuoto | Il riquadro è vuoto. Prima incolla il codice. |
+| Codice rovinato | Il codice è rovinato o incompleto. Non è cambiato niente. |
+| C'è già una partita | Nel codice: *riassunto*. Poi: No, torna indietro («La partita salvata resta dov'è.») o Sì, sostituisci («La partita salvata qui va persa.») |
+| Salvataggio negato | Il browser non permette di salvare. Non è cambiato niente. |
+| Fatto | Partita importata. |
+
 ## Il sentiero della torre
 
 Testi in `src/data/trailLines.ts` e `src/data/trail.ts`. **Da rivedere con l'utente**, salvo le visioni. Chi è a terra tace, e nessuno risponde a chi non ha parlato.
@@ -1042,7 +1292,7 @@ Senza l'ultima pagina. I quattro saltellano e si guardano intorno, poi tornano d
 **La prima volta**
 > **Cantastorie:** Ehi... sì, dico a voi.
 > *I quattro saltellano.*
-> **Cantastorie:** Non potete andare da Bandecus senza l'ultima pagina. Non è così che è stato pensato il gioco!
+> **Cantastorie:** Non potete andare da Bandecus senza l'ultima pagina. La storia non era pensata così!
 
 **Le volte dopo**
 > **Cantastorie:** Ancora voi. L'ultima pagina. Nella caverna, sotto il canale.
@@ -1176,10 +1426,10 @@ Una strada già tentata: «Ci avete già provato. Bandecus ha buona memoria.» U
 Cadono tutti, solo per scena. Buio.
 
 > **Bandecus:** No. Frettoloso.
+> **Cantastorie:** Qualcosa venne cancellato con cura. Si rialzarono.
 
 Torna la luce.
 
-> **Cantastorie:** Qualcosa venne cancellato con cura. Si rialzarono.
 > **Esau:** Siamo morti per nove secondi.
 > **Ludo:** Questa la riprendo io.
 > **Cantastorie:** La pagina tornò nel loro zaino prima che il drago se ne accorgesse.
@@ -1219,8 +1469,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 |---|---|
 | Grido alle Stelle | *Nome* è in preda alla furia! |
 | La furia finisce | La furia di *Nome* si spegne. |
-| Tasche Altrui, Potere | *Nemico*: il Potere cala. |
-| Tasche Altrui, oggetto | *Nome* sfila qualcosa: *Oggetto*. |
+| Dove Fa Male va a segno (da approvare) | *Nome* ha visto dove fa male. |
 | Quello Dietro di Me su chi ha paura | *Nemico* guarda dietro *Nome* e si blocca. |
 | Il nemico bloccato salta il turno | *Nemico* non osa muoversi. |
 | Contropiede | *Nome* risponde al volo! |
@@ -1245,14 +1494,76 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Petardo fuori dalla battaglia | Si lancia in battaglia. |
 | Pozione Potenziante | +1 a colpire e +2 ai danni per tutta la battaglia. |
 | Riposo dalla guaritrice | Il gruppo recupera i PF e smaltisce la Fatica. |
-| Falò | **Cantastorie:** Qualcuno aveva lasciato acceso un falò. Si riposarono. Poi, secco: Il gruppo recupera i PF e smaltisce la Fatica. |
+| Falò | **Cantastorie:** Qualcuno aveva lasciato acceso un falò. Poi la veglia, il buio e: Si riposarono. Infine, secco: Il gruppo recupera i PF e smaltisce la Fatica. |
+| Falò con qualcuno a terra (da approvare) | **Cantastorie:** Chi era a terra si trascinò vicino al fuoco, e si rialzò. Nessuno fece domande. |
+| Goblin: Gozzo sparisce | *Nome* si toglie l'orecchino e lo mette al dito. «Nun ce simmo. Nun guradate.» |
+| Goblin: critico sul Corazzato | La pentola vola via. Sotto, *Nome* ha un bernoccolo e meno certezze. |
+| Broumotto, Guardia | «In guardia!» Broumotto si mette il bastone davanti. |
+| Broumotto, Guardia in gruppo | «In guardia!» I novizi si mettono davanti a Broumotto. Senza novizi: «In guardia!» Non risponde nessuno. |
+| Ho Contato in gruppo | *Nome* ha contato: ora la Difesa di ogni nemico è in vista. |
+
+### Quando la paura ferma un nemico
+
+**Da approvare.** Testi in `src/data/creatures.ts`. La prima volta che un tipo di nemico esita, in uno scontro, c'è la sua battuta. *Nemico* è il suo nome.
+
+| Nemico | Battuta |
+|---|---|
+| Spinello | *Nemico* trema tutto e non attacca. Dice che è allergia. |
+| Radicante | *Nemico* torna sottoterra per un attimo. Lì non lo guarda nessuno. |
+| Sporone | *Nemico* trattiene la tosse e spera di passare inosservato. |
+| Minatore Sepolto | *Nemico* smette di scavare. È la prima volta. |
+| Panettiere Secco | *Nemico* si nasconde dietro un filone. Non basta. |
+| Becchino Smemorato | *Nemico* per una volta ricorda tutto, e non si muove. |
+| Ragno gigante | *Nemico* chiude gli occhi e resta fermo. Ci mette un po': sono otto. |
+| Novizio | *Nemico* si nasconde dietro il falcetto. È piccolo, il falcetto. |
+| Balestriere | *Nemico* chiude anche l'altro occhio, e non tira. |
+| Avvelenatrice | *Nemico* trema, e le fiale tintinnano. Non attacca. |
+| Zelota | *Nemico* urla, ma stavolta di paura. Il colpo non arriva. |
+| Predicatore | *Nemico* cerca la pagina sul coraggio. Manca. |
+| Sgherro | *Nemico* si fa coraggio. Non ne trova. |
+| Corazzato | *Nemico* conta fino a tre per farsi forza. Al due ricomincia. |
+| Gozzo | «Nun tenimmo paura», dice *Nemico*, e resta dov'è. |
+| Madama Cocciniglia | A *Nemico* tremano le mani. Così non si cuce. |
+| Broumotto | *Nemico* resta dietro il bastone. La chiama strategia. |
+| Suor Gramigna | *Nemico* abbassa la falce e prega. Per sé, stavolta. |
+| Bandecus | *Nemico* si ferma e si guarda alle spalle. Negherà tutto. |
+
+Le volte dopo, a rotazione:
+
+- *Nemico* esita, e il momento passa.
+- *Nemico* fa un passo avanti e due indietro.
+- *Nemico* controlla l'ombra alle proprie spalle. Due volte.
+- *Nemico* ci ripensa e non attacca.
+
+### Broumotto indica il bersaglio
+
+**Da approvare.** A fine turno, con l'ordine che grida per il turno dopo. *Nome* è l'eroe indicato.
+
+| Ordine | Battuta |
+|---|---|
+| Guardia | Broumotto indica *Nome* col bastone. «Tutti là. Insieme, stavolta.» |
+| Carica | Punta *Nome*. «Tutti dietro!» |
+| Riposo | Broumotto indica *Nome* con la pipa. «Riposo per me. Voi, là.» |
+
+Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
+
+### La veglia, all'inizio della battaglia
+
+**Da approvare.** In `src/data/campfire.ts`. Il Cantastorie ricorda il vantaggio preso al falò.
+
+| Veglia | Battuta |
+|---|---|
+| Esau | Esau ripassò l'elenco della terza maledizione. Le difese le aveva già contate. |
+| Sigrid | Al falò Sigrid li aveva allenati tutti. I colpi venivano meglio, e nessuno osò lamentarsi. |
+| Ludo | Al falò Ludo aveva contato le monete. Da quello scontro ne voleva il doppio. |
+| Axel | Axel lanciò la brace che si era portato dal falò. |
 
 ### Schede e menu
 
 | Dove | Testo |
 |---|---|
 | Scheda | *Nome* (lv. *N*) · PF *N*/*N* · Fatica · Nessuna essenza |
-| Condizioni, solo per i lettori di schermo | Avvelenato, In fiamme, Spaventato, Avvinghiato, Nascosto, Furia, Potere, Difesa, Prende la mira, Bloccato |
+| Condizioni, solo per i lettori di schermo | Avvelenato, In fiamme, Spaventato, Avvinghiato, Nascosto, Furia, Esposto, Difesa, Prende la mira, Bloccato, In guardia, Pozione rara |
 | Menu delle mosse | Gratis · Fatica +*N* · Forte · Debole |
 
 ### Descrizioni delle mosse
@@ -1265,7 +1576,8 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Spallata del Menhir | Agisce per ultima. +1d8 se è stata colpita. |
 | Il Sangue Chiama | -2 a colpire, ma se manca fa metà danni. |
 | Dietro il Muretto | Nascosto: -5 al nemico, poi Attacco Furtivo. |
-| Tasche Altrui | Ruba una volta. -2 Potere al nemico. |
+| Dove Fa Male (da approvare) | Il prossimo colpo di Ludo fa critico più spesso. |
+| Mano dall'Altrove (da approvare) | Spaventa: mira peggio, e a volte esita. |
 | Dardo Infuocato | Forte contro Rovo. |
 | Urlo Rovente | Colpisce sempre. -2 Difesa per 3 turni. |
 | Sangue di Drago | +2d8 se è in fiamme. Con un 1 si ferisce. |
@@ -1786,7 +2098,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 - Era una trappola per topi, taglia unica.
 - C'era una pietra incisa, tiepida. Nome provò a leggerla.
 - Sigrid si concentrò.
-- E Nome si unì a loro. Tutti ripresero fiato.
+- E Nome si unì al viaggio. Ripresero fiato insieme. (il primo compagno) / E Nome si unì a loro. Tutti ripresero fiato.
 - Adesso bastavano per spostare il prossimo sbarramento. / Erano di nuovo in quattro. Lo sbarramento a nord portava al ponte.
 - Dal buio volarono fuori N monete. Una era bagnata. / N monete caddero nel pozzo. Il tonfo arrivò dopo un po'.
 - Lontano, sulla Porta di Pietra, si accese un incavo. Ne mancava uno. / Ne mancavano due.

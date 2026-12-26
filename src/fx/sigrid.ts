@@ -183,8 +183,9 @@ export const sigrid: FxPack = {
     'Pugno di Pietra': { async play(s) {
       const miss = s.result === 'miss';
       await s.dash(48, 150);
-      const punch = s.put('sigrid-fist', s.user.x + s.way * 14, s.to.y - 2);
-      await s.move(punch, { x: s.to.x + s.way * (miss ? 16 : -14) }, 90, 'Quad.easeIn');
+      // Dal pugno alzato, giù verso il petto.
+      const punch = s.put('sigrid-fist', s.user.x + s.way * 11, s.from.y - 16);
+      await s.move(punch, { x: s.to.x + s.way * (miss ? 16 : -14), y: s.to.y - 2 }, 90, 'Quad.easeIn');
       void s.move(punch, { alpha: 0 }, 160);
       if (!miss) flash(s, 'sigrid-shards', s.to.x - s.way * 4, s.to.y, [0, 1, 2, 3], 70);
     } },
@@ -197,7 +198,7 @@ export const sigrid: FxPack = {
     } },
     'Grido alle Stelle': { async play(s) {
       void s.shade(0.45, 200);
-      flash(s, 'sigrid-shout', s.from.x + s.way * 28, 64, [0, 1, 2, 1, 2, 1, 2], 80);
+      flash(s, 'sigrid-shout', s.from.x + s.way * 20, 63, [0, 1, 2, 1, 2, 1, 2], 80);
       const stars = await Promise.all(Array.from({ length: 10 }, async (_, i) => {
         const a = (i / 10) * Math.PI * 2 + 0.3;
         await s.wait(((i * 3) % 10) * 34);

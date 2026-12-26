@@ -132,6 +132,8 @@ Ai piedi delle pareti, 2 px d'ombra sul pavimento: `#4a323c` caldo, `#241f32` fr
 | Fuoco | `#c8402f` | `#f2a541` | `#fbe9a0` | Camino, candela, braciere. Cera `#f1e8d6` |
 
 Camino spento: bocca `#1b1430`, cenere `#4a4350` `#857a80`. Specchio: `STEEL`, cornice `gold`.
+
+**Carte da leggere.** L'arredo che porta una [lettura](06-mappa.md#letture-nelle-case) le mostra: due fogli sul tavolo (`table-papers`), la lettera nella libreria del mulino (`bookcase-papers`). Al mercante basta il registro già disegnato. Restano anche dopo aver letto; interazione e collisioni non cambiano. La coppia arredo-variante sta in `WITH_PAPERS`, in `src/art/tiles/interior.ts`.
 ## Caverna
 Si guarda al buio: pareti e passaggi si devono distinguere per **valore**, non per tinta.
 
@@ -162,6 +164,7 @@ Occhi `#f2a541` con pupilla `#1b1430`; denti `#ece5d0`. Gozzo svanito: solo cont
 |---|---|---|
 | `#8c2a3a` | `#c8402f` | `#e0644a` (nuovo) |
 
+- In battaglia gli eroi sono immagini importate dai disegni dell'utente, tutina compresa: i colori di battaglia qui sotto valgono per il disegno da codice, di riserva.
 - Tinta unita su busto, braccia e gambe. Attillata: niente gonna, cappotto, foulard, collo di pelo.
 - Corna, viso, capelli e teschio restano quelli di Esau. Pelle sulla mappa: `#4f42a8` `#7566dc` `#9d90f4`; in battaglia: `#43368f` `#6a5acd` `#9a8cf2`.
 - Sulla mappa è un `Look` a sé: `robe: false`, `outfit` e `pants` con la rampa, `trim` `#c8402f`. Le gambe usano solo ombra e base.

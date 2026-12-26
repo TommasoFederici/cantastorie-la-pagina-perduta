@@ -3,6 +3,7 @@ import { createGround, TILE } from '../../art/world';
 import { WORLD } from '../../core/save';
 import { Grid } from '../../core/grid';
 import type { Session } from '../../core/session';
+import { BOOKS } from '../../data/books';
 import { RUNES } from '../../data/village';
 import type { MapDef } from '../../engine/maps';
 import { MapProps } from '../MapProps';
@@ -20,7 +21,7 @@ export function openMap(scene: Phaser.Scene, map: MapDef, session: Session): Loa
   const grid = new Grid(map.rows);
   createGround(scene, `ground-${map.id}`, grid, map.look);
   const ground = scene.add.image(0, 0, `ground-${map.id}`).setOrigin(0);
-  const props = new MapProps(scene, grid);
+  const props = new MapProps(scene, grid, BOOKS.find((book) => book.map === map.id)?.at);
   for (const { id, map: where, cells } of passages()) if (where === map.id && session.opened.has(id)) for (const cell of cells) clearCell(grid, props, cell);
   if (map.id === WORLD) for (const key of Object.keys(RUNES)) if (session.looted.has(key)) dim(key, props);
   props.setGate(session.bosses, session.opened.has(STONE_GATE));

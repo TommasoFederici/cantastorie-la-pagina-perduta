@@ -19,6 +19,6 @@ export const SOUNDS = [
 /** Ciò che si sente durante le mosse: i mattoni con cui si compone ogni mossa in `moves.ts`. */
 export const MOVE_SOUNDS = [
   'lama', 'fendente', 'arco', 'freccia', 'balestra', 'bastone', 'pugno', 'spallata', 'grido', 'ruggito', 'fiamma', 'esplosione', 'sussurro', 'ombra', 'radici', 'spine', 'foglie', 'linfa',
-  'scatto', 'furto', 'nascosto', 'fiala', 'spore', 'ragnatela', 'morso', 'ossa', 'lamento', 'forbici', 'stoffa', 'ordine', 'pipa', 'preghiera', 'pentola', 'risata', 'coda', 'ali', 'respiro', 'soffio', 'libro', 'magia', 'terra',
+  'scatto', 'nascosto', 'fiala', 'spore', 'ragnatela', 'morso', 'ossa', 'lamento', 'forbici', 'stoffa', 'ordine', 'pipa', 'preghiera', 'pentola', 'risata', 'coda', 'ali', 'respiro', 'soffio', 'libro', 'magia', 'terra',
 ] as const;
 export type SoundId = (typeof SOUNDS)[number] | (typeof MOVE_SOUNDS)[number];

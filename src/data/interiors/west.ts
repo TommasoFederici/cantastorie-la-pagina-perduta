@@ -53,10 +53,10 @@ export const WEST: readonly Interior[] = [
     '#LL____nn#',
     '####U#####',
   ], { '1,1': '35,34', '3,1': '37,34' }),
-  // Letti e cuscini ovunque.
+  // Letti e cuscini ovunque. Il libro degli ospiti sta sul tavolino, accanto alla candela.
   room('casa-cuscini', 'Locanda dei Cuscini', COLD, { x: 60, y: 37 }, [
     '###########',
-    '#h_EE_L_Fb#',
+    '#h_EE_LaFb#',
     '#_________#',
     '#e_++_++_e#',
     '#__++_++__#',
@@ -65,7 +65,7 @@ export const WEST: readonly Interior[] = [
     '#EE_____EE#',
     '#####U#####',
   ], { '1,1': '58,33', '9,1': '63,33' }),
-  // Ceste di mele, banco degli attrezzi, un giaciglio.
+  // Ceste di mele, banco degli attrezzi, un giaciglio. Nell'angolo in basso a sinistra, l'arco di Ludo e la sua ragnatela.
   room('casa-frutteto', 'Casa del frutteto', COLD, { x: 6, y: 28 }, [
     '##########',
     '#bnn_K_aa#',
@@ -73,9 +73,9 @@ export const WEST: readonly Interior[] = [
     '#n_______#',
     '#n_aa___e#',
     '#________#',
-    '#nn_____b#',
+    '#_______b#',
     '####U#####',
-  ], { '1,1': '4,25', '8,6': '8,27' }),
+  ], { '1,1': '4,25', '8,6': '8,27' }, { ludo: { cell: { x: 1, y: 6 } } }),
   // Botti, torchio al centro, mucchi di mele marce.
   room('magazzino', 'Sidreria Storta', { ground: 'earth', cold: true }, { x: 21, y: 43 }, [
     '##############',

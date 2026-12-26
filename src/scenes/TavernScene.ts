@@ -24,6 +24,8 @@ const W = 192; const H = 128;
 const PANES = { x: 168, y: 0, w: 24, h: 38 };
 const FIRE = { x: 88, y: 52, w: 18 };
 const PIPE = { x: 140, y: 95 };
+/** Il nero tra il camino e la sedia vuota, in millisecondi: si spegne, cambia l'immagine, si riaccende. */
+const DARK = { out: 300, in: 400 };
 
 /** La cornice: qualcuno, in una locanda, racconta questa storia. Il tasto Menu la salta. */
 export class TavernScene extends Phaser.Scene {
@@ -34,6 +36,8 @@ export class TavernScene extends Phaser.Scene {
   private after = 'Title';
   /** Lo schermo sta già sfumando verso la scena dopo. */
   private leaving = false;
+  /** C'è il nero tra il camino e la sedia vuota: le conferme non voltano pagina. */
+  private dimming = false;
   private room!: Phaser.GameObjects.Image;
   private air!: Phaser.GameObjects.Graphics;
   private frame = -1;
@@ -48,7 +52,10 @@ export class TavernScene extends Phaser.Scene {
     const on = (look: Look) => (line: Line): Page => ({ line, look });
     if (variant) {
       const { before, gone } = closing(variant);
-      const thanks: Line = ['Fine', `Grazie di aver giocato.${typeof readSave() === 'object' ? ' Il salvataggio è fermo a prima di questo finale. Il libro ne conosce altri.' : ''}`];
+      const save = readSave();
+      // Se il browser non ha permesso di salvare, non si promette niente.
+      const again = typeof save === 'object' && save.finished ? ' Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.' : '';
+      const thanks: Line = ['Fine', `Grazie di aver giocato.${again}`];
       this.pages = [...before.map(on('fine')), ...[...gone, thanks].map(on('vuota'))];
       this.last = this.pages.length - 1;
     } else {
@@ -58,6 +65,7 @@ export class TavernScene extends Phaser.Scene {
     this.after = variant ? 'Title' : 'HeroSelect';
     this.page = 0;
     this.leaving = false;
+    this.dimming = false;
     this.frame = -1;
     controls.flush();
     audio.music('locanda');
@@ -76,7 +84,7 @@ export class TavernScene extends Phaser.Scene {
   override update(time: number): void {
     const frame = Math.floor(time / 110);
     if (frame !== this.frame && !plain()) { this.frame = frame; this.breathe(frame); }
-    if (controls.take('menu')) this.turn(Math.max(this.last, this.page + 1));
+    if (controls.take('menu')) this.turn(Math.max(this.last, this.page + 1), true);
     else if (controls.take('confirm') || controls.take('cancel')) this.turn(this.page + 1);
   }
 
@@ -118,14 +126,38 @@ export class TavernScene extends Phaser.Scene {
     this.room.setTexture(`tavern-${look}`);
     showDialog(speaker, text, this.page === 0 ? 'Menu: salta la scena.' : '');
   }
-  private turn(page: number): void {
-    if (this.leaving) return;
+  /** `skip`: il tasto Menu, che vale anche durante il nero. */
+  private turn(page: number, skip = false): void {
+    if (this.leaving || (this.dimming && !skip)) return;
     audio.play('pagina');
+    if (this.dimming) this.undim();
+    // Solo lì: dal camino alla sedia vuota si passa per il nero. Chi salta con Menu, o preferisce poco movimento, no.
+    else if (!skip && !plain() && this.pages[this.page]!.look === 'fine' && this.pages[page]?.look === 'vuota') { this.dim(page); return; }
     if (page < this.pages.length) { this.page = page; this.show(); return; }
     this.leaving = true;
     if (this.after === 'Title' || plain()) { this.scene.start(this.after); return; }
     // La frase resta sospesa mentre la locanda sparisce.
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(this.after));
     this.cameras.main.fadeOut(700, 27, 20, 48);
+  }
+
+  /** La pagina cambia a schermo spento, e finché non è tornata la luce non si va oltre. */
+  private dim(page: number): void {
+    this.dimming = true;
+    hideDialog();
+    const { main } = this.cameras;
+    main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.page = page;
+      this.show();
+      main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => { this.dimming = false; });
+      main.fadeIn(DARK.in, 27, 20, 48);
+    });
+    main.fadeOut(DARK.out, 27, 20, 48);
+  }
+  private undim(): void {
+    const { main } = this.cameras;
+    main.off(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE).off(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE);
+    main.resetFX();
+    this.dimming = false;
   }
 }

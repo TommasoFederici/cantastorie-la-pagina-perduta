@@ -1,8 +1,9 @@
 import type { Cell, Direction } from '../core/grid';
 import type { CultistId } from './cultists';
 import type { Line } from './dialogues';
+import type { HeroId } from './heroes';
 
-// Prologo: Campo della Congrega (sud), Ponte Rotto e casa di Nonna Ortica (nord).
+// Prologo: Campo della Congrega (sud), Ponte Rotto e casa di Nonna Ortica (nord). In fondo il ponte da cui si è arrivati: vedi `bridge.ts`.
 // . terra  , sentiero  " erba alta  T albero  # muro  _ interno  ~ canale  = ponte  ! cartello
 // | palizzata  / sbarramento  D porta chiusa  t tenda  f fuoco  b casse  p assi  k calderone
 // h scaffale  e letto  % ingombro  A tetto  O porta che dà su un interno
@@ -55,16 +56,24 @@ export const CAMP_MAP: readonly string[] = [
   'T.........,,,,,,,,,,,..."""""""""......T',
   'T..T...b..........!,,..."""""""""......T',
   'T...........T......,,...............T..T',
-  'T...............T.....T................T',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'T...............T..==.T................T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'TTTTTTTTTTTTTTTTTT.,,.TTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTT.,,.TTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
 ];
 
 export const CAMP_START: Cell = { x: 19, y: 45 };
 export const CELLAR_DOOR: Cell = { x: 8, y: 36 };
 /** Nel suo interno. */
 export const ORTICA: Cell = { x: 5, y: 3 };
-/** Punto di ritorno dopo una sconfitta, una volta conosciuta Nonna Ortica. */
-export const ORTICA_DOOR: Cell = { x: 6, y: 8 };
+/** Punto di ritorno dopo una sconfitta, una volta conosciuta Nonna Ortica: la casella davanti a lei. */
+export const ORTICA_DOOR: Cell = { x: 5, y: 4 };
 
 /** Sbarramenti sul sentiero: servono abbastanza eroi per spostarli. */
 export interface Barrier { id: string; y: number; xs: readonly [number, number]; heroes: number }
@@ -87,6 +96,8 @@ export interface CultistPost {
   /** Unico sulla mappa: chi è sconfitto non torna. */
   id: string; foe: CultistId; map?: string; cell: Cell; facing: Direction; level: number; asleep?: boolean;
   before: readonly Line[]; after: readonly Line[]; hint?: string;
+  /** Custodisce l'oggetto personale di questo eroe: combatte al livello del gruppo più 4, calcolato all'inizio dello scontro. */
+  relic?: HeroId;
 }
 export const CULTIST_POSTS: readonly CultistPost[] = [
   { id: 'novizio', foe: 'novizio', cell: { x: 10, y: 45 }, facing: 'down', level: 1, asleep: true,

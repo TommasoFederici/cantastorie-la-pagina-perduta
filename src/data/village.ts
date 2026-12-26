@@ -3,7 +3,7 @@ import type { ItemId } from '../core/battle';
 import type { CultistPost } from './camp';
 import type { BrewId } from '../core/brews';
 import type { Line } from './dialogues';
-import type { HeroId } from './heroes';
+import { HEROES, type HeroId } from './heroes';
 
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
@@ -106,7 +106,7 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
   { id: 'tintorie-balestriere', foe: 'balestriere', cell: { x: 73, y: 15 }, facing: 'down', level: 5,
     before: [['Balestriere', 'Ho deciso di tingere i dardi per dargli un tocco personale. Adesso non li trovo più nell\'erba.']],
     after: [['Balestriere', 'Se ne vedete uno verde, è mio.']] },
-  { id: 'tintorie-zelota', foe: 'zelota', cell: { x: 75, y: 11 }, facing: 'left', level: 6,
+  { id: 'tintorie-zelota', foe: 'zelota', relic: 'axel', map: 'tintoria', cell: { x: 4, y: 2 }, facing: 'left', level: 6,
     before: [['Zelota', 'IL BASTONE NEL CAPANNONE NON È IMPORTANTE! NON GUARDATELO!']],
     after: [['Zelota', 'forse un po\' importante lo era.']] },
   { id: 'mulino-balestriere', foe: 'balestriere', cell: { x: 69, y: 37 }, facing: 'up', level: 6,
@@ -115,15 +115,20 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
   { id: 'mulino-zelota', foe: 'zelota', cell: { x: 76, y: 46 }, facing: 'left', level: 6,
     before: [['Zelota', 'IL MULINO È CHIUSO! ERA ANCHE SOTT\'ACQUA, MA SOPRATTUTTO È CHIUSO!']],
     after: [['Zelota', 'attenti al terzo asse. è quello che manca.']] },
-  { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', map: 'mulino', cell: { x: 5, y: 2 }, facing: 'left', level: 7,
+  { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', relic: 'esau', map: 'mulino', cell: { x: 5, y: 2 }, facing: 'left', level: 7,
     before: [['Avvelenatrice', 'Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!']],
     after: [['Avvelenatrice', 'Prendetelo. Stanotte dormo.']] },
 ];
 
-/** Dove sono finiti gli oggetti personali e chi li tiene. */
+/** Quanti livelli in più del gruppo ha chi custodisce un oggetto personale. */
+export const GUARDIAN_EDGE = 4;
+/**
+ * Dove sono finiti gli oggetti personali. Chi li custodisce sta sull'oggetto (`guardian`) oppure è la guardia con lo stesso `relic`.
+ * Combattono tutti a `GUARDIAN_EDGE` livelli sopra il gruppo: `level` dice solo quanto è pericoloso il luogo, e per le guardie quanto stanno attente.
+ */
 export interface RelicSpot { map?: string; cell: Cell; guardian?: { foe: 'ragno' | 'becchino'; level: number }; before: readonly Line[]; found: readonly Line[] }
 export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
-  ludo: { cell: { x: 4, y: 45 }, guardian: { foe: 'ragno', level: 5 },
+  ludo: { map: 'casa-frutteto', cell: { x: 1, y: 6 }, guardian: { foe: 'ragno', level: 5 },
     before: [['Cantastorie', "L'arco era appeso al centro di una ragnatela. La proprietaria era in casa."]],
     found: [['Ludo', 'Perin.'], ['Sigrid', 'Chi è Perin?'], ['Ludo', "Quello dell'arco."], ['Axel', 'Una storia commovente. Grazie di averla condivisa.']] },
   axel: { map: 'tintoria', cell: { x: 4, y: 3 }, before: [],
@@ -168,7 +173,7 @@ export const SHELVES: Readonly<Record<string, Loot>> = {
   '79,37': { items: { infuso: 1 }, text: 'C\'era un infuso. Era l\'unica cosa ancora umida del mulino.' },
 };
 
-/** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Non contengono nulla di necessario. */
+/** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Quella del frutteto custodisce l'arco di Ludo, le altre nulla di necessario. */
 export interface LockedHouse {
   id: string; name: string; door: Cell; target: number;
   /** `CultistPost.id` di chi ha la chiave. */
@@ -219,16 +224,46 @@ export const BORGIA_GRAVE: readonly Line[] = [
   ['Esau', 'Non scrivono da un po\'.'],
   ['Ludo', 'Bella domanda, Axel. Complimenti.'],
 ];
+/** La stessa, se guida Sigrid: la lapide diventa «SIGRID SIGRID SIGRID SIGRID» (vedi `asRead`) ed Esau la legge per tutti. */
+export const BORGIA_GRAVE_SIGRID: readonly Line[] = [
+  ['Lapide', 'SIGNORE E SIGNORA BORGIA.'],
+  ['Sigrid', 'Quattro me nella stessa tomba. Stavo stretta.'],
+  ['Esau', 'C\'è scritto «Signore e signora Borgia». Come i miei genitori.'],
+  ['Axel', 'Esau... i tuoi genitori come stanno?'],
+  ['Esau', 'Non scrivono da un po\'.'],
+  ['Sigrid', 'Vedi? Nemmeno loro sanno scrivere.'],
+];
+/** Ogni battuta risponde alla precedente: al primo eroe che manca o è a terra lo scambio si ferma. `standing` sono i nomi di chi è in piedi. */
+export function untilSilent(lines: readonly Line[], standing: readonly string[]): readonly Line[] {
+  const silent = lines.findIndex(([who]) => HEROES.some(({ name }) => name === who) && !standing.includes(who));
+  return silent < 0 ? lines : lines.slice(0, silent);
+}
+export function borgiaGrave(leader: HeroId, standing: readonly string[]): readonly Line[] {
+  return untilSilent(leader === 'sigrid' ? BORGIA_GRAVE_SIGRID : BORGIA_GRAVE, standing);
+}
 
 export const EPITAPHS: readonly string[] = [
   'QUI GIACE OSVALDO. Di solito.',
   'A TERESA, che lo aveva detto, di non mangiare quel fungo.',
   'FAMIGLIA BRUGNOLI. Posti esauriti.',
-  'TORNO SUBITO.',
+  'IRMA, sarta. Aveva preso le misure anche per questa.',
   'QUI RIPOSA IL MUGNAIO. Non ci riesce: è ancora scritto nel libro.',
   'ARTURO. Morto a metà capitolo. Attende il finale.',
   'Il nome è stato cancellato. Accanto, con altra grafia: «meglio così».',
 ];
+
+/** La lapide in cima al cimitero, l'unica con questo epitaffio: sotto c'è il registro delle offerte (vedi bosses.ts). */
+export const LEDGER_GRAVE: Cell = { x: 26, y: 2 };
+export const LEDGER_EPITAPH = 'TORNO SUBITO.';
+/** Le lapidi che non prendono l'epitaffio dal giro qui sopra, per casella. */
+export const OWN_EPITAPHS: Readonly<Record<string, string>> = {
+  [`${LEDGER_GRAVE.x},${LEDGER_GRAVE.y}`]: LEDGER_EPITAPH,
+  '8,11': 'BRUNO, campanaro. Finalmente un po\' di silenzio.',
+  '18,13': 'QUI RIPOSA ADA. Si prega di non chiederle più niente.',
+  '7,15': 'GINO. Diceva di stare benissimo.',
+  '21,15': 'OTTAVIO. Aveva un sistema per vincere al pozzo.',
+};
+export const epitaphAt = ({ x, y }: Cell): string => OWN_EPITAPHS[`${x},${y}`] ?? EPITAPHS[(x * 5 + y * 3) % EPITAPHS.length]!;
 
 export const GATE_LINES: Record<HeroId, readonly Line[]> = {
   axel: [['Axel', 'Buonasera. Vorremmo entrare.'], ['Cantastorie', 'La porta non rispose.'], ['Axel', 'Valeva la pena chiedere.']],
@@ -256,6 +291,21 @@ export const WELL_NOTE: readonly Line[] = [
   ['Ludo', 'Certo. Il generale Graele.'],
   ['Axel', 'Ludo, ti prego.'],
 ];
+/** Se Esau non può leggerlo, il biglietto lo racconta il Cantastorie. */
+const NOTE_TOLD: readonly Line[] = [
+  ['Cantastorie', 'Il biglietto diceva: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».'],
+  ['Cantastorie', 'L\'inchiostro era sbiadito. Quella cena era di settimane prima.'],
+];
+/** Il biglietto con le voci di chi è in piedi (`standing`, i nomi): il contenuto arriva sempre, e nessuno risponde a chi tace. */
+export function wellTalk(standing: readonly string[]): readonly Line[] {
+  const [hung, claim, sigridReads, esauReads, insists, faded, ...search] = WELL_NOTE as readonly [Line, Line, Line, Line, Line, Line, ...Line[]];
+  const [sigrid, esau] = ['Sigrid', 'Esau'].map((name) => standing.includes(name));
+  return [
+    hung, ...(sigrid ? [claim, sigridReads] : []),
+    ...(esau ? [esauReads, ...(sigrid ? [insists] : []), faded] : NOTE_TOLD),
+    ...untilSilent(search, standing),
+  ];
+}
 
 /** Dopo le battute dell'eroe, senza sigilli: la cupola magica che chiude la torre non si vede. */
 export const DOME_HINT: Line = ['Cantastorie', 'Oltre la porta, un corvo volò verso la torre e si fermò a mezz\'aria, contro niente. Ci riprovò. Niente era molto solido.'];

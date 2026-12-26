@@ -2,6 +2,7 @@ import type { OutfitId } from '../core/heroState';
 import type { HeroId } from '../data/heroes';
 import { INK, Pix, type Point, type Ramp } from './pixels';
 import { STEEL } from './shared';
+import { heroesWithImported } from './withImported';
 
 type Joint = readonly [x: number, y: number, radius: number];
 
@@ -177,8 +178,8 @@ function drawEsau(armed: boolean, outfit?: OutfitId): Pix {
 }
 
 // Figure da battaglia 64x64, rivolte a destra, piedi intorno a y=60. I nemici vengono specchiati nella scena.
-/** `armed`: con l'oggetto personale ritrovato. */
-export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
+/** Disegni da codice, da cui si esportano i PNG. `armed`: con l'oggetto personale ritrovato. */
+export const DRAWN_HEROES: Record<HeroId, (armed?: boolean) => Pix> = {
   esau: (armed = false) => drawEsau(armed),
   sigrid(armed = false) {
     const p = new Pix(64, 64);
@@ -387,7 +388,11 @@ export const HERO_ART: Record<HeroId, (armed?: boolean) => Pix> = {
   },
 };
 
-/** Disegni con un vestito diverso, per nome di texture: `fight-<nome>` e `fight-<nome>-armed`. */
-export const OUTFIT_ART: Record<'esau-fantino', (armed?: boolean) => Pix> = {
+/** Disegni da codice con un vestito diverso, per nome di texture: `fight-<nome>` e `fight-<nome>-armed`. */
+export const DRAWN_OUTFITS: Record<'esau-fantino', (armed?: boolean) => Pix> = {
   'esau-fantino': (armed = false) => drawEsau(armed, 'fantino'),
 };
+
+/** Quelli del gioco: le immagini importate, se ci sono, preparate da tools/derive-heroes.py. */
+export const HERO_ART = heroesWithImported(DRAWN_HEROES);
+export const OUTFIT_ART = heroesWithImported(DRAWN_OUTFITS);

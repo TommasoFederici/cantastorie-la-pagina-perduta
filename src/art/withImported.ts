@@ -8,3 +8,12 @@ export function withImported<T extends Readonly<Record<string, (look?: never) =>
     return image ? Pix.of(image) : draw(look);
   }])) as T;
 }
+
+type HeroDraw = (armed?: boolean) => Pix;
+/** Come `withImported`, per gli eroi: `nome` e `nome-oggetto`. O ci sono tutte e due le immagini o resta il disegno da codice, per non mescolare due mani. */
+export function heroesWithImported<K extends string>(drawn: Readonly<Record<K, HeroDraw>>): Record<K, HeroDraw> {
+  return Object.fromEntries(Object.entries<HeroDraw>(drawn).map(([id, draw]) => [id, (armed = false) => {
+    const [bare, held] = [IMPORTED[id], IMPORTED[`${id}-oggetto`]];
+    return bare && held ? Pix.of(armed ? held : bare) : draw(armed);
+  }])) as Record<K, HeroDraw>;
+}

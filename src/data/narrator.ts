@@ -90,7 +90,7 @@ export const EVENT_TALES = {
     [TELLER, 'La racconti tu o la racconto io?'],
   ],
   pagina: [
-    [POLITE, 'E che cosa c\'è scritto, se posso chiedere?'],
+    [POLITE, 'Ma nella pagina cosa c\'era scritto?'],
     [TELLER, 'Eh. Se te lo dico adesso, che racconto a fare?'],
   ],
   // Prima della prima prova fuori dalla battaglia: chi la fa, e chi lo sostituisce. Vedi `doer` in core/checks.ts.
@@ -132,7 +132,7 @@ export const FALLS: readonly (readonly Line[])[] = [
   [
     [TELLER, 'E qui caddero.'],
     [NOTES, 'Nel libro c\'è scritto così?'],
-    [TELLER, 'C\'era scritto. Adesso le pagine scorrono all\'indietro. Succede.'],
+    [TELLER, 'Forse c\'era scritto, non ricordo. Cambiamolo.'],
   ],
   [
     [SWORD, 'Hanno perso?!'],
@@ -164,3 +164,7 @@ export const ORTICA_WAKES: readonly Line[] = [
   ['Nonna Ortica', 'Quattro letti, quattro eroi, zero lenzuola pulite. Alzatevi.'],
 ];
 export const OUTDOOR_WAKE: readonly Line[] = [['Cantastorie', 'Il risveglio arrivò poco lontano: molte ammaccature, pochi danni. I cultisti non avevano guardato bene.']];
+
+/** Un compagno liberato si unisce: con `count` 2, prima c'era un eroe solo e «a loro» non torna. */
+export const joinTale = (name: string, count: number): string =>
+  count === 2 ? `E ${name} si unì al viaggio. Ripresero fiato insieme.` : `E ${name} si unì a loro. Tutti ripresero fiato.`;

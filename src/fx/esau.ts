@@ -111,7 +111,7 @@ const lids = (name: Lids): number => LIDS.indexOf(name);
 async function word(s: Stage, i: number): Promise<void> {
   await s.wait(i * 28);
   const miss = s.result === 'miss';
-  const x = s.user.x + s.way * 14; const end = miss ? x + (s.to.x - x) * 0.6 : s.to.x - s.way * 2; const y = 70;
+  const x = s.user.x + s.way * 8; const end = miss ? x + (s.to.x - x) * 0.6 : s.to.x - s.way * 2; const y = 68;
   const rune = s.put('esau-runes', x, y, { frame: i % RUNES.length });
   void s.move(rune, { x: end }, 180);
   const side = i % 2 ? 1 : -1;

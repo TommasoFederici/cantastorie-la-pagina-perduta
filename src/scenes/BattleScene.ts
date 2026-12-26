@@ -9,6 +9,7 @@ import type { Rng } from '../core/rng';
 import type { Session } from '../core/session';
 import { heroTexture } from '../art/fighters';
 import { walkerFrame } from '../art/walkers';
+import { VIGILS } from '../data/campfire';
 import { createFoe, type FoeId } from '../data/creatures';
 import { PASSIVES } from '../data/heroCombat';
 import type { GroupId } from '../data/gangs';
@@ -123,6 +124,7 @@ export class BattleScene extends Phaser.Scene {
   protected async run(intro: string, hint?: string): Promise<void> {
     showDialog(`${this.battle.enemy.name}, livello ${this.battle.enemy.level}`, intro);
     await this.wait(1800);
+    await this.remember();
     if (hint) { showDialog('Consiglio', hint); await this.wait(6000); }
     while (this.battle.phase === 'choose' || this.battle.phase === 'replace') {
       const action = await this.chooseAction();
@@ -131,6 +133,11 @@ export class BattleScene extends Phaser.Scene {
       this.refresh(this.battle.view());
     }
     await this.leave();
+  }
+  /** Il Cantastorie ricorda la veglia, o il suo vantaggio sembra un errore. */
+  protected async remember(): Promise<void> {
+    const keeper = this.battle.recall();
+    if (keeper) { showDialog('Cantastorie', VIGILS[keeper].opening); await this.wait(3000); }
   }
   /** Si va al nero, e la mappa riparte da lì. A accorcia. */
   protected async leave(): Promise<void> {

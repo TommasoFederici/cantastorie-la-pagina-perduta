@@ -1,5 +1,6 @@
 import { audio } from '../../audio/player';
-import { canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
+import { allRead, canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
+import { BOOKS_PLEA } from '../../data/books';
 import { DRAGON_LEVEL } from '../../data/bosses';
 import { FAREWELL } from '../../data/cutscenes';
 import type { Line } from '../../data/dialogues';
@@ -50,6 +51,7 @@ async function treat(context: MapContext): Promise<Words> {
   }
   const scene: Scene = offer === 'lettore' ? OFFERS.lettore.readers[reader!] : OFFERS[offer];
   await voice.talk(scene.plea);
+  if (allRead(session)) await voice.talk(BOOKS_PLEA);
   const bonus = treatBonus(session, offer === 'oro' ? goldBonus(bag.coins) : OFFER_BONUS[offer]);
   const success = await context.showRoll(rollParley(parleyTarget(parley, chosen), bonus, context.rng));
   await voice.talk(success ? scene.won : scene.lost);
@@ -88,11 +90,12 @@ async function handOver(context: MapContext): Promise<void> {
     await director.fadeOut(FALL.fade);
     await director.pause(FALL.dark);
     await voice.talk(HAND_OVER.fallen);
-    audio.music('trattativa');
-    await director.fadeIn(FALL.fade);
   } finally {
+    // Prima che torni la luce: si rialzano al buio.
     for (const member of members) member.down = false;
   }
+  audio.music('trattativa');
+  await director.fadeIn(FALL.fade);
   await voice.talk(HAND_OVER.after);
 }
 
@@ -112,6 +115,8 @@ async function finish(outcome: Outcome, context: MapContext): Promise<void> {
 async function meetDragon(context: MapContext): Promise<void> {
   const { session, met } = context;
   const voice = voices(context);
+  // Prima di ogni scelta: a finale raggiunto si potrà ripartire da qui.
+  context.remember();
   audio.music('trattativa');
   audio.prepare('bandecus');
   await voice.talk(greeting(context));

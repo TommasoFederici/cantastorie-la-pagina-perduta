@@ -2,7 +2,7 @@ import type { Cell, TileKind } from '../../core/grid';
 import { WORLD } from '../../core/save';
 import type { Line } from '../../data/dialogues';
 import { GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../../data/reading';
-import { BORGIA_GRAVE, EPITAPHS, VILLAGE_MAP } from '../../data/village';
+import { borgiaGrave, epitaphAt, VILLAGE_MAP } from '../../data/village';
 import { TRAIL_SIGNS } from '../../data/trail';
 import { ORTICA_MAP, SIGNS } from '../../data/world';
 import { spotName } from '../../data/maps';
@@ -12,7 +12,8 @@ import type { Interaction, MapContext } from './context';
 function describe(target: Cell, kind: TileKind | undefined, { session, map }: MapContext): readonly Line[] | undefined {
   const spot = spotName(map.id, target);
   const sign = SIGNS[spot] ?? TRAIL_SIGNS[spot];
-  const readers = session.party.map(({ id }) => id);
+  const up = session.party.filter(({ hp }) => hp > 0);
+  const readers = up.map(({ id }) => id);
   if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
   switch (kind) {
     case 'cauldron': return [['Cantastorie', 'Bolliva. Nessuno chiese che cosa.']];
@@ -21,8 +22,8 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
     case 'hoard': return [['Cantastorie', 'Erano offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio era stato assaggiato e respinto.']];
     case 'cloth': return [['Cantastorie', 'C\'erano dei panni stesi. Uno si scostò per farli passare, poi finse di essere un panno.']];
     case 'mud': return [['Cantastorie', 'C\'era del fango secco. Sul muro, il segno dell\'acqua arrivava più in alto di Ludo.']];
-    case 'doubleGrave': return BORGIA_GRAVE;
-    case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
+    case 'doubleGrave': return borgiaGrave(session.party[0]!.id, up.map(({ name }) => name));
+    case 'grave': return [['Lapide', epitaphAt(target)], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
     // Quelli di Nonna Ortica sono pieni, e nessuno osa.
     case 'shelf': return map.id !== ORTICA_MAP ? [['Cantastorie', 'Lo scaffale era vuoto. La polvere, però, era in ordine di altezza.']] : undefined;
     // Nel campo e da Nonna Ortica le casse sono solo arredo.
@@ -35,7 +36,7 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
 async function readWriting(lines: readonly Line[], context: MapContext): Promise<void> {
   const { session, rng } = context;
   const [[speaker, text]] = lines as [Line];
-  const ids = session.party.map(({ id }) => id);
+  const ids = session.party.filter(({ hp }) => hp > 0).map(({ id }) => id);
   const lucky = ids[0] === 'sigrid' && rng() >= 0.95 ? luckyWord(text, rng()) : undefined;
   if (!lucky) { await context.talk(lines); return; }
   await context.showRoll({ die: 20, bonus: 0, target: 0, success: true }, ['Cantastorie', 'Sigrid si concentrò.']);

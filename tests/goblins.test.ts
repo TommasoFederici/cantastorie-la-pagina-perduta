@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COURAGE, POT, type BattleEvent } from '../src/core/battle';
-import { createHero } from '../src/core/heroState';
+import { createHero, gainXp } from '../src/core/heroState';
 import { createRng } from '../src/core/rng';
 import { Skirmish } from '../src/core/skirmish';
 import { GROUPS, type GroupId } from '../src/data/gangs';
@@ -10,6 +10,7 @@ import { MOVE_FX } from '../src/fx';
 import { foes as foeFx } from '../src/fx/foes';
 import { goblins as goblinFx } from '../src/fx/goblins';
 import { groupRate, tactical, weakFirst } from './groupSimulator';
+import { CAVE_GROUPS, lessons, measure as measureCase } from './measures';
 
 type Roll = Extract<BattleEvent, { type: 'roll' }>;
 /** 11 sul d20 se non detto altrimenti; tutti hanno PF in abbondanza. */
@@ -38,7 +39,7 @@ describe('goblin', () => {
     expect(battle.view().group!.foes[0]!.note).toContain('dell\'altro');
   });
   it('un critico fa cadere la pentola al Corazzato, e con lei la Difesa in più', () => {
-    const { battle, foes, dice, hit } = fight('goblin-1');
+    const { battle, foes, dice, hit } = fight('goblin-2');
     expect(hit(2).target).toBe(foes[2]!.defense + POT);
     expect(battle.view().group!.foes[2]!.look).toBeUndefined();
     dice.value = 0.99; hit(2); dice.value = 0.5;
@@ -74,22 +75,39 @@ describe('goblin', () => {
   });
 });
 
-describe('equilibrio dei goblin, gruppo al livello 11', () => {
-  const rate = (id: GroupId, armed: boolean, infusi: number, policy = tactical, runs = 1000) => groupRate(id, GOBLIN_LEVEL, 11, armed, policy, createRng(7), runs, infusi);
-  it('scontro 1, senza borsa né oggetti personali', () => {
-    const { rate: won, rounds } = rate('goblin-1', false, 0);
-    expect(won).toBeGreaterThan(0.9); expect(won).toBeLessThan(0.98); expect(rounds).toBeLessThan(6);
+// Le fasce sono quelle di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs goblin`.
+describe('equilibrio dei goblin, gruppo al livello 10', () => {
+  /** Vittorie su 100 a gruppo riposato: colpi divisi a caso senza infusi, poi gioco attento. */
+  const measure = (id: GroupId) => measureCase(`${id}, gruppo a 10`, ['riposato a caso', 'riposato attento']);
+  const between = (value: number, min: number, max: number) => { expect(value).toBeGreaterThanOrEqual(min); expect(value).toBeLessThanOrEqual(max); };
+  it('la banda del primo scontro è di due Sgherri, quella del secondo ha anche il Corazzato', () => {
+    expect((['goblin-1', 'goblin-2', 'gozzo'] as const).map((id) => GROUPS[id].foes(GOBLIN_LEVEL).map((foe) => foe.id)))
+      .toEqual([['sgherro', 'sgherro'], ['sgherro', 'sgherro', 'corazzato'], ['gozzo', 'sgherro', 'sgherro', 'corazzato']]);
   });
-  it('scontri 2 e 3, con la roba ripresa', () => {
-    const { rate: won, rounds } = rate('goblin-2', true, 3);
-    expect(won).toBeGreaterThan(0.92); expect(won).toBeLessThan(0.99); expect(rounds).toBeLessThan(6);
-  });
+  it('primo scontro, senza borsa né oggetti personali: si vince sempre, in due giri', () => {
+    const table = measure('goblin-1');
+    between(table['riposato a caso']!, 98, 100); between(table['riposato attento']!, 98, 100);
+    expect(table['giri attento']).toBeLessThan(3);
+  }, 60000);
+  it('secondo scontro, con la roba ripresa', () => {
+    const table = measure('goblin-2');
+    between(table['riposato a caso']!, 86, 93); between(table['riposato attento']!, 95, 99);
+    expect(table['giri attento']).toBeLessThan(6);
+  }, 60000);
   it('Gozzo', () => {
-    const { rate: won, rounds } = rate('gozzo', true, 3);
-    expect(won).toBeGreaterThan(0.8); expect(won).toBeLessThan(0.92); expect(rounds).toBeLessThan(9);
-  });
-  // La differenza è di poco più di un punto: con 1000 scontri la copre il caso.
+    const table = measure('gozzo');
+    between(table['riposato a caso']!, 66, 74); between(table['riposato attento']!, 85, 91);
+    expect(table['giri attento']).toBeLessThan(9);
+  }, 60000);
+  it('chi entra nella caverna al livello 10 ne esce al 12, e su tutta la strada i punti non sono meno di quando gli scontri erano quattro', () => {
+    const hero = createHero('ludo', 10);
+    for (const id of CAVE_GROUPS) gainXp([hero], lessons(id, GOBLIN_LEVEL));
+    expect(hero.level).toBe(12);
+    // Misura di partenza: 4667 punti con due incontri nell'erba per zona.
+    expect(measureCase('livello lungo la partita')['punti in tutto']).toBeGreaterThanOrEqual(4667);
+  }, 60000);
   it('Gozzo: infusi e gioco attento aiutano', () => {
-    expect(rate('gozzo', true, 0, weakFirst, 5000).rate).toBeLessThan(rate('gozzo', true, 3, tactical, 5000).rate);
+    const rate = (infusi: number, policy: typeof tactical) => groupRate('gozzo', GOBLIN_LEVEL, 10, true, policy, createRng(7), 5000, infusi).rate;
+    expect(rate(0, weakFirst)).toBeLessThan(rate(3, tactical));
   }, 60000);
 });
