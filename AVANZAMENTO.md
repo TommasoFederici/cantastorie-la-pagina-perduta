@@ -13,7 +13,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | Ondata | Task | Stato |
 |---|---|---|
 | 0 | Ramo, controlli, misure di partenza | fatto |
-| 1 | T01-T08 | in corso |
+| 1 | T01-T08 | fatto |
 | 2 | T10-T13 | in corso |
 | 3 | T20-T22 | da fare |
 | 4 | T30, T31 | da fare |
@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T07, T10, T11, T12, T13, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T10, T11, T12, T13, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -137,6 +137,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T04.** A 1280 × 720 e 812 × 375 il riquadro sta nell'asse del menu, a sinistra delle scelte: in alto coprirebbe barre e freccia. In gruppo il menu può arrivare alla larghezza del quadro.
 - **T03.** Il sigillo partiva già: ritoccata solo la salita (18 pixel invece di 22). I rovi di Gramigna usano il disegno dei rovi della mappa, perché le tre piante non hanno uno sprite da mappa. Sulla porta si va e si torna con uno stacco al nero. La partita si salva prima della scena della porta; la Porta di Pietra sbiadisce secondo dov'è il gruppo, non l'inquadratura.
 - **T02.** Il vantaggio di Dove Fa Male resta se Ludo esce dal campo, e non lo consumano Contropiede o attacchi ad altri. La frase della veglia dura 3 secondi e si salta con A. Tolto il suono del furto, senza più usi. Nelle misure cambia un caso solo: Bandecus attento a 11 passa da 76 a 82%, lo guarda T31.
+- **T07.** Riprovando il secondo scontro si dice solo «Chiano. Ce sta chi drome.»; «Gozzo penza ancora.» sparisce con il terzo scontro. Finita la scena Gozzo resta accanto al gruppo, e ricaricando torna al suo posto. Chi aveva salvato dove ora c'è la roccia riparte da 5,18 (modifica del master in `MapScene.ts`).
 
 ## Provato in browser
 
@@ -144,6 +145,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T06.** Primo incontro, menu in tre e in quattro, negozio e ritorno, falò con un eroe a terra, risveglio dopo una sconfitta, salvataggio con il punto vecchio, negozio a 375 × 812.
 - **T04.** Riquadro alle tre misure, con quattro nemici e quattro eroi; duello a 1280 × 720.
 - **T03.** Nove partite: ogni capo come primo, secondo e terzo; dialoghi letti e saltati, tre sconfitte con ritorno, movimento ridotto, ricarica subito dopo la scena della porta. PF e Mira forzati.
+- **T07.** Dalla piena all'uscita con Esau in tutina, ricaricando da legati, prima e dopo le casse e dopo il secondo scontro; sconfitta con Gozzo; ronda di Pastoperlupi. Nemici a 1 PF e colpi sicuri.
 
 ## Non verificato
 
@@ -152,6 +154,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T04.** Il menu copre le barre della fila davanti a 812 × 375, come prima. Un telefono vero e schermi più piccoli.
 - **T03.** Fluidità e audio delle scene dei capi in tempo reale, soprattutto sul telefono.
 - **T02.** Suono di Dove Fa Male mai ascoltato; stato «Esposto» e frasi della veglia da vedere in gioco (T41).
+- **T07.** Caverna dal telefono, suoni, animazioni ridotte e salto della camminata di Gozzo nel gioco vero.
 
 ## Da rivedere con l'utente
 

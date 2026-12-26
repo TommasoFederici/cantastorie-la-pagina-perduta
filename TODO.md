@@ -291,14 +291,18 @@ Quando il gruppo sale al sentiero della torre senza l'ultima pagina, il Cantasto
 - Oggi: Non potete andare da Bandecus senza l'ultima pagina. ~~Non è così che è stato pensato il gioco!~~
 - Nuova: Non potete andare da Bandecus senza l'ultima pagina. **La storia non era pensata così!**
 
-## [ ] Caverna: la piena scende dall'alto, e il gruppo è legato intorno alla roccia (T07)
+## [x] Caverna: la piena scende dall'alto, e il gruppo è legato intorno alla roccia (T07)
+
+Fatto: la piena scende dall'alto, la roccia è in 5,17 e i quattro ci stanno attorno. Chi ha salvato da legato si ritrova lì.
 
 - **La piena:** l'acqua attraversa lo schermo dall'alto verso il basso, come scorre il fiume dalla diga (`flood` in `src/scenes/map/cave.ts`, `sweep` in `src/scenes/map/director.ts`).
 - **La roccia** su cui si logora la corda si sposta dalla parete, così i quattro ci stanno legati tutti intorno, sempre in alto a sinistra nella stanza. Proposta: da 3,17 a 5,17 (`s` in `CAVE_ROWS` e `SHARP_ROCK` in `src/data/cave.ts`); al vecchio posto torna la parete.
 - **I prigionieri:** uno per lato della roccia, cioè 5,18, 4,17, 6,17 e 5,16 (`WAKE` e `WAKE_COMPANIONS`). Oggi sono al centro della stanza, attorno a 6,19.
 - **Attenzione:** `WAKE` è anche il posto in cui si torna perdendo nella caverna. Pastoperlupi non deve passarci sopra durante la ronda, e chi ha salvato da legato deve ritrovarsi nel posto nuovo.
 
-## [ ] Caverna: senza oggetti anche sulla mappa (T07)
+## [x] Caverna: senza oggetti anche sulla mappa (T07)
+
+Fatto: l'immagine si aggiorna quando gli oggetti spariscono e quando tornano (`redraw` in `src/scenes/map/cave.ts`).
 
 Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattimento gli eroi li hanno ancora in mano.
 
@@ -306,7 +310,9 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 - **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
 - **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
-## [ ] Caverna: due scontri più Gozzo, e goblin un po' più deboli (T07, T31)
+## [x] Caverna: due scontri più Gozzo, e goblin un po' più deboli (T07, T31)
+
+Fatto: tolto `goblin-3`, numeri approvati, battute e salvataggi a posto. Al livello 10 si vince 100 / 100%, 89 / 97% e 67 / 88%.
 
 I goblin sono tarati per un gruppo di livello 11, mentre l'utente è arrivato al 10. Decisione dell'utente: gli scontri prima di Gozzo passano da tre a due, tutti tarati sul livello 10. Rigiocando ha trovato davvero duro solo il primo, senza oggetti e armi: quello si abbassa di più, gli altri solo leggermente. Tutti i numeri della tabella sono approvati.
 
@@ -343,7 +349,9 @@ Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) c
 - **La riga in basso** può allora dire solo «Cosa fa <nome>?», come nei duelli.
 - **Attenzione:** il riquadro non deve coprire i ritratti dell'ordine dei turni, le barre dei PF e la freccia sul bersaglio, neanche sul telefono.
 
-## [ ] Dopo Gozzo: lui si avvicina, e i ragazzini chiedono della pagina (T01, T07)
+## [x] Dopo Gozzo: lui si avvicina, e i ragazzini chiedono della pagina (T01, T07)
+
+Fatto: cammina fino al gruppo e poi parla (`approach` in `src/scenes/map/cave.ts`); alla locanda c'è lo scambio nuovo.
 
 - **Gozzo:** finito lo scontro cammina fino al gruppo e solo dopo parla (`src/scenes/map/cave.ts`). La camminata è breve e non attraversa nessuno.
 - **Alla locanda** lo scambio tra il Cantastorie e i ragazzini comincia così (`pagina` in `EVENT_TALES`, `src/data/narrator.ts`):
