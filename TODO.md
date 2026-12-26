@@ -91,7 +91,9 @@ Oggi, quando perderebbe, bara 2 volte su 5 qualunque sia la posta (`src/core/pas
 
 Confluita nella voce qui sopra: l'utente ha vinto puntando sempre 20 monete, non ricaricando. Nessun limite di partite e nessun salvataggio automatico.
 
-## [ ] Oggetti personali: ognuno ha il suo boss, da battere per forza (T11)
+## [x] Oggetti personali: ognuno ha il suo boss, da battere per forza (T11)
+
+Fatto: i quattro custodi combattono al livello del gruppo più 4 (`GUARDIAN_EDGE` in `src/data/village.ts`), e senza batterli l'oggetto non si prende. L'arco è nella Casa del frutteto, lo zelota dentro la tintoria. Chi li aveva già battuti prende l'oggetto e basta.
 
 Ogni oggetto ha un boss che lo custodisce, e per prenderlo bisogna batterlo: non si può saltare. Il livello del nemico è quello del gruppo più 4, calcolato quando comincia lo scontro.
 
