@@ -164,6 +164,13 @@ Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/v
 - **Da chiarire con l'utente:** quale mossa, e che cosa non va: effetto, forza, costo in Fatica o nome.
 - **Da ricontrollare dopo:** i suoni e gli effetti legati al nome della mossa, e l'equilibrio degli scontri.
 
+## [ ] Risparmiare un capo: togliere «Bandecus potrebbe tenerne conto»
+
+La frase svela una conseguenza della scelta, e le conseguenze non si dicono al giocatore. Si toglie e basta: l'effetto nella trattativa resta.
+
+- **Capi con la frase comune** (`src/scenes/map/chiefs.ts`): resta «<nome> resta a Rovoscuro.».
+- **Suor Gramigna** (`src/data/bosses.ts`): resta «Graele lo ripianta al cimitero.».
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
