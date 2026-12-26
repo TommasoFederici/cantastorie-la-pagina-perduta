@@ -57,6 +57,6 @@ Fatto: scena iniziale con «Nuova partita» e scena finale dopo ogni finale (`sr
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
 
 - **Nomi di Dungeons & Dragons:** cambiare «Marchi Rossi» e «Il gigante addormentato», tra gli oggetti del sentiero, nei testi e in `docs/`.
-- **Repository:** il nome contiene «Pokemon» e «Phandalin».
+- **Repository:** già rinominato in `cantastorie-la-pagina-perduta`.
 - **Titolo:** cercare «Cantastorie» in TMview (classi 9, 28 e 41) e sentire la comunità «I Cantastorie» di itch.io.
 - **Il resto:** rileggere nomi, testi e immagini in cerca di altro materiale non originale.
