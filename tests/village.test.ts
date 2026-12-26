@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from '../src/core/grid';
 import { WORLD } from '../src/core/save';
 import { createRng } from '../src/core/rng';
-import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
+import { BOSS_IDS, BOSSES } from '../src/data/bosses';
 import type { FoeId } from '../src/data/creatures';
 import { BUILDINGS, INTERIORS, MAPS, spotName } from '../src/data/maps';
-import { DRAGON, DRAGON_MAP, GATE, GATEWAY, GUARDIAN_EDGE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, TRAIL_WAY, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
+import { DRAGON, DRAGON_MAP, GATE, GATEWAY, GUARDIAN_EDGE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, TRAIL_WAY, VILLAGE_MAP, VILLAGE_POSTS, WELL, epitaphAt, LEDGER_EPITAPH, LEDGER_GRAVE } from '../src/data/village';
 import { TRAIL, TRAIL_ENTRY, TRAIL_SIGNS, TRAIL_TOWER } from '../src/data/trail';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, ORTICA_MAP, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
@@ -61,7 +61,7 @@ describe('villaggio', () => {
   });
   it('si raggiungono oggetti personali, casse, cartelli, porte dei capi e Nonna Ortica', () => {
     const goals = [...relics.map(([, spot]) => spot), ortica, ...[LOOT, SHELVES].flatMap((table) => Object.keys(table).map(holderOf)),
-      ...[LEDGER_VAT, ...doors, ...cellsOf('fire', true).map(cellOf), ...[RUNES, SIGNS].flatMap((table) => Object.keys(table).map(cellOf))].map((cell): Place => ({ cell }))]
+      ...[LEDGER_GRAVE, ...doors, ...cellsOf('fire', true).map(cellOf), ...[RUNES, SIGNS].flatMap((table) => Object.keys(table).map(cellOf))].map((cell): Place => ({ cell }))]
       .filter(({ map }) => !inTower(map));
     for (const goal of goals) expect(near(seen, goal), placeKey(goal)).toBe(true);
     expect(seen.has(placeKey(respawnOrtica))).toBe(true);
@@ -142,9 +142,10 @@ describe('villaggio', () => {
     // E dalla torre si torna fino alla Porta di Pietra.
     expect(walk(openWorld({ gate: true }), { map: 'torre', cell: { x: 17, y: 14 } }).has(out({ x: 47, y: 13 }))).toBe(true);
   });
-  it('il registro è nel terzo tino della fila, vicino al cartello', () => {
-    const row = cellsOf('vat').map(cellOf).filter(({ x, y }) => y === LEDGER_VAT.y && x > 75).sort((a, b) => a.x - b.x);
-    expect(row[2]).toEqual(LEDGER_VAT);
+  it('il registro è sotto la lapide in cima al cimitero, l\'unica «TORNO SUBITO»', () => {
+    const graves = cellsOf('grave').map(cellOf);
+    expect(graves.filter((cell) => epitaphAt(cell) === LEDGER_EPITAPH)).toEqual([LEDGER_GRAVE]);
+    expect(graves.every((cell) => cell.y >= LEDGER_GRAVE.y)).toBe(true);
     expect(new Grid(WORLD_MAP).at(WELL)).toBe('well');
     expect(cellsOf('doubleGrave'), 'una sola lapide doppia, di due caselle').toEqual(['5,2', '6,2']);
   });
@@ -187,7 +188,7 @@ describe('villaggio', () => {
     expect(HOUSES.map(({ id }) => id)).toContain(RELIC_SPOTS.ludo.map);
     expect(near(outside, RELIC_SPOTS.ludo), 'arco').toBe(false);
     // Nient'altro di necessario resta dentro.
-    for (const goal of [...relics.filter(([id]) => id !== 'ludo').map(([, spot]) => spot), ...[LEDGER_VAT, ...doors].map((cell): Place => ({ cell }))]) expect(near(outside, goal), placeKey(goal)).toBe(true);
+    for (const goal of [...relics.filter(([id]) => id !== 'ludo').map(([, spot]) => spot), ...[LEDGER_GRAVE, ...doors].map((cell): Place => ({ cell }))]) expect(near(outside, goal), placeKey(goal)).toBe(true);
   });
   it('guardie: nomi unici, caselle libere e nessuna sovrapposizione', () => {
     const grids = openWorld();

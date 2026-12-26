@@ -2,7 +2,7 @@ import type { Cell, TileKind } from '../../core/grid';
 import { WORLD } from '../../core/save';
 import type { Line } from '../../data/dialogues';
 import { GRAVE_REMARKS, luckyRemark, luckyWord, readingRemark, SIGN_REMARKS } from '../../data/reading';
-import { borgiaGrave, EPITAPHS, VILLAGE_MAP } from '../../data/village';
+import { borgiaGrave, epitaphAt, VILLAGE_MAP } from '../../data/village';
 import { TRAIL_SIGNS } from '../../data/trail';
 import { ORTICA_MAP, SIGNS } from '../../data/world';
 import { spotName } from '../../data/maps';
@@ -23,7 +23,7 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
     case 'cloth': return [['Cantastorie', 'C\'erano dei panni stesi. Uno si scostò per farli passare, poi finse di essere un panno.']];
     case 'mud': return [['Cantastorie', 'C\'era del fango secco. Sul muro, il segno dell\'acqua arrivava più in alto di Ludo.']];
     case 'doubleGrave': return borgiaGrave(session.party[0]!.id, up.map(({ name }) => name));
-    case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
+    case 'grave': return [['Lapide', epitaphAt(target)], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
     // Quelli di Nonna Ortica sono pieni, e nessuno osa.
     case 'shelf': return map.id !== ORTICA_MAP ? [['Cantastorie', 'Lo scaffale era vuoto. La polvere, però, era in ordine di altezza.']] : undefined;
     // Nel campo e da Nonna Ortica le casse sono solo arredo.
