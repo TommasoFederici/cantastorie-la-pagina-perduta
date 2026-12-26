@@ -271,7 +271,7 @@ Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si av
 La scelta della veglia («Ludo conta le monete», «Axel cura il fuoco» e le altre) e la sua scena vengono prima del riposo; oggi arrivano dopo il risveglio (`rest` in `src/scenes/map/camp.ts`).
 
 - **Ordine nuovo:** falò acceso, scelta e scena della veglia, schermo nero e riposo, risveglio con PF e Fatica a posto.
-- **Attenzione:** prima del riposo qualcuno può essere a terra, e nelle scene parlano tutti e quattro. Da decidere se chi è a terra si rialza accanto al fuoco prima della veglia, oppure tace.
+- **Chi è a terra** si rialza appena il gruppo si siede al fuoco, con una frase del Cantastorie, prima della veglia: nelle scene parlano tutti e quattro. Se non è caduto nessuno, la frase non si dice.
 - **Chi non sceglie nessuna veglia** si riposa lo stesso.
 - **Da vedere insieme:** la revisione dei riposi.
 
