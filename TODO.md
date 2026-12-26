@@ -171,6 +171,14 @@ La frase svela una conseguenza della scelta, e le conseguenze non si dicono al g
 - **Capi con la frase comune** (`src/scenes/map/chiefs.ts`): resta «<nome> resta a Rovoscuro.».
 - **Suor Gramigna** (`src/data/bosses.ts`): resta «Graele lo ripianta al cimitero.».
 
+## [ ] Controllare l'animazione del sigillo dopo Suor Gramigna
+
+Verificare in gioco che, battuta Suor Gramigna, l'animazione parta davvero.
+
+- **Cosa dovrebbe succedere:** il sigillo sale dal capo e svanisce, con la sua fanfara (`meetBoss` in `src/scenes/map/chiefs.ts`). Il codice è lo stesso per i tre capi: leggendolo non si vede un errore, quindi va provato.
+- **Da provare:** Suor Gramigna battuta per prima, seconda e terza; i dialoghi letti con calma e saltati in fretta.
+- **Incavo sulla Porta di Pietra:** si accende senza che si veda, lo dice solo il Cantastorie. Se l'utente intendeva questo, serve una breve scena sulla porta, e vale per tutti e tre i capi.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
