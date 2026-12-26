@@ -10,7 +10,7 @@ Ogni tappa lascia qualcosa di giocabile.
 | 3 ✓ | Prima fetta | Scelta dell'eroe, prologo completo e casa di Nonna Ortica, con grafica definitiva |
 | 4 ✓ | Villaggio | Tutte le zone, creature, cultisti, equipaggiamenti e salvataggi |
 | 5 ✓ | Capi e finali | 3 capi, sigilli, Porta di Pietra, Bandecus e i 3 finali |
-| 6 | Rifinitura | Audio, bilanciamento, esportazione e importazione del salvataggio tramite codice, prova completa in 1-2 ore, pubblicazione |
+| 6 | Rifinitura | Audio (fatto), bilanciamento, esportazione e importazione del salvataggio tramite codice, prova completa in 1-2 ore, pubblicazione |
 
 Dopo la tappa 5 il lavoro segue roadmap a parte. La prima è chiusa fino alla M5 ([archivio](archivio/ultima-pagina/ROADMAP.md)). La seconda è [Due autori, una pagina](../ROADMAP.md): finale, mulino, sentiero della torre. La M_alpha, rifinitura grafica, parte solo se approvata.
 

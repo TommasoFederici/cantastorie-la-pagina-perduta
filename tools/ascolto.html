@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ascolto: musica ed effetti</title>
+  <link rel="icon" href="data:," />
+  <style>
+    body { margin: 0 auto; padding: 1.5rem; max-width: 62rem; background: #1b1430; color: #f0e4c4; font: 16px/1.5 system-ui, sans-serif; }
+    h2 { margin: 1.6rem 0 .6rem; font-size: 1.05rem; color: #f2a541; }
+    section { display: flex; flex-wrap: wrap; gap: .5rem; }
+    button { padding: .5rem .8rem; border: 1px solid #6a5a48; border-radius: 4px; background: #33263a; color: inherit; font: inherit; cursor: pointer; }
+    button:hover, button:focus-visible { border-color: #f2a541; }
+    button.on { background: #f2a541; color: #1b1430; }
+  </style>
+</head>
+<body>
+  <h1>Ascolto</h1>
+  <p>Con <code>npm run dev</code> aperto. Un brano suona in ciclo finché non lo si preme di nuovo; le mosse suonano con i loro tempi, senza il colpo finale.</p>
+  <div id="list"></div>
+  <script type="module">
+    import { audio } from '/src/audio/player.ts';
+    import { ENDING_TRACKS, FIGHT_TRACKS, JINGLES, MOVE_SOUNDS, PLACE_TRACKS, SOUNDS } from '/src/audio/ids.ts';
+    import { MOVE_CUES } from '/src/audio/sounds/moves.ts';
+
+    audio.attach();
+    const list = document.querySelector('#list');
+    let on;
+    const music = (id, button) => { on?.classList.remove('on'); on = on === button ? undefined : button; on?.classList.add('on'); audio.music(on && id); };
+    const group = (title, ids, press) => {
+      const head = document.createElement('h2'); head.textContent = title;
+      const box = document.createElement('section');
+      for (const id of ids) { const button = document.createElement('button'); button.textContent = id; button.addEventListener('click', () => press(id, button)); box.append(button); }
+      list.append(head, box);
+    };
+    group('Luoghi', PLACE_TRACKS, music);
+    group('Scontri', FIGHT_TRACKS, music);
+    group('Finali', ENDING_TRACKS, music);
+    group('Fanfare', JINGLES, (id) => audio.jingle(id));
+    group('Mosse', Object.keys(MOVE_CUES), (id) => { for (const [ms, sound] of MOVE_CUES[id]) setTimeout(() => audio.play(sound), ms); });
+    group('Effetti', SOUNDS, (id) => audio.play(id));
+    group('Suoni delle mosse', MOVE_SOUNDS, (id) => audio.play(id));
+  </script>
+</body>
+</html>

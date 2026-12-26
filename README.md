@@ -6,7 +6,7 @@ Un villaggio in rovina, un culto che venera un drago, quattro eroi, tre sigilli 
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Mancano audio, esportazione del salvataggio e pubblicazione, che sono della tappa 6.
+**Stato:** tappa 5. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Musica ed effetti ci sono. Mancano esportazione del salvataggio e pubblicazione, che sono della tappa 6.
 
 ## La storia
 
@@ -29,6 +29,7 @@ Rovoscuro è marcito da quando il drago verde Bandecus si è insediato nella tor
 | `src/data/` | Mappe, personaggi, creature, dialoghi |
 | `src/scenes/` | Schermate e scene sulla mappa |
 | `src/art/`, `src/fx/` | Disegni e animazioni da codice |
+| `src/audio/` | Musica ed effetti, scritti come testo e sintetizzati |
 | `src/ui/`, `src/input/` | Interfaccia, tastiera e tocco |
 | `tests/`, `tools/` | Test e anteprime |
 
@@ -41,9 +42,9 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test (oggi 826), `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 1032), `npm run build` crea il sito statico in `dist/`.
 
-Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu. Su telefono compaiono i controlli a schermo.
+Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu, M per il silenzio. I volumi stanno in **Audio**, nel titolo e nel menu del gruppo. Su telefono compaiono i controlli a schermo.
 
 Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. All'avvio, **Continua** riprende la partita. C'è un solo salvataggio, nel browser in cui si gioca.
 
@@ -59,6 +60,7 @@ Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da No
 | [06-mappa](docs/06-mappa.md) | Zone, incontri, Porta di Pietra, gruppo |
 | [07-nemici](docs/07-nemici.md) | Creature, capi del culto, drago |
 | [08-grafica-audio](docs/08-grafica-audio.md) | Stile, palette, elenco degli asset |
+| [14-audio](docs/14-audio.md) | Come si scrivono e si collegano musica ed effetti |
 | [09-tecnica](docs/09-tecnica.md) | Stack, struttura del codice, salvataggi, test |
 | [10-roadmap](docs/10-roadmap.md) | Tappe e criteri di completamento |
 | [11-domande-aperte](docs/11-domande-aperte.md) | Cosa manca da decidere |

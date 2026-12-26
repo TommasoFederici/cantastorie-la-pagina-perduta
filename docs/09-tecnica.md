@@ -52,6 +52,7 @@ src/
       reel.ts    muove l'inquadratura nelle cutscene; A o B le salta
       barracks.ts i novizi che si allenano
   engine/    caselle, mappe, trattative, vista: senza Phaser, non dipende dal gioco
+  audio/     musica ed effetti: notazione, sintesi in un worker, lettore, regole su cosa si sente. Vedi 14-audio.md
   storage.ts legge e scrive il salvataggio in localStorage
   ui/        scheda dell'eroe, riquadri, barre di PF e Fatica, d20, controlli a schermo
     glyphs.ts    lettere dei due caratteri, disegnate a pixel
@@ -150,6 +151,7 @@ Il movimento è a caselle. Si conserva la lista delle ultime posizioni dell'eroe
 | Conferma, interagisci | Z o Invio | A |
 | Annulla, corri | X o Shift | B |
 | Menu; dentro un menu, torna indietro | Esc | Pulsante menu |
+| Silenzio | M | Menu, Audio |
 
 Su telefono si gioca in orizzontale o in verticale; in verticale i controlli stanno sotto lo schermo di gioco.
 

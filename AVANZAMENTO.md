@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Due autori, una pagina». Lo aggiorna solo i
 
 ## Adesso
 
-**Roadmap finita: T01-T43 fatti** (25 dicembre 2026), sul ramo `roadmap/due-autori`, non unito a `main` né pubblicato. Il lavoro è fermo prima della M_alpha, che aspetta l'approvazione dell'utente.
+**Roadmap finita: T01-T43 fatti** (25 dicembre 2026), sul ramo `roadmap/due-autori`, unito a `main`, non pubblicato. Il lavoro è fermo prima della M_alpha, che aspetta l'approvazione dell'utente.
 
 ## Ondate
 

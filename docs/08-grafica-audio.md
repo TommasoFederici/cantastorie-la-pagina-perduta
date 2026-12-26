@@ -64,20 +64,8 @@ Fatti con «Due autori, una pagina»:
 - la torre sulla collina, vista da fuori
 - i cinque oggetti del sentiero
 
-Manca l'audio.
-
 Gli sprite sono disegnati da codice in `src/art/` (quelli delle mosse in `src/fx/`) all'avvio del gioco, senza file immagine. Fanno eccezione le 7 creature, i 5 cultisti e i 3 capi con le loro varianti in battaglia: sono ridisegnati con Gemini a partire dai nostri sprite e convertiti in `src/art/imported.ts` (64×64, 24 colori). I loro disegni da codice restano di riserva. `node tools/preview-art.mjs heroes anteprima.png` li esporta per guardarli; con `world` esporta la mappa intera. Le altre voci sono in [09-tecnica](09-tecnica.md). I ritratti in `img/img_ref/` guidano colori e dettagli degli eroi.
 
 ## Audio
 
-Chiptune originale, sintetizzata da codice.
-
-| Musica | Carattere |
-|---|---|
-| Titolo | Lenta, carillon |
-| Villaggio | Malinconica, in ciclo |
-| Casa di Nonna Ortica | Calda |
-| Battaglia | Incalzante |
-| Capo / Bandecus | Più grave, due varianti |
-
-Effetti: passi, dado, colpo, critico, fallimento, cura, menu, sigillo. Volume regolabile e muto.
+Chiptune originale, sintetizzata da codice: un brano per ogni zona, scontro e finale, sette fanfare, effetti per mappa, menu, dadi e ogni mossa. Elenco, stile e regole in [14-audio](14-audio.md).
