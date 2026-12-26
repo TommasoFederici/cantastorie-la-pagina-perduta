@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, type BattleEvent, type Side } from '../src/core/battle';
+import { Battle, FEAR, type BattleEvent, type Side } from '../src/core/battle';
 import { arm, createHero, gainXp, xpToNext, type HeroState } from '../src/core/heroState';
 import { createFoe } from '../src/data/creatures';
 import { HEROES, type HeroId } from '../src/data/heroes';
@@ -73,7 +73,7 @@ describe('oggetti personali', () => {
       const bonuses = [battle.act(move(hero, name))];
       for (let i = 0; i < 4; i += 1) bonuses.push(battle.act({ type: 'move', index: 0 }));
       const scared = bonuses.map((events) => battle.enemy.aim - rolls(events, 'enemy')[0]!.bonus);
-      expect(scared, name).toEqual([0, 1, 2, 3, 4].map((i) => (i < scaredFor ? 3 : 0)));
+      expect(scared, name).toEqual([0, 1, 2, 3, 4].map((i) => (i < scaredFor ? FEAR.aim.enemy : 0)));
     }
   });
   it('Esau: Sussurro Viola toglie 1 Difesa per 2 turni, senza sommarsi', () => {
