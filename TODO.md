@@ -368,6 +368,17 @@ Dopo «Io? Io ero... oh, ma il camino va a fuoco.» l'immagine passa di colpo al
 - **Attenzione:** chi preme avanti durante il nero non deve saltare la frase dopo. Chi preferisce meno movimento vede il cambio secco di oggi.
 - **Solo lì:** gli altri cambi di immagine alla locanda restano come sono.
 
+## [ ] A partita finita, «Continua» diventa «Prova altri finali»
+
+Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua» si chiama «Prova altri finali» (`src/scenes/TitleScene.ts`).
+
+- **Oggi manca il punto da cui ripartire:** arrivando al finale non si salva niente. «Continua» riporta all'ultimo salvataggio, che può essere anche molto prima della torre.
+- **Da fare:** ricordare la partita com'era arrivando davanti a Bandecus, prima di qualunque scelta. «Prova altri finali» riprende da lì, con tutte le strade di nuovo aperte: combattere, trattare, ingannare, consegnare la pagina.
+- **Senza rovinare il salvataggio del giocatore:** il punto si scrive solo a finale raggiunto, e la partita segnata come finita si riconosce anche dopo aver chiuso il browser. I salvataggi vecchi continuano a funzionare.
+- **Se poi si salva di nuovo** o si comincia un'altra partita, la voce torna «Continua».
+- **Al giocatore non si dice** quanti finali ci sono né come si ottengono.
+- **Da vedere insieme:** la gestione dei salvataggi.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
