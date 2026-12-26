@@ -297,7 +297,7 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 - **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
 - **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
-## [ ] Caverna: il primo scontro coi goblin è troppo duro
+## [ ] Caverna: tarare tutti gli scontri sul livello 10
 
 I due Sgherri e il Corazzato si affrontano appena slegati, senza borsa né oggetti personali. Sono fissi al livello 10 e tarati per un gruppo di livello 11: chi arriva prima soffre.
 
@@ -313,9 +313,16 @@ Vittorie su 700 scontri simulati, gruppo riposato. Prima chi divide i colpi a ca
 - **Proposta:** meno PF (da 49 a 41 gli Sgherri, da 94 a 78 il Corazzato) e 4 Potere in meno. In `src/data/gangs.ts` è `BARE`: da `{ hp: 1.2, power: 10 }` a `{ hp: 1, power: 6 }`.
 - **Provato dall'utente:** è arrivato al livello 10, dividendo i colpi, e lo ha trovato troppo duro. Torna con la simulazione: 72%.
 - **Anche gli altri scontri sono tarati sul livello 11.** Al 10, partendo riposati, con colpi divisi e senza infusi, poi con colpi concentrati e tre infusi: secondo e terzo scontro 76 / 89%, Gozzo 53 / 78%. In gioco si arriva più stanchi, quindi va peggio.
-- **Da decidere con l'utente:** se tarare tutta la caverna sul livello 10. Proposta: sì, con Gozzo che resta il più duro, tra 70 e 90%.
-- **Da aggiornare insieme:** il test del primo scontro in `tests/goblins.test.ts`, che oggi pretende meno del 98% al livello 11, e i documenti.
+- **Deciso dall'utente:** tutta la caverna si tara sul livello 10. Il primo scontro come nella proposta qui sopra; secondo e terzo intorno a 90%; Gozzo resta il più duro, tra 70 e 90%. I valori di `FULL`, `COURT` e Gozzo si trovano col simulatore, contando anche che ci si arriva stanchi.
+- **Da aggiornare insieme:** i test di equilibrio in `tests/goblins.test.ts`, che oggi misurano un gruppo di livello 11, e i documenti.
 - **Da ricontrollare:** a che livello si arriva nella caverna dopo aver cambiato riposi ed erba alta.
+
+## [ ] Scontri di gruppo: il riquadro dell'eroe insieme al menu
+
+Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) compare insieme al menu Mossa, Oggetto, Difendi, e resta finché non si è scelto. Oggi durante la scelta non c'è: PF e Fatica stanno solo nella riga in basso, e il riquadro si vede quando parte l'azione (`pick` in `src/scenes/SkirmishScene.ts`).
+
+- **La riga in basso** può allora dire solo «Cosa fa <nome>?», come nei duelli.
+- **Attenzione:** il riquadro non deve coprire i ritratti dell'ordine dei turni, le barre dei PF e la freccia sul bersaglio, neanche sul telefono.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
