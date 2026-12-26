@@ -1,5 +1,5 @@
 /** Tutto ciò che si può suonare. Chi compone riempie questi nomi, chi scrive il gioco li chiama. */
-export const PLACE_TRACKS = ['titolo', 'locanda', 'campo', 'villaggio', 'frutteto', 'filanda', 'mulino', 'cimitero', 'ortica', 'interno', 'caverna', 'sentiero', 'torre'] as const;
+export const PLACE_TRACKS = ['titolo', 'locanda', 'scelta', 'campo', 'villaggio', 'frutteto', 'filanda', 'mulino', 'cimitero', 'ortica', 'interno', 'caverna', 'sentiero', 'torre'] as const;
 export const FIGHT_TRACKS = ['duello', 'capo', 'goblin', 'bandecus', 'trattativa'] as const;
 export const ENDING_TRACKS = ['finale-combattere', 'finale-trattare', 'finale-ingannare'] as const;
 /** Brani brevi: suonano una volta, la musica sotto tace e poi riprende. */

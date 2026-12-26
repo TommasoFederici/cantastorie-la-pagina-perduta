@@ -21,6 +21,17 @@ const knock = (at: number, hz: number, gain: number): Layer[] => [
   { wave: 'sine', at, ms: 50, hz: [210, 150], gain: gain * 0.6, curve: 2 },
   { wave: 'noise', at, ms: 9, hz: 3500, gain: gain * 0.35, curve: 2 },
 ];
+/** Un dado che tocca il tavolo: lo schiocco dello spigolo, l'osso che risuona appena, il legno sotto. `hz`: il piano del tavolo. */
+const tap = (at: number, hz: number, gain: number): Layer[] => [
+  { wave: 'noise', at, ms: 7, hz: 9000, gain: gain * 0.7, curve: 3 },
+  { wave: 'sine', at, ms: 13, hz: [hz * 9.5, hz * 8.7], gain: gain * 0.32, curve: 3 },
+  { wave: 'triangle', at, ms: 34, hz: [hz * 1.9, hz * 1.5], gain: gain * 0.4, curve: 3 },
+  { wave: 'sine', at, ms: 60, hz: [hz, hz * 0.8], gain: gain * 0.85, curve: 2.6 },
+];
+/** Un rimbalzo: tocca di spigolo, poi di faccia. */
+const bounce = (at: number, hz: number, gain: number): Layer[] => [...tap(at, hz, gain), ...tap(at + 15, hz * 1.13, gain * 0.45)];
+/** Rotola: tocchi fitti e irregolari, sempre più piano. Ogni voce è [quando, forza]. */
+const tumble = (hits: readonly (readonly [number, number])[], hz: number): Layer[] => hits.flatMap(([at, gain], i) => tap(at, hz * [1, 1.18, 0.92, 1.09, 0.97][i % 5]!, gain));
 /** Legno che si spezza. */
 const crack = (at: number, hz: number, gain: number): Layer[] => [
   { wave: 'noise', at, ms: 34, hz: [3600, 1100], gain, curve: 3 },
@@ -137,10 +148,14 @@ export const WORLD_SOUNDS: Partial<Record<SoundId, Sound>> = {
   caduta: { gain: 0.38, vary: 0.05, layers: [{ wave: 'triangle', ms: 190, hz: [A4, D4, A3], gain: 0.4, attack: 10, curve: 0.8 }, ...thud(180, 72, 220), { wave: 'noise', at: 180, ms: 200, hz: [1300, 350], gain: 0.4, curve: 2 }, ...thud(330, 95, 110, 0.4)] },
 
   // Dado e battaglia
-  dado: { gain: 0.42, vary: 0.06, layers: [
-    ...each([0, 38, 80, 128, 183, 247, 322, 412, 522, 657, 815], (at, i) => knock(at, [820, 690, 900, 740, 860, 660, 800, 700, 840, 720, 640][i]!, 1 - i * 0.045)), { wave: 'noise', ms: 600, hz: [500, 260], gain: 0.16, attack: 20 },
+  // Cade, rimbalza tre volte sempre più basso, poi rotola e rallenta.
+  dado: { gain: 0.45, vary: 0.05, layers: [
+    ...bounce(0, 205, 1), ...bounce(148, 225, 0.8), ...bounce(256, 212, 0.62), ...bounce(334, 235, 0.5),
+    ...tumble([[392, 0.42], [436, 0.3], [474, 0.4], [521, 0.26], [562, 0.35], [612, 0.24], [660, 0.3], [719, 0.2], [782, 0.24], [852, 0.15]], 220),
+    { wave: 'noise', at: 330, ms: 540, hz: [420, 260], gain: 0.1, attack: 50, curve: 0.9 },
   ] },
-  'dado-fermo': { gain: 0.45, vary: 0.04, layers: [...knock(0, 620, 0.9), ...thud(0, 130, 110, 0.6), ...knock(62, 740, 0.35)] },
+  // L'ultimo giro su uno spigolo: dondola sempre più fitto e si posa.
+  'dado-fermo': { gain: 0.42, vary: 0.04, layers: [...bounce(0, 200, 1), ...tumble([[70, 0.42], [118, 0.32], [152, 0.24], [176, 0.17], [193, 0.11]], 230)] },
   critico: { gain: 0.65, layers: [
     { wave: 'noise', ms: 50, hz: 5000, gain: 0.35, curve: 2.5 }, ...run([A4, C5, E5, A5], 60, { wave: 'pulse25', ms: 110, gain: 0.45, attack: 2 }), ...run([A5, C6, E6, C6, E6], 75, { wave: 'bell', ms: 420, gain: 0.28, curve: 2 }, 180),
     ...[A3, E4, A4, C5].map((hz): Layer => ({ wave: 'triangle', at: 240, ms: 620, hz, gain: 0.4, curve: 1.3 })), { wave: 'pulse25', at: 240, ms: 560, hz: A5, gain: 0.35, curve: 1.5, vibrato: [0.2, 7] },
@@ -149,7 +164,11 @@ export const WORLD_SOUNDS: Partial<Record<SoundId, Sound>> = {
     ...each([0, 150, 300], (at, i) => { const hz = [E4, D4, C4][i]!; return [{ wave: 'pulse25', at, ms: 135, hz: [hz, hz * 0.96], gain: 0.6, attack: 8, curve: 0.8 }, { wave: 'triangle', at, ms: 135, hz: hz / 2, gain: 0.5, attack: 8, curve: 0.8 }]; }),
     { wave: 'pulse25', at: 450, ms: 480, hz: [A3 * 1.06, A3, C3], gain: 0.65, attack: 10, curve: 0.8, vibrato: [0.8, 7] }, { wave: 'triangle', at: 450, ms: 480, hz: [A2 * 1.06, A2, 65.4], gain: 0.6, attack: 10, vibrato: [0.8, 7] }, ...thud(930, 100, 110, 0.55),
   ] },
-  'dadi-danno': { gain: 0.38, vary: 0.08, layers: each([0, 24, 55, 82, 122, 160, 212, 262, 335, 400, 500], (at, i) => knock(at, [1250, 1050, 1380, 1120, 1300, 1000, 1220, 1090, 1330, 1060, 980][i]!, 1 - i * 0.05)) },
+  // Più dadi, più piccoli: arrivano insieme e si sparpagliano.
+  'dadi-danno': { gain: 0.4, vary: 0.08, layers: [
+    ...bounce(0, 265, 1), ...bounce(31, 310, 0.8), ...bounce(108, 280, 0.65), ...bounce(147, 325, 0.55),
+    ...tumble([[196, 0.5], [221, 0.36], [259, 0.44], [287, 0.3], [326, 0.36], [352, 0.24], [394, 0.28], [437, 0.2], [488, 0.16], [545, 0.1]], 290),
+  ] },
   colpo: { gain: 0.48, vary: 0.08, layers: [{ wave: 'noise', ms: 100, hz: [6000, 900], gain: 0.8, curve: 2.4 }, { wave: 'pulse50', ms: 90, hz: [300, 90], gain: 0.4, curve: 1.8 }, { wave: 'sine', ms: 150, hz: [230, 95, 65], curve: 1.6 }] },
   'colpo-critico': { gain: 0.7, vary: 0.04, layers: [
     ...thud(0, 70, 420, 1.2), { wave: 'noise', ms: 340, hz: [8000, 1600, 400], gain: 0.9, curve: 2.2 }, { wave: 'pulse50', ms: 240, hz: [520, 120, 60], gain: 0.5, curve: 1.6 }, { wave: 'noise', at: 70, ms: 150, hz: [4500, 700], gain: 0.6, curve: 2 },

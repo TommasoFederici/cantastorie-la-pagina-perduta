@@ -14,6 +14,7 @@ export class HeroSelectScene extends Phaser.Scene {
 
   create(): void {
     controls.flush();
+    audio.music('scelta');
     audio.prepare('campo', 'duello');
     this.add.image(0, 0, 'battle-bg').setOrigin(0).setTint(0x8878a8);
     this.sprites = HEROES.map((hero, index) => {

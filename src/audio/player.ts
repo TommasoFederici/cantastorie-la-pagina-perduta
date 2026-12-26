@@ -10,6 +10,10 @@ const CROSS = 0.7; const DUCK = 0.12; const RETURN = 0.9;
 const KEPT = 4;
 /** Lo stesso effetto non si ripete più fitto di così, in secondi. */
 const GAP = 0.03;
+/** Lo stesso brano con altri strumenti: si passa dall'uno all'altro senza perdere il segno. */
+const TWINS: Partial<Record<TrackId, TrackId>> = { locanda: 'scelta', scelta: 'locanda' };
+/** Chi accorcia l'attesa con A vede già l'esito: i dadi smettono di rotolare. */
+const CUTS: Partial<Record<SoundId, SoundId>> = { 'dado-fermo': 'dado', critico: 'dado', fallimento: 'dado', colpo: 'dadi-danno', 'colpo-critico': 'dadi-danno' };
 
 interface Piece { buffer: AudioBuffer; loop?: { start: number; end: number } | undefined }
 interface Playing { id: TrackId; source: AudioBufferSourceNode; gain: GainNode; piece: Piece; since: number }
@@ -27,6 +31,8 @@ class Player {
   private readonly asked = new Set<TrackId>();
   private readonly sounds = new Map<SoundId, AudioBuffer>();
   private readonly last = new Map<SoundId, number>();
+  /** Dadi che stanno rotolando. */
+  private readonly rolling = new Map<SoundId, GainNode>();
   /** Dove si era interrotto un brano di luogo: tornando si riprende da lì. */
   private readonly places = new Map<TrackId, number>();
   private wanted: TrackId | undefined;
@@ -121,7 +127,9 @@ class Player {
       const { source, gain, piece, since, id } = playing;
       if ((PLACE_TRACKS as readonly string[]).includes(id) && piece.loop) {
         const { start, end } = piece.loop; const heard = now - since;
-        this.places.set(id, heard < end ? heard : start + ((heard - start) % (end - start)));
+        const at = heard < end ? heard : start + ((heard - start) % (end - start));
+        this.places.set(id, at);
+        if (wanted && TWINS[id] === wanted) this.places.set(wanted, at);
       }
       gain.gain.cancelScheduledValues(now);
       gain.gain.setTargetAtTime(0, now, CROSS / 4);
@@ -173,7 +181,11 @@ class Player {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = 1 + (Math.random() * 2 - 1) * (SOUND_BANK[id].vary ?? 0);
-    source.connect(this.soundBus);
+    const gain = context.createGain();
+    source.connect(gain).connect(this.soundBus);
+    const cut = CUTS[id];
+    if (cut) { this.rolling.get(cut)?.gain.setTargetAtTime(0, now, 0.012); this.rolling.delete(cut); }
+    if (id === 'dado' || id === 'dadi-danno') this.rolling.set(id, gain);
     source.start(now);
   }
 

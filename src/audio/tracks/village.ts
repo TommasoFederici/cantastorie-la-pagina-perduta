@@ -103,6 +103,19 @@ const V = {
 const STEP = 't,:6 c,:2 t,:4 c,'; const STEP_END = 't,:6 c,:2 t,:4 c,:2 c,';
 
 /**
+ * Scelta dell'eroe: la locanda, battuta per battuta, con altri strumenti. Il racconto diventa un carillon, il flauto viene avanti,
+ * smette di piovere e un tamburo leggero si mette in cammino. Durata e velocità devono restare uguali: il cambio avviene a metà brano.
+ */
+const [TUNE, FLUTE, LUTE, BASS] = locanda.voices;
+const scelta: Track = {
+  ...locanda,
+  voices: [
+    { ...TUNE!, wave: 'bell', gain: 0.34, decay: 1 }, { ...FLUTE!, gain: 0.22 }, { ...LUTE!, gain: 0.24 }, BASS!,
+    { wave: 'drums', gain: 0.3, notes: Array.from({ length: 32 }, (_, i) => (i % 4 === 3 ? STEP_END : STEP)) },
+  ],
+};
+
+/**
  * Villaggio. Il tema in la dorico, a passo d'uomo: il fa diesis è l'aria buona che resta.
  * A (8) flauto, A' (8) sale fino al la con la ghironda sotto, B (8) la ghironda canta in fa e il flauto risponde,
  * senza tamburo, e scivola su si bemolle; A'' (8) si ferma su mi con le due note che riaprono il tema.
@@ -309,4 +322,4 @@ const interno: Track = {
   ],
 };
 
-export const VILLAGE: Partial<Record<TrackId, Track>> = { titolo, locanda, villaggio, frutteto, filanda, ortica, interno };
+export const VILLAGE: Partial<Record<TrackId, Track>> = { titolo, locanda, scelta, villaggio, frutteto, filanda, ortica, interno };

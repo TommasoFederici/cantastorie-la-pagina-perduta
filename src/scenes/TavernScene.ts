@@ -61,6 +61,7 @@ export class TavernScene extends Phaser.Scene {
     this.frame = -1;
     controls.flush();
     audio.music('locanda');
+    if (!variant) audio.prepare('scelta');
     this.resize(W, H);
     this.room = this.add.image(0, 0, `tavern-${this.pages[0]!.look}`).setOrigin(0);
     this.air = this.add.graphics();

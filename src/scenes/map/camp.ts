@@ -105,13 +105,20 @@ async function recover(relic: Relic, context: MapContext): Promise<void> {
   await context.talk([['', `${hero.name} ritrova: ${RELICS[hero.id].name}!`], ...found, ['', RELICS[hero.id].effect]]);
 }
 
+/** Il riposo a schermo nero, in millisecondi: si fa buio, silenzio, si dorme, torna la luce. */
+const NIGHT = { fall: 700, dark: 500, sleep: 900, rise: 1000 };
 /** Riposo, e una volta per eroe una veglia. */
 async function rest(target: Cell, context: MapContext): Promise<void> {
-  const { session } = context;
+  const { director, session } = context;
   const { party, opened } = session;
-  context.restoreAll();
+  await director.fadeOut(NIGHT.fall);
   audio.jingle('riposo');
-  await context.talk([['Cantastorie', 'Qualcuno aveva lasciato acceso un falò. Si riposarono.'], ['', 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
+  context.restoreAll();
+  await director.pause(NIGHT.dark);
+  await context.talk([['Cantastorie', 'Qualcuno aveva lasciato acceso un falò. Si riposarono.']]);
+  await director.pause(NIGHT.sleep);
+  await director.fadeIn(NIGHT.rise);
+  await context.talk([['', 'Il gruppo recupera i PF e smaltisce la Fatica.']]);
   const spot = `falo-${spotName(context.map.id, target)}`;
   const awake = party.filter(({ id }) => !opened.has(`veglia-${id}`));
   if (party.length < HEROES.length || opened.has(spot) || session.boon || !awake.length) return;
