@@ -151,7 +151,9 @@ Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/v
   - Sigrid: Vedi? Nemmeno loro sanno scrivere.
 - **Da controllare:** che nessun altro testo scritto abbia lo stesso problema, e che non parli chi manca o è a terra.
 
-## [ ] Cambiare una mossa di Ludo (T02)
+## [x] Cambiare una mossa di Ludo (T02)
+
+Fatto: Dove Fa Male (`exposes` in `src/core/fighter.ts`), con lo stato «Esposto» sul nemico, animazione e suono suoi. Furto e calo di Potere in battaglia non ci sono più.
 
 **Deciso dall'utente:** Tasche Altrui diventa **Dove Fa Male**. 1d8, 2 Fatica. Se colpisce, il prossimo attacco di Ludo contro quel nemico fa critico da 2 numeri prima. Il critico lo fa tornare Nascosto, quindi si lega al resto del suo kit.
 
@@ -348,7 +350,9 @@ Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) c
   - Ragazzino educato: ~~E che cosa c'è scritto, se posso chiedere?~~ **Ma nella pagina cosa c'era scritto?**
   - Cantastorie: Eh. Se te lo dico adesso, che racconto a fare?
 
-## [ ] Il vantaggio della veglia va ricordato a inizio scontro (T02)
+## [x] Il vantaggio della veglia va ricordato a inizio scontro (T02)
+
+Fatto: una frase del Cantastorie per veglia (`opening` in `src/data/campfire.ts`), una volta sola, nei duelli, nei gruppi e contro Bandecus.
 
 L'utente ha trovato Bandecus già in fiamme e non ha capito perché. Non è un errore: è la veglia «Axel cura il fuoco», che fa cominciare in fiamme il nemico della battaglia dopo (`bless` in `src/core/battle.ts`). Nel codice è l'unica cosa che incendia un nemico prima che lo scontro cominci.
 Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
@@ -397,15 +401,26 @@ Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua
 - **Oggi, dal codice,** la frase arriva dopo la dissolvenza: la luce torna con gli eroi ancora a terra, e si rialzano di colpo un attimo prima che il Cantastorie lo dica.
 - **Da fare:** in `handOver` (`src/scenes/map/dragon.ts`) dire la frase e rimettere in piedi il gruppo prima di `fadeIn`; in `src/data/finale.ts` spostarla da `after` a `fallen`. Aggiornare anche `docs/12-dialoghi.md`.
 
-## [ ] Pubblicare il gioco su Netlify
+## [ ] Pubblicare il gioco su GitHub Pages
 
-A gioco finito, per farlo provare con un link. È un sito statico: si pubblica solo la cartella `dist/`.
+A gioco finito, per farlo provare con un link: `https://tommasofederici.github.io/cantastorie-la-pagina-perduta/`. L'utente pensa di rendere pubblico il repository, oggi privato: con il piano gratuito, Pages lo richiede.
 
-- **Come:** `npm run build`, poi si trascina `dist/` su https://app.netlify.com/drop. Per aggiornare, la nuova `dist/` va nella pagina Deploys dello stesso sito, così il link non cambia.
-- **Nome del sito:** sceglierlo prima di mandare il link. I salvataggi sono legati all'indirizzo: se cambia, chi gioca non li ritrova.
+**Prima di rendere pubblico il repository**
+
+- **Nomi e materiale di altri:** chiudere la voce qui sotto. I nomi vecchi restano comunque nella cronologia.
+- **Immagini di riferimento:** controllare di poter pubblicare i quattro ritratti in `img/img_ref/`, o toglierli.
+- **Email:** quella dell'utente è in tutti i commit. Se dà fastidio, si pubblica un repository nuovo che parte da un solo commit, e questo resta privato come archivio. In quel caso cambia anche l'indirizzo, se cambia il nome.
+- **Rami vecchi:** decidere se tenere su GitHub `revisione-eroi`, `roadmap/due-autori` e `roadmap/ultima-pagina`.
+- **Spoiler:** trama e finali si leggono in `docs/` e nel codice.
+- **Licenza:** oggi non c'è. Decidere se aggiungerla.
+- **Chiavi e password:** cercate il 26 dicembre 2026 in tutta la cronologia, nei formati più comuni: nessuna trovata. Ricontrollare i commit successivi.
+
+**Pubblicazione**
+
+- **Come:** un workflow di GitHub Actions che a ogni push su `main` esegue `npm ci`, `npm test` e `npm run build`, poi pubblica `dist/`. In Settings, Pages, la sorgente è «GitHub Actions». I percorsi della build sono già relativi.
 - **Prima di mandare il link:** provare sul sito pubblicato, da PC e da telefono, comandi a schermo, audio, salvataggio e «Continua».
+- **Dopo:** non cambiare nome al repository né all'utente GitHub. Il link si romperebbe, e con un altro nome utente si perderebbero anche i salvataggi.
 - **A ogni aggiornamento:** controllare che i salvataggi della versione già pubblicata si carichino ancora.
-- **Da decidere prima:** chiunque abbia il link può giocare, quindi vedere se va chiusa anche la voce qui sotto.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
