@@ -9,7 +9,7 @@ export interface HeroCombat {
 export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   esau: { essence: 'ombra', passive: 'hoContato', hp: 26, aim: 5, power: 3, defense: 12, speed: 5, maxFatigue: 8, moves: [
     { name: 'Sussurro Viola', cost: 0, dice: [1, 8], essence: 'ombra', note: 'Nessun punto debole.' },
-    { name: "Mano dall'Altrove", cost: 2, dice: [1, 8], essence: 'ombra', inflicts: 'spaventato', note: 'Spaventa: -3 a colpire.' },
+    { name: "Mano dall'Altrove", cost: 2, dice: [1, 8], essence: 'ombra', inflicts: 'spaventato', note: 'Spaventa: mira peggio, e a volte esita.' },
     { name: 'Patto Scomodo', cost: 2, dice: [2, 8], essence: 'ombra', recoil: 4, pact: true, note: 'Costa 4 PF. Se il nemico ha paura, invece, cura.' },
     { name: 'Quello Dietro di Me', cost: 4, dice: [3, 8], essence: 'ombra', inflicts: 'spaventato', petrifies: true, note: 'Spaventa. Chi ha già paura salta un turno.' },
   ] },

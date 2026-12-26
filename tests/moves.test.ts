@@ -428,8 +428,10 @@ describe('Novizio', () => {
     }
   });
   it('prega al primo turno e mai due volte di fila', () => {
-    const { use, dice } = duel('sigrid', { foe: 'novizio' });
+    const { use, dice, enemy } = duel('sigrid', { foe: 'novizio' });
     expect(prays(use('Pugno di Pietra'))).toBe(true);
+    // La prima lo spaventa: qui non deve esitare, vedi fear.test.ts.
+    enemy.scared = 0;
     dice.value = 0.1;
     expect([1, 2, 3, 4].map(() => prays(use('Pugno di Pietra')))).toEqual([false, true, false, true]);
     dice.value = 0.5;
