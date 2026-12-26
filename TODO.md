@@ -237,6 +237,17 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Da rimisurare dopo:** gli scontri di gruppo e i capi, con il criterio per la difficoltà in cima.
 - **Al giocatore non si spiega:** lo capisce guardando, o da un avviso in battaglia come già fa il Balestriere.
 
+## [ ] Rivedere lo spavento di Esau
+
+**Oggi:** chi ha paura ha -3 a colpire per i suoi 2 attacchi successivi, 3 con il Teschio. Spaventare di nuovo riporta la durata piena, senza sommare.
+
+- **Spaventano:** Mano dall'Altrove (2 Fatica), Quello Dietro di Me (4) e il critico di Esau.
+- **Sfruttano la paura:** Patto Scomodo cura Esau invece di ferirlo; Quello Dietro di Me fa saltare un turno, una volta per battaglia.
+
+- **Da decidere con l'utente:** che cosa non convince: effetto troppo debole, poco visibile, durata, o il giro di mosse che serve per sfruttarlo.
+- **Attenzione:** la stessa paura la usano anche i nemici sugli eroi, per esempio il Predicatore e il Novizio. Cambiare la regola comune cambia anche quella.
+- **Da rimisurare dopo:** gli scontri, con il criterio per la difficoltà in cima.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
