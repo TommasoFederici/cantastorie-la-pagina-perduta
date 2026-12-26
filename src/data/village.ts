@@ -219,6 +219,21 @@ export const BORGIA_GRAVE: readonly Line[] = [
   ['Esau', 'Non scrivono da un po\'.'],
   ['Ludo', 'Bella domanda, Axel. Complimenti.'],
 ];
+/** La stessa, se guida Sigrid: la lapide diventa «SIGRID SIGRID SIGRID SIGRID» (vedi `asRead`) ed Esau la legge per tutti. */
+export const BORGIA_GRAVE_SIGRID: readonly Line[] = [
+  ['Lapide', 'SIGNORE E SIGNORA BORGIA.'],
+  ['Sigrid', 'Quattro me nella stessa tomba. Stavo stretta.'],
+  ['Esau', 'C\'è scritto «Signore e signora Borgia». Come i miei genitori.'],
+  ['Axel', 'Esau... i tuoi genitori come stanno?'],
+  ['Esau', 'Non scrivono da un po\'.'],
+  ['Sigrid', 'Vedi? Nemmeno loro sanno scrivere.'],
+];
+/** Ogni battuta risponde alla precedente: al primo che manca o è a terra lo scambio si ferma. `standing` sono i nomi di chi è in piedi. */
+export function borgiaGrave(leader: HeroId, standing: readonly string[]): readonly Line[] {
+  const [stone, ...talk] = leader === 'sigrid' ? BORGIA_GRAVE_SIGRID : BORGIA_GRAVE;
+  const silent = talk.findIndex(([who]) => !standing.includes(who));
+  return [stone!, ...(silent < 0 ? talk : talk.slice(0, silent))];
+}
 
 export const EPITAPHS: readonly string[] = [
   'QUI GIACE OSVALDO. Di solito.',
