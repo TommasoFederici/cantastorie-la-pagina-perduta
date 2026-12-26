@@ -27,8 +27,8 @@ export interface Move {
   fumbleDice?: Dice;
   /** Furia: Potere in più e un quarto dei danni in meno per 3 turni. */
   fury?: number;
-  /** Punti di Potere tolti al bersaglio per 2 attacchi, se colpisce. */
-  powerDown?: number;
+  /** Se colpisce, di quanti numeri si allarga il critico del prossimo attacco di chi la usa contro lo stesso bersaglio. */
+  exposes?: number;
   /** Colpisce senza tirare il d20. */
   sureHit?: boolean;
   /** Se manca fa comunque metà danni, tranne che con un 1. */
@@ -54,7 +54,6 @@ export interface Move {
   hides?: boolean;
   /** Solo in gruppo: danno agli altri nemici quando colpisce. */
   splash?: Dice;
-  steals?: boolean;
   /** Dadi in più, sempre. */
   bonusDice?: Dice;
   /** Dadi in più contro un bersaglio avvinghiato. */
@@ -81,9 +80,9 @@ export interface Fighter {
   scared: number;
   hidden: boolean;
   fury: { power: number; turns: number } | undefined;
-  /** `turns` conta gli attacchi. */
-  powerDown: { amount: number; turns: number } | undefined;
   defenseDown: { amount: number; turns: number } | undefined;
+  /** Chi sa dove colpirlo, e quanto prima fa critico: solo il suo prossimo attacco. */
+  exposed?: { by: string; amount: number } | undefined;
   /** Pozione rara bevuta in questa battaglia: resta anche fuori dal campo. */
   brew?: { id: BrewId; spent: boolean } | undefined;
 }
@@ -105,7 +104,6 @@ export function clearFieldEffects(fighter: Fighter): void {
   fighter.hidden = false;
   fighter.scared = 0;
   fighter.fury = undefined;
-  fighter.powerDown = undefined;
   fighter.defenseDown = undefined;
   if (fighter.status?.kind === 'avvinghiato') fighter.status = undefined;
 }

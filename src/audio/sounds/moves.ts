@@ -225,7 +225,7 @@ export const MOVE_CUES: Readonly<Record<string, readonly (readonly [ms: number, 
   'Lama Curva': [[0, 'scatto'], [120, 'lama']],
   'Freccia dal Nulla': [[0, 'arco'], [30, 'freccia']],
   'Dietro il Muretto': [[0, 'terra'], [260, 'nascosto']],
-  'Tasche Altrui': [[0, 'scatto'], [150, 'furto']],
+  'Dove Fa Male': [[0, 'nascosto'], [260, 'scatto'], [380, 'freccia']],
   'Colpo Basso': [[0, 'nascosto'], [240, 'lama'], [420, 'lama']],
   Contropiede: [[0, 'scatto'], [80, 'lama']],
   // Sigrid

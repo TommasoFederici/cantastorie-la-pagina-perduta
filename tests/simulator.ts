@@ -2,7 +2,7 @@ import { Battle, type Action, type Bag } from '../src/core/battle';
 import { effectiveness, restore } from '../src/core/fighter';
 import { createHero, type HeroState } from '../src/core/heroState';
 import type { Rng } from '../src/core/rng';
-import { createFoe, creaturesIn, type FoeId } from '../src/data/creatures';
+import { createFoe, creaturesIn, type Enemy, type FoeId } from '../src/data/creatures';
 import { HEROES, type HeroId } from '../src/data/heroes';
 import { pickGroup } from '../src/core/encounters';
 import { ZONES } from '../src/data/zones';
@@ -19,6 +19,17 @@ function bestMove(battle: Battle): Action {
     if (value > score) { score = value; best = index; }
   });
   return { type: 'move', index: best };
+}
+/**
+ * Quando a Ludo conviene Dove Fa Male: il nemico regge ancora un po', e la Fatica basta anche per nascondersi e per
+ * Colpo Basso. Con `free` la mossa scelta sarebbe quella gratuita: allora basta la Fatica che avanza.
+ */
+export function worthExposing(hero: HeroState, foe: Enemy, free = false): boolean {
+  const cost = (name: string) => hero.moves.find((move) => move.name === name)?.cost;
+  const [aim, hide, blow] = [cost('Dove Fa Male'), cost('Dietro il Muretto'), cost('Colpo Basso')];
+  if (aim === undefined || hero.hidden || foe.exposed || foe.hp <= 25) return false;
+  const later = free ? 0 : blow === undefined ? Infinity : hide! + blow;
+  return hero.fatigue + aim + later <= hero.maxFatigue;
 }
 /** Attacca sempre con la mossa più forte e non cambia mai di sua volontà. */
 export const plain: Policy = (battle) => (battle.phase === 'replace' ? { type: 'switch', index: battle.party.findIndex((h) => h.hp > 0) } : bestMove(battle));
@@ -49,10 +60,12 @@ export const clever: Policy = (battle) => {
   if (strongest && can(strongest.index) && effectiveness(hero.essence, enemy.essence) < 1 && effectiveness(strongest.h.essence, enemy.essence) > 1) return { type: 'switch', index: strongest.index };
   const combo = (name: string, when: boolean) => (when ? move(name) : undefined);
   const long = enemy.hp > 25;
-  return combo('Colpo Basso', hero.hidden) ?? combo('Dietro il Muretto', long && !hero.hidden)
+  const best = bestMove(battle);
+  const free = best.type === 'move' && !hero.moves[best.index]!.cost;
+  return combo('Colpo Basso', hero.hidden) ?? combo('Dove Fa Male', worthExposing(hero, enemy)) ?? combo('Dietro il Muretto', long && !hero.hidden)
     ?? combo('Sangue di Drago', enemy.status?.kind === 'inFiamme') ?? combo('Vortice di Brace', long && !enemy.status)
     ?? combo('Quello Dietro di Me', enemy.scared > 0 && long) ?? combo("Mano dall'Altrove", long && !enemy.scared) ?? combo('Patto Scomodo', enemy.scared > 0)
-    ?? combo('Grido alle Stelle', enemy.hp > 60 && !hero.fury) ?? bestMove(battle);
+    ?? combo('Grido alle Stelle', enemy.hp > 60 && !hero.fury) ?? combo('Dove Fa Male', worthExposing(hero, enemy, free)) ?? best;
 };
 
 export function fight(party: HeroState[], foe: FoeId, level: number, rng: Rng, policy: Policy, bag: Bag = { coins: 0, items: { infuso: 0, miele: 0 } }) {

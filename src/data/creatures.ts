@@ -122,7 +122,7 @@ export function createFoe(id: FoeId, level: number): Enemy {
     recall: c.recall ? { ...attack, name: c.recall, bonusDice: [1, 8] } : undefined, remembering: false,
     drain: c.drain ? { ...attack, name: c.drain, drains: true } : undefined,
     thorns: c.thorns ? Math.ceil(level / 4) : 0, rounds: 0, dressEvery: 3, rooted: c.trait === 'roots', bloomed: false, potted: c.trait === 'pot', offended: false, inhaling: false, untilBreath: 0, sweeping: false, remarks: { ...c.remarks },
-    status: undefined, scared: 0, hidden: false, fury: undefined, powerDown: undefined, defenseDown: undefined, stunned: false,
+    status: undefined, scared: 0, hidden: false, fury: undefined, defenseDown: undefined, stunned: false,
   };
 }
 
