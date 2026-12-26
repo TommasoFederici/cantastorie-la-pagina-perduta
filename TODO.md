@@ -96,6 +96,16 @@ La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto a
 - **Possibili rimedi:** un numero massimo di partite o di monete vinte, oppure salvare da soli dopo ogni partita.
 - **Da vedere insieme:** il pozzo che bara secondo la posta (da solo non basta contro chi ricarica) e la gestione dei salvataggi.
 
+## [ ] Le prove le fa il capogruppo, con il bonus che cresce con lui
+
+Vale per tutte le prove fuori dalla battaglia, come frugare. Oggi le fa lo specialista del gruppo e aggiunge la sua Mira:
+Esau fruga, Ludo scassina, sorprende e borseggia, Sigrid abbatte le porte, Axel legge le rune.
+Se lo specialista manca o è a terra, prova il primo in piedi, senza bonus (`doer` in `src/core/checks.ts`).
+
+- **Da confermare con l'utente:** il bonus. «Seguendo il suo aggiornamento» è inteso come: cresce con il livello del capogruppo.
+- **Da decidere:** se gli specialisti tengono un vantaggio quando guidano loro, e chi prova se il capogruppo è a terra.
+- **Da ricontrollare dopo:** la difficoltà delle prove e le battute scritte per lo specialista, per esempio quelle di Axel alle rune.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
