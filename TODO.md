@@ -126,7 +126,9 @@ Quando cade tutto il gruppo, il risveglio è nella casella davanti a lei. Oggi, 
 - **Restano come sono** i due casi in cui oggi non si torna da lei. Nel prologo, prima di conoscerla, si riparte dall'ultimo compagno liberato, o dall'inizio; nella caverna si resta nella caverna.
 - **Attenzione:** `ORTICA_DOOR` serve anche ai salvataggi vecchi. Chi ha già salvato conserva il punto di risveglio di prima, quindi va aggiornato.
 
-## [ ] Qualcosa da scoprire dentro le case (T08, T30)
+## [x] Qualcosa da scoprire dentro le case (T08, T30)
+
+Fatto: in ognuna delle nove case c'è una lettura, che si può rifare quando si vuole. Alla nona gli eroi capiscono di chi erano i racconti, una volta sola. Con tutte e nove si ha +2 quando si tratta, senza dirlo al giocatore.
 
 Entrare in una casa deve valere la pena, anche solo per una storia da leggere. Oggi dentro si trovano casse e scaffali da frugare; tutto il resto è arredo muto, e gli scaffali senza bottino dicono la stessa frase in ogni casa.
 

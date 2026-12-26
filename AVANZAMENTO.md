@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T30 e T31, uno per worktree. Gli altri sono uniti.
+T31, nel suo worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -145,6 +145,8 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T20:** unito con un test rosso noto, la fascia del secondo scontro coi goblin (94,7% contro un minimo di 95): la sistema T31.
 - **T22:** «Nuova partita» confermata fa tornare «Continua» anche se poi non si salva; il salvataggio resta quello davanti a Bandecus. Dopo una sconfitta e un ritorno alla torre si riparte dall'ultimo arrivo. L'importazione chiede conferma anche sopra un salvataggio rovinato. Se il browser non permette di salvare, il finale si vede lo stesso.
 - **T13:** le mosse partono dalla mano, dal bastone o dalla bocca del disegno nuovo. Se manca una delle due immagini di un eroe, tornano entrambe al disegno da codice. Il master ha corretto `tools/export-sprites.mjs`, che avrebbe esportato gli sprite importati al posto dei disegni da codice.
+- **T30:** tavoli e banconi rispondono da ogni loro casella. Due arredi nuovi, una libreria nel mulino e un tavolino nella locanda dei cuscini. Il +2 finisce nel bonus che il dado già mostrava, senza spiegazione.
+- **T30, proposta:** sull'arredo le carte non si vedono, tranne il registro del mercante: si scopre che c'è da leggere premendo A. Un foglio disegnato sull'arredo aiuterebbe. Non era nel piano: decide l'utente.
 
 ## Provato in browser
 
@@ -158,6 +160,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T21.** Registro con Axel e con Sigrid in testa, con il solo Ludo in piedi, già preso, terzo tino, indizio con e senza registro. Scene avviate da console.
 - **T22 (agente):** esporta, copia, appunti negati, codice rovinato o con a capo, conferma, tasti mentre si scrive; importa anche in formato telefono. Consegna al buio, sconfitta e ritorno, tre finali di fila. Partita costruita a mano, dadi forzati, drago a 1 PF.
 - **T13 (agente):** gruppo con e senza oggetti, tutina, ritratti, duello di Ludo, schede di Esau e Ludo.
+- **T30 (agente):** mulino a piedi dall'ingresso; locanda dei cuscini con la nona lettura e lo scambio; le altre sette lette davanti all'arredo; Sigrid in testa e da sola; Tratta con otto e con nove letture.
 
 ## Non verificato
 
@@ -172,6 +175,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T20:** le battute di Broumotto a schermo e il ritmo degli scontri: da vedere in T41.
 - **T22:** telefono vero (tastiera, incolla con pressione lunga, Safari), incolla con Ctrl+V. In browser mancano il finale con la tratta riuscita e quello dopo la consegna senza sconfitta: li coprono i test.
 - **T13:** telefono, animazioni ridotte, una battaglia intera, schede di Axel, Sigrid ed Esau in tutina, mosse di Esau in tutina tranne Sussurro Viola.
+- **T30:** telefono; una partita intera fino al finale; una casa aperta davvero con chiave o scasso prima di leggere.
 
 ## Da rivedere con l'utente
 
