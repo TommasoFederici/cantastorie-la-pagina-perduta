@@ -297,17 +297,17 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 - **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
 - **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
-## [ ] Caverna: due scontri più Gozzo, e goblin più deboli
+## [ ] Caverna: due scontri più Gozzo, e goblin un po' più deboli
 
-I goblin oggi sono troppo forti: tarati per un gruppo di livello 11, mentre l'utente è arrivato al 10. Decisione dell'utente: gli scontri prima di Gozzo passano da tre a due, tutti tarati sul livello 10 e verso il basso.
+I goblin sono tarati per un gruppo di livello 11, mentre l'utente è arrivato al 10. Decisione dell'utente: gli scontri prima di Gozzo passano da tre a due, tutti tarati sul livello 10. Rigiocando ha trovato davvero duro solo il primo, senza oggetti e armi: quello si abbassa di più, gli altri solo leggermente.
 
 | Scontro | Nemici | PF e Potere oggi | Proposta | Vittorie al livello 10 oggi | Con la proposta |
 |---|---|---|---|---|---|
 | Primo, senza roba | 3 Sgherri (prima 2 Sgherri e 1 Corazzato) | × 1,2 e +10 | × 1 e +8 | 72 / 92% | 98 / 99% |
-| Secondo, con la roba | 2 Sgherri e 1 Corazzato | × 1,3 e +11 | × 1,1 e +7 | 76 / 89% | 96 / 99% |
-| Gozzo | Gozzo, 2 Sgherri e 1 Corazzato | gregari × 0,7 e +4 | gregari × 0,6 e +2; Gozzo 15% di PF e 3 Potere in meno | 53 / 78% | 82 / 97% |
+| Secondo, con la roba | 2 Sgherri e 1 Corazzato | × 1,3 e +11 | × 1,2 e +9 | 77 / 91% | 90 / 97% |
+| Gozzo | Gozzo, 2 Sgherri e 1 Corazzato | gregari × 0,7 e +4 | gregari × 0,65 e +3; Gozzo 5% di PF e 2 Potere in meno | 57 / 78% | 70 / 88% |
 
-Gruppo riposato, 400 scontri simulati per caso. Il primo numero è per chi divide i colpi a caso senza infusi, il secondo per chi si concentra su un nemico alla volta, con tre infusi dal secondo scontro in poi.
+Gruppo riposato, da 400 a 1200 scontri simulati per caso. Il primo numero è per chi divide i colpi a caso senza infusi, il secondo per chi si concentra su un nemico alla volta, con tre infusi dal secondo scontro in poi.
 
 - **Numeri** in `src/data/gangs.ts` (`BARE`, `FULL`, `COURT`) e `src/data/goblins.ts` (Gozzo).
 - **Si toglie il terzo scontro** (`goblin-3`), nel cunicolo prima del fiume: il passaggio resta libero. Vanno sistemati `FIGHTS` in `src/data/cave.ts`, le guardie sulla mappa e i test.
@@ -320,7 +320,7 @@ Gruppo riposato, 400 scontri simulati per caso. Il primo numero è per chi divid
 - **Battute del primo scontro:** quelle del Corazzato, che non c'è più, le dice uno Sgherro, anche quando si riprova.
 - **Frase del Cantastorie dopo il terzo scontro** («Si sentiva l'acqua, trattenuta da qualcosa che non ne aveva voglia»): prepara la diga di Gozzo, da spostare dopo il secondo.
 - **Salvataggi:** chi ha già passato il terzo scontro, o è tra il secondo e il terzo, deve poter continuare.
-- **Arrivare stanchi pesa moltissimo:** con PF al 60% e metà Fatica, dividendo i colpi, si vince il 45% del primo, il 41% del secondo e il 18% di Gozzo. Oggi c'è un falò prima del secondo e uno prima di Gozzo: se si limitano i riposi, questi due devono restare.
+- **Arrivare stanchi pesa moltissimo:** con PF al 60% e metà Fatica, dividendo i colpi, si vince il 45% del primo, il 26% del secondo e il 12% di Gozzo. Oggi c'è un falò prima del secondo e uno prima di Gozzo: se si limitano i riposi, questi due devono restare.
 - **Meno esperienza:** con uno scontro in meno si arriva a Bandecus un po' più indietro. Da ricontrollare anche quello.
 - **Da aggiornare insieme:** i test di equilibrio in `tests/goblins.test.ts`, che oggi misurano un gruppo di livello 11, e i documenti.
 
