@@ -1,5 +1,7 @@
 # Nemici
 
+Due regole valgono per tutti: un nemico che ha paura mira peggio e a volte esita ([05-combattimento](05-combattimento.md#stati)), e negli scontri di gruppo ognuno sceglie il bersaglio [secondo il suo carattere](05-combattimento.md#chi-colpiscono-i-nemici).
+
 ## Cultisti
 
 Combattono di persona, ognuno con arma e abilità proprie. Non hanno essenza: danno e subiscono sempre ×1.
@@ -111,7 +113,14 @@ Apre con il Sermone, poi lo alterna con la **Bastonata**, 1d6. Il Sermone spaven
 | Mulino a Secco | Zelota | 6 |
 | Mulino a Secco | Avvelenatrice | 7 |
 
-Due creature custodiscono un oggetto personale: un Ragno gigante di livello 5 nel Frutteto e un Becchino Smemorato di livello 7 al Cimitero.
+**Custodi degli oggetti personali.** Ogni oggetto ne ha uno, da battere per forza. Tutti combattono al **livello del gruppo più 4**, calcolato all'inizio dello scontro. I livelli qui sopra e sulla mappa servono solo per il resto: attenzione, agguato e borseggio.
+
+| Oggetto | Custode | Dove |
+|---|---|---|
+| Arco di Perin | Ragno gigante | Casa del frutteto |
+| Bastone magico | Zelota della Filanda | Dentro la tintoria |
+| Teschio delle maledizioni | Avvelenatrice del Mulino | Dentro il mulino |
+| Artiglio | Becchino Smemorato | Cimitero |
 
 ## Creature dell'erba alta
 
@@ -141,7 +150,7 @@ Occhi arrossati a mezz'asta, pochi spuntoni corti e larghi. Attacca con **Rotola
 | Eroe | Si punge con | Non si punge con |
 |---|---|---|
 | Sigrid | Pugno di Pietra, Colpo d'Artiglio, Spallata del Menhir | Il Sangue Chiama |
-| Ludo | Lama Curva, Tasche Altrui, Colpo Basso | Freccia dal Nulla |
+| Ludo | Lama Curva, Dove Fa Male, Colpo Basso | Freccia dal Nulla |
 | Axel, Esau | - | Tutte |
 
 ### Radicante
@@ -232,6 +241,27 @@ Crescita: +4 PF a livello, +1 Potere ogni 2, +1 Mira e Difesa ogni 3. Dal livell
 Ai livelli 1 e 2 i PF sono 10 e 14.
 Ogni nemico si discosta dalla base secondo il suo profilo.
 
+## Goblin
+
+Stanno solo nella caverna, al livello 10, e da loro non si fugge. Non hanno essenza. Regole in `src/core/`, bande in `src/data/gangs.ts`.
+
+| Goblin | Arma | Meccanica |
+|---|---|---|
+| Sgherro | Bastonata, 2d8 | Si fa coraggio: +2 a colpire finché un altro Sgherro è in piedi |
+| Corazzato | Mazzata, 2d10 | Ha in testa una pentola: +3 Difesa. Un critico la fa volare via |
+| Gozzo | Accettata, 3d6 | Ogni terzo turno si infila l'orecchino e sparisce: -5 a colpirlo. Il turno dopo ricompare con Stammo Ccà, con 2d6 in più |
+
+| Scontro | Chi c'è | PF | Mira | Potere | Difesa | Velocità |
+|---|---|---|---|---|---|---|
+| Primo | 2 Sgherri | 45 | +6 | 15 | 14 | 9 |
+| Secondo | 2 Sgherri | 49 | +6 | 15 | 14 | 9 |
+| | Corazzato | 94 | +6 | 14 | 14, con la pentola 17 | 3 |
+| Gozzo | Gozzo | 188 | +6 | 14 | 13 | 6 |
+| | 2 Sgherri | 26 | +6 | 10 | 14 | 9 |
+| | Corazzato | 50 | +6 | 9 | 14, con la pentola 17 | 3 |
+
+Il primo scontro si fa senza la propria roba. Nei primi due si combatte fino all'ultimo; caduto Gozzo, gli altri scappano.
+
 ## Capi
 
 Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7 a 5,2 volte la base, fissati col simulatore contro il gruppo intero.
@@ -255,12 +285,13 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 | | 10 | 216 | +6 | 5 | 13 | 4 | 3d8 |
 
 - **Madama Cocciniglia** segue sempre lo stesso ciclo: tunica della Congrega (Miasma), abito di rose (Rovo), corsetto d'osso (Ossa), poi da capo. Cambiano sia la difesa sia i suoi attacchi. Il riquadro dice quale essenza arriva e tra quanti turni.
-- **Broumotto** ripete sempre tre ordini, uno per turno, e grida il prossimo a fine turno. **Guardia:** si mette il bastone davanti, Difesa +4, attacca con il Bastone di Comando. **Carica:** danni doppi. **Riposo:** fuma la pipa, non attacca e ha Difesa -2. Se è bloccato durante la Carica, la perde.
+- **Broumotto** ripete sempre tre ordini, uno per turno, e grida il prossimo a fine turno. **Guardia:** si mette il bastone davanti, Difesa +4, attacca con il Bastone di Comando. **Carica:** danni doppi. **Riposo:** fuma la pipa, non attacca e ha Difesa -2. Se è bloccato durante la Carica, la perde. Negli scontri di gruppo a ogni ordine indica anche l'eroe da attaccare.
+- **Prima dello scontro** i gregari di Madama Cocciniglia entrano dalla porta della sartoria, e nella cripta di Suor Gramigna i rovi escono dal pavimento.
 - **Suor Gramigna** recupera 4, 5 o 6 PF a turno. Il fuoco di Axel o un critico spezzano i rovi. **Rifiorisce:** una volta per battaglia, sotto metà PF e con i rovi spezzati, canta invece di attaccare e i rovi ricrescono. La seconda volta che si spezzano è definitiva. A volte usa Abbraccio di Rovi, 1d6, che avvinghia.
 
 ## Bandecus
 
-Livello 12, essenza Miasma, due fasi, da solo contro quattro con **due azioni per giro**. PF 427, Mira +7, Potere 8, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
+Livello 12, essenza Miasma, due fasi, da solo contro quattro con **due azioni per giro**. PF 436, Mira +7, Potere 8, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
 
 1. **Annoiato:** alterna Zampata Svogliata (un eroe) e Colpo di Coda (due eroi, danno ×0,65). Commenta le scelte del giocatore, una volta per tipo.
 2. **Offeso** (sotto metà PF): chiude il libro e trattiene subito il fiato. Un giro dopo, quando ogni eroe ha avuto un turno, usa il Soffio di Miasma su tutti; poi attacca due volte e ricomincia. Gli attacchi sono Artigliata Offesa (un eroe) e Colpo d'Ala (due eroi, danno ×0,65, -1 Difesa per 2 turni). Danni e difese in [05-combattimento](05-combattimento.md).

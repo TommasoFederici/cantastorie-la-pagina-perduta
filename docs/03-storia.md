@@ -79,6 +79,12 @@ Sul bordo della strada ci sono cinque oggetti: il mantello dei Marchi Rossi, l'i
 
 L'amuleto mostra a chi guida una visione, diversa per ogni eroe, poi viene gettato. Il testo dice che chi guarda si è spaventato e non ha capito. Non dice mai «morte».
 
+## Le letture nelle case
+
+Anni prima di prendersi il libro, un certo B. mandava i suoi racconti agli abitanti di Rovoscuro. Finivano tutti con la morte di tutti, e tutti glieli respinsero con molta cortesia. Nessuno gli disse mai che cosa non andava. Nessun testo dice chi sia B.: ci si arriva dall'unghia, dal tetto e dal finale.
+
+Ne restano nove tracce, una per casa. Lette tutte, il gruppo capisce, e in Tratta ha qualcosa da dire al drago: +2 al tiro. Vedi [06-mappa](06-mappa.md#letture-nelle-case).
+
 ## Finali
 
 | Titolo | Strada | Esiti |
@@ -91,12 +97,15 @@ Otto esiti in tutto, ognuno con il suo racconto e quattro ultime frasi, una per 
 
 Davanti al drago le scelte sono Combatti, Tratta, Inganna, «Dategli la pagina» e «Non ancora». «Dategli la pagina» non è un finale: Bandecus scrive «Morirono tutti», cancella e la pagina torna nello zaino. Si può fare una volta sola, e solo finché il drago non sa che è bianca. PF, Fatica, monete e fila non cambiano.
 
+Dopo un finale il titolo offre «Prova altri finali»: si torna davanti a Bandecus, con tentativi e segreto rimessi com'erano.
+
 Bandecus lo viene a sapere quando si sceglie Combatti, alla terza domanda di Tratta, con la consegna o se fallisce il finale falso. Da quel momento il finale falso e la rivelazione non si possono più scegliere. Il registro resta.
 
 Dopo la vittoria su un capo si sceglie se risparmiarlo o cacciarlo. Con Suor Gramigna la scelta riguarda l'ultimo rovo, da ripiantare o bruciare: Graele si salva comunque. Il rovo conta come un capo.
-Il registro è in fondo al terzo tino della Filanda. Segna come pagate le quaranta tuniche: qualcuno si è tenuto i soldi di Madama Cocciniglia. Broumotto, una volta sconfitto, dice dove cercarlo: i furti non li sopporta.
 
-Trattare e ingannare si tentano **una volta sola per partita** ciascuno. Ogni risposta sposta in segreto la difficoltà. Aiutano i capi risparmiati (trattare) e gli indizi avuti da Nonna Ortica e da Gozzo (ingannare). Se la prova fallisce si combatte:
+Il registro è al cimitero, sotto la lapide «TORNO SUBITO.». Segna come pagate le quaranta tuniche: qualcuno si è tenuto i soldi di Madama Cocciniglia. Broumotto, una volta sconfitto, dà l'indizio, perché i furti non li sopporta: il contabile è uscito col registro e ha lasciato scritto che tornava subito.
+
+Trattare e ingannare si tentano **una volta sola per partita** ciascuno. Ogni risposta sposta in segreto la difficoltà. Aiutano i capi risparmiati e le nove letture nelle case (trattare) e gli indizi avuti da Nonna Ortica e da Gozzo (ingannare). Se la prova fallisce si combatte:
 
 - **tutto l'oro:** se non basta, le monete restano al gruppo;
 - **un lettore:** chi si è offerto va a terra e si combatte in tre;

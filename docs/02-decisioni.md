@@ -69,7 +69,7 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 | D59 | Capi in gruppo | I tre capi si affrontano 4 contro 4, uno alla volta secondo l'iniziativa. Hanno tre gregari deboli che li rafforzano: piante, novizi, clienti della sarta. Caduto il capo gli altri scappano. Le squadre sono schierate e ogni azione è un duello: i due escono dalla fila, gli altri vanno in ombra |
 | D60 | Prove sulla mappa | d20 + bonus contro una difficoltà: Ludo scassina, Sigrid abbatte, Esau investiga, e chi è portato aggiunge la sua Mira. Quattro case chiuse, casse e scaffali da frugare, quattro pozioni rare con 19-20. I tiri sono casuali anche ricaricando: chi vuole barare, bari. Regole in [06-mappa](06-mappa.md#prove). Cambia P11 |
 | D61 | Difficoltà nascoste | Come al tavolo: ciò che sa solo il master non si mostra. In ogni prova il giocatore vede il suo bonus, il totale e se è riuscita, mai la difficoltà. Vale per porte, casse, fuga, trattare e ingannare. Estende D33 |
-| D62 | Prove e passatempi | Rune da decifrare (Axel), agguato e borseggio alle guardie prese alle spalle (Ludo), una veglia al falò per eroe con un vantaggio per la battaglia dopo, dadi col pozzo che bara, e Sigrid che con un 20 legge una parola giusta. Scartati il gettone Ispirazione e Axel che convince. Regole in [06-mappa](06-mappa.md#prove) |
+| D62 | Prove e passatempi | Rune da decifrare (Axel), agguato e borseggio alle guardie prese alle spalle (Ludo), una veglia al falò per eroe con un vantaggio per la battaglia dopo, dadi col pozzo che bara (*quanto bara: D91*), e Sigrid che con un 20 legge una parola giusta. Scartati il gettone Ispirazione e Axel che convince. Regole in [06-mappa](06-mappa.md#prove) |
 | D30 | Oggetti sulla mappa | Gli eroi camminano senza oggetto personale finché non lo ritrovano; il disegno con l'oggetto è già pronto |
 | D29 | Sbarramenti | Nel prologo ogni zona si apre quando il gruppo è abbastanza numeroso da spostare i tronchi (2, 3 e 4 eroi) |
 | D28 | Essenze | Malus portato da ×0,5 a ×0,75 dopo la simulazione |
@@ -104,9 +104,33 @@ Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](archivio/due-auto
 | D83 | Novizi in caserma | Tre, gli stessi dello scontro con Broumotto. Si allenano camminando, non attaccano, hanno una battuta a testa che cambia con la sorte di Broumotto. Se è cacciato restano fermi |
 | D84 | Nomi dei luoghi | Mulino Sommerso diventa Mulino a Secco, Cimitero a Terrazze Cimitero Sveglio, Filanda Filanda Scucita, la caverna Tana dei Goblin. Tra gli edifici: Bottega del Mercante, Locanda dei Cuscini, Sidreria Storta (era il magazzino del frutteto), Cripta dei Rovi. Gli altri restano. A voce si dice ancora «la Filanda». Id e salvataggi non cambiano |
 | D85 | Critico | Oltre ai dadi doppi ogni eroe ha un effetto: Ludo torna Nascosto, Sigrid toglie 2 Difesa per 3 turni, Esau spaventa, Axel smaltisce 2 Fatica. I nemici restano ai dadi doppi. Lo schermo non cambia |
-| D86 | Livello unico | Livello ed esperienza sono del gruppo, KO compresi. Stesso ritmo di prima: livello × 60 per salire, capi e Gozzo × 8. La quarta mossa arriva al livello 8 invece che al 9. Nei salvataggi vecchi vale il livello più alto. Cambia P17 |
+| D86 | Livello unico | Livello ed esperienza sono del gruppo, KO compresi. Stesso ritmo di prima: livello × 60 per salire, capi e Gozzo × 8 (*Gozzo oggi × 9, vedi D105*). La quarta mossa arriva al livello 8 invece che al 9. Nei salvataggi vecchi vale il livello più alto. Cambia P17 |
 | D87 | Oggetti | Nuovi: Infuso della Nonna, Sali da Morto, Petardo della Filanda. La Pozione Potenziante dà +2 ai danni. Il resto non cambia |
-| D88 | Difficoltà ritarata | Capi in gruppo con il 3-5% di PF in più, 3d6 al livello 8 per Cocciniglia e Broumotto, Bandecus a 427 PF, Gozzo a 198. Le vittorie restano quelle di prima, vedi [05-combattimento](05-combattimento.md#critico-livello-unico-e-oggetti) |
+| D88 | Difficoltà ritarata | Capi in gruppo con il 3-5% di PF in più, 3d6 al livello 8 per Cocciniglia e Broumotto, Bandecus a 427 PF, Gozzo a 198. Le vittorie restano quelle di prima, vedi [05-combattimento](05-combattimento.md#critico-livello-unico-e-oggetti). *Bandecus, Gozzo e le vittorie superati da D105* |
+
+## Conti in sospeso
+
+Decisioni del 2026-12-26. Il piano completo è in [ROADMAP.md](../ROADMAP.md). I testi nuovi sono stati scritti in autonomia: l'utente li approva alla fine, con i disegni.
+
+| # | Tema | Decisione |
+|---|---|---|
+| D89 | Nonna Ortica | Dopo il primo incontro due tasti, Riposa (PF, Fatica e salvataggio) e Acquista, più Chiedi del libro con il gruppo al completo. Dopo una sconfitta ci si sveglia davanti a lei, anche nelle partite già salvate |
+| D90 | Falò | La veglia si sceglie prima di dormire. Chi è a terra si rialza prima, così può vegliare. All'inizio della battaglia dopo il Cantastorie ricorda il vantaggio |
+| D91 | Pozzo | Bara di più se la posta è alta: 40, 50 e 60% per 5, 10 e 20 monete. Nessun limite e nessun salvataggio automatico. Cambia D62 |
+| D92 | Salvataggi | Uno spazio solo, più un codice di testo per esportare e importare la partita dal titolo |
+| D93 | Altri finali | Un finale lascia la partita com'era davanti a Bandecus. Nel titolo «Continua» diventa «Prova altri finali» |
+| D94 | Mossa di Ludo | Dove Fa Male al posto di Tasche Altrui: 1d8, 2 Fatica. Se colpisce, il suo prossimo attacco su quel nemico fa critico da 2 numeri prima. Cambia D34 |
+| D95 | Paura | Chi ha paura mira peggio (-3 gli eroi, -2 i nemici) e un nemico a volte esita: 30%, o 15% per capi, Gozzo e Bandecus, mai due volte di fila |
+| D96 | Bersagli | Negli scontri di gruppo ogni nemico ha un carattere e sette volte su dieci lo segue. Broumotto indica il bersaglio ai novizi |
+| D97 | Oggetti personali | Ognuno ha il suo guardiano, da battere per forza, al livello del gruppo più 4. L'arco si sposta nella Casa del frutteto |
+| D98 | Registro | Sotto la lapide «TORNO SUBITO.», al cimitero. Broumotto dà solo l'indovinello |
+| D99 | Letture nelle case | Nove carte raccontano che Bandecus voleva fare l'autore e che gli abitanti gli hanno respinto i racconti. Nessun testo dice chi è B. Lette tutte, +2 a Tratta. Le carte si vedono disegnate sull'arredo e restano anche dopo averle lette |
+| D100 | Goblin | Due scontri più Gozzo invece di tre più Gozzo. Al primo si va con due soli Sgherri |
+| D101 | Caverna | La piena scende dall'alto, il gruppo si sveglia legato intorno alla roccia e senza i propri oggetti anche sulla mappa. Dopo la resa Gozzo si avvicina |
+| D102 | Ponte del prologo | A sud del campo c'è un ponte che riporta indietro, per tutta la partita |
+| D103 | Scene dei capi | Prima dello scontro si vedono entrare i gregari di Madama Cocciniglia e uscire i rovi di Suor Gramigna. Dopo, si accende l'incavo sulla Porta di Pietra. Tolti lo zoom sul capo e la frase «Bandecus potrebbe tenerne conto» |
+| D104 | Sprite degli eroi | In battaglia si usano le immagini dell'utente. Le varianti che mancano si ricavano da quelle |
+| D105 | Difficoltà | Ritarata dopo paura, bersagli e Dove Fa Male: Bandecus a 436 PF, il secondo scontro goblin e i gregari di Gozzo un po' più deboli, 260 punti al secondo scontro e 900 per Gozzo. Numeri in [05-combattimento](05-combattimento.md#taratura-di-conti-in-sospeso). Cambia D88 |
 
 ## Adattamenti rispetto alla richiesta iniziale
 
@@ -141,11 +165,11 @@ P09-P14 confermate il 2026-12-23, alla fine della tappa 4.
 | # | Proposta |
 |---|---|
 | P09 | Il "+1 danno" di Arco di Perin e Artiglio vale come +1 Potere |
-| P10 | Due oggetti sono custoditi: l'arco da un ragno gigante di livello 5, Artiglio da un Becchino di livello 7 |
+| P10 | *Superata da D97.* Due oggetti sono custoditi: l'arco da un ragno gigante di livello 5, Artiglio da un Becchino di livello 7 |
 | P11 | Dieci casse del villaggio si frugano una volta sola e danno monete, infusi o miele |
 | P12 | Lo sbarramento verso il villaggio si apre solo dopo aver parlato con Nonna Ortica |
 | P13 | I cartelli delle zone dicono quanto sono pericolose, in tono ironico: "sette pale su dieci" vuol dire livello 7 |
-| P14 | La mappa unica, prologo compreso, è di 96 × 100 caselle invece di circa 96 × 80 |
+| P14 | *Superata da D102: oggi è 96 × 108.* La mappa unica, prologo compreso, è di 96 × 100 caselle invece di circa 96 × 80 |
 
 ## Proposte della tappa 5
 
@@ -153,14 +177,14 @@ P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
 
 | # | Proposta |
 |---|---|
-| P15 | Il registro è in fondo al terzo tino delle Tintorie e si può prendere sempre. Chi lo rivela è cambiato con D54 |
+| P15 | *Superata da D98.* Il registro è in fondo al terzo tino delle Tintorie e si può prendere sempre. Chi lo rivela è cambiato con D54 |
 | P16 | Sulla Porta di Pietra si accende l'incavo del sigillo davvero ottenuto, non il primo da sinistra |
 | P17 | *Superata da D86.* L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
 | P18 | *Superata: trattare e ingannare sono tre domande e un tiro, vedi [03-storia](03-storia.md#finali).* Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
 | P19 | Il Soffio di Miasma colpisce sempre. Sigrid lo regge meglio, Nascosto lo dimezza |
 | P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più. Cambiata con D55 |
 | P21 | Un capo risparmiato resta al suo posto e parla ancora, uno cacciato sparisce |
-| P22 | Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
+| P22 | *Precisata da D93.* Dopo il finale si torna al titolo. Il salvataggio resta a prima del confronto, così si possono provare gli altri finali |
 | P23 | L'essenza del nemico è scritta nel suo riquadro di battaglia |
 | P24 | *Superata da D68: il cortile non c'è più, il falò è in cima al sentiero.* Un falò nel cortile della torre permette di riposare |
-| P25 | *Superata: oggi la versione è 3 e legge ancora la 1 e la 2, vedi [09-tecnica](09-tecnica.md#salvataggi).* Il salvataggio passa alla versione 2 e legge ancora la 1 |
+| P25 | *Superata: oggi la versione è 4 e legge ancora la 1, la 2 e la 3, vedi [09-tecnica](09-tecnica.md#salvataggi).* Il salvataggio passa alla versione 2 e legge ancora la 1 |
