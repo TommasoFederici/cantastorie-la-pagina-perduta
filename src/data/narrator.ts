@@ -102,6 +102,15 @@ export const leaderTale = (name: string): readonly Line[] => [
   [TELLER, 'Lo cambiate dal menu. Io riscrivo la storia, tanto non se ne accorge nessuno.'],
 ];
 
+/** Alla prima prova fuori dalla battaglia: chi la fa, e che cosa succede se manca. Vedi `doer` in core/checks.ts. */
+export const CHECK_TALE: readonly Line[] = [
+  [TELLER, 'Per certe cose ci vuole la persona giusta. Chi sta in testa non importa.'],
+  [NOTES, 'E chi fa cosa?'],
+  [TELLER, 'Esau fruga. Axel legge le rune. Sigrid spezza e abbatte. Ludo si occupa di serrature e di tasche altrui.'],
+  [POLITE, 'E se la persona giusta non c\'è, o è a terra?'],
+  [TELLER, 'Allora ci prova chi sta in testa, senza bonus. Con molto coraggio.'],
+];
+
 /** Gli eroi, nella loro scheda del menu. */
 export const HERO_TALES: Record<HeroId, string> = {
   esau: 'Conta tutto: passi, guardie, nemici. Sente anche una voce, ma quella non l\'ha contata.',
