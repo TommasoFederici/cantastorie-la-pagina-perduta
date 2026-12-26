@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T01-T08, uno per worktree.
+T02, T03, T04, T06, T07, T08, uno per worktree. T01 e T05 sono uniti.
 
 ## Misure di partenza
 
@@ -129,9 +129,16 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 
 ## Decisioni prese in autonomia
 
+- **T01.** Nella lapide dei Borgia lo scambio si ferma alla prima battuta di chi manca o è a terra, così nessuno risponde al vuoto.
+- **T05.** Le conferme sono ferme finché la luce non è tornata del tutto. Il «nero» è il blu scurissimo delle altre dissolvenze. Menu va in fondo senza dissolvenza.
+
 ## Provato in browser
 
+- **T05.** Nero alla locanda: passaggio normale, avanti e Menu durante il nero, movimento ridotto simulato.
+
 ## Non verificato
+
+- **T05.** La durata del nero in tempo reale: il pannello era nascosto e il gioco avanzava a mano.
 
 ## Da rivedere con l'utente
 

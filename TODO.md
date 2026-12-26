@@ -1,6 +1,6 @@
 # Todo aperti
 
-Il 26 dicembre 2026 tutte le voci aperte sono entrate nella [ROADMAP](ROADMAP.md) «Conti in sospeso», tranne l'ultima. Accanto al titolo c'è il task che la chiude. Finché una è aperta, la M_alpha non parte, salvo che l'utente dica diversamente.
+Il 26 dicembre 2026 tutte le voci aperte sono entrate nella [ROADMAP](ROADMAP.md) «Conti in sospeso», tranne le ultime due, che riguardano la pubblicazione e non bloccano la M_alpha. Accanto al titolo c'è il task che la chiude. Finché una è aperta, la M_alpha non parte, salvo che l'utente dica diversamente.
 
 ## [x] Rivedere i nomi dei luoghi
 
@@ -76,7 +76,9 @@ Chiusa senza modifiche: i falò restano gratis e senza limite, e anche dopo una 
 - **Deciso dall'utente:** due tasti, «Riposa», che dà tutto, e «Acquista», che apre il negozio. Oggi cura e salva da sola, poi apre subito il negozio.
 - **Scelto da noi:** «Riposa» salva anche la partita. «Chiedi del libro» resta, come terza voce, quando il gruppo è al completo.
 
-## [ ] Il pozzo bara di più se si puntano più monete (T01)
+## [x] Il pozzo bara di più se si puntano più monete (T01)
+
+Fatto: 40, 50 e 60% (`CHEATS` in `src/core/pastimes.ts`).
 
 Oggi, quando perderebbe, bara 2 volte su 5 qualunque sia la posta (`src/core/pastimes.ts`).
 
@@ -128,7 +130,9 @@ Entrare in una casa deve valere la pena, anche solo per una storia da leggere. O
 - **Attenzione:** quattro case sono chiuse a chiave, ma si possono sempre aprire; nessun pezzo deve potersi perdere.
 - **Da riusare:** chi legge ha già una battuta, e Sigrid legge a modo suo (`src/data/reading.ts`); le descrizioni partono da `src/scenes/map/writings.ts`.
 
-## [ ] La lapide dei Borgia quando guida Sigrid (T01)
+## [x] La lapide dei Borgia quando guida Sigrid (T01)
+
+Fatto: se guida Sigrid c'è il dialogo approvato. Chi è a terra non parla, e lo scambio si ferma lì; vale anche per i commenti a cartelli e lapidi.
 
 Con Sigrid in testa la lapide si legge «SIGRID SIGRID SIGRID SIGRID», ma Esau risponde come se avesse letto il testo vero: «Si chiamano proprio come i miei genitori».
 Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/village.ts`), mentre le altre hanno battute apposta per quando legge lei (`GRAVE_REMARKS` in `src/data/reading.ts`).
@@ -181,7 +185,9 @@ Usare in battaglia le immagini messe dall'utente in `img/eroi_nuovi/`, fatte con
 - **Da controllare:** le animazioni delle mosse sopra gli sprite nuovi, e che gli eroi sulla mappa restino riconoscibili accanto a quelli in battaglia.
 - **Come procedere:** tutti e quattro insieme. L'utente li giudica alla fine, e quelli che non convincono restano come oggi.
 
-## [ ] Cambiare una battuta del Cantastorie dopo una sconfitta (T01)
+## [x] Cambiare una battuta del Cantastorie dopo una sconfitta (T01)
+
+Fatto: testo approvato, in `src/data/narrator.ts`.
 
 È la seconda del giro (`FALLS` in `src/data/narrator.ts`). Cambia solo l'ultima riga:
 
@@ -260,7 +266,9 @@ La scelta della veglia («Ludo conta le monete», «Axel cura il fuoco» e le al
 - **Chi è a terra** si rialza appena il gruppo si siede al fuoco, con una frase del Cantastorie, prima della veglia: nelle scene parlano tutti e quattro. Se non è caduto nessuno, la frase non si dice.
 - **Chi non sceglie nessuna veglia** si riposa lo stesso.
 
-## [ ] La voce sul sentiero parla della storia, non del gioco (T01)
+## [x] La voce sul sentiero parla della storia, non del gioco (T01)
+
+Fatto: testo approvato, in `src/data/trailLines.ts`.
 
 Quando il gruppo sale al sentiero della torre senza l'ultima pagina, il Cantastorie lo richiama (`voiceScene` in `src/data/trailLines.ts`, da riportare in `docs/12-dialoghi.md`). Cambia la fine della battuta:
 
@@ -346,7 +354,9 @@ All'inizio del prologo, a sud del punto di partenza, si vede un ponte. Chi lo at
 - **Deciso dall'utente:** il ponte resta per tutta la partita. Da Rovoscuro non si esce finché non si finisce la storia.
 - **Da non confondere** con il Ponte Rotto, più a nord: lì il Cantastorie dice già «Quello era un altro».
 
-## [ ] Finale alla locanda: un attimo di nero dopo la battuta sul camino (T05)
+## [x] Finale alla locanda: un attimo di nero dopo la battuta sul camino (T05)
+
+Fatto: 300 ms per spegnersi e 400 per riaccendersi (`DARK` in `src/scenes/TavernScene.ts`). Durante il nero le conferme non contano, Menu sì.
 
 Dopo «Io? Io ero... oh, ma il camino va a fuoco.» l'immagine passa di colpo alla sedia vuota (`gone` in `src/data/tavern.ts`). Serve una breve dissolvenza al nero prima del cambio: si spegne, cambia l'immagine, si riaccende con «Si voltano verso il camino...» (`show` e `turn` in `src/scenes/TavernScene.ts`).
 
@@ -370,6 +380,16 @@ Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua
 
 - **Oggi, dal codice,** la frase arriva dopo la dissolvenza: la luce torna con gli eroi ancora a terra, e si rialzano di colpo un attimo prima che il Cantastorie lo dica.
 - **Da fare:** in `handOver` (`src/scenes/map/dragon.ts`) dire la frase e rimettere in piedi il gruppo prima di `fadeIn`; in `src/data/finale.ts` spostarla da `after` a `fallen`. Aggiornare anche `docs/12-dialoghi.md`.
+
+## [ ] Pubblicare il gioco su Netlify
+
+A gioco finito, per farlo provare con un link. È un sito statico: si pubblica solo la cartella `dist/`.
+
+- **Come:** `npm run build`, poi si trascina `dist/` su https://app.netlify.com/drop. Per aggiornare, la nuova `dist/` va nella pagina Deploys dello stesso sito, così il link non cambia.
+- **Nome del sito:** sceglierlo prima di mandare il link. I salvataggi sono legati all'indirizzo: se cambia, chi gioca non li ritrova.
+- **Prima di mandare il link:** provare sul sito pubblicato, da PC e da telefono, comandi a schermo, audio, salvataggio e «Continua».
+- **A ogni aggiornamento:** controllare che i salvataggi della versione già pubblicata si carichino ancora.
+- **Da decidere prima:** chiunque abbia il link può giocare, quindi vedere se va chiusa anche la voce qui sotto.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 

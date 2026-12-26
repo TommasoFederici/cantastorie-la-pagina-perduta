@@ -1,7 +1,7 @@
 {
   "base": "roadmap/conti-in-sospeso",
   "tasks": [
-    { "id": "T01", "title": "Testi già approvati e pozzo", "model": "sonnet", "wave": 1, "after": [], "state": "in-corso",
+    { "id": "T01", "title": "Testi già approvati e pozzo", "model": "sonnet", "wave": 1, "after": [], "state": "fatto",
       "files": ["src/scenes/map/writings.ts", "src/data/village.ts", "src/data/reading.ts", "src/data/trailLines.ts", "src/data/narrator.ts", "src/core/pastimes.ts", "tests/reading.test.ts", "tests/trail-lines.test.ts", "tests/trail.test.ts", "tests/narrator.test.ts", "tests/pastimes.test.ts", "tests/story.test.ts"] },
     { "id": "T02", "title": "Dove Fa Male e frasi della veglia", "model": "opus", "wave": 1, "after": [], "state": "in-corso",
       "files": ["src/core/battle.ts", "src/core/fighter.ts", "src/core/heroState.ts", "src/data/heroCombat.ts", "src/data/campfire.ts", "src/data/creatures.ts", "src/ui/battleUi.ts", "src/art/uiArt.ts", "src/audio/sounds/moves.ts", "src/fx/ludo.ts", "tests/moves.test.ts", "tests/crits-items.test.ts", "tests/battle.test.ts", "tests/effects.test.ts", "tests/relics.test.ts", "tests/simulator.ts", "tests/groupSimulator.ts"] },
@@ -9,7 +9,7 @@
       "files": ["src/scenes/map/chiefs.ts", "src/scenes/map/bossScenes.ts", "src/scenes/map/context.ts", "src/scenes/MapScene.ts", "src/scenes/MapProps.ts", "src/data/bosses.ts", "src/data/cutscenes.ts", "tests/bosses.test.ts", "tests/reel.test.ts", "tests/boss-scenes.test.ts"] },
     { "id": "T04", "title": "Riquadro dell'eroe insieme al menu", "model": "sonnet", "wave": 1, "after": [], "state": "in-corso",
       "files": ["src/scenes/SkirmishScene.ts", "src/scenes/BattleScene.ts", "src/ui/style.css", "tests/card.test.ts"] },
-    { "id": "T05", "title": "Nero alla locanda", "model": "sonnet", "wave": 1, "after": [], "state": "in-corso",
+    { "id": "T05", "title": "Nero alla locanda", "model": "sonnet", "wave": 1, "after": [], "state": "fatto",
       "files": ["src/scenes/TavernScene.ts", "tests/tavern.test.ts"] },
     { "id": "T06", "title": "Nonna Ortica, veglia e risveglio", "model": "opus", "wave": 1, "after": [], "state": "in-corso",
       "files": ["src/scenes/map/camp.ts", "src/data/camp.ts", "src/scenes/map/fall.ts", "src/storage.ts", "tests/camp.test.ts", "tests/rest.test.ts", "tests/fall.test.ts", "tests/save.test.ts"] },
