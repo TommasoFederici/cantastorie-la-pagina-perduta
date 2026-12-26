@@ -195,6 +195,14 @@ Usare in battaglia le immagini messe dall'utente in `img/eroi_nuovi/`, fatte con
 - **Da controllare:** le animazioni delle mosse sopra gli sprite nuovi, e che gli eroi sulla mappa restino riconoscibili accanto a quelli in battaglia.
 - **Come procedere:** prima un eroe solo, da approvare, poi gli altri tre.
 
+## [ ] Cambiare una battuta del Cantastorie dopo una sconfitta
+
+È la seconda del giro (`FALLS` in `src/data/narrator.ts`). Cambia solo l'ultima riga:
+
+- Cantastorie: E qui caddero.
+- Ragazzino col quaderno: Nel libro c'è scritto così?
+- Cantastorie: ~~C'era scritto. Adesso le pagine scorrono all'indietro. Succede.~~ **Forse c'era scritto, non ricordo. Cambiamolo.**
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
