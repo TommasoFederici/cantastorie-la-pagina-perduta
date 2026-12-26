@@ -80,6 +80,13 @@ Oggi i falò e Nonna Ortica ridanno tutti i PF e azzerano la Fatica, gratis e qu
 - **Da chiarire con l'utente:** cosa fa ciascuno dei due tasti, e dove finiscono negozio, salvataggio e «Chiedi del libro».
 - **Da vedere insieme:** la revisione dei riposi.
 
+## [ ] Il pozzo bara di più se si puntano più monete
+
+Oggi, quando perderebbe, bara 2 volte su 5 qualunque sia la posta (`src/core/pastimes.ts`).
+
+- **Da decidere:** quanto bara per ogni posta.
+- Al giocatore non si dice: se ne accorge giocando.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
