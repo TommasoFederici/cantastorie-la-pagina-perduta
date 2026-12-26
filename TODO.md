@@ -370,7 +370,9 @@ Il vantaggio però si annuncia solo al falò, e in battaglia nessuno ne parla.
 - **Da fare:** una frase a inizio scontro per ognuna delle quattro veglie. Per Axel, per esempio: «Axel lanciò la brace che si era portato dal falò.»
 - **Deciso dall'utente:** il vantaggio vale anche contro Bandecus, come oggi.
 
-## [ ] Prologo: il ponte da cui non si va via (T12)
+## [x] Prologo: il ponte da cui non si va via (T12)
+
+Fatto: canale, ponte e strada in fondo a `CAMP_MAP` (`src/data/bridge.ts`, `src/scenes/map/bridge.ts`). Le battute già dette si salvano in `opened`.
 
 All'inizio del prologo, a sud del punto di partenza, si vede un ponte. Chi lo attraversa per andarsene si ritrova lì, all'inizio. Lo dice già il prologo: «Cercò aiuto, ma ogni strada tornava al ponte. Tre volte su tre». Oggi laggiù ci sono solo alberi e il ponte non si vede.
 

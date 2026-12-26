@@ -15,14 +15,14 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | 0 | Ramo, controlli, misure di partenza | fatto |
 | 1 | T01-T08 | fatto |
 | 2 | T10-T13 | in corso |
-| 3 | T20-T22 | da fare |
+| 3 | T20-T22 | in corso |
 | 4 | T30, T31 | da fare |
 | 5 | T40 | da fare |
 | 6 | T41 | da fare |
 
 ## Agenti attivi
 
-T10, T12, T13, T21, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T10, T13, T21, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -139,6 +139,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T02.** Il vantaggio di Dove Fa Male resta se Ludo esce dal campo, e non lo consumano Contropiede o attacchi ad altri. La frase della veglia dura 3 secondi e si salta con A. Tolto il suono del furto, senza più usi. Nelle misure cambia un caso solo: Bandecus attento a 11 passa da 76 a 82%, lo guarda T31.
 - **T07.** Riprovando il secondo scontro si dice solo «Chiano. Ce sta chi drome.»; «Gozzo penza ancora.» sparisce con il terzo scontro. Finita la scena Gozzo resta accanto al gruppo, e ricaricando torna al suo posto. Chi aveva salvato dove ora c'è la roccia riparte da 5,18 (modifica del master in `MapScene.ts`).
 - **T11.** Agguato e borseggio sui custodi usano ancora il livello del luogo, non il +4. Anche le battute del ritrovamento e il biglietto di Graele si fermano a chi è a terra. Il livello del custode si legge in battaglia, come per ogni nemico.
+- **T12.** La battuta arriva dopo la dissolvenza, quando il ponte si rivede. Il singolare vale solo se il gruppo ha un eroe; il conto delle battute è unico.
 
 ## Provato in browser
 
@@ -148,6 +149,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T03.** Nove partite: ogni capo come primo, secondo e terzo; dialoghi letti e saltati, tre sconfitte con ritorno, movimento ridotto, ricarica subito dopo la scena della porta. PF e Mira forzati.
 - **T07.** Dalla piena all'uscita con Esau in tutina, ricaricando da legati, prima e dopo le casse e dopo il secondo scontro; sconfitta con Gozzo; ronda di Pastoperlupi. Nemici a 1 PF e colpi sicuri.
 - **T11.** I quattro oggetti con custode in piedi, Fuga e vittoria; zelota già battuto in un salvataggio; biglietto con due eroi a terra. Nemici forzati.
+- **T12.** Ponte da soli e in quattro, tasto tenuto premuto e corsa, ricarica dopo la prima battuta, fine prologo, animazioni ridotte; visibile dalla partenza alle tre misure.
 
 ## Non verificato
 
@@ -184,5 +186,10 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 
 - Cantastorie: «Il biglietto diceva: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».»
 - Cantastorie: «L'inchiostro era sbiadito. Quella cena era di settimane prima.»
+
+**T12, ponte da soli** (completano le tracce approvate)
+
+- Cantastorie: «Attraversò il ponte. Dall'altra parte c'era il ponte.»
+- Cantastorie: «Ci riprovò, più in fretta. Il ponte aspettava.»
 
 ### Sprite
