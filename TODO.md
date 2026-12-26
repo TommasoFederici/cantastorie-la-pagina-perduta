@@ -121,7 +121,7 @@ Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si pu�
 
 Quando cade tutto il gruppo, il risveglio è nella casella davanti a lei. Oggi, dopo averla conosciuta, si riparte già da casa sua ma vicino alla porta (`ORTICA_DOOR` in `src/data/camp.ts`, `fall` in `src/scenes/map/fall.ts`).
 
-- **Da confermare con l'utente:** i due casi in cui oggi non si torna da lei. Nel prologo, prima di conoscerla, si riparte dall'ultimo compagno liberato, o dall'inizio; nella caverna si resta nella caverna.
+- **Restano come sono** i due casi in cui oggi non si torna da lei. Nel prologo, prima di conoscerla, si riparte dall'ultimo compagno liberato, o dall'inizio; nella caverna si resta nella caverna.
 - **Attenzione:** `ORTICA_DOOR` serve anche ai salvataggi vecchi. Chi ha già salvato conserva il punto di risveglio di prima, quindi va aggiornato.
 - **Da vedere insieme:** la revisione dei riposi, perché dopo una sconfitta si torna con PF pieni e Fatica a zero.
 
