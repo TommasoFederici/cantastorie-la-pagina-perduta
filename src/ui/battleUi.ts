@@ -36,7 +36,7 @@ export const NOTCHES_AT = 38;
 export function mark(art: string, text: string, spoken = text): HTMLElement {
   const node = el('span', 'mark', text);
   const icon = el('i', '');
-  icon.style.backgroundImage = `var(--art-${art})`;
+  icon.style.backgroundImage = `var(--art-${art})`; icon.style.pointerEvents = 'none';
   if (spoken !== text) node.setAttribute('aria-label', spoken);
   node.prepend(icon);
   return node;

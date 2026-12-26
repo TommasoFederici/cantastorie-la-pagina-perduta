@@ -30,15 +30,17 @@ const game = new Phaser.Game({
 /**
  * Preferisce un numero intero di pixel fisici, così i pixel del gioco sono tutti uguali.
  * Se però lascerebbe vuoto più del 20% dello spazio (schermi piccoli), riempie lo spazio.
- * Sul telefono lo riempie sempre: i pixel fisici sono così fitti che la differenza non si vede.
+ * Sul telefono non arrotonda mai: i pixel fisici sono così fitti che la differenza non si vede.
+ * In verticale si ferma al 90% della larghezza, così ai lati restano la cornice e un po' di muro.
  */
 function fit(): void {
   const stage = document.querySelector<HTMLElement>('#stage')!;
   const ratio = window.devicePixelRatio || 1;
-  const exact = Math.min(stage.clientWidth / WIDTH, stage.clientHeight / HEIGHT) * ratio;
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const share = touch && window.matchMedia('(orientation: portrait)').matches ? 0.9 : 1;
+  const exact = Math.min((stage.clientWidth * share) / WIDTH, stage.clientHeight / HEIGHT) * ratio;
   if (exact <= 0) return;
   const whole = Math.floor(exact);
-  const touch = window.matchMedia('(pointer: coarse)').matches;
   const zoom = (!touch && whole / exact >= 0.8 ? whole : exact) / ratio;
   // La locanda disegna meno pixel, nella stessa cornice.
   game.scale.setZoom((zoom * WIDTH) / game.scale.gameSize.width);
