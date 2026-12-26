@@ -275,6 +275,13 @@ La scelta della veglia («Ludo conta le monete», «Axel cura il fuoco» e le al
 - **Chi non sceglie nessuna veglia** si riposa lo stesso.
 - **Da vedere insieme:** la revisione dei riposi.
 
+## [ ] La voce sul sentiero parla della storia, non del gioco
+
+Quando il gruppo sale al sentiero della torre senza l'ultima pagina, il Cantastorie lo richiama (`voiceScene` in `src/data/trailLines.ts`, da riportare in `docs/12-dialoghi.md`). Cambia la fine della battuta:
+
+- Oggi: Non potete andare da Bandecus senza l'ultima pagina. ~~Non è così che è stato pensato il gioco!~~
+- Nuova: Non potete andare da Bandecus senza l'ultima pagina. **La storia non era pensata così!**
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
