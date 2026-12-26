@@ -546,6 +546,8 @@ export class Battle {
 
   /** Riparo dai colpi che lo permettono: basta uno dei due modi, non si sommano. */
   protected shelter(f: Fighter): string { return f.hidden ? 'Nascosto: il grosso passa sopra.' : ''; }
+  /** Un attacco è andato a segno: da che parte veniva, e se era da vicino. Contro o da parte di `hero`. */
+  protected landed(_by: Side, _close: boolean): void { /* Conta solo in gruppo. */ }
   /** Eroi colpiti da una mossa nemica, per indice. Nel duello è sempre quello in campo. */
   protected reach(_move: Move): number[] { return [this.active]; }
 
@@ -612,6 +614,7 @@ export class Battle {
       // Sangue Caldo: 19-20 sul d20, oppure 8 sul dado di una mossa che non tira.
       const ignites = hit && user.passive === 'sangueCaldo' && (move.sureHit ? rolls[0]!.value === 8 : die >= 19);
       const inflicts = move.inflicts ?? (ignites ? 'inFiamme' : undefined);
+      if (hit) this.landed(side, !!move.contact);
       if (hit) this.aftermath(user, target, outcome, move, inflicts, wasScared);
       if (move.contact && target === this.enemy && target.hp <= 0) this.felledClose = true;
       // Chi lo abbatte non si punge.
@@ -630,6 +633,7 @@ export class Battle {
     if (!hit && target.passive === 'contropiede' && target.hp > 0 && user.hp > 0) {
       this.announce(other, 'Contropiede', `${target.name} risponde al volo!`, 'contropiede');
       this.strike(side, { rolls: this.throwDice(COUNTER), power: 0, factor: 1, crit: false }, '');
+      this.landed(other, true);
     }
     return outcome;
   }

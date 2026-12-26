@@ -1,5 +1,5 @@
-import type { Enemy } from '../data/creatures';
-import { Battle, COURAGE, defenseOf, enemyView, ITEMS, applyItem, orderOf, rootsHeal, viewOf, type Bag, type BattleEvent, type GroupAction, type ORDERS, type Seat, type View } from './battle';
+import { POINTS_AT, TEMPERS, type Enemy } from '../data/creatures';
+import { Battle, COURAGE, defenseOf, enemyView, ITEMS, applyItem, orderOf, rootsHeal, viewOf, type Bag, type BattleEvent, type GroupAction, type ORDERS, type Seat, type Side, type View } from './battle';
 import { clearFieldEffects, effectiveness, type Essence, type Fighter, type Move } from './fighter';
 import type { HeroState } from './heroState';
 import type { Rng } from './rng';
@@ -12,6 +12,10 @@ const HELD = -2;
 const PLANT_HEAL = 2;
 const CHARGE = 1.5;
 const INITIATIVE = 6;
+/** Quanto spesso un nemico sceglie secondo il suo carattere (`TEMPERS`). Le altre volte colpisce uno a caso. */
+export const TEMPER_SHARE = 0.7;
+/** Sotto questa quota di PF un eroe è ferito, per Suor Gramigna. */
+const WOUNDED = 0.5;
 
 const to = (name: string): string => `a${name.startsWith('A') ? 'd' : ''} ${name}`;
 
@@ -45,6 +49,12 @@ export class Skirmish extends Battle {
   private readonly waiting = new Map<number, GroupAction & { type: 'move' }>();
   /** Chi è già caduto e annunciato. */
   private readonly down = new Set<Fighter>();
+  /** Per ogni nemico, chi lo ha colpito per ultimo dal suo turno prima; `close`: da vicino. Braci e petardi non contano. */
+  private readonly grudges = new Map<Enemy, { last: string; close?: string }>();
+  /** Eroe indicato da Broumotto, fino al suo turno dopo. */
+  private marked: string | undefined;
+  /** L'ultimo nemico che ha agito e l'eroe che ha colpito. Vale anche se quel nemico è caduto subito dopo. */
+  private trail: { by: Enemy; hit: string | undefined } | undefined;
   private readonly led: boolean;
   /** Azioni del primo nemico per giro. */
   private readonly turns: number;
@@ -215,6 +225,8 @@ export class Skirmish extends Battle {
     this.enemy = foe;
     this.felledClose = false;
     this.active = this.party.indexOf(this.choose(foe));
+    this.grudges.delete(foe);
+    this.trail = { by: foe, hit: undefined };
     this.enemyTurn();
     if (foe.trait === 'orders') foe.aiming = undefined;
     // Prima si vede chi è caduto, poi il capo pensa al turno dopo.
@@ -226,12 +238,43 @@ export class Skirmish extends Battle {
     if (foe.hp > 0) this.bossRound();
     this.sweep();
   }
-  /** Chi è nascosto si salva finché c'è qualcun altro. Il Balestriere segue la mira, il Radicante chi ha già preso. */
-  private choose(foe: Enemy): HeroState {
+  protected override landed(by: Side, close: boolean): void {
+    const { id } = this.hero;
+    if (by === 'enemy') this.trail!.hit = id;
+    else this.grudges.set(this.enemy, { ...this.grudges.get(this.enemy), last: id, ...(close && { close: id }) });
+  }
+  /** Chi si può scegliere. Chi è nascosto si salva finché c'è qualcun altro. */
+  private get reachable(): HeroState[] {
     const standing = this.party.filter(({ hp }) => hp > 0);
     const seen = standing.filter(({ hidden }) => !hidden);
-    const pool = seen.length ? seen : standing;
-    return pool.find(({ id }) => id === foe.aiming) ?? (foe.drain && pool.find(({ status }) => status?.kind === 'avvinghiato')) ?? pool[Math.floor(this.rng() * pool.length)]!;
+    return seen.length ? seen : standing;
+  }
+  private anyOf(heroes: readonly HeroState[]): HeroState { return heroes[Math.floor(this.rng() * heroes.length)]!; }
+  /** Prima il Balestriere con chi ha di mira e il Radicante con chi ha già preso, poi il carattere, altrimenti uno a caso. */
+  private choose(foe: Enemy): HeroState {
+    const pool = this.reachable;
+    const sure = pool.find(({ id }) => id === foe.aiming) ?? (foe.drain && pool.find(({ status }) => status?.kind === 'avvinghiato'));
+    if (sure) return sure;
+    const liked = this.preferred(foe, pool);
+    return this.anyOf(liked.length && this.rng() < TEMPER_SHARE ? liked : pool);
+  }
+  /** Gli eroi che quel nemico colpirebbe per carattere. A pari merito ci sono tutti; nessuno se non ha preferenze o chi voleva non si può colpire. */
+  private preferred(foe: Enemy, pool: readonly HeroState[]): HeroState[] {
+    const only = (wanted: string | undefined) => pool.filter(({ id }) => id === wanted);
+    switch (TEMPERS[foe.id]) {
+      case 'lastHitter': return only(this.grudges.get(foe)?.last);
+      case 'lastCloseHitter': return only(this.grudges.get(foe)?.close);
+      case 'unpoisoned': return pool.filter(({ status }) => status?.kind !== 'avvelenato');
+      case 'untouched': return pool.filter(({ status, scared }) => !status && !scared);
+      case 'lowGuard': {
+        const lowest = Math.min(...pool.map((hero) => this.defenseFor(hero)));
+        return pool.filter((hero) => this.defenseFor(hero) === lowest);
+      }
+      case 'hurt': return pool.filter(({ status, hp, maxHp }) => status?.kind === 'avvinghiato' || hp < maxHp * WOUNDED);
+      case 'ordered': return only(this.marked);
+      case 'pack': return only(this.trail?.by === foe ? undefined : this.trail?.hit);
+      default: return [];
+    }
   }
 
   /** Il bersaglio scelto e altri a caso, in ordine di fila. Chi è nascosto sfugge, tranne agli attacchi che prendono tutti. */
@@ -250,11 +293,16 @@ export class Skirmish extends Battle {
   protected override bossRound(): void {
     const worn = this.enemy.essence;
     super.bossRound();
-    // Chi sta per essere travolto lo sa, e ha un turno per nascondersi o difendersi.
-    if (orderOf(this.enemy)?.name === 'Carica') {
-      const target = this.choose(this.enemy);
-      this.enemy.aiming = target.id;
-      this.say(`Punta ${target.name}.`);
+    const order = orderOf(this.enemy)?.name;
+    if (order) {
+      const charging = order === 'Carica';
+      const squad = this.followers.length > 0;
+      // Ogni volta uno nuovo a caso: chi indica vale per i novizi e per lui, fino al suo turno dopo.
+      const target = charging || squad ? this.anyOf(this.reachable) : undefined;
+      this.marked = target?.id;
+      // Chi sta per essere travolto lo sa, e ha un turno per nascondersi o difendersi.
+      if (charging) this.enemy.aiming = target!.id;
+      if (target) this.say(squad ? POINTS_AT[order](target.name) : `Punta ${target.name}.`);
     }
     if (this.enemy.trait === 'dress' && this.enemy.essence !== worn && this.followers.length) {
       dressUp(this.followers, this.enemy.essence!);
