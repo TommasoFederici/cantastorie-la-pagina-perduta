@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate da 0 a 5 finite; 6 in corso.
+**Finita** il 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Il merge su `main` lo decide l'utente.
 
 ## Ondate
 
@@ -18,11 +18,11 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | 3 | T20-T22 | fatto |
 | 4 | T30, T31 | fatto |
 | 5 | T40 | fatto |
-| 6 | T41 | in corso |
+| 6 | T41 | fatto |
 
 ## Agenti attivi
 
-T41, nel suo worktree. Gli altri sono uniti.
+Nessuno: tutti i rami sono uniti.
 
 ## Misure di partenza
 
@@ -257,23 +257,24 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **T22 (agente):** esporta, copia, appunti negati, codice rovinato o con a capo, conferma, tasti mentre si scrive; importa anche in formato telefono. Consegna al buio, sconfitta e ritorno, tre finali di fila. Partita costruita a mano, dadi forzati, drago a 1 PF.
 - **T13 (agente):** gruppo con e senza oggetti, tutina, ritratti, duello di Ludo, schede di Esau e Ludo.
 - **T30 (agente):** mulino a piedi dall'ingresso; locanda dei cuscini con la nona lettura e lo scambio; le altre sette lette davanti all'arredo; Sigrid in testa e da sola; Tratta con otto e con nove letture.
+- **T41 (agente), partita intera** dal titolo al finale, senza aiuti su dadi e PF: ponte, prigionieri, Ortica, pozzo, quattro veglie, registro, cinque oggetti, tre capi, caverna, sentiero, Bandecus. Due sconfitte cercate, con risveglio da Ortica. Case aperte a spallate, con scasso e con chiave. Nessun errore in console.
+- **T41, altri esiti:** tutte le offerte e gli inganni, riusciti e falliti, consegna della pagina con e senza sconfitta. Dado forzato, nemici o eroi a 1 PF.
+- **T41, salvataggi** delle versioni 1-4 presi prima della roadmap, in quattordici punti; esporta e importa identico. Appunti finti.
+- **T41, a schermo:** nove letture con il foglietto, Esposto, paura, Broumotto che indica, schede e mosse in tutina, 375 × 812 e 812 × 375 (comandi a dito simulati).
+- **T41, corretto:** la mappa tremava anche col movimento ridotto (`src/scenes/map/director.ts`).
 
 ## Non verificato
 
-- **T05.** La durata del nero in tempo reale: il pannello era nascosto e il gioco avanzava a mano.
-- **T06.** 812 × 375, audio, movimento ridotto, falò della caverna e del sentiero: li copre T41.
-- **T04.** Il menu copre le barre della fila davanti a 812 × 375, come prima. Un telefono vero e schermi più piccoli.
-- **T03.** Fluidità e audio delle scene dei capi in tempo reale, soprattutto sul telefono.
-- **T02.** Suono di Dove Fa Male mai ascoltato; stato «Esposto» e frasi della veglia da vedere in gioco (T41).
-- **T07.** Caverna dal telefono, suoni, animazioni ridotte e salto della camminata di Gozzo nel gioco vero.
-- **T11.** Sconfitta contro un custode, apertura della casa del frutteto dalla porta e agguato allo zelota nel gioco vero.
-- **T10.** Battute sulla paura e nota della Mano mai viste a schermo (T41).
-- **T20:** le battute di Broumotto a schermo e il ritmo degli scontri: da vedere in T41.
-- **T22:** telefono vero (tastiera, incolla con pressione lunga, Safari), incolla con Ctrl+V. In browser mancano il finale con la tratta riuscita e quello dopo la consegna senza sconfitta: li coprono i test.
-- **T13:** telefono, animazioni ridotte, una battaglia intera, schede di Axel, Sigrid ed Esau in tutina, mosse di Esau in tutina tranne Sussurro Viola.
-- **T30:** telefono; una partita intera fino al finale; una casa aperta davvero con chiave o scasso prima di leggere.
-- **T31:** solo simulazioni, nessuna partita vera.
-- **T40:** le tabelle storiche di `docs/05-combattimento.md` non sono state rimisurate: sono segnate come precedenti.
+Aggiornato dopo T41.
+
+- **Tempo reale:** ritmo, fluidità e durata delle scene. Il pannello era nascosto e i fotogrammi avanzavano a mano.
+- **Audio:** mai ascoltato, compresi Dove Fa Male e la caverna.
+- **Telefono vero:** tastiera a schermo, incolla con pressione lunga, Safari, schermi più piccoli. Provate solo le misure 375 × 812 e 812 × 375. A 812 × 375 non sono stati ricontrollati i riquadri dei PF nel duello.
+- **Codice di salvataggio:** incolla con Ctrl+V; gli appunti erano finti.
+- **Movimento ridotto:** schermate di battaglia, veglia al falò, film di Broumotto.
+- **Sigrid in testa:** cartelli del sentiero.
+- **Difficoltà:** simulazioni e una partita giocata da una guida automatica, non da una persona.
+- **Documenti:** le tabelle storiche di `docs/05-combattimento.md` non sono state rimisurate: sono segnate come precedenti.
 
 ## Da rivedere con l'utente
 
@@ -336,3 +337,10 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **Da guardare meglio:** la tutina, ridisegnata nel corpo, con stivali prugna invece che marroni.
 
 - **Foglietto sulle letture, da giudicare a occhio:** due fogli scritti sui tavoli, una lettera sulla libreria del mulino. Per rivederli tutti: `node tools/preview-art.mjs stanze:src/data/interiors/west.ts <file.png>` ed `east.ts`.
+
+### Da decidere
+
+- **Movimento ridotto:** restano i lampi della Porta di Pietra (`src/scenes/map/chiefs.ts`) e il tremore sui colpi critici in battaglia.
+- **«E Esau si unì a loro»** si legge anche se il gruppo ha un eroe solo (testo di prima della roadmap).
+- **Quadro del finale:** Esau ha il cappotto anche se porta la tutina.
+- **Titolo a 812 × 375:** il menu copre in parte le rose decorative.

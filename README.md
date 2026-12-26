@@ -6,7 +6,7 @@ Un villaggio in rovina, un culto che venera un drago, quattro eroi, tre sigilli 
 È un gioco originale: nomi, mappa, creature, grafica, storia e musica sono creati per questo progetto.
 I quattro eroi (Esau, Sigrid, Ludo, Axel) sono i personaggi del nostro gruppo.
 
-**Stato:** tappa 6 in corso. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Musica ed effetti, esportazione e importazione del salvataggio ci sono. Mancano la prova completa e la pubblicazione.
+**Stato:** tappa 6 in corso. Il gioco si finisce: prologo, villaggio, tre capi con i loro sigilli, caverna, sentiero della torre, Bandecus e tre finali. Musica ed effetti, esportazione e importazione del salvataggio ci sono. Manca la pubblicazione.
 
 ## La storia
 
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test (oggi 1341), `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 1374), `npm run build` crea il sito statico in `dist/`.
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu, M per il silenzio. I volumi stanno in **Audio**, nel titolo e nel menu del gruppo. Su telefono compaiono i controlli a schermo.
 

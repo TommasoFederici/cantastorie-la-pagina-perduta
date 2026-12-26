@@ -41,7 +41,7 @@
 
     { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T04", "T13", "T30", "T31"], "state": "fatto",
       "files": ["README.md", "docs/0*.md", "docs/10-roadmap.md", "docs/11-domande-aperte.md", "docs/12-dialoghi.md", "docs/13-stile.md", "docs/14-audio.md"] },
-    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
+    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "fatto",
       "files": ["src/**", "tests/**", "docs/0*.md", "docs/1*.md"] }
   ]
 }
