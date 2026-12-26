@@ -311,7 +311,14 @@ Gruppo riposato, 400 scontri simulati per caso. Il primo numero è per chi divid
 
 - **Numeri** in `src/data/gangs.ts` (`BARE`, `FULL`, `COURT`) e `src/data/goblins.ts` (Gozzo).
 - **Si toglie il terzo scontro** (`goblin-3`), nel cunicolo prima del fiume: il passaggio resta libero. Vanno sistemati `FIGHTS` in `src/data/cave.ts`, le guardie sulla mappa e i test.
-- **Battute** in `src/data/caveLines.ts`: nel primo scontro parla un Corazzato che non c'è più. Lo scambio «Gozzo penza. / Da solo? / Mai.» del terzo è da salvare, spostandolo nel secondo.
+- **Battute del secondo scontro** (`CAVE_BEFORE` in `src/data/caveLines.ts`), con in coda lo scambio del terzo, come deciso dall'utente:
+  - Sgherro: 'A llà se dorme. Avite pernotato?
+  - Sigrid: Sì.
+  - Corazzato: Nun ce sta nisciuna Sì ncopp'a lista. 'A qua nun se passa. Gozzo penza.
+  - Ludo: Da solo?
+  - Sgherro: Mai.
+- **Battute del primo scontro:** quelle del Corazzato, che non c'è più, le dice uno Sgherro, anche quando si riprova.
+- **Frase del Cantastorie dopo il terzo scontro** («Si sentiva l'acqua, trattenuta da qualcosa che non ne aveva voglia»): prepara la diga di Gozzo, da spostare dopo il secondo.
 - **Salvataggi:** chi ha già passato il terzo scontro, o è tra il secondo e il terzo, deve poter continuare.
 - **Arrivare stanchi pesa moltissimo:** con PF al 60% e metà Fatica, dividendo i colpi, si vince il 45% del primo, il 41% del secondo e il 18% di Gozzo. Oggi c'è un falò prima del secondo e uno prima di Gozzo: se si limitano i riposi, questi due devono restare.
 - **Meno esperienza:** con uno scontro in meno si arriva a Bandecus un po' più indietro. Da ricontrollare anche quello.
