@@ -52,6 +52,13 @@ Fatto: schermo nero, battuta del Cantastorie, risveglio, battuta di Nonna Ortica
 
 Fatto: scena iniziale con «Nuova partita» e scena finale dopo ogni finale (`src/scenes/TavernScene.ts`), con le tre immagini dell'utente (`img/cornice/`). Una battuta cambia con l'esito, nessun aggancio al capitolo dopo.
 
+## [ ] Gestire i salvataggi
+
+Oggi c'è un solo salvataggio, nel browser in cui si gioca.
+
+- **Già previsto nella tappa 6:** esportare e importare la partita con un codice di testo, per passare da PC a telefono.
+- **Da decidere con l'utente:** se servono più spazi di salvataggio, o altro.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
