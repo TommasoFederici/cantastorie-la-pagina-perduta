@@ -6,7 +6,7 @@ import { createRng } from '../src/core/rng';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import type { FoeId } from '../src/data/creatures';
 import { BUILDINGS, INTERIORS, MAPS, spotName } from '../src/data/maps';
-import { DRAGON, DRAGON_MAP, GATE, GATEWAY, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, TRAIL_WAY, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
+import { DRAGON, DRAGON_MAP, GATE, GATEWAY, GUARDIAN_EDGE, HOUSES, LOOT, RELIC_SPOTS, RUNES, SHELVES, SHORTCUTS, TRAIL_WAY, VILLAGE_MAP, VILLAGE_POSTS, WELL } from '../src/data/village';
 import { TRAIL, TRAIL_ENTRY, TRAIL_SIGNS, TRAIL_TOWER } from '../src/data/trail';
 import { BARRIERS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, ORTICA_MAP, POSTS, PRISONS, SIGNS, START, WORLD_MAP } from '../src/data/world';
 import { ZONES, zoneAt } from '../src/data/zones';
@@ -174,7 +174,7 @@ describe('villaggio', () => {
     const now = reach(openWorld(), new Set([...fixed, ...POSTS.map(placeKey)]));
     for (const { id, map, cell, facing } of VILLAGE_POSTS) expect(DIRS.some((d) => d !== facing && now.has(placeKey({ map, cell: neighbour(cell, d) }))), id).toBe(true);
   });
-  it('le case chiuse nascondono solo la loro cassa, e la chiave sta fuori', () => {
+  it('le case chiuse nascondono solo la loro cassa e l\'arco di Ludo, e la chiave sta fuori', () => {
     const shut = openWorld({ houses: false });
     const outside = reach(shut, fixed);
     expect(new Set(HOUSES.map(({ keeper }) => keeper)).size).toBe(HOUSES.length);
@@ -184,8 +184,10 @@ describe('villaggio', () => {
       expect(near(outside, POSTS.find((post) => post.id === keeper)!), keeper).toBe(true);
       expect(zoneAt(door)!.encounters, id).toBeDefined();
     }
-    // Niente di necessario resta dentro.
-    for (const goal of [...relics.map(([, spot]) => spot), ...[LEDGER_VAT, ...doors].map((cell): Place => ({ cell }))]) expect(near(outside, goal), placeKey(goal)).toBe(true);
+    expect(HOUSES.map(({ id }) => id)).toContain(RELIC_SPOTS.ludo.map);
+    expect(near(outside, RELIC_SPOTS.ludo), 'arco').toBe(false);
+    // Nient'altro di necessario resta dentro.
+    for (const goal of [...relics.filter(([id]) => id !== 'ludo').map(([, spot]) => spot), ...[LEDGER_VAT, ...doors].map((cell): Place => ({ cell }))]) expect(near(outside, goal), placeKey(goal)).toBe(true);
   });
   it('guardie: nomi unici, caselle libere e nessuna sovrapposizione', () => {
     const grids = openWorld();
@@ -219,7 +221,7 @@ describe('villaggio', () => {
     }
     expect(placesOf('tallGrass', TRAIL.id)).toEqual([]);
     expect(zoneAt({ x: 47, y: 9 })).toMatchObject({ id: 'piazza' });
-    expect(['ludo', 'axel', 'esau', 'sigrid'].map((id) => zoneAt(RELIC_SPOTS[id as 'ludo'].cell, RELIC_SPOTS[id as 'ludo'].map)!.id)).toEqual(['frutteto', 'tintoria', 'mulino', 'cimitero']);
+    expect(['ludo', 'axel', 'esau', 'sigrid'].map((id) => zoneAt(RELIC_SPOTS[id as 'ludo'].cell, RELIC_SPOTS[id as 'ludo'].map)!.id)).toEqual(['casa-frutteto', 'tintoria', 'mulino', 'cimitero']);
   });
 });
 
@@ -264,16 +266,17 @@ describe('edifici', () => {
 });
 
 describe('scontri del villaggio', () => {
-  it('quattro eroi di pari livello, senza oggetti personali, vincono quasi sempre', () => {
+  it('quattro eroi riposati e senza oggetti personali vincono quasi sempre: a pari livello, e contro i custodi 4 livelli sopra', () => {
     const rng = createRng(4);
-    const fights: { name: string; foe: FoeId; level: number }[] = [
-      ...VILLAGE_POSTS.map(({ id, foe, level }) => ({ name: id, foe, level })),
-      ...relics.flatMap(([id, { guardian }]) => (guardian ? [{ name: `oggetto di ${id}`, ...guardian }] : [])),
-    ];
+    const fights: { name: string; foe: FoeId; level: number; party: number }[] = VILLAGE_POSTS.filter(({ relic }) => !relic).map(({ id, foe, level }) => ({ name: id, foe, level, party: level }));
+    // Chi custodisce un oggetto ha sempre 4 livelli in più, a qualunque livello ci si arrivi.
+    const keepers: [string, FoeId][] = [...VILLAGE_POSTS.flatMap(({ relic, foe }): [string, FoeId][] => (relic ? [[relic, foe]] : [])), ...relics.flatMap(([id, { guardian }]): [string, FoeId][] => (guardian ? [[id, guardian.foe]] : []))];
+    expect(keepers.map(([id]) => id).sort()).toEqual(relics.map(([id]) => id).sort());
+    for (const [id, foe] of keepers) for (const party of [5, 7, 9]) fights.push({ name: `oggetto di ${id}`, foe, level: party + GUARDIAN_EDGE, party });
     const report: string[] = [];
-    for (const { name, foe, level } of fights) {
-      const { rate, standing } = winRate(foe, level, level, false, plain, rng, 1000);
-      report.push(`${name} liv.${level}: ${(rate * 100).toFixed(1)}%, in piedi ${standing.toFixed(2)}`);
+    for (const { name, foe, level, party } of fights) {
+      const { rate, standing } = winRate(foe, level, party, false, plain, rng, 1000);
+      report.push(`${name} liv.${level} contro ${party}: ${(rate * 100).toFixed(1)}%, in piedi ${standing.toFixed(2)}`);
       expect(rate, name).toBeGreaterThan(0.95);
     }
     console.log(report.join('\n'));
