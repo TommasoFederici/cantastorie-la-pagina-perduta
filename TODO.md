@@ -258,6 +258,14 @@ Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si av
 - **Resta** lo zoom di prima dello scontro, quando si incontrano la prima volta.
 - **Da fare insieme:** il controllo dell'animazione del sigillo, che parte proprio in quel momento e deve restare ben visibile.
 
+## [ ] Rivedere l'indizio e il nascondiglio del registro
+
+**Oggi:** battuto Broumotto, lui dice il posto esatto: «Il registro vero è nel terzo tino della Filanda». Ludo lo ripete, e resta solo da camminarci (`LEDGER_HINT`, `LEDGER_VAT` e `LEDGER_LINES` in `src/data/bosses.ts`). Non c'è niente da capire.
+
+- **Da decidere con l'utente:** il nuovo indizio e il nuovo nascondiglio.
+- **Da mantenere:** si può trovare anche prima di Broumotto, che allora ha già una battuta diversa. Non deve potersi perdere, perché serve per ingannare Bandecus.
+- **Da allineare se cambia il posto:** la battuta di Esau a Madama Cocciniglia («Nel terzo tino. A pochi passi da qui.»), i cartelli dei tini e i documenti.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
