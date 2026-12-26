@@ -42,7 +42,7 @@ export const DRAGON_LINES = {
   ],
 } satisfies Record<string, readonly Line[]>;
 
-/** «Dategli la pagina». Tra `before` e `fallen` cadono tutti, solo per scena: pausa e buio. Con `after` torna la luce. */
+/** «Dategli la pagina». Tra `before` e `fallen` cadono tutti, solo per scena: pausa e buio. `fallen` si sente al buio, e intanto si rialzano. Con `after` torna la luce. */
 export const HAND_OVER = {
   before: [
     ['Cantastorie', 'La pagina passò dalle loro mani ai suoi artigli. La girò. La rigirò. La annusò.'],
@@ -50,9 +50,11 @@ export const HAND_OVER = {
     ['Cantastorie', 'Intinse un\'unghia nell\'inchiostro.'],
     ['Bandecus', '«Morirono tutti.» Punto.'],
   ],
-  fallen: [['Bandecus', 'No. Frettoloso.']],
-  after: [
+  fallen: [
+    ['Bandecus', 'No. Frettoloso.'],
     ['Cantastorie', 'Qualcosa venne cancellato con cura. Si rialzarono.'],
+  ],
+  after: [
     ['Esau', 'Siamo morti per nove secondi.'],
     ['Ludo', 'Questa la riprendo io.'],
     ['Cantastorie', 'La pagina tornò nel loro zaino prima che il drago se ne accorgesse.'],

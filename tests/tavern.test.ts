@@ -5,7 +5,7 @@ import { closing, COMMENTS, OPENING } from '../src/data/tavern';
 import { TavernScene } from '../src/scenes/TavernScene';
 
 // La scena vera, con al posto di Phaser, pagina e tasti il minimo che serve a voltare le pagine.
-const fake = vi.hoisted(() => ({ calm: false, pressed: new Set<string>(), text: undefined as string | undefined }));
+const fake = vi.hoisted(() => ({ calm: false, pressed: new Set<string>(), save: 'none' as unknown, text: undefined as string | undefined }));
 vi.mock('phaser', () => ({
   Scene: class {},
   Scenes: { Events: { SHUTDOWN: 'shutdown' } },
@@ -14,7 +14,7 @@ vi.mock('phaser', () => ({
 vi.mock('../src/audio/player', () => ({ audio: { play() {}, music() {}, prepare() {} } }));
 vi.mock('../src/fx/entrance', () => ({ plain: () => fake.calm }));
 vi.mock('../src/input/controls', () => ({ controls: { flush() {}, take: (action: string) => fake.pressed.delete(action) } }));
-vi.mock('../src/storage', () => ({ readSave: () => 'none' }));
+vi.mock('../src/storage', () => ({ readSave: () => fake.save }));
 vi.mock('../src/ui/dialog', () => ({
   showDialog: (_who: string, text: string) => { fake.text = text; },
   hideDialog: () => { fake.text = undefined; },
@@ -83,7 +83,7 @@ describe('nero tra il camino e la sedia vuota', () => {
     return { press, finish, starts, running: () => running };
   };
 
-  beforeEach(() => { fake.calm = false; fake.pressed.clear(); });
+  beforeEach(() => { fake.calm = false; fake.save = 'none'; fake.pressed.clear(); });
 
   it('si spegne senza testo, poi si riaccende con la frase dopo', () => {
     const { press, finish, running } = play();
@@ -117,6 +117,14 @@ describe('nero tra il camino e la sedia vuota', () => {
       press('confirm');
       expect(starts).toEqual(['Title']);
     }
+  });
+  it('alla fine si promettono altri finali solo se la partita è stata scritta, e non si dice quanti', () => {
+    const last = (save: unknown) => { fake.save = save; play().press('menu'); return fake.text!; };
+    for (const save of ['none', 'broken', {}]) expect(last(save)).toBe(thanks);
+    const text = last({ finished: true });
+    expect(text).toMatch(/^Grazie di aver giocato\. .*altri finali\.$/);
+    expect(text.length).toBeLessThanOrEqual(150);
+    expect(text).not.toMatch(/\d|due|tre|quattro|otto/);
   });
   it('con le animazioni ridotte il cambio è secco', () => {
     fake.calm = true;

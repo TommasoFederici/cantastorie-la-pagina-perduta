@@ -1,4 +1,5 @@
 import { decodeSave, encodeSave, type SavedGame } from './core/save';
+import { fromCode } from './core/saveCode';
 import { FOOTPRINTS } from './data/maps';
 import { ORTICA_DOOR, ORTICA_MAP } from './data/world';
 
@@ -19,4 +20,10 @@ export function readSave(): SavedGame | 'none' | 'broken' {
   if (text === null) return 'none';
   const game = decodeSave(text, FOOTPRINTS);
   return game ? wakeNow(game) : 'broken';
+}
+
+/** La partita scritta in un codice, aggiornata come quelle salvate qui. undefined se il codice non si può leggere. */
+export function readCode(code: string): SavedGame | undefined {
+  const game = fromCode(code, FOOTPRINTS);
+  return game && wakeNow(game);
 }

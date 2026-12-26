@@ -1,5 +1,6 @@
 import { sparedCount } from '../data/bosses';
 import type { HeroState } from './heroState';
+import { decodeSave, type SavedGame } from './save';
 import type { Session } from './session';
 
 export interface Check { die: number; bonus: number; target: number; success: boolean }
@@ -20,6 +21,17 @@ export const revealBlank = ({ opened }: Session): void => { opened.add(REVEALED)
 /** La pagina si consegna una volta sola, e solo finché lui non sa com'è. */
 export const canHandOver = (session: Session): boolean => !knowsBlank(session) && !session.opened.has(HANDED);
 export const markHandedOver = (session: Session): void => { session.opened.add(HANDED); revealBlank(session); };
+
+/**
+ * La partita da cui provare un altro finale. `arrival`: com'era davanti a Bandecus prima di ogni scelta, scritta da `encodeSave`:
+ * così non condivide niente con quella che intanto è andata avanti. Le strade tentate si riaprono, e lui della pagina non sa più nulla.
+ */
+export function retell(arrival: string, savedAt: number): SavedGame | undefined {
+  const game = decodeSave(arrival);
+  if (!game) return undefined;
+  for (const key of ['tentato-trattare', 'tentato-ingannare', REVEALED, HANDED]) game.session.opened.delete(key);
+  return { ...game, savedAt, finished: true };
+}
 
 /** Trattare vale di più per ogni capo risparmiato, ingannare per ogni indizio sul libro. `base`: l'offerta o il trucco. */
 export const treatBonus = ({ bosses }: Session, base: number): number => base + sparedCount(bosses);

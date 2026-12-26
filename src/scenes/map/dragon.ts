@@ -88,11 +88,12 @@ async function handOver(context: MapContext): Promise<void> {
     await director.fadeOut(FALL.fade);
     await director.pause(FALL.dark);
     await voice.talk(HAND_OVER.fallen);
-    audio.music('trattativa');
-    await director.fadeIn(FALL.fade);
   } finally {
+    // Prima che torni la luce: si rialzano al buio.
     for (const member of members) member.down = false;
   }
+  audio.music('trattativa');
+  await director.fadeIn(FALL.fade);
   await voice.talk(HAND_OVER.after);
 }
 
@@ -112,6 +113,8 @@ async function finish(outcome: Outcome, context: MapContext): Promise<void> {
 async function meetDragon(context: MapContext): Promise<void> {
   const { session, met } = context;
   const voice = voices(context);
+  // Prima di ogni scelta: a finale raggiunto si potrà ripartire da qui.
+  context.remember();
   audio.music('trattativa');
   audio.prepare('bandecus');
   await voice.talk(greeting(context));
