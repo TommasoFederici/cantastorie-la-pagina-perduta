@@ -12,9 +12,10 @@ import { bookTalk, orticaWelcome, RESCUES, type Line } from '../../data/dialogue
 import { RELICS } from '../../data/heroCombat';
 import { HEROES, type HeroId } from '../../data/heroes';
 import { spotName } from '../../data/maps';
-import { RELIC_SPOTS, WELL, WELL_NOTE } from '../../data/village';
+import { RELIC_SPOTS, untilSilent, WELL, wellTalk } from '../../data/village';
 import { ORTICA, ORTICA_DOOR, ORTICA_MAP } from '../../data/world';
 import { leaderTale } from '../../data/narrator';
+import { guardianLevel, provoke } from './guards';
 import { tell } from './narrator';
 import { nameOf, same, type Captive, type Interaction, type MapContext, type Relic } from './context';
 
@@ -108,11 +109,17 @@ async function shop(context: MapContext): Promise<void> {
   }
 }
 
+/** I nomi di chi può parlare. */
+const voices = ({ party }: Session): string[] => party.filter(({ hp }) => hp > 0).map(({ name }) => name);
+
+/** L'oggetto si prende solo battendo chi lo custodisce: toccarlo prima fa partire lo scontro. */
 async function recover(relic: Relic, context: MapContext): Promise<void> {
   const { guardian, before, found } = RELIC_SPOTS[relic.id];
+  const keeper = context.guards.find(({ post }) => post.relic === relic.id);
+  if (keeper && !await provoke(keeper, context)) return;
   await context.talk(before);
   if (guardian) {
-    const result = await context.fight(guardian.foe, guardian.level);
+    const result = await context.fight(guardian.foe, guardianLevel(context.session));
     if (result === 'lost') await context.defeat();
     if (result !== 'won') return;
   }
@@ -124,7 +131,7 @@ async function recover(relic: Relic, context: MapContext): Promise<void> {
   audio.jingle('ritrovato');
   arm(hero);
   context.members[index]!.sprite.setTexture(heroTexture('walk', hero));
-  await context.talk([['', `${hero.name} ritrova: ${RELICS[hero.id].name}!`], ...found, ['', RELICS[hero.id].effect]]);
+  await context.talk([['', `${hero.name} ritrova: ${RELICS[hero.id].name}!`], ...untilSilent(found, voices(context.session)), ['', RELICS[hero.id].effect]]);
 }
 
 /** Il riposo a schermo nero, in millisecondi: si fa buio, silenzio, si dorme, torna la luce. */
@@ -192,7 +199,7 @@ export function wellNote({ x, y }: Cell, { session, map }: MapContext): readonly
   const near = Math.max(Math.abs(x - WELL.x), Math.abs(y - WELL.y)) <= NOTE_DISTANCE;
   if (map.id !== WORLD || !near || session.party.length < HEROES.length || session.bosses.gramigna || session.opened.has(NOTE)) return undefined;
   session.opened.add(NOTE);
-  return WELL_NOTE;
+  return wellTalk(voices(session));
 }
 
 const captiveAt = (target: Cell, { captives }: MapContext) => captives.find(({ prison }) => same(prison.cell, target));

@@ -3,15 +3,18 @@ import { walkerFrame } from '../../art/walkers';
 import { TILE } from '../../art/world';
 import { attempt, doer, emptied, hasKey, pickPocket, stealthTarget } from '../../core/checks';
 import type { EncounterGroup } from '../../core/encounters';
+import type { Session } from '../../core/session';
 import { directionBetween, neighbour, type Cell } from '../../core/grid';
 import { creaturesIn } from '../../data/creatures';
-import { HOUSES } from '../../data/village';
+import { GUARDIAN_EDGE, HOUSES } from '../../data/village';
 import { zoneAt } from '../../data/zones';
 import type { Entrance } from '../../fx/entrance';
 import { same, type Guard, type Interaction, type MapContext } from './context';
 import { tell } from './narrator';
 
 const FLEE_GRACE_STEPS = 6;
+/** Il livello di chi custodisce un oggetto personale: segue quello del gruppo, quindi si chiede quando comincia lo scontro. */
+export const guardianLevel = ({ party }: Session): number => party[0]!.level + GUARDIAN_EDGE;
 
 /** Una creatura a caso della zona. */
 export async function ambush(group: EncounterGroup, context: MapContext, entrance: Entrance = 'grass'): Promise<void> {
@@ -22,12 +25,22 @@ export async function ambush(group: EncounterGroup, context: MapContext, entranc
   if (await context.fight(ids[Math.floor(rng() * ids.length)]!, level, { entrance }) === 'lost') await context.defeat();
 }
 
-/** La guardia ha visto il gruppo: lo raggiunge e lo sfida. */
-export async function spotted(guard: Guard, path: readonly Cell[], context: MapContext): Promise<void> {
+async function notice(guard: Guard, context: MapContext): Promise<void> {
   const alert = context.place('alert', { x: guard.cell.x, y: guard.cell.y - 1 }, 0, 5).setY(guard.cell.y * TILE - 9);
   audio.play('allarme');
   await context.director.pause(450);
   alert.destroy();
+}
+
+/** Qualcuno tocca l'oggetto che la guardia custodisce: scontro. Vero se l'oggetto è rimasto senza custode. */
+export async function provoke(guard: Guard, context: MapContext): Promise<boolean> {
+  await notice(guard, context);
+  return challenge(guard, context);
+}
+
+/** La guardia ha visto il gruppo: lo raggiunge e lo sfida. */
+export async function spotted(guard: Guard, path: readonly Cell[], context: MapContext): Promise<void> {
+  await notice(guard, context);
   for (const [i, cell] of path.entries()) {
     guard.sprite.setFrame(walkerFrame(guard.post.facing, 1 + (i % 2)));
     await context.tween(guard.sprite, { x: (cell.x + 0.5) * TILE, y: (cell.y + 1) * TILE }, 170);
@@ -68,22 +81,24 @@ async function approach(guard: Guard, context: MapContext): Promise<void> {
   }
 }
 
-async function challenge(guard: Guard, context: MapContext, surprise = false): Promise<void> {
+/** Vero se la guardia è stata battuta. */
+async function challenge(guard: Guard, context: MapContext, surprise = false): Promise<boolean> {
   const { post } = guard;
   const { session } = context;
   const leader = context.members[0]!;
   guard.sleep?.destroy();
   guard.sleep = undefined;
   if (!surprise) guard.sprite.setFrame(walkerFrame(directionBetween(guard.cell, leader.to) ?? post.facing, 0));
-  leader.facing = directionBetween(leader.to, guard.cell) ?? leader.facing;
+  // Chi ha toccato l'oggetto da lontano resta girato verso l'oggetto.
+  if (Math.abs(leader.to.x - guard.cell.x) + Math.abs(leader.to.y - guard.cell.y) <= 1) leader.facing = directionBetween(leader.to, guard.cell) ?? leader.facing;
   if (!surprise) await context.talk(post.before);
-  const result = await context.fight(post.foe, post.level, { hint: post.hint, surprise });
+  const result = await context.fight(post.foe, post.relic ? guardianLevel(session) : post.level, { hint: post.hint, surprise });
   if (result !== 'won') {
     guard.cell = post.cell;
     guard.sprite.setPosition((post.cell.x + 0.5) * TILE, (post.cell.y + 1) * TILE).setDepth(1 + post.cell.y).setFrame(walkerFrame(post.facing, 0));
     context.graceSteps = FLEE_GRACE_STEPS;
     if (result === 'lost') await context.defeat();
-    return;
+    return false;
   }
   const house = HOUSES.find((other) => other.keeper === post.id && !session.opened.has(other.id) && !hasKey(session, other));
   session.defeated.add(post.id);
@@ -93,6 +108,7 @@ async function challenge(guard: Guard, context: MapContext, surprise = false): P
   guard.sprite.destroy();
   if (house) await context.talk([['', `Ottieni la chiave: ${house.name}.`]]);
   if (post.id === 'balestriere') await context.talk([['', 'Ottieni la chiave della cantina.']]);
+  return true;
 }
 
 const guardAt = (target: Cell, { guards }: MapContext): Guard | undefined => guards.find((guard) => same(guard.cell, target));

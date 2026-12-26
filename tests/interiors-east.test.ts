@@ -15,7 +15,7 @@ const BARE: ReadonlySet<TileKind> = new Set(['wall', 'floor', 'mat', 'rug']);
 
 /** Cosa stava in ogni edificio quando la mappa era una sola: i nomi con cui si salva non cambiano. */
 const BEFORE: Record<string, { crates: string[]; shelf: string[]; people: string[] }> = {
-  tintoria: { crates: ['75,6', 'tutina'], shelf: ['71,6'], people: ['axel'] },
+  tintoria: { crates: ['75,6', 'tutina'], shelf: ['71,6'], people: ['axel', 'tintorie-zelota'] },
   sartoria: { crates: [], shelf: [], people: ['cocciniglia'] },
   'casa-filatori': { crates: ['92,15'], shelf: ['88,15'], people: [] },
   mulino: { crates: ['83,37'], shelf: ['79,37'], people: ['esau', 'mulino-avvelenatrice'] },

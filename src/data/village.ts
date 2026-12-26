@@ -3,7 +3,7 @@ import type { ItemId } from '../core/battle';
 import type { CultistPost } from './camp';
 import type { BrewId } from '../core/brews';
 import type { Line } from './dialogues';
-import type { HeroId } from './heroes';
+import { HEROES, type HeroId } from './heroes';
 
 // Rovoscuro, a nord del prologo. Simboli del campo (vedi camp.ts), più:
 // w pozzo  G Porta di Pietra  v tino  c panni stesi  g lapide  d lapide doppia  o albero da frutto
@@ -106,7 +106,7 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
   { id: 'tintorie-balestriere', foe: 'balestriere', cell: { x: 73, y: 15 }, facing: 'down', level: 5,
     before: [['Balestriere', 'Ho deciso di tingere i dardi per dargli un tocco personale. Adesso non li trovo più nell\'erba.']],
     after: [['Balestriere', 'Se ne vedete uno verde, è mio.']] },
-  { id: 'tintorie-zelota', foe: 'zelota', cell: { x: 75, y: 11 }, facing: 'left', level: 6,
+  { id: 'tintorie-zelota', foe: 'zelota', relic: 'axel', map: 'tintoria', cell: { x: 4, y: 2 }, facing: 'left', level: 6,
     before: [['Zelota', 'IL BASTONE NEL CAPANNONE NON È IMPORTANTE! NON GUARDATELO!']],
     after: [['Zelota', 'forse un po\' importante lo era.']] },
   { id: 'mulino-balestriere', foe: 'balestriere', cell: { x: 69, y: 37 }, facing: 'up', level: 6,
@@ -115,15 +115,20 @@ export const VILLAGE_POSTS: readonly CultistPost[] = [
   { id: 'mulino-zelota', foe: 'zelota', cell: { x: 76, y: 46 }, facing: 'left', level: 6,
     before: [['Zelota', 'IL MULINO È CHIUSO! ERA ANCHE SOTT\'ACQUA, MA SOPRATTUTTO È CHIUSO!']],
     after: [['Zelota', 'attenti al terzo asse. è quello che manca.']] },
-  { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', map: 'mulino', cell: { x: 5, y: 2 }, facing: 'left', level: 7,
+  { id: 'mulino-avvelenatrice', foe: 'avvelenatrice', relic: 'esau', map: 'mulino', cell: { x: 5, y: 2 }, facing: 'left', level: 7,
     before: [['Avvelenatrice', 'Il teschio mi fissa da tre giorni. Portatelo via. Cioè: non potete averlo!']],
     after: [['Avvelenatrice', 'Prendetelo. Stanotte dormo.']] },
 ];
 
-/** Dove sono finiti gli oggetti personali e chi li tiene. */
+/** Quanti livelli in più del gruppo ha chi custodisce un oggetto personale. */
+export const GUARDIAN_EDGE = 4;
+/**
+ * Dove sono finiti gli oggetti personali. Chi li custodisce sta sull'oggetto (`guardian`) oppure è la guardia con lo stesso `relic`.
+ * Combattono tutti a `GUARDIAN_EDGE` livelli sopra il gruppo: `level` dice solo quanto è pericoloso il luogo, e per le guardie quanto stanno attente.
+ */
 export interface RelicSpot { map?: string; cell: Cell; guardian?: { foe: 'ragno' | 'becchino'; level: number }; before: readonly Line[]; found: readonly Line[] }
 export const RELIC_SPOTS: Record<HeroId, RelicSpot> = {
-  ludo: { cell: { x: 4, y: 45 }, guardian: { foe: 'ragno', level: 5 },
+  ludo: { map: 'casa-frutteto', cell: { x: 1, y: 6 }, guardian: { foe: 'ragno', level: 5 },
     before: [['Cantastorie', "L'arco era appeso al centro di una ragnatela. La proprietaria era in casa."]],
     found: [['Ludo', 'Perin.'], ['Sigrid', 'Chi è Perin?'], ['Ludo', "Quello dell'arco."], ['Axel', 'Una storia commovente. Grazie di averla condivisa.']] },
   axel: { map: 'tintoria', cell: { x: 4, y: 3 }, before: [],
@@ -168,7 +173,7 @@ export const SHELVES: Readonly<Record<string, Loot>> = {
   '79,37': { items: { infuso: 1 }, text: 'C\'era un infuso. Era l\'unica cosa ancora umida del mulino.' },
 };
 
-/** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Non contengono nulla di necessario. */
+/** Case chiuse: si aprono con la chiave di una guardia, scassinando o a spallate. Quella del frutteto custodisce l'arco di Ludo, le altre nulla di necessario. */
 export interface LockedHouse {
   id: string; name: string; door: Cell; target: number;
   /** `CultistPost.id` di chi ha la chiave. */
@@ -228,11 +233,13 @@ export const BORGIA_GRAVE_SIGRID: readonly Line[] = [
   ['Esau', 'Non scrivono da un po\'.'],
   ['Sigrid', 'Vedi? Nemmeno loro sanno scrivere.'],
 ];
-/** Ogni battuta risponde alla precedente: al primo che manca o è a terra lo scambio si ferma. `standing` sono i nomi di chi è in piedi. */
+/** Ogni battuta risponde alla precedente: al primo eroe che manca o è a terra lo scambio si ferma. `standing` sono i nomi di chi è in piedi. */
+export function untilSilent(lines: readonly Line[], standing: readonly string[]): readonly Line[] {
+  const silent = lines.findIndex(([who]) => HEROES.some(({ name }) => name === who) && !standing.includes(who));
+  return silent < 0 ? lines : lines.slice(0, silent);
+}
 export function borgiaGrave(leader: HeroId, standing: readonly string[]): readonly Line[] {
-  const [stone, ...talk] = leader === 'sigrid' ? BORGIA_GRAVE_SIGRID : BORGIA_GRAVE;
-  const silent = talk.findIndex(([who]) => !standing.includes(who));
-  return [stone!, ...(silent < 0 ? talk : talk.slice(0, silent))];
+  return untilSilent(leader === 'sigrid' ? BORGIA_GRAVE_SIGRID : BORGIA_GRAVE, standing);
 }
 
 export const EPITAPHS: readonly string[] = [
@@ -271,6 +278,21 @@ export const WELL_NOTE: readonly Line[] = [
   ['Ludo', 'Certo. Il generale Graele.'],
   ['Axel', 'Ludo, ti prego.'],
 ];
+/** Se Esau non può leggerlo, il biglietto lo racconta il Cantastorie. */
+const NOTE_TOLD: readonly Line[] = [
+  ['Cantastorie', 'Il biglietto diceva: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».'],
+  ['Cantastorie', 'L\'inchiostro era sbiadito. Quella cena era di settimane prima.'],
+];
+/** Il biglietto con le voci di chi è in piedi (`standing`, i nomi): il contenuto arriva sempre, e nessuno risponde a chi tace. */
+export function wellTalk(standing: readonly string[]): readonly Line[] {
+  const [hung, claim, sigridReads, esauReads, insists, faded, ...search] = WELL_NOTE as readonly [Line, Line, Line, Line, Line, Line, ...Line[]];
+  const [sigrid, esau] = ['Sigrid', 'Esau'].map((name) => standing.includes(name));
+  return [
+    hung, ...(sigrid ? [claim, sigridReads] : []),
+    ...(esau ? [esauReads, ...(sigrid ? [insists] : []), faded] : NOTE_TOLD),
+    ...untilSilent(search, standing),
+  ];
+}
 
 /** Dopo le battute dell'eroe, senza sigilli: la cupola magica che chiude la torre non si vede. */
 export const DOME_HINT: Line = ['Cantastorie', 'Oltre la porta, un corvo volò verso la torre e si fermò a mezz\'aria, contro niente. Ci riprovò. Niente era molto solido.'];

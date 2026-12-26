@@ -16,7 +16,7 @@ function interior({ id, name, door, look, rows, spots = {}, people = {} }: Plan)
 }
 
 export const EAST: readonly Interior[] = [
-  // Tini in mezzo, panni stesi; la cassa della tutina sta nel ripostiglio in fondo.
+  // Tini in mezzo, panni stesi; tra i tini il bastone, con lo zelota accanto; la cassa della tutina sta nel ripostiglio in fondo.
   interior({
     id: 'tintoria', name: 'Tintoria', door: { x: 73, y: 10 }, look: { ground: 'stone' },
     rows: [
@@ -32,7 +32,7 @@ export const EAST: readonly Interior[] = [
       '######U######',
     ],
     spots: { '1,1': '71,6', '1,8': '75,6', '11,1': 'tutina' },
-    people: { axel: { cell: { x: 4, y: 3 } } },
+    people: { axel: { cell: { x: 4, y: 3 } }, 'tintorie-zelota': { cell: { x: 4, y: 2 }, facing: 'left' } },
   }),
   // Ancora in uso: la passatoia porta dritta da Madama Cocciniglia.
   interior({

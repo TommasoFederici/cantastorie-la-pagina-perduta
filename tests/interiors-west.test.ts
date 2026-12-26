@@ -99,7 +99,7 @@ describe('interni ovest', () => {
     });
   });
 
-  it('tiene dentro chi oggi sta in quegli edifici', () => {
-    expect(WEST.flatMap(({ people }) => Object.keys(people))).toEqual(['ortica', 'balestriere']);
+  it('tiene dentro chi oggi sta in quegli edifici, e l\'arco di Ludo', () => {
+    expect(WEST.flatMap(({ people }) => Object.keys(people))).toEqual(['ludo', 'ortica', 'balestriere']);
   });
 });
