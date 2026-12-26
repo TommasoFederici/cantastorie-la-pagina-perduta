@@ -1,6 +1,6 @@
 import type { Cell } from '../core/grid';
 import { TRAIL_TOWER } from './trail';
-import { DRAGON } from './village';
+import { DRAGON, GATE } from './village';
 import { PRISONS } from './world';
 
 // Le brevi scene senza parole. Si saltano tutte con A o B.
@@ -26,10 +26,16 @@ export const OPENING: readonly Shot[] = [
   { ms: 900 },
 ];
 
-/** Da vicino su un capo: prima che parli e quando cede il sigillo. */
+/** Da vicino su un capo, prima che parli. */
 export const closeUp = (cell: Cell): readonly Shot[] => [{ to: cell, zoom: 2, ms: 600, hold: 250 }];
 /** Di nuovo sul gruppo. */
 export const BACK: readonly Shot[] = [{ ms: 400 }];
+
+/** Gli incavi della Porta di Pietra da vicino: si arriva e si va via al buio, e l'inquadratura non si muove. */
+const SOCKETS = { to: { x: GATE.x + 2.5, y: GATE.y - 2.4 }, zoom: 2 } as const;
+export const GATE_LIGHTS: readonly Shot[] = [{ ...SOCKETS, ms: 0 }, { ...SOCKETS, ms: 300, hold: 1900, fade: 'in' }];
+/** Dopo quanto si accende l'incavo. */
+export const GATE_LIT_MS = 1000;
 
 /** Da questa riga in su, sul sentiero, la torre si vede per la prima volta. */
 export const TOWER_ROW = 15;

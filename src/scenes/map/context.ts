@@ -34,7 +34,9 @@ export interface Goblin { id: CaveGuard['id']; fight: GroupId; cell: Cell; sprit
 export interface Drilling { id: string; round: readonly Cell[]; lap: number; from: Cell; cell: Cell; facing: Direction; step: number | undefined; rest: number; sprite: Image }
 /** Un oggetto lungo il sentiero della torre. */
 export interface Curio { id: CurioId; cell: Cell; sprite: Image }
-export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean; /** Bandecus comincia offeso e col fiato trattenuto. */ angry?: boolean | undefined }
+export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean; /** Bandecus comincia offeso e col fiato trattenuto. */ angry?: boolean | undefined; /** Comparse sulla mappa: spariscono quando il sipario si è chiuso. */ extras?: readonly Image[] }
+/** `frame`: chiamata a ogni fotogramma con i millisecondi passati, e alla fine con `Infinity`, anche se la scena si salta. `still`: si va subito all'ultima tappa; se non si dice, decide chi gioca. */
+export interface FilmOptions { frame?: (ms: number) => void; still?: boolean }
 
 /** Chi e che cosa c'è sulla mappa in questo momento. */
 export interface MapCast {
@@ -83,7 +85,9 @@ export interface MapContext extends MapCast {
   /** Porta l'inquadratura su una casella; senza, torna sul gruppo. */
   look(cell?: Cell): void;
   /** Una breve scena senza parole, che si salta con A o B. Resta sull'ultima tappa finché un'altra non torna sul gruppo. */
-  film(shots: readonly Shot[]): Promise<void>;
+  film(shots: readonly Shot[], options?: FilmOptions): Promise<void>;
+  /** Una scena su un'altra mappa senza andarci, tra due dissolvenze: gruppo, zona, risveglio e musica restano dove sono. `frame` come in `film`, con gli arredi di là. */
+  glimpse(map: string, shots: readonly Shot[], frame: (ms: number, props: Pick<MapProps, 'at' | 'setGate'>) => void): Promise<void>;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
   /** Libera le caselle e nasconde ciò che le occupava. */
