@@ -53,10 +53,10 @@ export const WEST: readonly Interior[] = [
     '#LL____nn#',
     '####U#####',
   ], { '1,1': '35,34', '3,1': '37,34' }),
-  // Letti e cuscini ovunque.
+  // Letti e cuscini ovunque. Il libro degli ospiti sta sul tavolino, accanto alla candela.
   room('casa-cuscini', 'Locanda dei Cuscini', COLD, { x: 60, y: 37 }, [
     '###########',
-    '#h_EE_L_Fb#',
+    '#h_EE_LaFb#',
     '#_________#',
     '#e_++_++_e#',
     '#__++_++__#',

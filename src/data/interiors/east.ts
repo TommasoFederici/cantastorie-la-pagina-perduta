@@ -67,12 +67,12 @@ export const EAST: readonly Interior[] = [
     ],
     spots: { '1,1': '88,15', '8,1': '92,15' },
   }),
-  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango.
+  // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango. La lettera è in cima alla libreria, dove l'acqua non arrivava.
   interior({
     id: 'mulino', name: 'Mulino a Secco', door: { x: 80, y: 42 }, look: { ground: 'stone', cold: true },
     rows: [
       '###############',
-      '#h__nn#______b#',
+      '#h__nn#_L____b#',
       '#_____#__NN___#',
       '#_____#__NNN__#',
       '#y_qq_#_______#',
