@@ -331,6 +331,13 @@ Quando tocca a un eroe, il suo riquadro di pergamena (nome, PF, Fatica, stati) c
 - **La riga in basso** può allora dire solo «Cosa fa <nome>?», come nei duelli.
 - **Attenzione:** il riquadro non deve coprire i ritratti dell'ordine dei turni, le barre dei PF e la freccia sul bersaglio, neanche sul telefono.
 
+## [ ] Dopo Gozzo: lui si avvicina, e i ragazzini chiedono della pagina
+
+- **Gozzo:** finito lo scontro cammina fino al gruppo e solo dopo parla (`src/scenes/map/cave.ts`). La camminata è breve e non attraversa nessuno.
+- **Alla locanda** lo scambio tra il Cantastorie e i ragazzini comincia così (`pagina` in `EVENT_TALES`, `src/data/narrator.ts`):
+  - Ragazzino educato: ~~E che cosa c'è scritto, se posso chiedere?~~ **Ma nella pagina cosa c'era scritto?**
+  - Cantastorie: Eh. Se te lo dico adesso, che racconto a fare?
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
