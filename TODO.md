@@ -158,14 +158,18 @@ Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/v
 - **Si perde** il furto di monete, infusi e miele in battaglia, e il calo di Potere.
 - **Da ricontrollare dopo:** i suoni e gli effetti legati al nome della mossa, e l'equilibrio degli scontri.
 
-## [ ] Risparmiare un capo: togliere «Bandecus potrebbe tenerne conto» (T03)
+## [x] Risparmiare un capo: togliere «Bandecus potrebbe tenerne conto» (T03)
+
+Fatto: tolta in entrambi i posti.
 
 La frase svela una conseguenza della scelta, e le conseguenze non si dicono al giocatore. Si toglie e basta: l'effetto nella trattativa resta.
 
 - **Capi con la frase comune** (`src/scenes/map/chiefs.ts`): resta «<nome> resta a Rovoscuro.».
 - **Suor Gramigna** (`src/data/bosses.ts`): resta «Graele lo ripianta al cimitero.».
 
-## [ ] Controllare l'animazione del sigillo dopo Suor Gramigna (T03)
+## [x] Controllare l'animazione del sigillo dopo Suor Gramigna (T03)
+
+Fatto: partiva già, in nove partite con i capi in ordini diversi. Con lo zoom usciva di 2 pixel dal bordo alto: ora si vede intero. Dopo la battuta del Cantastorie si vede l'incavo accendersi (`lightSocket` in `src/scenes/map/bossScenes.ts`).
 
 Verificare in gioco che, battuta Suor Gramigna, l'animazione parta davvero.
 
@@ -199,7 +203,9 @@ Fatto: testo approvato, in `src/data/narrator.ts`.
 - Ragazzino col quaderno: Nel libro c'è scritto così?
 - Cantastorie: ~~C'era scritto. Adesso le pagine scorrono all'indietro. Succede.~~ **Forse c'era scritto, non ricordo. Cambiamolo.**
 
-## [ ] Madama Cocciniglia: i suoi entrano nella stanza prima dello scontro (T03)
+## [x] Madama Cocciniglia: i suoi entrano nella stanza prima dello scontro (T03)
+
+Fatto: entrano dalla porta e si mettono ai lati; per Gramigna spuntano tre rovi (`bringCrew` in `src/scenes/map/bossScenes.ts`). Spariscono a sipario chiuso.
 
 Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `src/data/gangs.ts`), ma sulla mappa c'è solo lei: compaiono dal nulla in battaglia.
 
@@ -247,7 +253,9 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Da rivedere insieme:** Quello Dietro di Me, che fa già saltare un turno e non deve diventare inutile.
 - **Da rimisurare dopo:** gli scontri, con il criterio per la difficoltà in cima.
 
-## [ ] Niente zoom sul capo dopo lo scontro (T03)
+## [x] Niente zoom sul capo dopo lo scontro (T03)
+
+Fatto: resta solo quello del primo incontro.
 
 Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si avvicini (`meetBoss` in `src/scenes/map/chiefs.ts`: il secondo `closeUp`, e il ritorno sul gruppo che lo chiude). Vale per tutti e tre i capi.
 

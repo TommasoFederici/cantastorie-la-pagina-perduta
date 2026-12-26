@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T02, T03, T07, T11, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T02, T07, T11, T12, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -135,18 +135,21 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T08.** Nessuno dice a B. che cosa non va nei suoi racconti: è ciò che si impara. Bandecus è nominato solo nello scambio finale e in Tratta. In Tratta le righe sono due, non una, e non parla nessun eroe: potrebbe essere a terra.
 - **T11.** I suoi test stanno in `tests/guardians.test.ts`, per non toccare `relics.test.ts` mentre lo usa T02.
 - **T04.** A 1280 × 720 e 812 × 375 il riquadro sta nell'asse del menu, a sinistra delle scelte: in alto coprirebbe barre e freccia. In gruppo il menu può arrivare alla larghezza del quadro.
+- **T03.** Il sigillo partiva già: ritoccata solo la salita (18 pixel invece di 22). I rovi di Gramigna usano il disegno dei rovi della mappa, perché le tre piante non hanno uno sprite da mappa. Sulla porta si va e si torna con uno stacco al nero. La partita si salva prima della scena della porta; la Porta di Pietra sbiadisce secondo dov'è il gruppo, non l'inquadratura.
 
 ## Provato in browser
 
 - **T05.** Nero alla locanda: passaggio normale, avanti e Menu durante il nero, movimento ridotto simulato.
 - **T06.** Primo incontro, menu in tre e in quattro, negozio e ritorno, falò con un eroe a terra, risveglio dopo una sconfitta, salvataggio con il punto vecchio, negozio a 375 × 812.
 - **T04.** Riquadro alle tre misure, con quattro nemici e quattro eroi; duello a 1280 × 720.
+- **T03.** Nove partite: ogni capo come primo, secondo e terzo; dialoghi letti e saltati, tre sconfitte con ritorno, movimento ridotto, ricarica subito dopo la scena della porta. PF e Mira forzati.
 
 ## Non verificato
 
 - **T05.** La durata del nero in tempo reale: il pannello era nascosto e il gioco avanzava a mano.
 - **T06.** 812 × 375, audio, movimento ridotto, falò della caverna e del sentiero: li copre T41.
 - **T04.** Il menu copre le barre della fila davanti a 812 × 375, come prima. Un telefono vero e schermi più piccoli.
+- **T03.** Fluidità e audio delle scene dei capi in tempo reale, soprattutto sul telefono.
 
 ## Da rivedere con l'utente
 
