@@ -73,6 +73,13 @@ Oggi i falò e Nonna Ortica ridanno tutti i PF e azzerano la Fatica, gratis e qu
 - **Da decidere:** come limitarli, per esempio un numero di riposi, un costo o un recupero parziale.
 - **Da vedere insieme:** l'erba alta che non si può evitare, perché anche quella cambia la difficoltà.
 
+## [ ] Rivedere il menu di Nonna Ortica
+
+- **Monete possedute:** spostarle in un altro posto del menu. Oggi sono in fondo alla descrizione di ogni oggetto in vendita.
+- **Prima scelta:** parlando con lei compaiono due tasti, «Riposa» e «Cura». Oggi cura e salva da sola, poi apre subito il negozio.
+- **Da chiarire con l'utente:** cosa fa ciascuno dei due tasti, e dove finiscono negozio, salvataggio e «Chiedi del libro».
+- **Da vedere insieme:** la revisione dei riposi.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
