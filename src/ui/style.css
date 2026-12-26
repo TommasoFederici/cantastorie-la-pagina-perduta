@@ -9,7 +9,7 @@
   --show: 'Rovoscuro Titoli', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
 }
 *, ::before, ::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #130e22; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; background: #130e22; overscroll-behavior: none; touch-action: pan-x pan-y; }
 body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font-synthesis: none; }
 #app {
   height: 100dvh; display: grid; place-items: center;
@@ -196,7 +196,7 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   #pad [data-dir='up'].on { background-image: var(--art-up-on); } #pad [data-dir='down'].on { background-image: var(--art-down-on); }
   #pad [data-dir='left'].on { background-image: var(--art-left-on); } #pad [data-dir='right'].on { background-image: var(--art-right-on); }
   #pad::after { content: ''; position: absolute; left: var(--key); top: var(--key); width: var(--key); height: var(--key); background: var(--art-hub) 0 0 / 100% 100%; }
-  #buttons { --seal: 72px; display: grid; grid-template-columns: var(--seal) var(--seal); gap: 10px; margin: 14px; }
+  #buttons { --seal: 72px; display: grid; grid-template-columns: var(--seal) var(--seal); gap: 10px; margin: 14px 14px 72px; } /* Sotto c'è il bollo di Netlify, alto 64px. */
   #buttons button { height: var(--seal); padding: 0; border: 0; background: var(--art-wax-red) 0 0 / 100% 100%; color: var(--bone); font: 400 32px/1 var(--show); text-shadow: 0 -2px #5a1a2a; touch-action: none; }
   #buttons [data-action='cancel'] { background-image: var(--art-wax-violet); text-shadow: 0 -2px #2a1840; }
   #buttons [data-action='menu'] { grid-column: 1 / -1; height: 44px; background: none; border: 12px solid transparent; border-image: var(--art-plank) 6 fill repeat; font-size: 24px; line-height: 20px; text-shadow: none; }

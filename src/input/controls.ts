@@ -63,6 +63,14 @@ class Controls {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.releaseAll(); });
     document.addEventListener('contextmenu', (event) => event.preventDefault());
 
+    // Una pressione lunga sul telefono aprirebbe immagini, selezione o ricerca. Menu e pagine restano liberi: lì si scorre e si tocca.
+    document.querySelector<HTMLElement>('#app')!.addEventListener('touchstart', (event) => {
+      if (event.cancelable && !(event.target as Element).closest('#menu, #page')) event.preventDefault();
+    }, { passive: false });
+
+    // Safari su iPhone ignora user-scalable=no: lo zoom con due dita si ferma qui.
+    document.addEventListener('gesturestart', (event) => event.preventDefault(), { passive: false });
+
     const pad = document.querySelector<HTMLElement>('#pad')!;
     const updatePad = (event: PointerEvent, down: boolean) => {
       const rect = pad.getBoundingClientRect();
