@@ -282,11 +282,20 @@ Quando il gruppo sale al sentiero della torre senza l'ultima pagina, il Cantasto
 - Oggi: Non potete andare da Bandecus senza l'ultima pagina. ~~Non è così che è stato pensato il gioco!~~
 - Nuova: Non potete andare da Bandecus senza l'ultima pagina. **La storia non era pensata così!**
 
-## [ ] Caverna: la piena scende dall'alto, e il gruppo è legato vicino alla roccia
+## [ ] Caverna: la piena scende dall'alto, e il gruppo è legato intorno alla roccia
 
 - **La piena:** l'acqua attraversa lo schermo dall'alto verso il basso, come scorre il fiume dalla diga (`flood` in `src/scenes/map/cave.ts`, `sweep` in `src/scenes/map/director.ts`).
-- **I prigionieri:** si risvegliano legati accanto alla roccia affilata, in alto a sinistra nella stanza (casella 3,17), quella su cui si logora la corda. Oggi sono al centro, attorno a 6,19 (`WAKE` e `WAKE_COMPANIONS` in `src/data/cave.ts`). Proposta: chi guida in 4,17 e i compagni in 4,16, 4,18 e 3,18.
+- **La roccia** su cui si logora la corda si sposta dalla parete, così i quattro ci stanno legati tutti intorno, sempre in alto a sinistra nella stanza. Proposta: da 3,17 a 5,17 (`s` in `CAVE_ROWS` e `SHARP_ROCK` in `src/data/cave.ts`); al vecchio posto torna la parete.
+- **I prigionieri:** uno per lato della roccia, cioè 5,18, 4,17, 6,17 e 5,16 (`WAKE` e `WAKE_COMPANIONS`). Oggi sono al centro della stanza, attorno a 6,19.
 - **Attenzione:** `WAKE` è anche il posto in cui si torna perdendo nella caverna. Pastoperlupi non deve passarci sopra durante la ronda, e chi ha salvato da legato deve ritrovarsi nel posto nuovo.
+
+## [ ] Caverna: senza oggetti anche sulla mappa
+
+Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattimento gli eroi li hanno ancora in mano.
+
+- **Causa, letta nel codice e non ancora provata in gioco:** `capture` disarma gli eroi, ma nessuno cambia l'immagine sulla mappa; in battaglia è giusta. Ricaricando la partita si sistema.
+- **Stesso errore al contrario:** chi ricarica mentre è senza oggetti e poi li recupera dalle casse resta a mani vuote sulla mappa (`STUFF` in `src/scenes/map/cave.ts`).
+- **Da fare:** aggiornare l'immagine di tutti sia quando gli oggetti spariscono sia quando tornano, con un test per i due casi. Vale anche per Esau con la tutina.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
