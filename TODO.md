@@ -143,7 +143,13 @@ Con Sigrid in testa la lapide si legge «SIGRID SIGRID SIGRID SIGRID», ma Esau 
 Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/village.ts`), mentre le altre hanno battute apposta per quando legge lei (`GRAVE_REMARKS` in `src/data/reading.ts`).
 
 - **Da fare:** un dialogo diverso per quando guida Sigrid. Con gli altri in testa resta quello di oggi.
-- **Da decidere con l'utente:** le battute. Il nome vero deve comunque venire fuori, perché la scena parla dei genitori di Esau.
+- **Testo approvato dall'utente:**
+  - Lapide: SIGRID SIGRID SIGRID SIGRID.
+  - Sigrid: Quattro me nella stessa tomba. Stavo stretta.
+  - Esau: C'è scritto «Signore e signora Borgia». Come i miei genitori.
+  - Axel: Esau... i tuoi genitori come stanno?
+  - Esau: Non scrivono da un po'.
+  - Sigrid: Vedi? Nemmeno loro sanno scrivere.
 - **Da controllare:** che nessun altro testo scritto abbia lo stesso problema, e che non parli chi manca o è a terra.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
