@@ -244,9 +244,19 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Spaventano:** Mano dall'Altrove (2 Fatica), Quello Dietro di Me (4) e il critico di Esau.
 - **Sfruttano la paura:** Patto Scomodo cura Esau invece di ferirlo; Quello Dietro di Me fa saltare un turno, una volta per battaglia.
 
-- **Da decidere con l'utente:** che cosa non convince: effetto troppo debole, poco visibile, durata, o il giro di mosse che serve per sfruttarlo.
-- **Attenzione:** la stessa paura la usano anche i nemici sugli eroi, per esempio il Predicatore e il Novizio. Cambiare la regola comune cambia anche quella.
+**Proposta accettata dall'utente:** un nemico che ha paura, quando tocca a lui, a volte esita e perde il turno, con una battuta che lo dice. Così la paura si vede. Il -3 a colpire si può ridurre per compensare.
+
+- **Sugli eroi no:** quando sono i nemici a spaventare (Predicatore, Novizio) resta il -3 di oggi, perché perdere il turno a caso è fastidioso.
+- **Da decidere misurando:** quanto spesso esita, quanto resta del -3, e se vale anche per i capi e per Bandecus.
+- **Da rivedere insieme:** Quello Dietro di Me, che fa già saltare un turno e non deve diventare inutile.
 - **Da rimisurare dopo:** gli scontri, con il criterio per la difficoltà in cima.
+
+## [ ] Niente zoom sul capo dopo lo scontro
+
+Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si avvicini (`meetBoss` in `src/scenes/map/chiefs.ts`: il secondo `closeUp`, e il ritorno sul gruppo che lo chiude). Vale per tutti e tre i capi.
+
+- **Resta** lo zoom di prima dello scontro, quando si incontrano la prima volta.
+- **Da fare insieme:** il controllo dell'animazione del sigillo, che parte proprio in quel momento e deve restare ben visibile.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
