@@ -60,13 +60,16 @@ else if (what === 'world' || what === 'mappa') { // la mappa intera con gli arre
 }
 else if (what?.startsWith('stanze:')) { // tutte le mappe esportate da un modulo, con gli arredi: stanze:src/data/interiors/west.ts
   const { Grid } = await load('/src/core/grid.ts'); const art = await load('/src/art/world.ts'); const { propFrame } = await load('/src/art/terrain.ts'); const props = art.drawProps(); const { drawMapDragon } = await load('/src/art/bossArt.ts');
+  const { WITH_PAPERS } = await load('/src/art/tiles/interior.ts'); const { BOOKS } = await load('/src/data/books.ts');
   const maps = Object.values(await load('/' + what.slice(7))).flat().map((v) => v?.map ?? v).filter((v) => v?.rows);
-  sprites = maps.map(({ rows, look }) => {
+  sprites = maps.map(({ id, rows, look }) => {
+    const papers = BOOKS.find((book) => book.map === id)?.at;
     const grid = new Grid(rows); const ground = art.drawGround(grid, look);
     for (let y = 0; y < grid.height; y += 1) for (let x = 0; x < grid.width; x += 1) {
       const kind = grid.at({ x, y }); const prop = art.PROPS[kind]; if (!prop) continue;
       const frame = propFrame(prop, kind, x, y, (a, b) => grid.at({ x: a, y: b })); if (frame === undefined) continue;
-      const pix = props[prop.key][frame]; const cx = x * 16 + 8 + (prop.dx ?? (prop.wide ? 8 : 0));
+      const read = papers?.x === x && papers.y === y ? WITH_PAPERS[kind] : undefined;
+      const pix = props[read ?? prop.key][frame]; const cx = x * 16 + 8 + (prop.dx ?? (prop.wide ? 8 : 0));
       pix.each((c, a, b) => ground.dot(c, Math.round(cx - pix.w / 2) + a, y * 16 + 16 - pix.h + b));
     }
     // Bandecus è un disegno solo, dall'angolo in basso a sinistra.

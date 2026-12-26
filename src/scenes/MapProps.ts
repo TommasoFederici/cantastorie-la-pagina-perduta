@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { PROPS, TILE, visibleTiles } from '../art/world';
 import { propFrame } from '../art/terrain';
+import { WITH_PAPERS } from '../art/tiles/interior';
 import type { Cell, Grid, TileKind } from '../core/grid';
 import { BOSS_IDS, type BossFates } from '../data/bosses';
 import { CANAL_BED, FALLEN_TREES, LANDSLIDE, SOUTH_BANK } from '../data/village';
@@ -25,7 +26,8 @@ export class MapProps {
   private shown = new Set<string>();
   private centre = '';
 
-  constructor(scene: Phaser.Scene, grid: Grid) {
+  /** `papers`: la casella dell'arredo con le carte da leggere, se in questa mappa ce n'è uno. */
+  constructor(scene: Phaser.Scene, grid: Grid, papers?: Cell) {
     const visible = visibleTiles(grid);
     const add = (image: Phaser.GameObjects.Image, cell: Cell) => {
       this.byCell.set(keyOf(cell), image);
@@ -42,7 +44,8 @@ export class MapProps {
       const frame = propFrame(prop, kind, x, y, (a, b) => grid.at({ x: a, y: b }));
       if (frame === undefined) continue;
       // L'erba copre i piedi di chi ci cammina dentro.
-      const image = placeImage(scene, prop.key, { x, y }, frame, kind === 'tallGrass' ? 0.06 : 0, prop.dx ?? (prop.wide ? TILE / 2 : 0));
+      const read = papers?.x === x && papers.y === y ? WITH_PAPERS[kind] : undefined;
+      const image = placeImage(scene, read ?? prop.key, { x, y }, frame, kind === 'tallGrass' ? 0.06 : 0, prop.dx ?? (prop.wide ? TILE / 2 : 0));
       if (prop.animate) this.moving.push({ image, ms: prop.animate, frames: prop.frames ?? 2 });
       add(image, { x, y });
     }

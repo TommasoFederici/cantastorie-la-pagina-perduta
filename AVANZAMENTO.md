@@ -239,7 +239,7 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **T22:** «Nuova partita» confermata fa tornare «Continua» anche se poi non si salva; il salvataggio resta quello davanti a Bandecus. Dopo una sconfitta e un ritorno alla torre si riparte dall'ultimo arrivo. L'importazione chiede conferma anche sopra un salvataggio rovinato. Se il browser non permette di salvare, il finale si vede lo stesso.
 - **T13:** le mosse partono dalla mano, dal bastone o dalla bocca del disegno nuovo. Se manca una delle due immagini di un eroe, tornano entrambe al disegno da codice. Il master ha corretto `tools/export-sprites.mjs`, che avrebbe esportato gli sprite importati al posto dei disegni da codice.
 - **T30:** tavoli e banconi rispondono da ogni loro casella. Due arredi nuovi, una libreria nel mulino e un tavolino nella locanda dei cuscini. Il +2 finisce nel bonus che il dado già mostrava, senza spiegazione.
-- **T30, proposta:** sull'arredo le carte non si vedono, tranne il registro del mercante: si scopre che c'è da leggere premendo A. Un foglio disegnato sull'arredo aiuterebbe. Non era nel piano: decide l'utente.
+- **T30, foglietto:** deciso dall'utente («Sì, aggiungilo»). In otto case le carte sono disegnate sull'arredo che si legge, al posto dell'oggetto che c'era sopra (brocca, pagnotta o piatto); nel mulino la lettera sta sulla libreria. Dal mercante no: il registro sul bancone si vedeva già. Restano visibili anche dopo la lettura. Fatto dal master.
 - **T31, da segnalare all'utente:** due numeri approvati sono cambiati di poco. Secondo scontro coi goblin: Potere da +9 a +8. Gregari di Gozzo: PF da × 0,65 a × 0,64. Il primo scontro non è stato toccato.
 - **T31:** Bandecus ha il 2% di PF in più, per compensare Dove Fa Male e la paura nuova. L'esperienza del terzo scontro tolto va al secondo (260 punti) e a Gozzo (900): chi entra nella caverna al livello 10 ne esce al 12.
 - **T31:** i custodi a +4 insegnano mezzo livello in più, quindi si arriva al primo capo intorno all'8,2 invece che al 7,6. Il test ora misura anche la parte di livello già fatta e chiede tra 7,5 e 8,5.
@@ -331,3 +331,5 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **T13:** foglio prima e dopo in `img/eroi_ricavati/confronto.png`. Ricavati: Axel senza bastone, Sigrid senza Artiglio, Ludo con l'arco, Esau col teschio, Esau in tutina con e senza teschio.
 - **Ritocchi ai disegni dell'utente:** la riduzione perdeva particolari, rimessi a mano: bocche di Axel, Ludo ed Esau, bianco di un occhio di Axel e Ludo, blu di capelli e calzoni di Esau. Le borchie del cappotto sono lilla.
 - **Da guardare meglio:** la tutina, ridisegnata nel corpo, con stivali prugna invece che marroni.
+
+- **Foglietto sulle letture, da giudicare a occhio:** due fogli scritti sui tavoli, una lettera sulla libreria del mulino. Per rivederli tutti: `node tools/preview-art.mjs stanze:src/data/interiors/west.ts <file.png>` ed `east.ts`.

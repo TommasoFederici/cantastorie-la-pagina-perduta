@@ -283,6 +283,9 @@ export const INTERIOR_PROPS: Partial<Record<TileKind, PropArt>> = {
   candle: { key: 'candle', frames: 2, animate: 260 }, mirror: { key: 'mirror' },
 };
 
+/** Gli stessi mobili con sopra le carte da leggere (`data/books.ts`). Il bancone non c'è: il suo registro si vede già. */
+export const WITH_PAPERS: Partial<Record<TileKind, string>> = { table: 'table-papers', bookcase: 'bookcase-papers' };
+
 /** Mobile componibile: solo, sinistra, mezzo, destra. Dove si unisce al vicino il disegno esce dalla tela, così non ha bordo. */
 const joined = (h: number, draw: (p: Pix, l: number, w: number, frame: number) => void): Pix[] => [[false, false], [false, true], [true, true], [true, false]].map(([west, east], frame) => {
   const big = new Pix(18, h);
@@ -294,12 +297,23 @@ const joined = (h: number, draw: (p: Pix, l: number, w: number, frame: number) =
   return out;
 });
 
-const table = (p: Pix, l: number, w: number, frame: number): void => {
+const tableTop = (p: Pix, l: number, w: number, frame: number): void => {
   const r = l + w;
   // gambe, solo alle estremità
   for (const [end, x] of [[frame < 2, l + 1], [frame === 0 || frame === 3, r - 3]] as const) if (end) p.rect(WOOD[1], x, 15, 2, 6).rect(WOOD[0], x + 1, 15, 1, 6);
   p.rect(WOOD[1], l, 7, w, 6).rect(WOOD[2], l, 7, w, 1).rect('#c49670', l, 13, w, 1).rect(WOOD[0], l, 14, w, 2);
   p.rect(mix(WOOD[1], WOOD[0], 0.5), l, 10, w, 1).rect(WOOD[2], l, 8, 3, 1).rect(WOOD[2], l + 7, 11, 4, 1);
+};
+/** Due fogli scritti, uno sotto l'altro di traverso. */
+const papers = (p: Pix, l: number, w: number, frame: number): void => {
+  tableTop(p, l, w, frame);
+  p.poly(WOOD[0], [[4, 8], [13, 7], [15, 12], [5, 13]]);
+  p.poly(PAPER[0], [[7, 5], [14, 6], [13, 11], [6, 10]]);
+  p.poly(PAPER[1], [[4, 6], [11, 5], [12, 11], [5, 12]]).line(PAPER[2], [[4, 6], [11, 5]]);
+  p.line(PAPER[3], [[6, 7], [10, 7]]).line(PAPER[3], [[6, 9], [10, 9]]).line(PAPER[3], [[7, 11], [9, 11]]);
+};
+const table = (p: Pix, l: number, w: number, frame: number): void => {
+  tableTop(p, l, w, frame);
   if (frame === 0) { // piatto e boccale
     p.ellipse('#d8cfc0', 7, 10, 3.4, 2).ellipse('#c4b498', 7, 10, 2, 1).rect('#d0983f', 6, 9, 2, 1);
     p.rect(STEEL[1], 11, 5, 3, 5).rect(STEEL[2], 11, 5, 1, 4).rect('#f1e8d6', 11, 4, 3, 1).rect(STEEL[0], 14, 6, 1, 3);
@@ -320,6 +334,9 @@ const counter = (p: Pix, l: number, w: number, frame: number): void => {
     p.rect(GOLD[1], 12, 6, 3, 3).rect(GOLD[2], 12, 6, 2, 1).rect(GOLD[0], 12, 8, 3, 1);
   }
 };
+
+/** Carta in ombra, carta, filo di luce, inchiostro. */
+const PAPER = ['#c4b498', '#e8dcc0', '#f8f2e4', '#4a4350'] as const;
 
 const chair = (): Pix => {
   const p = new Pix(14, 22);
@@ -491,13 +508,21 @@ const mirror = (): Pix => {
   return p.outline();
 };
 
+/** Una lettera appoggiata ai libri del ripiano in alto. */
+const shelvedLetter = (kind: number): Pix => {
+  const p = bookcase(kind);
+  p.rect('#33242e', 4, 2, 9, 9).rect(PAPER[1], 5, 2, 7, 8).rect(PAPER[2], 5, 2, 7, 1).rect(PAPER[0], 11, 3, 1, 7);
+  for (const [y, w] of [[4, 5], [6, 4], [8, 3]] as const) p.rect(PAPER[3], 6, y, w, 1);
+  return p;
+};
+
 export function drawInteriorProps(): Record<string, Pix[]> {
   return {
-    table: joined(22, table), counter: joined(24, counter),
+    table: joined(22, table), counter: joined(24, counter), 'table-papers': joined(22, papers),
     chair: [chair()],
     hearth: [hearth(0), hearth(1)], 'cold-hearth': [hearth(undefined)],
     barrel: [barrel()],
-    bookcase: [bookcase(0), bookcase(1), bookcase(2)],
+    bookcase: [bookcase(0), bookcase(1), bookcase(2)], 'bookcase-papers': [shelvedLetter(0), shelvedLetter(1), shelvedLetter(2)],
     'double-bed': [doubleBed()],
     mannequin: [mannequin()],
     'spinning-wheel': [spinningWheel()],

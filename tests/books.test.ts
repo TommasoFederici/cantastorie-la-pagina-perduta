@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { propFrame } from '../src/art/terrain';
+import { WITH_PAPERS } from '../src/art/tiles/interior';
+import { drawProps, PROPS } from '../src/art/world';
 import { allRead, READINGS, readKey } from '../src/core/finale';
 import { Grid, neighbour, type Cell } from '../src/core/grid';
 import { decodeSave, encodeSave, WORLD } from '../src/core/save';
@@ -37,6 +40,18 @@ describe('Le nove letture', () => {
     const maps = new Set([...WEST, ...EAST].map(({ map }) => map.id));
     for (const { map } of BOOKS) expect(maps).toContain(map);
     expect(new Set(BOOKS.map(({ title }) => title)).size).toBe(9);
+  });
+  it('le carte si vedono sull\'arredo, che resta della stessa misura', () => {
+    const drawn = drawProps();
+    for (const { map, at } of BOOKS) {
+      const grid = new Grid(mapById(map)!.rows); const kind = grid.at(at)!; const prop = PROPS[kind]!;
+      const frame = propFrame(prop, kind, at.x, at.y, (x, y) => grid.at({ x, y }))!;
+      // Sul bancone il registro c'è già, all'estremità destra.
+      if (kind === 'counter') { expect(frame, map).toBe(3); continue; }
+      const [bare, read] = [drawn[prop.key]![frame]!, drawn[WITH_PAPERS[kind]!]![frame]!];
+      expect([read.w, read.h], map).toEqual([bare.w, bare.h]);
+      expect(read, map).not.toEqual(bare);
+    }
   });
   it('tra tre e cinque righe, e in ognuna c\'è B.', () => {
     for (const { id, read } of BOOKS) {
