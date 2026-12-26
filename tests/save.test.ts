@@ -239,6 +239,13 @@ describe('salvataggi', () => {
     game.session.bag.items = { infuso: 1, miele: 0, nonna: 2, sali: 0, petardo: 3 };
     expect(decodeSave(encodeSave(game))).toEqual(game);
   });
+  it('la partita finita si riconosce, e salvando di nuovo non lo è più', () => {
+    const game: SavedGame = { ...village(), finished: true };
+    expect(decodeSave(encodeSave(game))).toEqual(game);
+    expect(JSON.parse(encodeSave(game)).version).toBe(SAVE_VERSION);
+    expect('finished' in decodeSave(encodeSave(village()))!).toBe(false);
+    for (const old of [STAGE_4, ONE_MAP]) expect('finished' in decodeSave(old)!).toBe(false);
+  });
   it('rifiuta le altre versioni', () => {
     expect(SAVE_VERSION).toBe(4);
     for (const version of [0, 5, '4', undefined]) expect(decodeSave(tampered((d) => { d.version = version; }))).toBeUndefined();

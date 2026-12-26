@@ -28,13 +28,15 @@ export interface SavedGame {
   respawn: Cell;
   /** Millisecondi, come Date.now(). */
   savedAt: number;
+  /** Si è già arrivati a un finale: si riparte da davanti a Bandecus. Manca se la partita non è finita. */
+  finished?: true;
 }
 
-export function encodeSave({ session, map, at, facing, respawnMap, respawn, savedAt }: SavedGame): string {
+export function encodeSave({ session, map, at, facing, respawnMap, respawn, savedAt, finished }: SavedGame): string {
   const dressed = session.party.filter(({ outfit }) => outfit).map(({ id, outfit }) => [id, outfit]);
   const { level, xp } = session.party[0]!;
   return JSON.stringify({
-    version: SAVE_VERSION, savedAt, map, at, facing, respawnMap, respawn, level, xp,
+    version: SAVE_VERSION, savedAt, map, at, facing, respawnMap, respawn, level, xp, ...(finished && { finished }),
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
     party: session.party.map(({ id, hp, fatigue, armed, status }) => ({ id, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
@@ -164,6 +166,7 @@ export function decodeSave(text: string, buildings: readonly Footprint[] = []): 
       },
       map: early ? WORLD : map, at: early?.out ?? place(data.at, map), facing: direction(data.facing),
       respawnMap: rest?.map ?? respawnMap, respawn: rest?.cell ?? place(data.respawn, respawnMap), savedAt: whole(data.savedAt, 0),
+      ...(data.finished === true && { finished: true as const }),
     };
   } catch (error) {
     if (error instanceof BadSave || error instanceof SyntaxError) return undefined;

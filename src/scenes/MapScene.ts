@@ -6,11 +6,11 @@ import type { Phase } from '../core/battle';
 import { isCaptive } from '../core/captivity';
 import { EncounterTracker } from '../core/encounters';
 import { restore } from '../core/fighter';
-import type { Check } from '../core/finale';
+import { retell, type Check } from '../core/finale';
 import { directionBetween, neighbour, type Cell, type Direction, type Grid } from '../core/grid';
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
-import { WORLD, type SavedGame } from '../core/save';
+import { encodeSave, WORLD, type SavedGame } from '../core/save';
 import type { HeroState } from '../core/heroState';
 import { createSession, lead, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
@@ -87,6 +87,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
   respawn: Cell = START;
   respawnMap = WORLD;
   graceSteps = 0;
+  /** La partita com'era davanti a Bandecus, già scritta: vedi `remember`. */
+  private arrival: string | undefined;
   private encounters!: EncounterTracker;
   private die: Die | undefined;
   /** Casella inquadrata al posto del gruppo, durante una scena. */
@@ -128,6 +130,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.respawnMap = safe ? save.respawnMap : WORLD;
     this.ground = undefined;
     this.zone = undefined;
+    this.arrival = undefined;
     this.busy = false;
     this.advance = undefined;
     this.stale = undefined;
@@ -260,9 +263,11 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (hero) showHeroPage(hero, this.textures.get(heroTexture('fight', hero)).getSourceImage() as HTMLCanvasElement);
     else hideHeroPage();
   }
-  save(): boolean {
+  save(): boolean { return writeSave(this.snapshot()); }
+  remember(): void { this.arrival = encodeSave(this.snapshot()); }
+  private snapshot(): SavedGame {
     const leader = this.members[0]!;
-    return writeSave({ session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() });
+    return { session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() };
   }
 
   /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */
@@ -414,7 +419,12 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
   defeat(): Promise<void> { return fall(this); }
 
-  end(outcome: Outcome): void { this.scene.start('Ending', { ...outcome, session: this.session }); }
+  end(outcome: Outcome): void {
+    const again = this.arrival && retell(this.arrival, Date.now());
+    // Se il browser non permette di salvare il finale si vede lo stesso, e resta il salvataggio di prima.
+    if (again) writeSave(again);
+    this.scene.start('Ending', { ...outcome, session: this.session });
+  }
   toTitle(): void { this.scene.start('Title'); }
 
   // --- Disegno ---

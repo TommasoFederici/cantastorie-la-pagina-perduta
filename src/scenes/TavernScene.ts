@@ -52,7 +52,10 @@ export class TavernScene extends Phaser.Scene {
     const on = (look: Look) => (line: Line): Page => ({ line, look });
     if (variant) {
       const { before, gone } = closing(variant);
-      const thanks: Line = ['Fine', `Grazie di aver giocato.${typeof readSave() === 'object' ? ' Il salvataggio è fermo a prima di questo finale. Il libro ne conosce altri.' : ''}`];
+      const save = readSave();
+      // Se il browser non ha permesso di salvare, non si promette niente.
+      const again = typeof save === 'object' && save.finished ? ' Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.' : '';
+      const thanks: Line = ['Fine', `Grazie di aver giocato.${again}`];
       this.pages = [...before.map(on('fine')), ...[...gone, thanks].map(on('vuota'))];
       this.last = this.pages.length - 1;
     } else {

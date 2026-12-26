@@ -90,6 +90,8 @@ export interface MapContext extends MapCast {
   glimpse(map: string, shots: readonly Shot[], frame: (ms: number, props: Pick<MapProps, 'at' | 'setGate'>) => void): Promise<void>;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
+  /** Ricorda la partita com'è adesso senza salvarla: `end` riparte da qui. */
+  remember(): void;
   /** Libera le caselle e nasconde ciò che le occupava. */
   openCells(cells: readonly Cell[]): void;
   /** PF pieni, Fatica a zero e fila rimessa in ordine. */
@@ -103,6 +105,7 @@ export interface MapContext extends MapCast {
   showHero(hero?: HeroState): void;
   place(texture: string, cell: Cell, frame?: number, depthBonus?: number): Image;
   tween(target: Image, to: { x?: number; y?: number; alpha?: number; angle?: number }, ms: number): Promise<void>;
+  /** Il finale. Solo ora la partita ricordata prende il posto di quella salvata. */
   end(outcome: Outcome): void;
   toTitle(): void;
 }
