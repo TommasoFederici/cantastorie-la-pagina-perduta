@@ -282,6 +282,12 @@ Quando il gruppo sale al sentiero della torre senza l'ultima pagina, il Cantasto
 - Oggi: Non potete andare da Bandecus senza l'ultima pagina. ~~Non è così che è stato pensato il gioco!~~
 - Nuova: Non potete andare da Bandecus senza l'ultima pagina. **La storia non era pensata così!**
 
+## [ ] Caverna: la piena scende dall'alto, e il gruppo è legato vicino alla roccia
+
+- **La piena:** l'acqua attraversa lo schermo dall'alto verso il basso, come scorre il fiume dalla diga (`flood` in `src/scenes/map/cave.ts`, `sweep` in `src/scenes/map/director.ts`).
+- **I prigionieri:** si risvegliano legati accanto alla roccia affilata, in alto a sinistra nella stanza (casella 3,17), quella su cui si logora la corda. Oggi sono al centro, attorno a 6,19 (`WAKE` e `WAKE_COMPANIONS` in `src/data/cave.ts`). Proposta: chi guida in 4,17 e i compagni in 4,16, 4,18 e 3,18.
+- **Attenzione:** `WAKE` è anche il posto in cui si torna perdendo nella caverna. Pastoperlupi non deve passarci sopra durante la ronda, e chi ha salvato da legato deve ritrovarsi nel posto nuovo.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
