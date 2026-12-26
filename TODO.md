@@ -115,7 +115,10 @@ Ogni oggetto ha un boss che lo custodisce, e per prenderlo bisogna batterlo: non
 - **Arco di Ludo:** spostarlo dal frutteto (casella 4,45) a dentro la Casa del frutteto, in un angolo della stanza. Il ragno resta il suo boss.
   - Oggi i quattro angoli sono occupati da casse, tavolo e ceste: il posto più semplice è quello delle ceste in basso a sinistra (`casa-frutteto` in `src/data/interiors/west.ts`).
   - La casa è chiusa: si apre con la chiave dello zelota della porta di pietra, scassinando o a spallate. Il commento su `HOUSES` dice che le case chiuse non contengono nulla di necessario: va aggiornato.
-- **Da decidere con l'utente:** se per Axel e per Esau bastano i nemici di oggi, resi obbligatori, o se servono boss nuovi accanto all'oggetto.
+- **Axel ed Esau:** restano i nemici di oggi, senza mostri nuovi, ma obbligatori.
+  - Lo zelota (`tintorie-zelota`) passa da davanti alla tintoria a dentro, accanto al bastone. La sua battuta sul bastone nel capannone va bene anche lì.
+  - L'avvelenatrice (`mulino-avvelenatrice`) è già nella stanza del teschio e resta dov'è.
+  - Chi li ha già battuti in una partita salvata prende l'oggetto senza rifare lo scontro.
 - **La Fuga resta:** chi scappa non prende l'oggetto, e chi arriva con pochi eroi può tornare più tardi.
 - **Già misurato:** 1500 scontri simulati per caso, ai livelli 5, 7 e 9. A +4 un gruppo di quattro vince sempre se è riposato, 92-100 volte su 100 se parte a metà PF e Fatica. In due vince 83-100 volte su 100, un eroe da solo 36-77.
 - **Da rimisurare** dopo aver rivisto i riposi: più gruppi arriveranno stanchi.
