@@ -87,6 +87,15 @@ Oggi, quando perderebbe, bara 2 volte su 5 qualunque sia la posta (`src/core/pas
 - **Da decidere:** quanto bara per ogni posta.
 - Al giocatore non si dice: se ne accorge giocando.
 
+## [ ] Il pozzo è troppo facile per accumulare monete
+
+A lungo andare il pozzo fa perdere circa il 14% di ogni posta, quindi il guadagno non viene dalle probabilità.
+La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto al pozzo. Si gioca, se va male si ricarica, e si tiene solo ciò che si vince.
+
+- **Da confermare con l'utente:** se le monete le ha fatte così o solo giocando.
+- **Possibili rimedi:** un numero massimo di partite o di monete vinte, oppure salvare da soli dopo ogni partita.
+- **Da vedere insieme:** il pozzo che bara secondo la posta (da solo non basta contro chi ricarica) e la gestione dei salvataggi.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
