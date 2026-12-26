@@ -36,6 +36,7 @@ import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
 import { hideHeroPage, showHeroPage } from '../ui/heroPage';
 import { drill } from './map/barracks';
+import { bridgeStep } from './map/bridge';
 import { wellNote } from './map/camp';
 import { captivity, caveStep, lieDown } from './map/cave';
 import { canResume } from './map/doors';
@@ -229,7 +230,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
     if (onTrailWithoutPage(this)) await this.turnAway();
     else await this.director.fadeIn();
   }
-  /** Chi tiene premuto il tasto non deve rientrare da solo. */
+  /** Chi tiene premuto il tasto non deve rientrare da solo. Vale anche per il ponte del prologo, in `finishStep`. */
   private async turnAway(): Promise<void> {
     await turnAway(this);
     this.stale = controls.direction;
@@ -307,6 +308,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     const warp = warpAt(this.map, at);
     if (warp) { void this.script(() => this.travel(warp.to)); return; }
     this.enterZone();
+    const crossing = bridgeStep(at, this);
+    if (crossing) { void this.script(async () => { await crossing(); this.stale = controls.direction; }); return; }
     const event = caveStep(at, this) ?? trailStep(at, this);
     if (event) { void this.script(event); return; }
     if (this.graceSteps === 0) for (const guard of this.guards) {

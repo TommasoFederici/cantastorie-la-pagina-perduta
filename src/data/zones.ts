@@ -1,6 +1,7 @@
 import type { EncounterTable } from '../core/encounters';
 import type { Cell } from '../core/grid';
 import { WORLD } from '../core/save';
+import { CAMP_MAP } from './camp';
 import { BUILDINGS, INTERIORS, isOn, mapById } from './maps';
 import { TRAIL } from './trail';
 import { CAMP_OFFSET } from './world';
@@ -19,7 +20,7 @@ export interface Zone {
 const { x: cx, y: cy } = CAMP_OFFSET;
 // Vale la prima zona che contiene la casella. Le quote sono in docs/06-mappa.md: chi manca lascia la sua agli altri.
 const OUTSIDE: readonly Zone[] = [
-  { id: 'campo', name: 'Campo della Congrega', area: [cx, cy + 17, cx + 39, cy + 49], levels: [1, 2], encounters: { arbusti: 100 } },
+  { id: 'campo', name: 'Campo della Congrega', area: [cx, cy + 17, cx + 39, cy + CAMP_MAP.length - 1], levels: [1, 2], encounters: { arbusti: 100 } },
   { id: 'ponte', name: 'Ponte Rotto', area: [28, 43, 66, cy + 16], levels: [2, 3], encounters: { arbusti: 100 } },
   { id: 'cimitero', name: 'Cimitero Sveglio', area: [0, 0, 31, 21], levels: [7, 8], encounters: { arbusti: 50, nonMorti: 40 } },
   { id: 'frutteto', name: 'Frutteto Storto', area: [0, 22, 30, 49], levels: [4, 5], encounters: { arbusti: 80, ragni: 20 } },

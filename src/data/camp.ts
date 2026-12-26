@@ -3,7 +3,7 @@ import type { CultistId } from './cultists';
 import type { Line } from './dialogues';
 import type { HeroId } from './heroes';
 
-// Prologo: Campo della Congrega (sud), Ponte Rotto e casa di Nonna Ortica (nord).
+// Prologo: Campo della Congrega (sud), Ponte Rotto e casa di Nonna Ortica (nord). In fondo il ponte da cui si è arrivati: vedi `bridge.ts`.
 // . terra  , sentiero  " erba alta  T albero  # muro  _ interno  ~ canale  = ponte  ! cartello
 // | palizzata  / sbarramento  D porta chiusa  t tenda  f fuoco  b casse  p assi  k calderone
 // h scaffale  e letto  % ingombro  A tetto  O porta che dà su un interno
@@ -56,8 +56,16 @@ export const CAMP_MAP: readonly string[] = [
   'T.........,,,,,,,,,,,..."""""""""......T',
   'T..T...b..........!,,..."""""""""......T',
   'T...........T......,,...............T..T',
-  'T...............T.....T................T',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'T...............T..==.T................T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'T~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~T',
+  'TTTTTTTTTTTTTTTTTT.,,.TTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTT.,,.TTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTTTTTTTTTTTTT,,TTTTTTTTTTTTTTTTTTT',
 ];
 
 export const CAMP_START: Cell = { x: 19, y: 45 };
