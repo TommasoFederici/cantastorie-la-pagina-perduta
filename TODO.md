@@ -311,9 +311,11 @@ Vittorie su 700 scontri simulati, gruppo riposato. Prima chi divide i colpi a ca
 | 11 | 87 / 97% | 98 / 100% |
 
 - **Proposta:** meno PF (da 49 a 41 gli Sgherri, da 94 a 78 il Corazzato) e 4 Potere in meno. In `src/data/gangs.ts` è `BARE`: da `{ hp: 1.2, power: 10 }` a `{ hp: 1, power: 6 }`.
-- **Gli altri due scontri** e Gozzo restano come sono: lì il gruppo ha di nuovo la sua roba.
+- **Provato dall'utente:** è arrivato al livello 10, dividendo i colpi, e lo ha trovato troppo duro. Torna con la simulazione: 72%.
+- **Anche gli altri scontri sono tarati sul livello 11.** Al 10, partendo riposati, con colpi divisi e senza infusi, poi con colpi concentrati e tre infusi: secondo e terzo scontro 76 / 89%, Gozzo 53 / 78%. In gioco si arriva più stanchi, quindi va peggio.
+- **Da decidere con l'utente:** se tarare tutta la caverna sul livello 10. Proposta: sì, con Gozzo che resta il più duro, tra 70 e 90%.
 - **Da aggiornare insieme:** il test del primo scontro in `tests/goblins.test.ts`, che oggi pretende meno del 98% al livello 11, e i documenti.
-- **Da ricontrollare:** a che livello si arriva davvero nella caverna, soprattutto dopo aver cambiato riposi ed erba alta.
+- **Da ricontrollare:** a che livello si arriva nella caverna dopo aver cambiato riposi ed erba alta.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
