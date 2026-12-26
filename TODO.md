@@ -117,6 +117,14 @@ Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si pu�
 - **Da rimisurare** dopo aver rivisto i riposi: più gruppi arriveranno stanchi.
 - **Da vedere insieme:** riposi ed erba alta, perché anche quelli cambiano la difficoltà.
 
+## [ ] Dopo una sconfitta ci si sveglia davanti a Nonna Ortica
+
+Quando cade tutto il gruppo, il risveglio è nella casella davanti a lei. Oggi, dopo averla conosciuta, si riparte già da casa sua ma vicino alla porta (`ORTICA_DOOR` in `src/data/camp.ts`, `fall` in `src/scenes/map/fall.ts`).
+
+- **Da confermare con l'utente:** i due casi in cui oggi non si torna da lei. Nel prologo, prima di conoscerla, si riparte dall'ultimo compagno liberato, o dall'inizio; nella caverna si resta nella caverna.
+- **Attenzione:** `ORTICA_DOOR` serve anche ai salvataggi vecchi. Chi ha già salvato conserva il punto di risveglio di prima, quindi va aggiornato.
+- **Da vedere insieme:** la revisione dei riposi, perché dopo una sconfitta si torna con PF pieni e Fatica a zero.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
