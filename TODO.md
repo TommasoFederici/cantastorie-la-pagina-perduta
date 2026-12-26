@@ -266,6 +266,15 @@ Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si av
 - **Da mantenere:** si può trovare anche prima di Broumotto, che allora ha già una battuta diversa. Non deve potersi perdere, perché serve per ingannare Bandecus.
 - **Da allineare se cambia il posto:** la battuta di Esau a Madama Cocciniglia («Nel terzo tino. A pochi passi da qui.»), i cartelli dei tini e i documenti.
 
+## [ ] Falò: la veglia prima di dormire
+
+La scelta della veglia («Ludo conta le monete», «Axel cura il fuoco» e le altre) e la sua scena vengono prima del riposo; oggi arrivano dopo il risveglio (`rest` in `src/scenes/map/camp.ts`).
+
+- **Ordine nuovo:** falò acceso, scelta e scena della veglia, schermo nero e riposo, risveglio con PF e Fatica a posto.
+- **Attenzione:** prima del riposo qualcuno può essere a terra, e nelle scene parlano tutti e quattro. Da decidere se chi è a terra si rialza accanto al fuoco prima della veglia, oppure tace.
+- **Chi non sceglie nessuna veglia** si riposa lo stesso.
+- **Da vedere insieme:** la revisione dei riposi.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
