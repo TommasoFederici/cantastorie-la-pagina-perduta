@@ -137,6 +137,15 @@ Entrare in una casa deve valere la pena, anche solo per una storia da leggere. O
 - **Attenzione:** quattro case sono chiuse a chiave, ma si possono sempre aprire; nessun pezzo deve potersi perdere.
 - **Da riusare:** chi legge ha già una battuta, e Sigrid legge a modo suo (`src/data/reading.ts`); le descrizioni partono da `src/scenes/map/writings.ts`.
 
+## [ ] La lapide dei Borgia quando guida Sigrid
+
+Con Sigrid in testa la lapide si legge «SIGRID SIGRID SIGRID SIGRID», ma Esau risponde come se avesse letto il testo vero: «Si chiamano proprio come i miei genitori».
+Succede perché quella lapide ha un dialogo fisso (`BORGIA_GRAVE` in `src/data/village.ts`), mentre le altre hanno battute apposta per quando legge lei (`GRAVE_REMARKS` in `src/data/reading.ts`).
+
+- **Da fare:** un dialogo diverso per quando guida Sigrid. Con gli altri in testa resta quello di oggi.
+- **Da decidere con l'utente:** le battute. Il nome vero deve comunque venire fuori, perché la scena parla dei genitori di Esau.
+- **Da controllare:** che nessun altro testo scritto abbia lo stesso problema, e che non parli chi manca o è a terra.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
