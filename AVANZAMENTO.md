@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T02, T03, T04, T07, T08, T11, uno per worktree. T01, T05 e T06 sono uniti.
+T02, T03, T04, T07, T11, uno per worktree. T01, T05, T06 e T08 sono uniti.
 
 ## Misure di partenza
 
@@ -132,6 +132,8 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T01.** Nella lapide dei Borgia lo scambio si ferma alla prima battuta di chi manca o è a terra, così nessuno risponde al vuoto.
 - **T05.** Le conferme sono ferme finché la luce non è tornata del tutto. Il «nero» è il blu scurissimo delle altre dissolvenze. Menu va in fondo senza dissolvenza.
 - **T06.** Le due battute già scritte sono divise: «Ancora vivi. Bene.» è il saluto e «Fermi, che brucia.» si dice con Riposa; «Qualcuno aveva lasciato acceso un falò.» è alla luce e «Si riposarono.» al buio. Al fuoco chi è a terra si rialza con 1 PF, il resto torna dormendo. Gli acquisti fatti dopo Riposa non sono salvati, come prima.
+- **T08.** Nessuno dice a B. che cosa non va nei suoi racconti: è ciò che si impara. Bandecus è nominato solo nello scambio finale e in Tratta. In Tratta le righe sono due, non una, e non parla nessun eroe: potrebbe essere a terra.
+- **T11.** I suoi test stanno in `tests/guardians.test.ts`, per non toccare `relics.test.ts` mentre lo usa T02.
 
 ## Provato in browser
 
@@ -153,5 +155,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - Riposa: «PF pieni, Fatica a zero, e la partita si salva.»
 - Acquista: «Rimedi fatti in casa. Lo sconto non esiste.»
 - Casella «Monete: N»: «Non sono in vendita. Nonna Ortica le ha già contate.»
+
+**T08, le nove letture:** tutto `src/data/books.ts`: nove testi, le versioni con Sigrid in testa, lo scambio dopo l'ultima e le due righe in Tratta.
 
 ### Sprite
