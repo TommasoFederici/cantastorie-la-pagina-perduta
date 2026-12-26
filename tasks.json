@@ -39,9 +39,9 @@
     { "id": "T31", "title": "Taratura", "model": "opus", "wave": 4, "after": ["T07", "T10", "T11", "T20"], "state": "fatto",
       "files": ["src/data/gangs.ts", "src/data/goblins.ts", "src/data/creatures.ts", "src/core/battle.ts", "src/core/skirmish.ts", "tests/balance.test.ts", "tests/bosses.test.ts", "tests/goblins.test.ts", "tests/skirmish.test.ts", "tests/groups.test.ts", "tests/relics.test.ts", "tests/simulator.ts", "tests/groupSimulator.ts", "tests/measures.ts", "tools/measure.mjs"] },
 
-    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T04", "T13", "T30", "T31"], "state": "in-corso",
+    { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T04", "T13", "T30", "T31"], "state": "fatto",
       "files": ["README.md", "docs/0*.md", "docs/10-roadmap.md", "docs/11-domande-aperte.md", "docs/12-dialoghi.md", "docs/13-stile.md", "docs/14-audio.md"] },
-    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "da-fare",
+    { "id": "T41", "title": "Prova completa", "model": "opus", "wave": 6, "after": ["T40"], "state": "in-corso",
       "files": ["src/**", "tests/**", "docs/0*.md", "docs/1*.md"] }
   ]
 }

@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate da 0 a 4 finite; 5 in corso.
+**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate da 0 a 5 finite; 6 in corso.
 
 ## Ondate
 
@@ -17,12 +17,12 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | 2 | T10-T13 | fatto |
 | 3 | T20-T22 | fatto |
 | 4 | T30, T31 | fatto |
-| 5 | T40 | in corso |
-| 6 | T41 | da fare |
+| 5 | T40 | fatto |
+| 6 | T41 | in corso |
 
 ## Agenti attivi
 
-T40, nel suo worktree. Gli altri sono uniti.
+T41, nel suo worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -273,6 +273,7 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **T13:** telefono, animazioni ridotte, una battaglia intera, schede di Axel, Sigrid ed Esau in tutina, mosse di Esau in tutina tranne Sussurro Viola.
 - **T30:** telefono; una partita intera fino al finale; una casa aperta davvero con chiave o scasso prima di leggere.
 - **T31:** solo simulazioni, nessuna partita vera.
+- **T40:** le tabelle storiche di `docs/05-combattimento.md` non sono state rimisurate: sono segnate come precedenti.
 
 ## Da rivedere con l'utente
 
@@ -325,6 +326,8 @@ goblin-3 non esiste più (partenza: uguale a goblin-2).
 - **Titolo e menu Codice (T22):** «Prova altri finali»; «Per portare la partita su un altro dispositivo.»; «La partita salvata diventa un codice da copiare.»; «Non c'è nessuna partita salvata.»; «Riprende qui una partita di un altro dispositivo.»; «Tutto il codice, in una riga sola.»; «Da tastiera, Invio esce dal riquadro e torna qui.»; «La partita salvata qui va persa.»
 
 - **Foglio del codice (T22):** «Copia questo codice. Sull'altro dispositivo si incolla da Codice, Importa.»; «Copiato. Sull'altro dispositivo si incolla da Codice, Importa.»; «Il browser non permette di copiare da qui. Il codice è selezionato: copialo a mano.»; «Incolla qui il codice, poi scegli Importa.»; «Il riquadro è vuoto. Prima incolla il codice.»; «Il codice è rovinato o incompleto. Non è cambiato niente.»; «Il browser non permette di salvare. Non è cambiato niente.»; «Partita importata.»
+
+- **Da segnalare, testo già nel gioco:** racconto della piazza, «Il tuo eco gioca a dadi? questo sì.» Sembra un refuso («La tua eco», «Questo sì»). Non l'ho toccato.
 
 ### Sprite
 

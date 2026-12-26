@@ -198,7 +198,7 @@ Chi aveva salvato nel vecchio cortile della torre, con qualsiasi versione, ripar
 
 **Codice.** Dal titolo, voce Codice, la partita si esporta e si importa come una riga di testo, `Cantastorie.<controllo>.<partita>`: il controllo è un CRC-32, la partita è il salvataggio in base64. Serve per passare da PC a telefono. Un codice rovinato non cambia niente; prima di sostituire una partita si chiede conferma.
 
-Una partita salvata prima di «Conti in sospeso» si risveglia davanti a Nonna Ortica. Chi era nella caverna dove ora c'è la roccia riparte dal punto del risveglio.
+In una partita salvata prima di «Conti in sospeso», dopo una sconfitta ci si sveglia comunque davanti a Nonna Ortica. Chi era nella caverna dove ora c'è la roccia riparte dal punto del risveglio.
 
 ## Test
 

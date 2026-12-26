@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-`npm test` esegue i test (oggi 1340), `npm run build` crea il sito statico in `dist/`.
+`npm test` esegue i test (oggi 1341), `npm run build` crea il sito statico in `dist/`.
 
 Comandi: frecce o WASD per muoversi, Z o Invio per interagire, X o Shift per correre, Esc per il menu del gruppo e per tornare indietro nei menu, M per il silenzio. I volumi stanno in **Audio**, nel titolo e nel menu del gruppo. Su telefono compaiono i controlli a schermo.
 
