@@ -98,7 +98,7 @@ La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto a
 
 ## [ ] Oggetti personali: nemici da battere per forza, e un po' più forti
 
-Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il nemico è leggermente più forte: per cominciare, un livello in più.
+Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il livello del nemico è quello del gruppo più 2, calcolato quando comincia lo scontro.
 
 | Oggetto di | Nemico | Livello oggi | Si può saltare oggi? |
 |---|---|---|---|
@@ -109,6 +109,7 @@ Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si pu�
 
 - **Da fare:** legare gli oggetti di Axel e di Esau alla vittoria sul loro nemico (`RELIC_SPOTS` in `src/data/village.ts`, `recover` in `src/scenes/map/camp.ts`).
 - **Da decidere:** se togliere la Fuga da questi scontri. Con Ludo e Sigrid oggi si può fuggire e riprovare.
+- **Già misurato:** 600 scontri simulati per caso, ai livelli 5, 7 e 9. A +2 un gruppo di quattro vince sempre se è riposato, almeno 98 volte su 100 se parte a metà PF e Fatica. In due vince almeno 95 volte su 100, un eroe da solo tra 58 e 92.
 - **Da vedere insieme:** riposi ed erba alta, perché anche quelli cambiano la difficoltà.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
