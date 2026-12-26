@@ -2,6 +2,7 @@
 
 Ogni immagine si chiama come il personaggio (spinello.png, o spinello.png_1234.jpg come la salva Gemini), e' quadrata e sta su fondo magenta.
 La riduce a 64x64 pixel e 24 colori, toglie il fondo e riscrive src/art/imported.ts. Bandecus poi si ingrandisce a 104x92. Serve Pillow e numpy.
+Gli eroi li prepara derive-heroes.py: il file del gioco si rifa' con python tools/import-sprites.py img/nemici_nuovi img/eroi_ricavati
 """
 import glob, os, sys
 import numpy as np
@@ -99,23 +100,28 @@ def enlarge(grid, palette, width, height):
     return out
 
 
-sprites = {}
-for folder in sys.argv[1:] or ['img/nemici_nuovi']:
-    for path in sorted(glob.glob(f'{folder}/*.*')):
-        name = os.path.basename(path).split('.')[0].replace('_', '-')
-        if name in sprites: raise SystemExit(f'{name}: due immagini per lo stesso personaggio')
-        colors, solid = read(path); who, palette = reduce(colors[solid])
-        grid = np.full((SIZE, SIZE), '.'); grid[solid] = [CODES[i] for i in who]
-        big = BIG.get(name.split('-')[0])
-        if big: grid = enlarge(grid, palette, *big)
-        sprites[name] = (['#%02x%02x%02x' % tuple(c) for c in palette], [''.join(row) for row in grid])
-        ys = np.where(solid.any(1))[0]; print(f'{name}: righe {ys[0]}-{ys[-1]}')
-if not sprites: raise SystemExit('Nessuna immagine trovata')
-with open(OUT, 'w', encoding='utf8', newline='\n') as f:
-    f.write('// Generato da tools/import-sprites.py: non modificare a mano.\n')
-    f.write('/** Sprite disegnati fuori dal gioco: 24 colori e una lettera per pixel, il punto e\' trasparente. */\n'.replace("e'", 'è'))
-    f.write('export const IMPORTED: Readonly<Record<string, { colors: readonly string[]; rows: readonly string[] }>> = {\n')
-    for name, (palette, rows) in sprites.items():
-        f.write(f"  '{name}': {{\n    colors: [{', '.join(repr(c) for c in palette)}],\n    rows: [\n")
-        f.writelines(f"      '{row}',\n" for row in rows); f.write('    ],\n  },\n')
-    f.write('};\n')
+def main():
+    sprites = {}
+    for folder in sys.argv[1:] or ['img/nemici_nuovi']:
+        for path in sorted(glob.glob(f'{folder}/*.*')):
+            name = os.path.basename(path).split('.')[0].replace('_', '-')
+            if name == 'confronto': continue  # il foglio per chi guarda, non un personaggio
+            if name in sprites: raise SystemExit(f'{name}: due immagini per lo stesso personaggio')
+            colors, solid = read(path); who, palette = reduce(colors[solid])
+            grid = np.full((SIZE, SIZE), '.'); grid[solid] = [CODES[i] for i in who]
+            big = BIG.get(name.split('-')[0])
+            if big: grid = enlarge(grid, palette, *big)
+            sprites[name] = (['#%02x%02x%02x' % tuple(c) for c in palette], [''.join(row) for row in grid])
+            ys = np.where(solid.any(1))[0]; print(f'{name}: righe {ys[0]}-{ys[-1]}')
+    if not sprites: raise SystemExit('Nessuna immagine trovata')
+    with open(OUT, 'w', encoding='utf8', newline='\n') as f:
+        f.write('// Generato da tools/import-sprites.py: non modificare a mano.\n')
+        f.write('/** Sprite disegnati fuori dal gioco: 24 colori e una lettera per pixel, il punto e\' trasparente. */\n'.replace("e'", 'è'))
+        f.write('export const IMPORTED: Readonly<Record<string, { colors: readonly string[]; rows: readonly string[] }>> = {\n')
+        for name, (palette, rows) in sprites.items():
+            f.write(f"  '{name}': {{\n    colors: [{', '.join(repr(c) for c in palette)}],\n    rows: [\n")
+            f.writelines(f"      '{row}',\n" for row in rows); f.write('    ],\n  },\n')
+        f.write('};\n')
+
+
+if __name__ == '__main__': main()

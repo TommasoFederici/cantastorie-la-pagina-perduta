@@ -164,7 +164,10 @@ export const axel: FxPack = {
   moves: {
     'Dardo Infuocato': { async play(s) {
       const miss = s.result === 'miss';
-      const flame = s.put('axel-dart', s.from.x + s.way * 26, s.from.y);
+      // Dal fuoco nella mano, o dalla brace in cima al bastone.
+      const staff = s.user.texture.key.endsWith('-armed');
+      const flame = s.put('axel-dart', s.from.x + s.way * (staff ? 23 : 17), s.from.y - (staff ? 16 : 1));
+      void s.move(flame, { y: s.to.y }, 200, 'Quad.easeIn');
       void s.frames(flame, [0, 1, 2, 0, 1, 2, 0, 1, 2], 45);
       await s.move(flame, { x: s.to.x + s.way * (miss ? 34 : -14) }, miss ? 330 : 240, 'Quad.easeIn');
       if (miss) { void s.move(flame, { x: s.to.x + s.way * 64, alpha: 0 }, 160); return; }
