@@ -100,9 +100,9 @@ La causa probabile è il salvataggio: dal menu si salva ovunque, anche accanto a
 - **Possibili rimedi:** un numero massimo di partite o di monete vinte, oppure salvare da soli dopo ogni partita.
 - **Da vedere insieme:** il pozzo che bara secondo la posta (da solo non basta contro chi ricarica) e la gestione dei salvataggi.
 
-## [ ] Oggetti personali: nemici da battere per forza, e un po' più forti
+## [ ] Oggetti personali: ognuno ha il suo boss, da battere per forza
 
-Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si può saltare. Il livello del nemico è quello del gruppo più 4, calcolato quando comincia lo scontro.
+Ogni oggetto ha un boss che lo custodisce, e per prenderlo bisogna batterlo: non si può saltare. Il livello del nemico è quello del gruppo più 4, calcolato quando comincia lo scontro.
 
 | Oggetto di | Nemico | Livello oggi | Si può saltare oggi? |
 |---|---|---|---|
@@ -112,6 +112,10 @@ Per recuperare l'oggetto di ogni eroe bisogna vincere uno scontro che non si pu�
 | Esau | Avvelenatrice dentro il mulino | 7 | Sì: l'oggetto non controlla se è stata battuta |
 
 - **Da fare:** legare gli oggetti di Axel e di Esau alla vittoria sul loro nemico (`RELIC_SPOTS` in `src/data/village.ts`, `recover` in `src/scenes/map/camp.ts`).
+- **Arco di Ludo:** spostarlo dal frutteto (casella 4,45) a dentro la Casa del frutteto, in un angolo della stanza. Il ragno resta il suo boss.
+  - Oggi i quattro angoli sono occupati da casse, tavolo e ceste: il posto più semplice è quello delle ceste in basso a sinistra (`casa-frutteto` in `src/data/interiors/west.ts`).
+  - La casa è chiusa: si apre con la chiave dello zelota della porta di pietra, scassinando o a spallate. Il commento su `HOUSES` dice che le case chiuse non contengono nulla di necessario: va aggiornato.
+- **Da decidere con l'utente:** se per Axel e per Esau bastano i nemici di oggi, resi obbligatori, o se servono boss nuovi accanto all'oggetto.
 - **La Fuga resta:** chi scappa non prende l'oggetto, e chi arriva con pochi eroi può tornare più tardi.
 - **Già misurato:** 1500 scontri simulati per caso, ai livelli 5, 7 e 9. A +4 un gruppo di quattro vince sempre se è riposato, 92-100 volte su 100 se parte a metà PF e Fatica. In due vince 83-100 volte su 100, un eroe da solo 36-77.
 - **Da rimisurare** dopo aver rivisto i riposi: più gruppi arriveranno stanchi.
