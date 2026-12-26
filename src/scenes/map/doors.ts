@@ -9,7 +9,7 @@ import { CAVE_WAY, GATEWAY, HOUSES, SHORTCUTS, type LockedHouse, type Shortcut }
 import { BARRIERS, CELLAR_DOOR } from '../../data/world';
 import { zoneAt } from '../../data/zones';
 import { same, type Interaction, type MapContext } from './context';
-import { explainChecks } from './firstCheck';
+import { tell } from './narrator';
 import { WORLD } from '../../core/save';
 import { ambush } from './guards';
 
@@ -75,7 +75,7 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
   const { session, rng, director } = context;
   const key = hasKey(session, house);
   await context.talk([['Cantastorie', key ? `La porta era chiusa, ma la chiave ce l'avevano: ${name}.` : note]]);
-  if (!key) await explainChecks(context);
+  if (!key) await tell('prova', context);
   const way = (skill: Skill) => { const { hero, bonus } = doer(session.party, skill); return `${hero.name}: d20 + ${bonus}.`; };
   const chosen = await context.ask<'chiave' | Skill>([
     { label: 'Chiave', detail: 'Si apre e basta.', value: 'chiave', disabled: key ? undefined : 'Non ce l\'avete.' },

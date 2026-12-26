@@ -10,14 +10,14 @@ import { HOUSES, LOOT, RUNES, SHELVES, type Loot, type Rune } from '../../data/v
 import { zoneAt } from '../../data/zones';
 import { isOn, spotName } from '../../data/maps';
 import { same, type Interaction, type MapContext } from './context';
-import { explainChecks } from './firstCheck';
+import { tell } from './narrator';
 import { dress } from './partyMenu';
 
 /** Cassa o scaffale: una volta sola, comunque vada. */
 async function rummage(key: string, loot: Loot, context: MapContext): Promise<void> {
   const { session, rng } = context;
   if (session.looted.has(key)) { await context.talk([['Cantastorie', 'Lì avevano già frugato. Restava la polvere, e la lasciarono per educazione.']]); return; }
-  await explainChecks(context);
+  await tell('prova', context);
   const { hero, bonus } = doer(session.party, 'investigare');
   audio.play('frugare');
   await context.talk([['', `${hero.name} fruga. Prova: d20 + ${bonus}.`]]);
@@ -46,7 +46,7 @@ export function dim(key: string, props: MapContext['props']): void {
 async function readRune(key: string, rune: Rune, context: MapContext): Promise<void> {
   const { session, rng } = context;
   if (session.looted.has(key)) { await context.talk([['Cantastorie', 'La runa era spenta. La pietra aveva detto tutto quello che aveva da dire.']]); return; }
-  await explainChecks(context);
+  await tell('prova', context);
   const { hero, bonus } = doer(session.party, 'decifrare');
   await context.talk([['Cantastorie', `C'era una pietra incisa, tiepida. ${hero.name} provò a leggerla.`], ['', `Prova: d20 + ${bonus}.`]]);
   const { check, gains } = decipher(session, key, rune, rng);

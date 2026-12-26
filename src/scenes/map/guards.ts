@@ -9,7 +9,7 @@ import { HOUSES } from '../../data/village';
 import { zoneAt } from '../../data/zones';
 import type { Entrance } from '../../fx/entrance';
 import { same, type Guard, type Interaction, type MapContext } from './context';
-import { explainChecks } from './firstCheck';
+import { tell } from './narrator';
 
 const FLEE_GRACE_STEPS = 6;
 
@@ -45,7 +45,7 @@ async function approach(guard: Guard, context: MapContext): Promise<void> {
   const { party } = session;
   const seen = same(neighbour(guard.cell, post.facing), context.members[0]!.to);
   if (seen || post.asleep || !party.some(({ id, hp }) => id === 'ludo' && hp > 0)) { await challenge(guard, context); return; }
-  await explainChecks(context);
+  await tell('prova', context);
   const detail = `Ludo: d20 + ${doer(party, 'sorprendere').bonus}.`;
   const chosen = await context.ask<'affronta' | 'sorprendere' | 'borseggiare'>([
     { label: 'Agguato', detail: `Coglierlo di sorpresa. ${detail}`, value: 'sorprendere' },

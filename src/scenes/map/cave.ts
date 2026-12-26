@@ -12,7 +12,6 @@ import {
 import type { HeroId } from '../../data/heroes';
 import { same, spoken, type Interaction, type MapContext } from './context';
 import { tell } from './narrator';
-import { explainChecks } from './firstCheck';
 import { partyMenu } from './partyMenu';
 
 export const LAST_PAGE = 'ultima-pagina';
@@ -81,7 +80,7 @@ function patrol(context: MapContext): () => Promise<void> {
 /** Legati: niente passi, solo due strade. Si può salvare e uscire, e si riprende da qui. */
 export async function captivity(context: MapContext): Promise<void> {
   const { session } = context;
-  if (isCaptive(session)) await explainChecks(context);
+  if (isCaptive(session)) await tell('prova', context);
   const stop = patrol(context);
   while (isCaptive(session)) {
     const { hero, bonus } = doer(session.party, 'abbattere' satisfies Skill);
