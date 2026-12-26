@@ -179,6 +179,14 @@ Verificare in gioco che, battuta Suor Gramigna, l'animazione parta davvero.
 - **Da provare:** Suor Gramigna battuta per prima, seconda e terza; i dialoghi letti con calma e saltati in fretta.
 - **Incavo sulla Porta di Pietra:** si accende senza che si veda, lo dice solo il Cantastorie. Se l'utente intendeva questo, serve una breve scena sulla porta, e vale per tutti e tre i capi.
 
+## [ ] Nuovi sprite per gli eroi
+
+Ridisegnare Esau, Sigrid, Ludo e Axel.
+
+- **Cosa comprende:** gli eroi sulla mappa (anche prigionieri e a terra) e in battaglia, con e senza il loro oggetto personale, e la tutina di Esau. Le altre immagini in cui compaiono, come i finali, vanno poi rese coerenti.
+- **Da decidere con l'utente:** che cosa non va in quelli di oggi, e se disegnarli dal codice come ora o partire da immagini, come per creature, cultisti e capi in battaglia.
+- **Come procedere:** prima un eroe solo, da approvare, poi gli altri tre.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
