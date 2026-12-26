@@ -29,7 +29,7 @@
 
     { "id": "T20", "title": "Bersagli secondo il carattere", "model": "opus", "wave": 3, "after": ["T10"], "state": "in-corso",
       "files": ["src/core/skirmish.ts", "src/core/battle.ts", "src/data/creatures.ts", "tests/skirmish.test.ts", "tests/groups.test.ts", "tests/targets.test.ts"] },
-    { "id": "T21", "title": "Il registro sotto la lapide", "model": "sonnet", "wave": 3, "after": ["T01", "T03", "T11"], "state": "in-corso",
+    { "id": "T21", "title": "Il registro sotto la lapide", "model": "sonnet", "wave": 3, "after": ["T01", "T03", "T11"], "state": "fatto",
       "files": ["src/data/bosses.ts", "src/data/village.ts", "src/scenes/map/search.ts", "src/scenes/map/writings.ts", "tests/bosses.test.ts", "tests/village.test.ts", "tests/interactions.test.ts", "tests/checks.test.ts", "tests/ledger.test.ts"] },
     { "id": "T22", "title": "Codice di salvataggio e altri finali", "model": "opus", "wave": 3, "after": ["T05", "T06", "T12"], "state": "in-corso",
       "files": ["src/core/save.ts", "src/core/saveCode.ts", "src/core/finale.ts", "src/storage.ts", "src/scenes/TitleScene.ts", "src/scenes/EndingScene.ts", "src/scenes/TavernScene.ts", "src/scenes/MapScene.ts", "src/scenes/map/context.ts", "src/scenes/map/dragon.ts", "src/data/finale.ts", "src/ui/saveCode.ts", "src/ui/style.css", "src/input/controls.ts", "tests/save.test.ts", "tests/save-code.test.ts", "tests/endings.test.ts", "tests/dragon.test.ts", "tests/finale.test.ts", "tests/tavern.test.ts"] },

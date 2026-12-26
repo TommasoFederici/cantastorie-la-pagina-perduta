@@ -266,7 +266,9 @@ Finito lo scontro il capo parla e cede il sigillo senza che l'inquadratura si av
 - **Resta** lo zoom di prima dello scontro, quando si incontrano la prima volta.
 - **Da fare insieme:** il controllo dell'animazione del sigillo, che parte proprio in quel momento e deve restare ben visibile.
 
-## [ ] Rivedere l'indizio e il nascondiglio del registro (T21)
+## [x] Rivedere l'indizio e il nascondiglio del registro (T21)
+
+Fatto: sotto la lapide in 26,2, l'unica «TORNO SUBITO» (`LEDGER_GRAVE` in `src/data/village.ts`). Broumotto dà solo l'indovinello. Si trova anche prima di lui e con Sigrid in testa.
 
 **Oggi:** battuto Broumotto, lui dice il posto esatto: «Il registro vero è nel terzo tino della Filanda». Ludo lo ripete, e resta solo da camminarci (`LEDGER_HINT`, `LEDGER_VAT` e `LEDGER_LINES` in `src/data/bosses.ts`). Non c'è niente da capire.
 

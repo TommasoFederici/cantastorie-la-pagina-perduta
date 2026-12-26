@@ -22,7 +22,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Agenti attivi
 
-T13, T20, T21, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T13, T20, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
 
 ## Misure di partenza
 
@@ -151,6 +151,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T07.** Dalla piena all'uscita con Esau in tutina, ricaricando da legati, prima e dopo le casse e dopo il secondo scontro; sconfitta con Gozzo; ronda di Pastoperlupi. Nemici a 1 PF e colpi sicuri.
 - **T11.** I quattro oggetti con custode in piedi, Fuga e vittoria; zelota già battuto in un salvataggio; biglietto con due eroi a terra. Nemici forzati.
 - **T12.** Ponte da soli e in quattro, tasto tenuto premuto e corsa, ricarica dopo la prima battuta, fine prologo, animazioni ridotte; visibile dalla partenza alle tre misure.
+- **T21.** Registro con Axel e con Sigrid in testa, con il solo Ludo in piedi, già preso, terzo tino, indizio con e senza registro. Scene avviate da console.
 
 ## Non verificato
 
@@ -198,5 +199,13 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 
 - Mano dall'Altrove, nota: «Spaventa: mira peggio, e a volte esita.»
 - Una battuta per ogni tipo di nemico e quattro comuni: `FREEZES` e `FREEZES_AGAIN` in `src/data/creatures.ts`.
+
+**T21, registro**
+
+- Ludo, dopo l'indizio di Broumotto: «Uno di parola.»
+- Cantastorie, alla lapide: «Sotto quel «Torno subito» la terra era smossa. Di solito, lì, la smuovono da sotto. Stavolta no.» / «Scavarono poco. C'era un pacco di tela cerata, legato con molta cura.»
+- Cantastorie, se Esau è a terra: «Erano tutte le offerte della Congrega: in nero quelle arrivate a Bandecus, in verde le altre. Di verde ce n'era parecchio.»
+- Esau a Madama Cocciniglia: «Al cimitero. Sotto la lapide «Torno subito».»
+- Cinque epitaffi: «IRMA, sarta. Aveva preso le misure anche per questa.» «BRUNO, campanaro. Finalmente un po' di silenzio.» «QUI RIPOSA ADA. Si prega di non chiederle più niente.» «GINO. Diceva di stare benissimo.» «OTTAVIO. Aveva un sistema per vincere al pozzo.»
 
 ### Sprite
