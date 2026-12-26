@@ -183,7 +183,9 @@ Verificare in gioco che, battuta Suor Gramigna, l'animazione parta davvero.
 - **Da provare:** Suor Gramigna battuta per prima, seconda e terza; i dialoghi letti con calma e saltati in fretta.
 - **Incavo sulla Porta di Pietra:** oggi si accende senza che si veda, lo dice solo il Cantastorie. Deciso dall'utente: una breve scena sulla porta, per tutti e tre i capi.
 
-## [ ] Nuovi sprite per gli eroi (T13)
+## [x] Nuovi sprite per gli eroi (T13)
+
+Fatto: le dieci figure sono in gioco, anche Esau in tutina. Le mancanti si ricavano con `tools/derive-heroes.py`. Il giudizio finale spetta all'utente, sul foglio `img/eroi_ricavati/confronto.png`; togliendo le immagini di un eroe torna il disegno di prima.
 
 Usare in battaglia le immagini messe dall'utente in `img/eroi_nuovi/`, fatte con Gemini a partire dai nostri sprite. Stessa posa di oggi, volti e dettagli più curati.
 

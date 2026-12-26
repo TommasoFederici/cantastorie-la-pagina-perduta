@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate 0 e 1 finite; 2, 3 e 4 in corso.
+**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate 0, 1, 2 e 3 finite; 4 in corso.
 
 ## Ondate
 
@@ -14,15 +14,15 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 |---|---|---|
 | 0 | Ramo, controlli, misure di partenza | fatto |
 | 1 | T01-T08 | fatto |
-| 2 | T10-T13 | in corso |
-| 3 | T20-T22 | in corso |
+| 2 | T10-T13 | fatto |
+| 3 | T20-T22 | fatto |
 | 4 | T30, T31 | in corso |
 | 5 | T40 | da fare |
 | 6 | T41 | da fare |
 
 ## Agenti attivi
 
-T13, T30, T31, uno per worktree. Gli altri sono uniti.
+T30 e T31, uno per worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -144,6 +144,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T20:** quota di carattere al 70%. «Ferito» per Suor Gramigna vuol dire sotto metà PF. Cocciniglia guarda la Difesa effettiva. Per Sporone anche la paura è uno stato. Broumotto indica qualcuno anche al Riposo; senza novizi solo alla Carica. Minatore, Panettiere, Becchino, Ragno, Predicatore e Gozzo scelgono a caso.
 - **T20:** unito con un test rosso noto, la fascia del secondo scontro coi goblin (94,7% contro un minimo di 95): la sistema T31.
 - **T22:** «Nuova partita» confermata fa tornare «Continua» anche se poi non si salva; il salvataggio resta quello davanti a Bandecus. Dopo una sconfitta e un ritorno alla torre si riparte dall'ultimo arrivo. L'importazione chiede conferma anche sopra un salvataggio rovinato. Se il browser non permette di salvare, il finale si vede lo stesso.
+- **T13:** le mosse partono dalla mano, dal bastone o dalla bocca del disegno nuovo. Se manca una delle due immagini di un eroe, tornano entrambe al disegno da codice. Il master ha corretto `tools/export-sprites.mjs`, che avrebbe esportato gli sprite importati al posto dei disegni da codice.
 
 ## Provato in browser
 
@@ -156,6 +157,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T12.** Ponte da soli e in quattro, tasto tenuto premuto e corsa, ricarica dopo la prima battuta, fine prologo, animazioni ridotte; visibile dalla partenza alle tre misure.
 - **T21.** Registro con Axel e con Sigrid in testa, con il solo Ludo in piedi, già preso, terzo tino, indizio con e senza registro. Scene avviate da console.
 - **T22 (agente):** esporta, copia, appunti negati, codice rovinato o con a capo, conferma, tasti mentre si scrive; importa anche in formato telefono. Consegna al buio, sconfitta e ritorno, tre finali di fila. Partita costruita a mano, dadi forzati, drago a 1 PF.
+- **T13 (agente):** gruppo con e senza oggetti, tutina, ritratti, duello di Ludo, schede di Esau e Ludo.
 
 ## Non verificato
 
@@ -169,6 +171,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T10.** Battute sulla paura e nota della Mano mai viste a schermo (T41).
 - **T20:** le battute di Broumotto a schermo e il ritmo degli scontri: da vedere in T41.
 - **T22:** telefono vero (tastiera, incolla con pressione lunga, Safari), incolla con Ctrl+V. In browser mancano il finale con la tratta riuscita e quello dopo la consegna senza sconfitta: li coprono i test.
+- **T13:** telefono, animazioni ridotte, una battaglia intera, schede di Axel, Sigrid ed Esau in tutina, mosse di Esau in tutina tranne Sussurro Viola.
 
 ## Da rivedere con l'utente
 
@@ -223,3 +226,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **Foglio del codice (T22):** «Copia questo codice. Sull'altro dispositivo si incolla da Codice, Importa.»; «Copiato. Sull'altro dispositivo si incolla da Codice, Importa.»; «Il browser non permette di copiare da qui. Il codice è selezionato: copialo a mano.»; «Incolla qui il codice, poi scegli Importa.»; «Il riquadro è vuoto. Prima incolla il codice.»; «Il codice è rovinato o incompleto. Non è cambiato niente.»; «Il browser non permette di salvare. Non è cambiato niente.»; «Partita importata.»
 
 ### Sprite
+
+- **T13:** foglio prima e dopo in `img/eroi_ricavati/confronto.png`. Ricavati: Axel senza bastone, Sigrid senza Artiglio, Ludo con l'arco, Esau col teschio, Esau in tutina con e senza teschio.
+- **Ritocchi ai disegni dell'utente:** la riduzione perdeva particolari, rimessi a mano: bocche di Axel, Ludo ed Esau, bianco di un occhio di Axel e Ludo, blu di capelli e calzoni di Esau. Le borchie del cappotto sono lilla.
+- **Da guardare meglio:** la tutina, ridisegnata nel corpo, con stivali prugna invece che marroni.
