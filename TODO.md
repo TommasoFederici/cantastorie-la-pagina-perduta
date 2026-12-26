@@ -374,10 +374,17 @@ Dopo il finale e la locanda si torna al titolo, come oggi, ma la voce «Continua
 
 - **Oggi manca il punto da cui ripartire:** arrivando al finale non si salva niente. «Continua» riporta all'ultimo salvataggio, che può essere anche molto prima della torre.
 - **Da fare:** ricordare la partita com'era arrivando davanti a Bandecus, prima di qualunque scelta. «Prova altri finali» riprende da lì, con tutte le strade di nuovo aperte: combattere, trattare, ingannare, consegnare la pagina.
-- **Senza rovinare il salvataggio del giocatore:** il punto si scrive solo a finale raggiunto, e la partita segnata come finita si riconosce anche dopo aver chiuso il browser. I salvataggi vecchi continuano a funzionare.
+- **Deciso dall'utente:** questo punto prende il posto del salvataggio normale. Si scrive solo a finale raggiunto: chi chiude il gioco prima ritrova il suo salvataggio di sempre. La partita finita si riconosce anche dopo aver chiuso il browser. I salvataggi vecchi continuano a funzionare.
 - **Se poi si salva di nuovo** o si comincia un'altra partita, la voce torna «Continua».
 - **Al giocatore non si dice** quanti finali ci sono né come si ottengono.
 - **Da vedere insieme:** la gestione dei salvataggi.
+
+## [ ] «Dategli la pagina»: si rialzano mentre è ancora buio
+
+«Qualcosa venne cancellato con cura. Si rialzarono.» va detto a schermo ancora nero, subito dopo «No. Frettoloso.». Quando torna la luce gli eroi sono già in piedi, ed Esau dice «Siamo morti per nove secondi.»
+
+- **Oggi, dal codice,** la frase arriva dopo la dissolvenza: la luce torna con gli eroi ancora a terra, e si rialzano di colpo un attimo prima che il Cantastorie lo dica.
+- **Da fare:** in `handOver` (`src/scenes/map/dragon.ts`) dire la frase e rimettere in piedi il gruppo prima di `fadeIn`; in `src/data/finale.ts` spostarla da `after` a `fallen`. Aggiornare anche `docs/12-dialoghi.md`.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
