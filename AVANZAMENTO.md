@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate 0, 1, 2 e 3 finite; 4 in corso.
+**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate da 0 a 4 finite; 5 in corso.
 
 ## Ondate
 
@@ -16,13 +16,13 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | 1 | T01-T08 | fatto |
 | 2 | T10-T13 | fatto |
 | 3 | T20-T22 | fatto |
-| 4 | T30, T31 | in corso |
-| 5 | T40 | da fare |
+| 4 | T30, T31 | fatto |
+| 5 | T40 | in corso |
 | 6 | T41 | da fare |
 
 ## Agenti attivi
 
-T31, nel suo worktree. Gli altri sono uniti.
+T40, nel suo worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -127,6 +127,99 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 |---|---|---|---|
 | livello lungo la partita | 7.63 | 11.22 | 12 |
 
+## Taratura: prima e dopo (T31)
+
+### Numeri cambiati
+
+| Cosa | Vecchio → nuovo | File |
+|---|---|---|
+| Secondo scontro coi goblin (`FULL`) | PF × 1,2 (invariato), Potere +9 → **+8** | `src/data/gangs.ts` |
+| Gregari di Gozzo (`COURT`) | PF × 0,65 → **× 0,64**, Potere +3 invariato | `src/data/gangs.ts` |
+| Bandecus (`DRAGON_HP`, nuovo) | PF × 1 → **× 1,02** | `src/data/gangs.ts` |
+| Esperienza del secondo scontro (`lesson` in `FULL`, nuovo) | 200 → **260** punti, monete invariate | `src/data/gangs.ts` |
+| Esperienza di Gozzo (`lesson`) | 8 → **9**, cioè 800 → **900** punti, monete invariate | `src/data/goblins.ts` |
+
+Non toccati: primo scontro coi goblin, base dello Sgherro, tre capi, `FEAR` (0,30 / 0,15), `TEMPER_SHARE` (0,7).
+
+### Percentuali di vittoria
+
+2000 scontri per caso, con `node tools/measure.mjs`. Ogni cella è «a caso / attento».
+
+**Capi, gruppo riposato** (numeri non toccati: prima e dopo la taratura coincidono)
+
+| Caso | Partenza | Prima e dopo | Stanco, partenza | Stanco, prima e dopo |
+|---|---|---|---|---|
+| cocciniglia liv. 6 | 98,8 / 100 | 98,3 / 100 | 52,6 / 87,6 | 55 / 91,8 |
+| cocciniglia liv. 8 | 95,9 / 99,7 | 95,7 / 99,7 | 33,3 / 60,3 | 34,7 / 62,9 |
+| cocciniglia liv. 10 | 93,8 / 96 | 93,3 / 96,7 | 26 / 43,9 | 24,5 / 45 |
+| broumotto liv. 6 | 100 / 99,9 | 100 / 100 | 79,8 / 92,8 | 81,3 / 92,7 |
+| broumotto liv. 8 | 99,7 / 99,8 | 99,6 / 99,6 | 61,4 / 70,7 | 62,1 / 69,1 |
+| broumotto liv. 10 | 99,8 / 99,6 | 99,5 / 99,1 | 56,1 / 69,2 | 55,4 / 66,8 |
+| gramigna liv. 6 | 99,2 / 99,8 | 98,7 / 99,9 | 63,4 / 87,3 | 56,8 / 84,6 |
+| gramigna liv. 8 | 98,3 / 99,9 | 96,7 / 99,9 | 41,3 / 70,8 | 34,8 / 65,6 |
+| gramigna liv. 10 | 95,6 / 99 | 92,3 / 98,5 | 28,5 / 46,6 | 23,9 / 45,8 |
+
+**Bandecus e goblin**
+
+| Caso | Partenza | Prima | Dopo | Stanco, partenza | Stanco, prima | Stanco, dopo |
+|---|---|---|---|---|---|---|
+| Bandecus, gruppo a 10 | 26,7 / 45 | 30,3 / 50,3 | **24,4 / 45,1** | 0 / 0,3 | 0 / 0,3 | 0 / 0,4 |
+| Bandecus, gruppo a 11 | 55,8 / 76,2 | 60,3 / 82,5 | **55,9 / 79,1** | 0,1 / 1,4 | 0,1 / 1,1 | 0,1 / 1,1 |
+| Bandecus, gruppo a 12 | 86 / 93 | 86,9 / 96,3 | **83,8 / 96** | 0,7 / 5,2 | 0,7 / 6,4 | 0,9 / 4,7 |
+| goblin-1, gruppo a 10 | 71,6 / 90 | 100 / 100 | 100 / 100 | 7,2 / 18,5 | 88,5 / 93,1 | 88,5 / 93,1 |
+| goblin-1, gruppo a 11 | 86,5 / 96,8 | 100 / 100 | 100 / 100 | 13,1 / 30,8 | 92,9 / 96,9 | 92,9 / 96,9 |
+| goblin-2, gruppo a 10 | 76,3 / 88,5 | 87,2 / 94,7 | **89,5 / 97,2** | 8,6 / 12,9 | 16,8 / 25,1 | 19,3 / 30,4 |
+| goblin-2, gruppo a 11 | 88,5 / 96,9 | 93,5 / 98,4 | 94,9 / 99,2 | 17,1 / 25,3 | 24,9 / 37,5 | 27,1 / 41,6 |
+| gozzo, gruppo a 10 | 51,5 / 78,9 | 68 / 89 | **69,5 / 89,8** | 2,6 / 6,4 | 4,4 / 10,9 | 4,9 / 11,6 |
+| gozzo, gruppo a 11 | 69 / 91,8 | 82,1 / 96 | 83,4 / 96,8 | 4,3 / 10,9 | 8,4 / 20,7 | 7,7 / 21,1 |
+
+goblin-3 non esiste più (partenza: uguale a goblin-2).
+
+**Guardiani, gruppo +4** (4 riposati / 4 stanchi / 4 stanchi attenti; prima e dopo coincidono, obiettivo: stanchi almeno 85)
+
+| Caso | Partenza | Prima e dopo |
+|---|---|---|
+| ragno a 5 | 99,9 / 91,5 / 97,4 | 99,9 / 91,4 / 97,7 |
+| ragno a 7 | 100 / 96,7 / 99,3 | 100 / 97,5 / 99,3 |
+| ragno a 9 | 100 / 99,5 / 99,7 | 100 / 99,5 / 99,8 |
+| becchino a 5 | 100 / 98 / 99,4 | 100 / 98,3 / 99,5 |
+| becchino a 7 | 100 / 99,7 / 99,9 | 100 / 99,8 / 100 |
+| becchino a 9 | 100 / 100 / 99,9 | 100 / 100 / 100 |
+| zelota a 5 | 100 / 96 / 99,8 | 100 / 96,8 / 99,5 |
+| zelota a 7 | 100 / 99,2 / 100 | 100 / 99,1 / 100 |
+| zelota a 9 | 100 / 99,8 / 100 | 100 / 99,9 / 100 |
+| avvelenatrice a 5 | 100 / 95,2 / 98,4 | 99,9 / 95,5 / 98,5 |
+| avvelenatrice a 7 | 100 / 98,7 / 99,5 | 100 / 98,9 / 99,5 |
+| avvelenatrice a 9 | 100 / 99,6 / 99,9 | 100 / 99,7 / 99,9 |
+
+**Duelli, un eroe solo riposato** (livelli 3 / 6 / 10; prima e dopo coincidono). In quattro è sempre 100, in due almeno 99,6. Lo scarto massimo dalla partenza è 1,8 punti.
+
+| Nemico | Partenza | Prima e dopo |
+|---|---|---|
+| spinello | 97,2 / 95,4 / 86,8 | 96,8 / 95,3 / 87,9 |
+| radicante | 99,3 / 98,7 / 93,9 | 99,5 / 98,9 / 94,1 |
+| sporone | 93,5 / 93,1 / 94 | 94,1 / 94,4 / 95,1 |
+| minatore | 92,5 / 94,5 / 92,7 | 92,2 / 95,5 / 93,7 |
+| panettiere | 97,4 / 95,7 / 88,4 | 97,6 / 96 / 88,6 |
+| becchino | 94,4 / 95,4 / 94,2 | 94,4 / 95,9 / 94,2 |
+| ragno | 85,8 / 85,9 / 89,1 | 86,2 / 86,9 / 89,2 |
+| novizio | 99,8 / 99,6 / 99,5 | 99,7 / 99,6 / 99,8 |
+| balestriere | 91,4 / 95,3 / 95,7 | 91,5 / 94,5 / 95,4 |
+| avvelenatrice | 92,1 / 93,1 / 95 | 91,9 / 93 / 94,2 |
+| zelota | 99,2 / 98 / 97,4 | 99,3 / 98,3 / 97 |
+| predicatore | 88,8 / 88 / 86,7 | 89,6 / 86,8 / 88,5 |
+
+**Strada ed esperienza** (due incontri nell'erba per zona; punti cumulati dal livello 3, anche oltre il 12)
+
+| | Partenza | Prima | Dopo |
+|---|---|---|---|
+| Livello prima dei capi | 7,63 | 7,63 (simulatore non allineato) | 8,18 |
+| Livello dopo i capi | 11,22 | 11,22 | 11,59 |
+| Livello davanti a Bandecus | 12 | 12 | 12 |
+| Punti della caverna | 1400 | 1100 | 1260 |
+| Punti in tutto | 4667 | 4608 (custodi già a +4) | 4767 |
+| Punti in tutto, senza erba | 4060 | 3910 | 4070 |
+
 ## Decisioni prese in autonomia
 
 - **T01.** Nella lapide dei Borgia lo scambio si ferma alla prima battuta di chi manca o è a terra, così nessuno risponde al vuoto.
@@ -147,6 +240,9 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T13:** le mosse partono dalla mano, dal bastone o dalla bocca del disegno nuovo. Se manca una delle due immagini di un eroe, tornano entrambe al disegno da codice. Il master ha corretto `tools/export-sprites.mjs`, che avrebbe esportato gli sprite importati al posto dei disegni da codice.
 - **T30:** tavoli e banconi rispondono da ogni loro casella. Due arredi nuovi, una libreria nel mulino e un tavolino nella locanda dei cuscini. Il +2 finisce nel bonus che il dado già mostrava, senza spiegazione.
 - **T30, proposta:** sull'arredo le carte non si vedono, tranne il registro del mercante: si scopre che c'è da leggere premendo A. Un foglio disegnato sull'arredo aiuterebbe. Non era nel piano: decide l'utente.
+- **T31, da segnalare all'utente:** due numeri approvati sono cambiati di poco. Secondo scontro coi goblin: Potere da +9 a +8. Gregari di Gozzo: PF da × 0,65 a × 0,64. Il primo scontro non è stato toccato.
+- **T31:** Bandecus ha il 2% di PF in più, per compensare Dove Fa Male e la paura nuova. L'esperienza del terzo scontro tolto va al secondo (260 punti) e a Gozzo (900): chi entra nella caverna al livello 10 ne esce al 12.
+- **T31:** i custodi a +4 insegnano mezzo livello in più, quindi si arriva al primo capo intorno all'8,2 invece che al 7,6. Il test ora misura anche la parte di livello già fatta e chiede tra 7,5 e 8,5.
 
 ## Provato in browser
 
@@ -176,6 +272,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T22:** telefono vero (tastiera, incolla con pressione lunga, Safari), incolla con Ctrl+V. In browser mancano il finale con la tratta riuscita e quello dopo la consegna senza sconfitta: li coprono i test.
 - **T13:** telefono, animazioni ridotte, una battaglia intera, schede di Axel, Sigrid ed Esau in tutina, mosse di Esau in tutina tranne Sussurro Viola.
 - **T30:** telefono; una partita intera fino al finale; una casa aperta davvero con chiave o scasso prima di leggere.
+- **T31:** solo simulazioni, nessuna partita vera.
 
 ## Da rivedere con l'utente
 

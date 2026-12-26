@@ -223,7 +223,9 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Finito lo scontro** non restano nella stanza. Chi perde e ritorna li vede entrare di nuovo.
 - **Suor Gramigna:** deciso dall'utente, anche i suoi tre rovi entrano in scena: spuntano dal pavimento della cripta. Broumotto ha già i novizi nella stanza.
 
-## [ ] Rivedere come attaccano gli avversari (T20, T31)
+## [x] Rivedere come attaccano gli avversari (T20, T31)
+
+Fatto: sette volte su dieci un nemico sceglie chi colpire secondo il suo carattere, le altre a caso. Broumotto indica a voce il bersaglio ai novizi. Difficoltà rimisurata e nelle fasce.
 
 **Oggi:**
 
@@ -249,7 +251,9 @@ Con lei combattono uno Zelota, un Balestriere e un'Avvelenatrice (`GANGS` in `sr
 - **Da rimisurare dopo:** gli scontri di gruppo e i capi, con il criterio per la difficoltà in cima.
 - **Al giocatore non si spiega:** lo capisce guardando, o da un avviso in battaglia come già fa il Balestriere.
 
-## [ ] Rivedere lo spavento di Esau (T10, T31)
+## [x] Rivedere lo spavento di Esau (T10, T31)
+
+Fatto: un nemico spaventato esita 3 volte su 10 (i capi il 15%), mai due di fila, e il malus a colpire è 2 invece di 3. Gli eroi spaventati restano a -3. Difficoltà rimisurata e nelle fasce.
 
 **Oggi:** chi ha paura ha -3 a colpire per i suoi 2 attacchi successivi, 3 con il Teschio. Spaventare di nuovo riporta la durata piena, senza sommare.
 
@@ -322,7 +326,7 @@ Dopo la piena i goblin portano via gli oggetti personali, ma fuori dal combattim
 
 ## [x] Caverna: due scontri più Gozzo, e goblin un po' più deboli (T07, T31)
 
-Fatto: tolto `goblin-3`, numeri approvati, battute e salvataggi a posto. Al livello 10 si vince 100 / 100%, 89 / 97% e 67 / 88%.
+Fatto: tolto `goblin-3`, numeri approvati, battute e salvataggi a posto. Al livello 10 si vince 100 / 100%, 89 / 97% e 69 / 90%.
 
 I goblin sono tarati per un gruppo di livello 11, mentre l'utente è arrivato al 10. Decisione dell'utente: gli scontri prima di Gozzo passano da tre a due, tutti tarati sul livello 10. Rigiocando ha trovato davvero duro solo il primo, senza oggetti e armi: quello si abbassa di più, gli altri solo leggermente. Tutti i numeri della tabella sono approvati.
 
