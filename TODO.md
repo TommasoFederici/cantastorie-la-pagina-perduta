@@ -181,10 +181,18 @@ Verificare in gioco che, battuta Suor Gramigna, l'animazione parta davvero.
 
 ## [ ] Nuovi sprite per gli eroi
 
-Ridisegnare Esau, Sigrid, Ludo e Axel.
+Usare in battaglia le immagini messe dall'utente in `img/eroi_nuovi/`, fatte con Gemini a partire dai nostri sprite. Stessa posa di oggi, volti e dettagli più curati.
 
-- **Cosa comprende:** gli eroi sulla mappa (anche prigionieri e a terra) e in battaglia, con e senza il loro oggetto personale, e la tutina di Esau. Le altre immagini in cui compaiono, come i finali, vanno poi rese coerenti.
-- **Da decidere con l'utente:** che cosa non va in quelli di oggi, e se disegnarli dal codice come ora o partire da immagini, come per creature, cultisti e capi in battaglia.
+| Eroe | Senza oggetto | Con l'oggetto |
+|---|---|---|
+| Axel | manca | c'è |
+| Esau | c'è | manca |
+| Ludo | c'è | manca |
+| Sigrid | manca | c'è |
+
+- **Le quattro che mancano:** si possono ricavare da quelle che ci sono, togliendo o aggiungendo solo l'oggetto, oppure le fornisce l'utente. Manca anche Esau con la tutina.
+- **Importazione:** `tools/import-sprites.py`, come per i nemici. Oggi però gli eroi non passano dagli sprite importati (`withImported` non è usato in `src/art/heroArt.ts`), e lo strumento riscrive tutto `src/art/imported.ts`: va lanciato insieme alla cartella dei nemici.
+- **Da controllare:** le animazioni delle mosse sopra gli sprite nuovi, e che gli eroi sulla mappa restino riconoscibili accanto a quelli in battaglia.
 - **Come procedere:** prima un eroe solo, da approvare, poi gli altri tre.
 
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
