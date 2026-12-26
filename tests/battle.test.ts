@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Battle, type Bag, type BattleEvent } from '../src/core/battle';
 import { effectiveness } from '../src/core/fighter';
 import { createHero, gainXp, xpToNext } from '../src/core/heroState';
+import { Skirmish } from '../src/core/skirmish';
+import { VIGILS } from '../src/data/campfire';
 import { createFoe } from '../src/data/creatures';
+import { GROUPS } from '../src/data/gangs';
+import { HEROES } from '../src/data/heroes';
+import { TEXT_GLYPHS } from '../src/ui/glyphs';
 
 const bag = (): Bag => ({ coins: 50, items: { infuso: 2, miele: 1 } });
 /** Dado truccato: ogni valore è [risultato, facce]. Finiti i valori, tiri medi. */
@@ -123,5 +128,35 @@ describe('combattimento', () => {
     const battle = new Battle([createHero('ludo')], createFoe('panettiere', 3), bag(), rig([20, 20]));
     expect(texts(battle.act({ type: 'flee' }))).toContain('ritira');
     expect(battle.phase).toBe('fled');
+  });
+});
+
+describe('la veglia ricordata a inizio scontro', () => {
+  const duel = () => new Battle([createHero('sigrid')], createFoe('panettiere', 3), bag(), () => 0.5);
+  const brawl = (id: 'gramigna' | 'bandecus') => new Skirmish(HEROES.map((hero) => createHero(hero.id, 10)), GROUPS[id].foes(10), bag(), () => 0.5, 0.1, GROUPS[id]);
+  it.each(HEROES.map(({ id }) => id))('%s: una volta sola, nei duelli, nei gruppi e contro Bandecus', (id) => {
+    for (const battle of [duel(), brawl('gramigna'), brawl('bandecus')]) {
+      battle.bless(id);
+      expect([battle.recall(), battle.recall()]).toEqual([id, undefined]);
+    }
+  });
+  it('senza veglia il Cantastorie tace', () => {
+    expect([duel().recall(), brawl('gramigna').recall()]).toEqual([undefined, undefined]);
+  });
+  it('quattro frasi diverse, che stanno in una riga e si possono scrivere', () => {
+    const lines = HEROES.map(({ id }) => VIGILS[id].opening);
+    expect(new Set(lines).size).toBe(4);
+    const known = new Set([' ', ...TEXT_GLYPHS.trim().split('\n').map((row) => row[0])]);
+    for (const line of lines) {
+      expect(line.length).toBeLessThanOrEqual(150);
+      expect([...line].filter((c) => !known.has(c) && !known.has(c.normalize('NFD')[0]!))).toEqual([]);
+    }
+  });
+  it('contro Bandecus il vantaggio vale, anche se comincia offeso', () => {
+    const battle = brawl('bandecus');
+    battle.bless('axel');
+    battle.provoke();
+    expect(battle.boss.status?.kind).toBe('inFiamme');
+    expect(VIGILS[battle.recall()!].opening).toBe('Axel lanciò la brace che si era portato dal falò.');
   });
 });

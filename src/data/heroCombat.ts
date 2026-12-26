@@ -22,7 +22,7 @@ export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   ludo: { essence: 'acciaio', passive: 'contropiede', hp: 24, aim: 6, power: 3, defense: 13, speed: 8, maxFatigue: 6, moves: [
     { name: 'Lama Curva', cost: 0, dice: [1, 6], essence: 'acciaio', contact: true, critFrom: 19, note: 'Critico con 19-20.' },
     { name: 'Dietro il Muretto', cost: 2, essence: 'acciaio', hides: true, note: 'Nascosto: -5 al nemico, poi Attacco Furtivo.' },
-    { name: 'Tasche Altrui', cost: 1, dice: [1, 6], essence: 'acciaio', contact: true, steals: true, powerDown: 2, note: 'Ruba una volta. -2 Potere al nemico.' },
+    { name: 'Dove Fa Male', cost: 2, dice: [1, 8], essence: 'acciaio', contact: true, exposes: 2, note: 'Il prossimo colpo di Ludo fa critico più spesso.' },
     { name: 'Colpo Basso', cost: 3, dice: [2, 10], essence: 'acciaio', contact: true, critFromHidden: 18, note: 'Critico con 18-20 se nascosto.' },
   ] },
   axel: { essence: 'brace', passive: 'sangueCaldo', hp: 22, aim: 5, power: 5, defense: 11, speed: 6, maxFatigue: 8, moves: [
