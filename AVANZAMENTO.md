@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondata 0 finita, ondata 1 avviata.
+**In corso** dal 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Ondate 0 e 1 finite; 2, 3 e 4 in corso.
 
 ## Ondate
 
@@ -16,13 +16,13 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 | 1 | T01-T08 | fatto |
 | 2 | T10-T13 | in corso |
 | 3 | T20-T22 | in corso |
-| 4 | T30, T31 | da fare |
+| 4 | T30, T31 | in corso |
 | 5 | T40 | da fare |
 | 6 | T41 | da fare |
 
 ## Agenti attivi
 
-T13, T20, T22, uno per worktree. Gli altri dell'ondata 1 sono uniti.
+T13, T22, T31, uno per worktree. Gli altri sono uniti.
 
 ## Misure di partenza
 
@@ -141,6 +141,8 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T11.** Agguato e borseggio sui custodi usano ancora il livello del luogo, non il +4. Anche le battute del ritrovamento e il biglietto di Graele si fermano a chi è a terra. Il livello del custode si legge in battaglia, come per ogni nemico.
 - **T12.** La battuta arriva dopo la dissolvenza, quando il ponte si rivede. Il singolare vale solo se il gruppo ha un eroe; il conto delle battute è unico.
 - **T10.** Gozzo conta come capo; Predicatore e custodi degli oggetti come comuni. Oltre a Soffio e Carica, la paura non toglie Dardo Mirato, Riposo, il ritorno di Gozzo sparito, Badilata Memorabile e filo perso. Dopo Quello Dietro di Me non si esita. Esitare non consuma la paura.
+- **T20:** quota di carattere al 70%. «Ferito» per Suor Gramigna vuol dire sotto metà PF. Cocciniglia guarda la Difesa effettiva. Per Sporone anche la paura è uno stato. Broumotto indica qualcuno anche al Riposo; senza novizi solo alla Carica. Minatore, Panettiere, Becchino, Ragno, Predicatore e Gozzo scelgono a caso.
+- **T20:** unito con un test rosso noto, la fascia del secondo scontro coi goblin (94,7% contro un minimo di 95): la sistema T31.
 
 ## Provato in browser
 
@@ -163,6 +165,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - **T07.** Caverna dal telefono, suoni, animazioni ridotte e salto della camminata di Gozzo nel gioco vero.
 - **T11.** Sconfitta contro un custode, apertura della casa del frutteto dalla porta e agguato allo zelota nel gioco vero.
 - **T10.** Battute sulla paura e nota della Mano mai viste a schermo (T41).
+- **T20:** le battute di Broumotto a schermo e il ritmo degli scontri: da vedere in T41.
 
 ## Da rivedere con l'utente
 
@@ -207,5 +210,7 @@ Percentuali di vittoria prima di ogni modifica, 2000 scontri per caso, con `node
 - Cantastorie, se Esau è a terra: «Erano tutte le offerte della Congrega: in nero quelle arrivate a Bandecus, in verde le altre. Di verde ce n'era parecchio.»
 - Esau a Madama Cocciniglia: «Al cimitero. Sotto la lapide «Torno subito».»
 - Cinque epitaffi: «IRMA, sarta. Aveva preso le misure anche per questa.» «BRUNO, campanaro. Finalmente un po' di silenzio.» «QUI RIPOSA ADA. Si prega di non chiederle più niente.» «GINO. Diceva di stare benissimo.» «OTTAVIO. Aveva un sistema per vincere al pozzo.»
+
+- **Broumotto indica chi attaccare (T20):** «Broumotto indica Axel col bastone. «Tutti là. Insieme, stavolta.»»; «Punta Axel. «Tutti dietro!»»; «Broumotto indica Axel con la pipa. «Riposo per me. Voi, là.»».
 
 ### Sprite

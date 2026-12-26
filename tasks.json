@@ -27,7 +27,7 @@
     { "id": "T13", "title": "Sprite nuovi degli eroi", "model": "opus", "wave": 2, "after": ["T02"], "state": "in-corso",
       "files": ["src/art/imported.ts", "src/art/heroArt.ts", "src/art/withImported.ts", "src/art/fighters.ts", "src/fx/axel.ts", "src/fx/esau.ts", "src/fx/ludo.ts", "src/fx/sigrid.ts", "tools/import-sprites.py", "tools/derive-heroes.py", "tools/preview-art.mjs", "img/eroi_ricavati/*", "tests/imported.test.ts", "tests/outfit.test.ts", "tests/fx.test.ts"] },
 
-    { "id": "T20", "title": "Bersagli secondo il carattere", "model": "opus", "wave": 3, "after": ["T10"], "state": "in-corso",
+    { "id": "T20", "title": "Bersagli secondo il carattere", "model": "opus", "wave": 3, "after": ["T10"], "state": "fatto",
       "files": ["src/core/skirmish.ts", "src/core/battle.ts", "src/data/creatures.ts", "tests/skirmish.test.ts", "tests/groups.test.ts", "tests/targets.test.ts"] },
     { "id": "T21", "title": "Il registro sotto la lapide", "model": "sonnet", "wave": 3, "after": ["T01", "T03", "T11"], "state": "fatto",
       "files": ["src/data/bosses.ts", "src/data/village.ts", "src/scenes/map/search.ts", "src/scenes/map/writings.ts", "tests/bosses.test.ts", "tests/village.test.ts", "tests/interactions.test.ts", "tests/checks.test.ts", "tests/ledger.test.ts"] },
@@ -36,7 +36,7 @@
 
     { "id": "T30", "title": "Le letture nelle case", "model": "opus", "wave": 4, "after": ["T08", "T11", "T21", "T22"], "state": "da-fare",
       "files": ["src/data/books.ts", "src/scenes/map/books.ts", "src/scenes/map/interactions.ts", "src/scenes/map/writings.ts", "src/scenes/map/dragon.ts", "src/core/finale.ts", "src/data/interiors/west.ts", "src/data/interiors/east.ts", "tests/books.test.ts", "tests/finale.test.ts", "tests/endings.test.ts", "tests/interactions.test.ts"] },
-    { "id": "T31", "title": "Taratura", "model": "opus", "wave": 4, "after": ["T07", "T10", "T11", "T20"], "state": "da-fare",
+    { "id": "T31", "title": "Taratura", "model": "opus", "wave": 4, "after": ["T07", "T10", "T11", "T20"], "state": "in-corso",
       "files": ["src/data/gangs.ts", "src/data/goblins.ts", "src/data/creatures.ts", "src/core/battle.ts", "src/core/skirmish.ts", "tests/balance.test.ts", "tests/bosses.test.ts", "tests/goblins.test.ts", "tests/skirmish.test.ts", "tests/groups.test.ts", "tests/relics.test.ts", "tests/simulator.ts", "tests/groupSimulator.ts", "tests/measures.ts", "tools/measure.mjs"] },
 
     { "id": "T40", "title": "Documenti", "model": "sonnet", "wave": 5, "after": ["T04", "T13", "T30", "T31"], "state": "da-fare",
