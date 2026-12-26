@@ -8,6 +8,7 @@ export interface Director {
   fadeIn(ms?: number): Promise<void>;
   /** Nero subito, senza dissolvenza. */
   blackout(): void;
+  /** Chi preferisce meno movimento non vede tremare niente. */
   shake(ms: number, force?: number): void;
   /** Lampo di colore, che parte pieno e svanisce. */
   flash(ms: number, red: number, green: number, blue: number): void;
@@ -41,7 +42,7 @@ export function createDirector(scene: Phaser.Scene, members: () => readonly Memb
     // Si porta subito alla fine: aspettando il giro dopo, un fotogramma mostrerebbe la mappa.
     blackout() { camera().fadeOut(1, 0, 0, 0).fadeEffect.update(0, 1); },
     async fadeIn(ms = FADE_MS) { camera().fadeIn(ms, 0, 0, 0); await pause(ms); },
-    shake(ms, force = 0.01) { camera().shake(ms, force); },
+    shake(ms, force = 0.01) { if (!plain()) camera().shake(ms, force); },
     flash(ms, red, green, blue) { camera().flash(ms, red, green, blue); },
     sweep(texture, ms) {
       if (plain()) return pause(ms);

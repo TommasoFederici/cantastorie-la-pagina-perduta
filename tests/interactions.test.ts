@@ -123,6 +123,14 @@ describe('saltello e a terra per scena', () => {
     await none.director.hop();
     expect([none.tweens.length, none.waits.length]).toEqual([0, 0]);
   });
+  it('col movimento ridotto lo schermo non trema', () => {
+    for (const calm of [false, true]) {
+      vi.stubGlobal('window', { matchMedia: () => ({ matches: calm }) });
+      const shake = vi.fn();
+      createDirector({ cameras: { main: { shake } } } as never, () => [], () => true).shake(900);
+      expect(shake).toHaveBeenCalledTimes(calm ? 0 : 1);
+    }
+  });
   it('`lift` alza il disegno e `down` lo stende, senza toccare i PF', () => {
     const seen: { y: number; frame: number }[] = [];
     const sprite = () => { const s = { y: 0, frame: 0 }; seen.push(s); const self = { setPosition(_x: number, y: number) { s.y = y; return self; }, setFrame(f: number) { s.frame = f; return self; }, setDepth() { return self; } }; return self as never; };
