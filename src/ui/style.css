@@ -145,6 +145,13 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
 #menu .detail span { grid-area: 1 / 1; visibility: hidden; }
 #menu .detail span.on { visibility: visible; }
 
+/* Scontri di gruppo: chi è di turno ha il riquadro accanto alle scelte, così non copre lo schieramento. */
+#menu:has(.card) { grid-template-columns: auto minmax(0, 1fr) auto; width: min(98%, max(calc(var(--u) * 240), 440px)); }
+#menu .card { --h: var(--t); position: static; grid-column: 1; grid-row: 1 / span 3; margin-right: var(--u); font-size: calc(var(--h) * 16); line-height: .6875; transition: none; }
+#menu:has(.card) .grid { grid-column: 2 / -1; }
+#menu:has(.card) .detail { grid-column: 2; }
+#menu .card .status { position: static; }
+
 /* Scheda dell'eroe: una pagina che copre la scena, fino al menu. */
 #page {
   --h: var(--t); --menu: 0px;
@@ -193,5 +200,14 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
   #menu .grid { grid-column: 1; }
   #menu button.back { grid-area: 1 / 2; height: 100%; max-height: 60px; margin-left: calc(var(--t) * 2); }
   #menu .detail { grid-column: 1 / -1; }
+  #menu .card { --h: 1px; }
+  /* In basso non si cresce: "Indietro" va sotto al riquadro e le scelte tengono la larghezza. */
+  #menu:has(.card) { grid-template-columns: auto minmax(0, 1fr); }
+  #menu .card { grid-row: 1 / span 2; align-self: start; }
+  #menu:has(.back) .card { margin-bottom: calc(40px + var(--u)); }
+  #menu:has(.card) .grid, #menu:has(.card) .detail { grid-column: 2; }
+  #menu:has(.card) .grid button { padding-left: calc(var(--t) * 14); padding-right: var(--t); }
+  #menu:has(.card) .grid button.on::before { left: var(--t); width: calc(var(--t) * 12); height: calc(var(--t) * 8); margin-top: calc(var(--t) * -4); }
+  #menu:has(.card) button.back { grid-area: 1 / 1 / span 2 / 2; align-self: end; height: 40px; margin: 0 var(--u) 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pop { animation-timing-function: steps(1, start); } #place { animation: place-calm 2.8s steps(1) both; } @keyframes place-calm { 0% { visibility: visible; } 100% { visibility: hidden; } } }
