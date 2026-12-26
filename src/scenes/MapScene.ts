@@ -15,6 +15,7 @@ import type { HeroState } from '../core/heroState';
 import { createSession, lead, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import type { BossId } from '../data/bosses';
+import { CAVE, WAKE } from '../data/cave';
 import type { FoeId } from '../data/creatures';
 import { OPENING, type Shot } from '../data/cutscenes';
 import { prologue, type Line } from '../data/dialogues';
@@ -142,6 +143,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
     // Case frugate quando non erano ancora chiuse.
     for (const { id, crate } of HOUSES) if (this.session.looted.has(crate)) this.session.opened.add(id);
+    // Dove prima si poteva stare e ora c'è la roccia dei prigionieri: si resta nella caverna.
+    if (save?.map === CAVE.id && !canStand(save.map, save.at)) save.at = WAKE;
     const known = save && canResume(save.map, save.at, this.session.opened);
     this.loadMap(known ? save.map : this.respawnMap);
     const at = known ? save.at : this.respawn;
