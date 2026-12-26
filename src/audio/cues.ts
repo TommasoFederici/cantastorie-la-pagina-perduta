@@ -51,7 +51,7 @@ export function eventSounds(event: BattleEvent, before: View): SoundId[] {
   if (event.type === 'roll') return [];
   if (event.type === 'switch') return ['cambio'];
   const found = new Set<SoundId>();
-  if (event.type === 'damage') found.add(!event.roll ? 'veleno' : event.roll.crit ? 'colpo-critico' : 'colpo');
+  if (event.type === 'damage') found.add(event.text.startsWith('Botto!') ? 'esplosione' : !event.roll ? 'veleno' : event.roll.crit ? 'colpo-critico' : 'colpo');
   const [then, now] = [everyone(before), everyone(event.view)];
   now.forEach(({ side, view, guarding }, i) => {
     const old = then[i];
