@@ -360,6 +360,14 @@ All'inizio del prologo, a sud del punto di partenza, si vede un ponte. Chi lo at
 - **Deciso dall'utente:** il ponte resta per tutta la partita. Da Rovoscuro non si esce finché non si finisce la storia.
 - **Da non confondere** con il Ponte Rotto, più a nord: lì il Cantastorie dice già «Quello era un altro».
 
+## [ ] Finale alla locanda: un attimo di nero dopo la battuta sul camino
+
+Dopo «Io? Io ero... oh, ma il camino va a fuoco.» l'immagine passa di colpo alla sedia vuota (`gone` in `src/data/tavern.ts`). Serve una breve dissolvenza al nero prima del cambio: si spegne, cambia l'immagine, si riaccende con «Si voltano verso il camino...» (`show` e `turn` in `src/scenes/TavernScene.ts`).
+
+- **Durata:** circa 300 ms per spegnersi e 400 per riaccendersi, da ritoccare guardandola. Il riquadro del testo sparisce durante il nero.
+- **Attenzione:** chi preme avanti durante il nero non deve saltare la frase dopo. Chi preferisce meno movimento vede il cambio secco di oggi.
+- **Solo lì:** gli altri cambi di immagine alla locanda restano come sono.
+
 ## [ ] Solo se si pubblica: nomi presi da altri e controllo del titolo
 
 Da fare **solo se l'utente decide di pubblicare davvero**. Fino ad allora non blocca la M_alpha.
