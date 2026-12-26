@@ -6,7 +6,7 @@ Stato della [ROADMAP](ROADMAP.md) «Conti in sospeso». Lo aggiorna solo il mast
 
 ## Adesso
 
-**Finita** il 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Il merge su `main` lo decide l'utente.
+**Finita** il 26 dicembre 2026, sul ramo `roadmap/conti-in-sospeso`. Unita a `main` in locale con il sì dell'utente, senza push.
 
 ## Ondate
 
@@ -328,7 +328,7 @@ Aggiornato dopo T41.
 
 - **Foglio del codice (T22):** «Copia questo codice. Sull'altro dispositivo si incolla da Codice, Importa.»; «Copiato. Sull'altro dispositivo si incolla da Codice, Importa.»; «Il browser non permette di copiare da qui. Il codice è selezionato: copialo a mano.»; «Incolla qui il codice, poi scegli Importa.»; «Il riquadro è vuoto. Prima incolla il codice.»; «Il codice è rovinato o incompleto. Non è cambiato niente.»; «Il browser non permette di salvare. Non è cambiato niente.»; «Partita importata.»
 
-- **Da segnalare, testo già nel gioco:** racconto della piazza, «Il tuo eco gioca a dadi? questo sì.» Sembra un refuso («La tua eco», «Questo sì»). Non l'ho toccato.
+- **Da segnalare, testo già nel gioco:** racconto della piazza, «Il tuo eco gioca a dadi? questo sì.» L'utente lo tiene così.
 
 ### Sprite
 
@@ -338,9 +338,14 @@ Aggiornato dopo T41.
 
 - **Foglietto sulle letture, da giudicare a occhio:** due fogli scritti sui tavoli, una lettera sulla libreria del mulino. Per rivederli tutti: `node tools/preview-art.mjs stanze:src/data/interiors/west.ts <file.png>` ed `east.ts`.
 
+### Deciso dall'utente alla consegna
+
+- **Racconto della piazza:** «Il tuo eco gioca a dadi? questo sì.» resta com'è.
+- **«E Esau si unì a loro»:** col primo compagno ora si legge «E Esau si unì al viaggio. Ripresero fiato insieme.»
+- **Quadro del finale:** Esau resta col cappotto anche se porta la tutina.
+- **Merge su `main`:** sì, in locale.
+
 ### Da decidere
 
 - **Movimento ridotto:** restano i lampi della Porta di Pietra (`src/scenes/map/chiefs.ts`) e il tremore sui colpi critici in battaglia.
-- **«E Esau si unì a loro»** si legge anche se il gruppo ha un eroe solo (testo di prima della roadmap).
-- **Quadro del finale:** Esau ha il cappotto anche se porta la tutina.
 - **Titolo a 812 × 375:** il menu copre in parte le rose decorative.

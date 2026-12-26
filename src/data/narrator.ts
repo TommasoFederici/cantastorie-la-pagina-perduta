@@ -164,3 +164,7 @@ export const ORTICA_WAKES: readonly Line[] = [
   ['Nonna Ortica', 'Quattro letti, quattro eroi, zero lenzuola pulite. Alzatevi.'],
 ];
 export const OUTDOOR_WAKE: readonly Line[] = [['Cantastorie', 'Il risveglio arrivò poco lontano: molte ammaccature, pochi danni. I cultisti non avevano guardato bene.']];
+
+/** Un compagno liberato si unisce: con `count` 2, prima c'era un eroe solo e «a loro» non torna. */
+export const joinTale = (name: string, count: number): string =>
+  count === 2 ? `E ${name} si unì al viaggio. Ripresero fiato insieme.` : `E ${name} si unì a loro. Tutti ripresero fiato.`;

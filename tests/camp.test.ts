@@ -9,6 +9,7 @@ import { WORLD } from '../src/core/save';
 import { BARRIERS, CAMP_MAP, CAMP_SIGNS, CULTIST_POSTS } from '../src/data/camp';
 import { createFoe } from '../src/data/creatures';
 import { orticaWelcome, RESCUES } from '../src/data/dialogues';
+import { joinTale } from '../src/data/narrator';
 import { HEROES } from '../src/data/heroes';
 import { BARRIERS as LOGS, CELLAR_DOOR, ORTICA, ORTICA_DOOR, ORTICA_MAP, POSTS, PRISONS, START } from '../src/data/world';
 import { ORTICA_VISIT } from '../src/scenes/map/camp';
@@ -55,6 +56,10 @@ describe('prologo', () => {
       expect(session.party.map((h) => h.id).sort()).toEqual(HEROES.map((h) => h.id).sort());
       expect(session.party[0]!.id).toBe(id);
     }
+  });
+  it('chi si unisce a un eroe solo non si unisce «a loro»', () => {
+    expect(joinTale('Esau', 2)).toBe('E Esau si unì al viaggio. Ripresero fiato insieme.');
+    for (const count of [3, 4]) expect(joinTale('Esau', count)).toContain('si unì a loro');
   });
   it('la vista si ferma agli ostacoli e alla distanza', () => {
     const at = { x: 0, y: 0 };

@@ -2098,7 +2098,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 - Era una trappola per topi, taglia unica.
 - C'era una pietra incisa, tiepida. Nome provò a leggerla.
 - Sigrid si concentrò.
-- E Nome si unì a loro. Tutti ripresero fiato.
+- E Nome si unì al viaggio. Ripresero fiato insieme. (il primo compagno) / E Nome si unì a loro. Tutti ripresero fiato.
 - Adesso bastavano per spostare il prossimo sbarramento. / Erano di nuovo in quattro. Lo sbarramento a nord portava al ponte.
 - Dal buio volarono fuori N monete. Una era bagnata. / N monete caddero nel pozzo. Il tonfo arrivò dopo un po'.
 - Lontano, sulla Porta di Pietra, si accese un incavo. Ne mancava uno. / Ne mancavano due.

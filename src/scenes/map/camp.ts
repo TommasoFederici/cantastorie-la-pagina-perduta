@@ -14,7 +14,7 @@ import { HEROES, type HeroId } from '../../data/heroes';
 import { spotName } from '../../data/maps';
 import { RELIC_SPOTS, untilSilent, WELL, wellTalk } from '../../data/village';
 import { ORTICA, ORTICA_DOOR, ORTICA_MAP } from '../../data/world';
-import { leaderTale } from '../../data/narrator';
+import { joinTale, leaderTale } from '../../data/narrator';
 import { guardianLevel, provoke } from './guards';
 import { tell } from './narrator';
 import { nameOf, same, type Captive, type Interaction, type MapContext, type Relic } from './context';
@@ -44,7 +44,7 @@ async function rescue(captive: Captive, context: MapContext): Promise<void> {
   context.respawnMap = context.map.id;
   const count = session.party.length;
   await context.talk([
-    ['Cantastorie', `E ${nameOf(captive.id)} si unì a loro. Tutti ripresero fiato.`],
+    ['Cantastorie', joinTale(nameOf(captive.id), count)],
     ['Cantastorie', count < 4 ? 'Adesso bastavano per spostare il prossimo sbarramento.' : 'Erano di nuovo in quattro. Lo sbarramento a nord portava al ponte.'],
   ]);
   if (count === 2) {
