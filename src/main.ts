@@ -5,6 +5,7 @@ import { EndingScene } from './scenes/EndingScene';
 import { HeroSelectScene } from './scenes/HeroSelectScene';
 import { MapScene } from './scenes/MapScene';
 import { SkirmishScene } from './scenes/SkirmishScene';
+import { TavernScene } from './scenes/TavernScene';
 import { TitleScene } from './scenes/TitleScene';
 
 const WIDTH = 240;
@@ -20,7 +21,7 @@ const game = new Phaser.Game({
   backgroundColor: '#1b1430',
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
-  scene: [TitleScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene, EndingScene],
+  scene: [TitleScene, TavernScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene, EndingScene],
 });
 
 /**
@@ -34,7 +35,8 @@ function fit(): void {
   if (exact <= 0) return;
   const whole = Math.floor(exact);
   const zoom = (whole / exact >= 0.8 ? whole : exact) / ratio;
-  game.scale.setZoom(zoom);
+  // La locanda disegna meno pixel, nella stessa cornice.
+  game.scale.setZoom((zoom * WIDTH) / game.scale.gameSize.width);
   // Il riquadro di battaglia ridimensiona i testi in base al gioco.
   stage.style.setProperty('--game-width', `${WIDTH * zoom}px`);
 }

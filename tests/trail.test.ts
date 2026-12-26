@@ -5,6 +5,7 @@ import { createSession, freeCaptive, regroup, type Session } from '../src/core/s
 import { HEROES, type HeroId } from '../src/data/heroes';
 import { canStand, FOOTPRINTS, mapById, spotName } from '../src/data/maps';
 import { neighbour } from '../src/core/grid';
+import { TOWER_ROW } from '../src/data/cutscenes';
 import { CURIOS, LIGHT_ROW, TRAIL, TRAIL_ENTRY, TRAIL_PLACES } from '../src/data/trail';
 import { START } from '../src/data/world';
 import { amuletScene, curioLines, pageLines, VISIONS, voiceScene } from '../src/data/trailLines';
@@ -29,7 +30,7 @@ function stageFor(session: Session) {
     session, map: TRAIL, members, curios,
     director: { fadeIn: note('luce'), fadeOut: note('buio'), pause: async () => {}, flash: () => { log.push('lampo'); }, hop: async () => { log.push(`salto ${members.map(({ facing }) => facing).join()}`); } },
     talk: async (lines: readonly (readonly [string, string])[]) => { log.push(...text(lines)); },
-    tween: note('volo'),
+    tween: note('volo'), film: note('torre'),
     travel: async ({ map, cell, facing }: { map: string; cell: { x: number; y: number }; facing: Direction }) => { log.push(`viaggio ${map}:${cell.x},${cell.y}`); for (const m of members) Object.assign(m, { from: cell, to: cell, facing }); },
   };
   return { context: context as unknown as MapContext, log, members };
@@ -99,6 +100,22 @@ describe('la pagina alla luce', () => {
     const known = team('ludo');
     known.opened.add('pagina-rivelata');
     expect(trailStep({ x: 15, y: LIGHT_ROW }, stageFor(known).context)).toBeUndefined();
+  });
+});
+
+describe('la torre vista da sotto', () => {
+  it('si guarda una volta sola, salendo, anche dopo un salvataggio', async () => {
+    const session = team('axel');
+    const { context, log, members } = stageFor(session);
+    const at = { x: 17, y: TOWER_ROW };
+    members[0]!.facing = 'down';
+    expect(trailStep(at, context)).toBeUndefined();
+    members[0]!.facing = 'up';
+    await trailStep(at, context)!();
+    expect(log).toEqual(['torre']);
+    expect(trailStep(at, context)).toBeUndefined();
+    const back = decodeSave(encodeSave({ session, map: TRAIL.id, at, facing: 'up', respawnMap: 'ortica', respawn: { x: 1, y: 1 }, savedAt: 0 }), FOOTPRINTS)!;
+    expect(trailStep(at, stageFor(back.session).context)).toBeUndefined();
   });
 });
 

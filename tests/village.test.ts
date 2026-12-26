@@ -1,3 +1,4 @@
+import { BARRACKS, TRAINEES } from '../src/data/barracks';
 import { describe, expect, it } from 'vitest';
 import { DELTA, Grid, neighbour, type Cell, type Direction, type TileKind } from '../src/core/grid';
 import { WORLD } from '../src/core/save';
@@ -256,7 +257,7 @@ describe('edifici', () => {
   });
   it('persone, capi e oggetti stanno dove li mettono gli interni', () => {
     const people = Object.fromEntries(INTERIORS.flatMap(({ map, people }) => Object.entries(people).map(([name, { cell }]) => [name, { map: map.id, cell }])));
-    const placed: [string, Place][] = [['ortica', ortica], ...PRISONS.map((p): [string, Place] => [p.guard, p]), ...relics, ...BOSS_IDS.map((id): [string, Place] => [id, BOSSES[id]]), ...POSTS.map((p): [string, Place] => [p.id, p])];
+    const placed: [string, Place][] = [['ortica', ortica], ...PRISONS.map((p): [string, Place] => [p.guard, p]), ...relics, ...BOSS_IDS.map((id): [string, Place] => [id, BOSSES[id]]), ...POSTS.map((p): [string, Place] => [p.id, p]), ...TRAINEES.map(({ id, round }): [string, Place] => [id, { map: BARRACKS, cell: round[0]! }])];
     const inside = placed.filter(([, { map = WORLD }]) => map !== WORLD).map(([name, { map, cell }]) => [name, { map, cell }]);
     expect(Object.fromEntries(inside)).toEqual(people);
   });

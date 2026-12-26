@@ -5,11 +5,12 @@ import { capture, isBurned, isCaptive, plead, pull, recover } from '../../core/c
 import { directionBetween, type Cell } from '../../core/grid';
 import { CAVE, FIGHTS, FLOOD_ROW, PASTOPERLUPI_ROUND, STASH, WAKE, WAKE_COMPANIONS, type CaveFight } from '../../data/cave';
 import {
-  CAVE_AGAIN, CAVE_BEFORE, CAVE_DEFEAT, CAVE_WON, CONFESSION, FLOOD_WARNING, GOZZO_LATER, JAILER_LATER, JAILER_OUT, PAGE_FOUND, PHRASES, RING_ASK, RING_FOUND,
+  CAVE_AGAIN, CAVE_BEFORE, CAVE_WON, CONFESSION, FLOOD_WARNING, GOZZO_LATER, JAILER_LATER, JAILER_OUT, PAGE_FOUND, PHRASES, RING_ASK, RING_FOUND,
   RING_LINES, ROPE, STUFF_BACK, STUFF_FIRST, STUFF_GONE, TALK, WAKING, WAY_OUT, type Phrase,
 } from '../../data/caveLines';
 import type { HeroId } from '../../data/heroes';
 import { same, spoken, type Interaction, type MapContext } from './context';
+import { tell } from './narrator';
 import { partyMenu } from './partyMenu';
 
 export const LAST_PAGE = 'ultima-pagina';
@@ -103,9 +104,9 @@ async function rub(context: MapContext): Promise<void> {
   const { session } = context;
   const tries = ROPE.tries.filter((_, i) => session.opened.has(`corda-${i + 1}`)).length;
   const { check, lost } = pull(session, context.rng);
-  if (!check) { await context.talk([['', ROPE.gaveUp], ...ROPE.after]); return; }
-  if (await context.showRoll(check)) { await context.talk([['', ROPE.won], ...ROPE.after]); return; }
-  await context.talk([['', ROPE.tries[tries]!], ...(lost ? [['', `${check.hero.name} si graffia: ${lost} PF.`] as const] : [])]);
+  if (!check) { await context.talk([['Cantastorie', ROPE.gaveUp], ...ROPE.after]); return; }
+  if (await context.showRoll(check)) { await context.talk([['Cantastorie', ROPE.won], ...ROPE.after]); return; }
+  await context.talk([['Cantastorie', ROPE.tries[tries]!], ...(lost ? [['', `${check.hero.name} si graffia: ${lost} PF.`] as const] : [])]);
 }
 
 // --- Scontri ---
@@ -146,11 +147,6 @@ async function face(fight: CaveFight, context: MapContext): Promise<void> {
   if (id === 'gozzo') await surrender(context);
   else await context.talk(CAVE_WON[id]!);
 }
-/** Risveglio nella prigione, slegati. */
-export async function caveDefeat(context: MapContext): Promise<void> {
-  context.arrive(CAVE.id, WAKE);
-  await context.talk(CAVE_DEFEAT);
-}
 
 /** La pagina, poi l'anello. */
 async function surrender(context: MapContext): Promise<void> {
@@ -163,10 +159,12 @@ async function surrender(context: MapContext): Promise<void> {
   const { sprite } = context.members.find(({ id }) => id === wearer)!;
   const { name } = session.party.find(({ id }) => id === wearer)!;
   await context.tween(sprite, { alpha: 0 }, 350);
-  await Promise.all([context.talk([['', RING_ASK.vanish(name)], ...RING_LINES[wearer]]), director.pause(RING_MS)]);
+  await Promise.all([context.talk([['Cantastorie', RING_ASK.vanish(name)], ...RING_LINES[wearer]]), director.pause(RING_MS)]);
   await context.tween(sprite, { alpha: 1 }, 350);
   session.opened.add(SPENT_RING);
-  await context.talk([['', RING_ASK.back(name)], WAY_OUT, ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.']]);
+  await context.talk([['Cantastorie', RING_ASK.back(name)]]);
+  await tell('pagina', context);
+  await context.talk([WAY_OUT, ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.']]);
 }
 
 // --- Cose e persone ---

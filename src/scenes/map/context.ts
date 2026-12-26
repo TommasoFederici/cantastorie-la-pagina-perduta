@@ -4,9 +4,11 @@ import type { Check } from '../../core/finale';
 import type { Cell, Direction, Grid, TileKind } from '../../core/grid';
 import type { MapDef, Warp } from '../../engine/maps';
 import type { Rng } from '../../core/rng';
+import type { HeroState } from '../../core/heroState';
 import type { Session } from '../../core/session';
 import type { BossId } from '../../data/bosses';
 import type { CultistPost, Prison } from '../../data/camp';
+import type { Shot } from '../../data/cutscenes';
 import type { FoeId } from '../../data/creatures';
 import type { Line } from '../../data/dialogues';
 import type { Outcome } from '../../data/finale';
@@ -28,6 +30,8 @@ export interface Captive { id: HeroId; prison: Prison; parts: Image[] }
 /** Chi abita qui e non si muove, per esempio Nonna Ortica. */
 export interface Resident { cell: Cell; sprite: Image }
 export interface Goblin { id: CaveGuard['id']; fight: GroupId; cell: Cell; sprite: Image }
+/** Un novizio che si allena. `cell` è già la casella verso cui va; `step`, da 0 a 1, è il passo in corso. */
+export interface Drilling { id: string; round: readonly Cell[]; lap: number; from: Cell; cell: Cell; facing: Direction; step: number | undefined; rest: number; sprite: Image }
 /** Un oggetto lungo il sentiero della torre. */
 export interface Curio { id: CurioId; cell: Cell; sprite: Image }
 export interface FightOptions { hint?: string | undefined; entrance?: Entrance; surprise?: boolean; /** Bandecus comincia offeso e col fiato trattenuto. */ angry?: boolean | undefined }
@@ -46,6 +50,8 @@ export interface MapCast {
   /** Pastoperlupi, nella prigione della caverna. */
   jailer: Resident | undefined;
   curios: Curio[];
+  /** I novizi della caserma. */
+  trainees: Drilling[];
 }
 
 /** Ciò che un evento della mappa può leggere e fare. Lo realizza `MapScene`. */
@@ -67,7 +73,7 @@ export interface MapContext extends MapCast {
   talk(lines: readonly Line[]): Promise<void>;
   ask<T>(options: readonly Option<T>[], canCancel: boolean): Promise<T | undefined>;
   /** Un tiro davanti a tutti: si vedono il totale e l'esito, mai la difficoltà. */
-  showRoll(check: Check, text?: string): Promise<boolean>;
+  showRoll(check: Check, text?: string | Line): Promise<boolean>;
   fight(foe: FoeId | GroupId, level: number, options?: FightOptions): Promise<Phase>;
   defeat(): Promise<void>;
   /** Dissolvenza, cambio di mappa, dissolvenza. */
@@ -76,13 +82,21 @@ export interface MapContext extends MapCast {
   arrive(map: string, cell: Cell, facing?: Direction): void;
   /** Porta l'inquadratura su una casella; senza, torna sul gruppo. */
   look(cell?: Cell): void;
+  /** Una breve scena senza parole, che si salta con A o B. Resta sull'ultima tappa finché un'altra non torna sul gruppo. */
+  film(shots: readonly Shot[]): Promise<void>;
   /** Falso se il browser non permette di salvare. */
   save(): boolean;
   /** Libera le caselle e nasconde ciò che le occupava. */
   openCells(cells: readonly Cell[]): void;
   /** PF pieni, Fatica a zero e fila rimessa in ordine. */
   restoreAll(): void;
+  /** Rimette in fila il gruppo dopo che qualcuno si è rialzato. */
+  regroup(): void;
   addMember(id: HeroId, cell: Cell): void;
+  /** Mette in testa un eroe in piedi. */
+  setLeader(id: HeroId): void;
+  /** Apre la scheda di un eroe sopra la mappa; senza, la chiude. */
+  showHero(hero?: HeroState): void;
   place(texture: string, cell: Cell, frame?: number, depthBonus?: number): Image;
   tween(target: Image, to: { x?: number; y?: number; alpha?: number; angle?: number }, ms: number): Promise<void>;
   end(outcome: Outcome): void;

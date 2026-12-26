@@ -101,10 +101,10 @@ describe('pozioni rare', () => {
     battle.bag.brews = {};
     expect(battle.refusal({ type: 'brew', brew: 'fumo' })).toBeDefined();
   });
-  it('Potenziante dà +1 al tiro e ai danni', () => {
+  it('Potenziante dà +1 al tiro e +2 ai danni', () => {
     const [plain, strong] = [strike(duel().battle, 'hero'), strike(duel('potenziante').battle, 'hero')];
     expect(strong.roll.bonus - plain.roll.bonus).toBe(1);
-    expect(strong.hit.roll.power - plain.hit.roll.power).toBe(1);
+    expect(strong.hit.roll.power - plain.hit.roll.power).toBe(2);
   });
   it('Corteccia dà +2 Difesa, anche dopo un cambio', () => {
     const plain = strike(duel().battle, 'enemy').roll.target;

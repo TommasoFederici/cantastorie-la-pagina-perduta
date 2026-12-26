@@ -18,7 +18,7 @@ function room(id: string, name: string, look: MapLook, door: Cell, rows: readonl
 
 export const WEST: readonly Interior[] = [
   // Bancone con dietro il suo passaggio, merce impilata.
-  room('casa-mercante', 'Casa del mercante', COLD, { x: 37, y: 20 }, [
+  room('casa-mercante', 'Bottega del Mercante', COLD, { x: 37, y: 20 }, [
     '###########',
     '#bh_LL_K_h#',
     '#________n#',
@@ -54,7 +54,7 @@ export const WEST: readonly Interior[] = [
     '####U#####',
   ], { '1,1': '35,34', '3,1': '37,34' }),
   // Letti e cuscini ovunque.
-  room('casa-cuscini', 'Casa dei cuscini', COLD, { x: 60, y: 37 }, [
+  room('casa-cuscini', 'Locanda dei Cuscini', COLD, { x: 60, y: 37 }, [
     '###########',
     '#h_EE_L_Fb#',
     '#_________#',
@@ -77,7 +77,7 @@ export const WEST: readonly Interior[] = [
     '####U#####',
   ], { '1,1': '4,25', '8,6': '8,27' }),
   // Botti, torchio al centro, mucchi di mele marce.
-  room('magazzino', 'Magazzino del frutteto', { ground: 'earth', cold: true }, { x: 21, y: 43 }, [
+  room('magazzino', 'Sidreria Storta', { ground: 'earth', cold: true }, { x: 21, y: 43 }, [
     '##############',
     '#hh__nnn_nn_b#',
     '#____________#',

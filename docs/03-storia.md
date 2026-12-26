@@ -56,7 +56,7 @@ Il prologo dura 10-15 minuti. Alla fine il gruppo è al completo, ma la Congrega
 | Suor Gramigna | Capo al Cimitero. È Sorella Graele posseduta dai rovi, che parlano con la sua voce |
 | Sorella Graele | Era venuta a dare pace ai morti di Rovoscuro. Si libera sconfiggendo Suor Gramigna |
 | Bandecus | Il drago. Colto, annoiato, vanitoso. Vuole scrivere lui il finale |
-| Voce narrante | Ferma sul sentiero chi non ha l'ultima pagina, e parla del gioco come di un gioco |
+| Cantastorie | Racconta la storia in una locanda, di spalle, a quattro ragazzini. Bardo, ubriacone o fannullone: non si scopre. Commenta i momenti chiave, e sul sentiero ferma chi non ha l'ultima pagina |
 
 ## Axel e Graele
 
@@ -104,4 +104,4 @@ Trattare e ingannare si tentano **una volta sola per partita** ciascuno. Ogni ri
 
 Al giocatore non si dicono né la difficoltà né le conseguenze.
 
-La schermata finale racconta cosa succede a Rovoscuro e a ciascun capo, risparmiato o cacciato. L'ultima frase è dell'eroe scelto all'inizio.
+La schermata finale racconta cosa succede a Rovoscuro e a ciascun capo, risparmiato o cacciato. L'ultima frase è dell'eroe in testa al gruppo.

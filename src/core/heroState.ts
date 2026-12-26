@@ -6,7 +6,9 @@ import type { Fighter } from './fighter';
 /** Vestiti che cambiano solo l'aspetto. */
 export type OutfitId = 'fantino';
 export interface HeroState extends Fighter {
-  id: HeroId; xp: number;
+  id: HeroId;
+  /** Livello ed esperienza sono del gruppo: uguali per tutti, li cambia solo `gainXp`. */
+  xp: number;
   /** Ha ritrovato il suo oggetto personale. */
   armed: boolean;
   /** Cosa indossa al posto dei vestiti di sempre. */
@@ -15,8 +17,8 @@ export interface HeroState extends Fighter {
 
 export const START_LEVEL = 3;
 export const MAX_LEVEL = 12;
-const MOVE_LEVELS = [1, 1, 5, 9];
-export const xpToNext = (level: number): number => level * 40;
+const MOVE_LEVELS = [1, 1, 5, 8];
+export const xpToNext = (level: number): number => level * 60;
 
 function statsAt(id: HeroId, level: number, armed: boolean) {
   const base = HERO_COMBAT[id];
@@ -57,22 +59,29 @@ export function disarm(hero: HeroState): void {
   hero.fatigue = Math.min(hero.fatigue, hero.maxFatigue);
 }
 
-/** Assegna esperienza e restituisce i messaggi di crescita. */
-export function gainXp(hero: HeroState, amount: number): string[] {
+/** Porta un eroe a un altro livello. Crescere dà i PF nuovi, ma non rialza chi è KO. */
+export function growTo(hero: HeroState, level: number): void {
+  const next = statsAt(hero.id, level, hero.armed);
+  if (hero.hp > 0) hero.hp += next.maxHp - hero.maxHp;
+  Object.assign(hero, next, { level });
+}
+
+/** Assegna l'esperienza al gruppo, KO compresi, e restituisce i messaggi di crescita. */
+export function gainXp(party: readonly HeroState[], amount: number): string[] {
   const messages: string[] = [];
-  if (hero.level >= MAX_LEVEL) return messages;
-  hero.xp += amount;
-  while (hero.level < MAX_LEVEL && hero.xp >= xpToNext(hero.level)) {
-    hero.xp -= xpToNext(hero.level);
-    const known = hero.moves.length;
-    const next = statsAt(hero.id, hero.level + 1, hero.armed);
-    hero.level += 1;
-    // Crescere non rialza chi è KO.
-    if (hero.hp > 0) hero.hp += next.maxHp - hero.maxHp;
-    Object.assign(hero, next);
-    messages.push(`${hero.name} sale al livello ${hero.level}!`);
-    for (const move of hero.moves.slice(known)) messages.push(`${hero.name} impara ${move.name}!`);
+  let { level, xp } = party[0]!;
+  if (level >= MAX_LEVEL) return messages;
+  xp += amount;
+  while (level < MAX_LEVEL && xp >= xpToNext(level)) {
+    xp -= xpToNext(level);
+    level += 1;
+    messages.push(`${party.length > 1 ? 'Il gruppo' : party[0]!.name} sale al livello ${level}!`);
+    for (const hero of party) {
+      const known = hero.moves.length;
+      growTo(hero, level);
+      for (const move of hero.moves.slice(known)) messages.push(`${hero.name} impara ${move.name}!`);
+    }
   }
-  if (hero.level >= MAX_LEVEL) hero.xp = 0;
+  for (const hero of party) hero.xp = level >= MAX_LEVEL ? 0 : xp;
   return messages;
 }

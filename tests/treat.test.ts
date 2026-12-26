@@ -38,24 +38,24 @@ describe('trattare con Bandecus', () => {
     }
   });
   it('togliendo le righe di un eroe qualsiasi nessun blocco resta vuoto', () => {
-    const speakers = new Set(['', 'Bandecus', ...HEROES.map(({ name }) => name)]);
+    const speakers = new Set(['Cantastorie', 'Bandecus', ...HEROES.map(({ name }) => name)]);
     for (const [speaker] of blocks.flat()) expect(speakers).toContain(speaker);
     for (const { name } of HEROES) for (const block of blocks) expect(block.filter(([speaker]) => speaker !== name).length).toBeGreaterThan(0);
   });
   it('ogni eroe ha la sua scena, e chi fallisce va al combattimento', () => {
     expect(Object.keys(OFFERS.lettore.readers).sort()).toEqual(HEROES.map(({ id }) => id).sort());
-    for (const { id, name } of HEROES) expect(OFFERS.lettore.readers[id].lost.at(-1)![1]).toMatch(new RegExp(`${name} non si rialza\\. Si combatte in tre\\.$`));
-    for (const { lost } of scenes) { expect(lost.at(-1)![0]).toBe(''); expect(lost.at(-1)![1]).toMatch(/Si combatte( in tre)?\.$/); }
+    for (const { id, name } of HEROES) expect(OFFERS.lettore.readers[id].lost.at(-1)![1]).toMatch(new RegExp(`${name} non si rialzò\\. Toccò combattere in tre\\.$`));
+    for (const { lost } of scenes) { expect(lost.at(-1)![0]).toBe('Cantastorie'); expect(lost.at(-1)![1]).toMatch(/(E fu battaglia|Toccò combattere in tre)\.$/); }
   });
   it('alla terza domanda la pagina è bianca, e lui ha già il suo finale', () => {
     for (const { questions } of [TREAT, TREAT_KNOWN]) {
-      const ask = questions[2]!.ask.filter(([who]) => who === '' || who === 'Bandecus').map(([, text]) => text).join(' ');
+      const ask = questions[2]!.ask.filter(([who]) => who === 'Cantastorie' || who === 'Bandecus').map(([, text]) => text).join(' ');
       expect(ask).toMatch(/bianca\..*da scrivere.*muoiono tutti.*che finale mi proponete\?$/i);
     }
     // Stesse risposte e stessi numeri: cambia solo la domanda, e chi lo sa già non la riscopre.
     expect(TREAT_KNOWN.questions.map(({ answers }) => answers)).toEqual(TREAT.questions.map(({ answers }) => answers));
     expect([TREAT_KNOWN.base, TREAT_KNOWN.min, TREAT_KNOWN.max]).toEqual([TREAT.base, TREAT.min, TREAT.max]);
-    expect(TREAT_KNOWN.questions[2]!.ask.map(([, text]) => text).join(' ')).not.toMatch(/si apre|Dunque/);
+    expect(TREAT_KNOWN.questions[2]!.ask.map(([, text]) => text).join(' ')).not.toMatch(/si aprì|Dunque/);
   });
   it('chi fallisce sente perché si combatte; chi riesce, di chi è la pagina', () => {
     const told = (lines: readonly Speech[]) => lines.filter(([who]) => who === 'Bandecus').map(([, text]) => text).join(' ');

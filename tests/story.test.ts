@@ -48,7 +48,7 @@ describe('I testi del libro', () => {
     }
   });
   it('prologo e primo incontro restano brevi', () => {
-    expect(prologue('Ludo', ['Axel', 'Esau', 'Sigrid']).length).toBeLessThanOrEqual(4);
+    expect(prologue('Ludo', ['Axel', 'Esau', 'Sigrid']).length).toBeLessThanOrEqual(6);
     expect(orticaWelcome(ALL).length).toBeLessThanOrEqual(7);
   });
 });

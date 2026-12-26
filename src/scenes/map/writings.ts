@@ -15,18 +15,18 @@ function describe(target: Cell, kind: TileKind | undefined, { session, map }: Ma
   const readers = session.party.map(({ id }) => id);
   if (sign) return [['Cartello', sign], ...readingRemark(SIGN_REMARKS, readers, target.x + target.y)];
   switch (kind) {
-    case 'cauldron': return [['', 'Bolle. Meglio non chiedere.']];
-    case 'vat': return [['', 'Tinta verde, da tuniche. Sul bordo, a gesso: quaranta. Sotto, più grande: DA PAGARE.']];
-    case 'planter': return [['', 'Piante carnivore, ben nutrite. Una si lecca un petalo e vi guarda le caviglie.']];
-    case 'hoard': return [['', 'Offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio è stato assaggiato e respinto.']];
-    case 'cloth': return [['', 'Panni stesi. Uno si scosta per farvi passare, poi finge di essere un panno.']];
-    case 'mud': return [['', 'Fango secco. Sul muro, il segno dell\'acqua arriva più in alto di Ludo.']];
+    case 'cauldron': return [['Cantastorie', 'Bolliva. Nessuno chiese che cosa.']];
+    case 'vat': return [['Cantastorie', 'Era tinta verde, da tuniche. Sul bordo, a gesso: quaranta. Sotto, più grande: DA PAGARE.']];
+    case 'planter': return [['Cantastorie', 'Erano piante carnivore, ben nutrite. Una si leccò un petalo e guardò le caviglie dei presenti.']];
+    case 'hoard': return [['Cantastorie', 'Erano offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio era stato assaggiato e respinto.']];
+    case 'cloth': return [['Cantastorie', 'C\'erano dei panni stesi. Uno si scostò per farli passare, poi finse di essere un panno.']];
+    case 'mud': return [['Cantastorie', 'C\'era del fango secco. Sul muro, il segno dell\'acqua arrivava più in alto di Ludo.']];
     case 'doubleGrave': return BORGIA_GRAVE;
     case 'grave': return [['Lapide', EPITAPHS[(target.x * 5 + target.y * 3) % EPITAPHS.length]!], ...readingRemark(GRAVE_REMARKS, readers, target.x + target.y)];
     // Quelli di Nonna Ortica sono pieni, e nessuno osa.
-    case 'shelf': return map.id !== ORTICA_MAP ? [['', 'Scaffale vuoto. La polvere, però, è in ordine di altezza.']] : undefined;
+    case 'shelf': return map.id !== ORTICA_MAP ? [['Cantastorie', 'Lo scaffale era vuoto. La polvere, però, era in ordine di altezza.']] : undefined;
     // Nel campo e da Nonna Ortica le casse sono solo arredo.
-    case 'crates': return map.id !== ORTICA_MAP && (map.id !== WORLD || target.y < VILLAGE_MAP.length) ? [['', 'Sacchi vuoti e un topo che non intende collaborare.']] : undefined;
+    case 'crates': return map.id !== ORTICA_MAP && (map.id !== WORLD || target.y < VILLAGE_MAP.length) ? [['Cantastorie', 'C\'erano sacchi vuoti e un topo che non intendeva collaborare.']] : undefined;
     default: return undefined;
   }
 }
@@ -38,7 +38,7 @@ async function readWriting(lines: readonly Line[], context: MapContext): Promise
   const ids = session.party.map(({ id }) => id);
   const lucky = ids[0] === 'sigrid' && rng() >= 0.95 ? luckyWord(text, rng()) : undefined;
   if (!lucky) { await context.talk(lines); return; }
-  await context.showRoll({ die: 20, bonus: 0, target: 0, success: true }, 'Sigrid si concentra.');
+  await context.showRoll({ die: 20, bonus: 0, target: 0, success: true }, ['Cantastorie', 'Sigrid si concentrò.']);
   await context.talk([[`${speaker}, secondo Sigrid`, lucky.text], ...luckyRemark(lucky.word, ids)]);
 }
 

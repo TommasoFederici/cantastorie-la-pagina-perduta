@@ -34,34 +34,34 @@ async function pushBarrier(barrier: Barrier, context: MapContext): Promise<void>
   const { session, props } = context;
   const count = session.party.length;
   if (count < barrier.heroes) {
-    await context.talk([['', `Tronchi pesanti. Servono almeno ${barrier.heroes} persone, e siete ${count === 1 ? 'una' : count}.`]]);
+    await context.talk([['Cantastorie', `Erano tronchi pesanti. Servivano almeno ${barrier.heroes} persone, e ce n'${count === 1 ? 'era una' : `erano ${count}`}.`]]);
     return;
   }
   if (barrier.id === 'tronchi-villaggio' && !session.metOrtica) {
-    await context.talk([['', 'Dalla casa sotto la palizzata arriva una voce: «Prima vi fate vedere da me. Poi andate a farvi rovinare».']]);
+    await context.talk([['Cantastorie', 'Dalla casa sotto la palizzata arrivò una voce: «Prima vi fate vedere da me. Poi andate a farvi rovinare».']]);
     return;
   }
   const cells = barrier.xs.map((x) => ({ x, y: barrier.y }));
   await Promise.all(cells.map((cell, i) => { const image = props.at(cell)!; return context.tween(image, { x: image.x + (i ? 14 : -14), alpha: 0 }, 450); }));
   context.openCells(cells);
   session.opened.add(barrier.id);
-  await context.talk([['', `In ${count} i tronchi si spostano. Il sentiero è libero.`]]);
+  await context.talk([['Cantastorie', `In ${count} spostarono i tronchi. Il sentiero era libero.`]]);
 }
 
 async function clearBrambles(shortcut: Shortcut, context: MapContext): Promise<void> {
-  if (context.members[0]!.facing !== shortcut.push) { await context.talk([['', "Rovi vivi, e di cattivo umore. Dall'altro lato i rami sembrano secchi."]]); return; }
+  if (context.members[0]!.facing !== shortcut.push) { await context.talk([['Cantastorie', "Erano rovi vivi, e di cattivo umore. Dall'altro lato i rami sembravano secchi."]]); return; }
   await Promise.all(shortcut.cells.map((cell) => context.tween(context.props.at(cell)!, { alpha: 0 }, 450)));
   context.openCells(shortcut.cells);
   context.session.opened.add(shortcut.id);
-  await context.talk([['', 'Da questa parte i rami sono secchi e si spezzano. La scorciatoia resta aperta.']]);
+  await context.talk([['Cantastorie', 'Da quella parte i rami erano secchi e si spezzarono. La scorciatoia restò aperta.']]);
 }
 
 async function openCellar(context: MapContext): Promise<void> {
-  if (!context.session.defeated.has('balestriere')) { await context.talk([['', 'Chiusa a chiave. Dentro qualcuno si schiarisce la voce.']]); return; }
+  if (!context.session.defeated.has('balestriere')) { await context.talk([['Cantastorie', 'Era chiusa a chiave. Dentro qualcuno si schiarì la voce.']]); return; }
   await context.tween(context.props.at(CELLAR_DOOR)!, { alpha: 0 }, 300);
   context.openCells([CELLAR_DOOR]);
   context.session.opened.add(CELLAR);
-  await context.talk([['', 'La chiave gira. La cantina è aperta.']]);
+  await context.talk([['Cantastorie', 'La chiave girò. La cantina era aperta.']]);
 }
 
 /** Casa chiusa: chiave, arnesi o spalla. */
@@ -69,7 +69,7 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
   const { id, name, door, target, note } = house;
   const { session, rng, director } = context;
   const key = hasKey(session, house);
-  await context.talk([['', key ? `Chiusa. Avete la chiave: ${name}.` : note]]);
+  await context.talk([['Cantastorie', key ? `La porta era chiusa, ma la chiave ce l'avevano: ${name}.` : note]]);
   const way = (skill: Skill) => { const { hero, bonus } = doer(session.party, skill); return `${hero.name}: d20 + ${bonus}.`; };
   const chosen = await context.ask<'chiave' | Skill>([
     { label: 'Chiave', detail: 'Si apre e basta.', value: 'chiave', disabled: key ? undefined : 'Non ce l\'avete.' },
@@ -80,9 +80,9 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
   if (chosen !== 'chiave') {
     const check = attempt(session.party, chosen, target, rng);
     if (!await context.showRoll(check)) {
-      if (chosen === 'scassinare') { jam(session, id); await context.talk([['', 'Qualcosa si spezza nella serratura. Restano la chiave, o le maniere forti.']]); return; }
+      if (chosen === 'scassinare') { jam(session, id); await context.talk([['Cantastorie', 'Qualcosa si spezzò nella serratura. Restavano la chiave, o le maniere forti.']]); return; }
       const lost = bruise(check.hero, rng, 'door');
-      await context.talk([['', `La porta regge. ${check.hero.name}${lost ? ` perde ${lost} PF e` : ''} sostiene che stia per cedere.`], ['', 'Il rumore, intanto, ha attirato qualcuno.']]);
+      await context.talk([['Cantastorie', `La porta resse. ${check.hero.name} sostenne che stesse per cedere.`], ...(lost ? [['', `${check.hero.name} perde ${lost} PF.`] as const] : []), ['Cantastorie', 'Il rumore, intanto, aveva attirato qualcuno.']]);
       const groups = Object.keys(zoneAt(context.members[0]!.to, context.map.id)!.encounters!).filter((group) => group !== 'ragni') as EncounterGroup[];
       await ambush(groups[Math.floor(rng() * groups.length)]!, context, 'duel');
       return;
@@ -93,7 +93,7 @@ async function tryDoor(house: LockedHouse, context: MapContext): Promise<void> {
   await context.tween(context.props.at(door)!, { alpha: 0 }, forced ? 120 : 300);
   context.openCells([door]);
   openLock(session, id, forced);
-  await context.talk([['', chosen === 'chiave' ? 'La chiave gira. La porta è aperta.' : forced ? 'La porta cade. Dentro, qualcosa di fragile smette di esserlo.' : 'Uno scatto, e la porta si apre. Senza un graffio.']]);
+  await context.talk([['Cantastorie', chosen === 'chiave' ? 'La chiave girò. La porta era aperta.' : forced ? 'La porta cadde. Dentro, qualcosa di fragile smise di esserlo.' : 'Uno scatto, e la porta si aprì. Senza un graffio.']]);
 }
 
 /** Tronchi, rovi e porte chiuse stanno tutti sulla mappa esterna. */

@@ -121,6 +121,42 @@ describe('gruppi senza capo', () => {
   });
 });
 
+describe('Ho Contato in gruppo', () => {
+  /** Turni di Esau prima che la Difesa sia in vista, se ne abbatte uno a ogni turno o sta sempre in guardia. */
+  const turns = (felling: boolean) => {
+    const { battle, party, foes, fell } = group(['minatore', 'minatore', 'minatore', 'minatore'], { led: false });
+    party.find(({ id }) => id === 'esau')!.passive = 'hoContato';
+    battle.start();
+    let count = 0; const said: BattleEvent[] = [];
+    const seen = () => battle.view().group!.foes.map(({ defense }) => defense !== undefined);
+    while (battle.phase === 'choose' && !seen()[0] && count < 9) {
+      if (battle.hero.id !== 'esau') { battle.actInGroup({ type: 'guard' }); continue; }
+      count += 1;
+      said.push(...(felling ? fell(foes.findIndex(({ hp }) => hp > 0)) : battle.actInGroup({ type: 'guard' })));
+    }
+    return { count, seen: seen(), said, foes };
+  };
+  it('il turno conta anche se Esau abbatte il suo bersaglio', () => {
+    const { count, seen, said, foes } = turns(true);
+    expect(foes.filter(({ hp }) => hp <= 0)).toHaveLength(2);
+    expect(count).toBe(2);
+    expect(seen).toEqual([true, true, true, true]);
+    expect(said.filter((e) => 'passive' in e && e.passive === 'hoContato')).toHaveLength(1);
+  });
+  it('e conta in guardia', () => { expect(turns(false).count).toBe(2); });
+  it('abbattuto l\'ultimo nemico non c\'è più niente da contare', () => {
+    const { battle, party } = group(['minatore', 'minatore'], { led: false });
+    for (const hero of party) if (hero.id !== 'esau') hero.hp = 0;
+    const alone = new Skirmish(party, battle.foes, battle.bag, () => 0.5, 0.1, { led: false });
+    party.find(({ id }) => id === 'esau')!.passive = 'hoContato';
+    alone.start();
+    const strike = (target: number) => { alone.hero.aim = 99; battle.foes[target]!.hp = 1; return alone.actInGroup({ type: 'move', index: 0, target }); };
+    const said = [...strike(0), ...strike(1)];
+    expect(alone.phase).toBe('won');
+    expect(said.some((e) => 'passive' in e && e.passive === 'hoContato')).toBe(false);
+  });
+});
+
 describe('più turni per giro', () => {
   const seats = (battle: Skirmish) => battle.order.map(({ side, index }) => side === 'enemy' && index === 0);
   it('solo il primo nemico agisce due volte, mai di fila neppure tra un giro e l\'altro', () => {

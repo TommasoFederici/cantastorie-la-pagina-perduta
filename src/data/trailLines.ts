@@ -20,22 +20,22 @@ const heard = (lines: readonly Line[], party: Walkers): readonly Line[] => {
 
 /** La voce narrante, senza la pagina. Tra `before` e `after` i quattro saltellano; dalla seconda volta `before` è vuoto. */
 export const voiceScene = (again: boolean): Scene => again
-  ? { before: [], after: [['Voce narrante', 'Ancora voi. L\'ultima pagina. Nella caverna, sotto il canale.']] }
+  ? { before: [], after: [['Cantastorie', 'Ancora voi. L\'ultima pagina. Nella caverna, sotto il canale.']] }
   : {
-    before: [['Voce narrante', 'Ehi... sì, dico a voi.']],
-    after: [['Voce narrante', 'Non potete andare da Bandecus senza l\'ultima pagina. Non è così che è stato pensato il gioco!']],
+    before: [['Cantastorie', 'Ehi... sì, dico a voi.']],
+    after: [['Cantastorie', 'Non potete andare da Bandecus senza l\'ultima pagina. Non è così che è stato pensato il gioco!']],
   };
 
 /** La pagina alla luce, poco prima della cima. */
 export function pageLines(party: Walkers): readonly Line[] {
   const up = standing(party);
   return heard([
-    ['', 'In cima alla salita, dalle finestre della torre, scende abbastanza luce per leggere.'],
-    ['', 'La pagina si apre in quattro. Davanti è bianca. Dietro anche.'],
+    ['Cantastorie', 'In cima alla salita, dalle finestre della torre, scendeva abbastanza luce per leggere.'],
+    ['Cantastorie', 'La pagina si aprì in quattro. Davanti era bianca. Dietro anche.'],
     ['Sigrid', 'L\'avevo detto.'],
     // Risponde a Sigrid.
     ...(up.has('sigrid') ? [['Ludo', 'Per una volta che leggi bene.'] as const] : []),
-    ['', 'Ciò che è scritto nel Libro accade. Qui non è scritto niente: il finale lo decide chi lo scrive.'],
+    ['Cantastorie', 'Ciò che era scritto nel Libro accadeva. Lì non era scritto niente: il finale lo avrebbe deciso chi lo scriveva.'],
     ['Axel', 'Allora lo scriviamo noi. Con garbo.'],
     ['Esau', 'Il drago non lo sa. Non è una bugia finché non lo chiede.'],
   ], party);
@@ -47,25 +47,25 @@ export function curioLines(id: Exclude<CurioId, 'amuleto'>, party: Walkers): rea
   const suited = up.has('esau') && party.some((hero) => hero.id === 'esau' && hero.outfit === 'fantino');
   const lines: Record<typeof id, () => readonly Line[]> = {
     mantello: () => [
-      ['', 'Un mantello rosso bordeaux. È quello dei Marchi Rossi.'],
+      ['Cantastorie', 'C\'era un mantello rosso bordeaux. Era quello dei Marchi Rossi.'],
       ['Axel', 'Il proprietario avrà freddo.'],
       ...(up.has('axel') ? [['Ludo', 'Non più.'] as const] : []),
     ],
     insegna: () => [
       ['Cartello', 'IL GIGANTE ADDORMENTATO.'],
-      ['', 'È l\'insegna di una locanda, rovinata. La locanda non c\'è.'],
+      ['Cantastorie', 'Era l\'insegna di una locanda, rovinata. La locanda non c\'era.'],
       // Sigrid non sa leggere il nome: lo dice Esau, o la sua battuta resta senza gigante.
       ...(party[0]?.id === 'sigrid' ? [['Esau', 'C\'è scritto «Il Gigante Addormentato».'] as const] : []),
       ['Esau', 'Forse si è svegliato.'],
     ],
     lancia: () => [
-      ['', 'Una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.'],
+      ['Cantastorie', 'C\'era una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.'],
       ...(suited && up.has('ludo')
         ? [['Ludo', 'Manca solo il cavallo.'], ['Esau', 'Manca ancora.']] as const
         : [['Sigrid', 'La mia spada è più corta e ha vinto di più.']] as const),
     ],
     zampa: () => [
-      ['', 'La zampa di un coboldo. Da sola.'],
+      ['Cantastorie', 'C\'era la zampa di un coboldo. Da sola.'],
       ['Esau', 'Deve essergli saltata mentre maneggiava polvere nera.'],
       ['Ludo', 'Gli serviva una mano.'],
     ],
@@ -100,11 +100,11 @@ export function amuletScene(party: Walkers): Scene & { vision: readonly Line[] }
   const leader = party[0]!.id;
   const name = nameOf(leader);
   return {
-    before: [['', `Un amuleto con un occhio al centro. L'occhio si muove. Guarda ${name}.`]],
+    before: [['Cantastorie', `C'era un amuleto con un occhio al centro. L'occhio si muoveva. Guardava ${name}.`]],
     vision: [['', VISIONS[leader]]],
     after: heard([
-      ['', `${name} non ha capito che cos'era. Ha il fiato corto e le mani che tremano.`],
-      ['', `${name} getta l'amuleto oltre la scarpata.`],
+      ['Cantastorie', `${name} non capì che cos'era. Aveva il fiato corto e le mani che tremavano.`],
+      ['Cantastorie', `${name} gettò l'amuleto oltre la scarpata.`],
       ...replies(leader, party),
     ], party),
   };

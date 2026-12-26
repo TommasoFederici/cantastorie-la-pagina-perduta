@@ -75,7 +75,7 @@ describe('goblin', () => {
 });
 
 describe('equilibrio dei goblin, gruppo al livello 11', () => {
-  const rate = (id: GroupId, armed: boolean, infusi: number, policy = tactical) => groupRate(id, GOBLIN_LEVEL, 11, armed, policy, createRng(7), 1000, infusi);
+  const rate = (id: GroupId, armed: boolean, infusi: number, policy = tactical, runs = 1000) => groupRate(id, GOBLIN_LEVEL, 11, armed, policy, createRng(7), runs, infusi);
   it('scontro 1, senza borsa né oggetti personali', () => {
     const { rate: won, rounds } = rate('goblin-1', false, 0);
     expect(won).toBeGreaterThan(0.9); expect(won).toBeLessThan(0.98); expect(rounds).toBeLessThan(6);
@@ -87,6 +87,9 @@ describe('equilibrio dei goblin, gruppo al livello 11', () => {
   it('Gozzo', () => {
     const { rate: won, rounds } = rate('gozzo', true, 3);
     expect(won).toBeGreaterThan(0.8); expect(won).toBeLessThan(0.92); expect(rounds).toBeLessThan(9);
-    expect(rate('gozzo', true, 0, weakFirst).rate).toBeLessThan(won);
   });
+  // La differenza è di poco più di un punto: con 1000 scontri la copre il caso.
+  it('Gozzo: infusi e gioco attento aiutano', () => {
+    expect(rate('gozzo', true, 0, weakFirst, 5000).rate).toBeLessThan(rate('gozzo', true, 3, tactical, 5000).rate);
+  }, 60000);
 });

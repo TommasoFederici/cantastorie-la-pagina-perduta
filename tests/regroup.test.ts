@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../src/core/save';
-import { createSession, freeCaptive, regroup, type Session } from '../src/core/session';
+import { createSession, freeCaptive, lead, regroup, type Session } from '../src/core/session';
 import type { HeroId } from '../src/data/heroes';
 import { START } from '../src/data/world';
 
@@ -65,5 +65,44 @@ describe('capogruppo a terra', () => {
     expect(ids(back.session)).toEqual(['esau', 'sigrid', 'ludo', 'axel']);
     const data = JSON.parse(encodeSave(game));
     for (const line of [['esau'], ['esau', 'esau', 'ludo', 'axel'], ['altro'], 'esau']) expect(decodeSave(JSON.stringify({ ...data, line }))).toBeUndefined();
+  });
+});
+
+describe('capogruppo scelto dal menu', () => {
+  it('passa davanti e gli altri restano in ordine', () => {
+    const session = full();
+    lead(session, 'ludo');
+    expect(ids(session)).toEqual(['ludo', 'esau', 'sigrid', 'axel']);
+    expect(session.line).toBeUndefined();
+  });
+  it('se cade, torna in testa lui e non quello di prima', () => {
+    const session = full();
+    lead(session, 'ludo');
+    fell(session, 'ludo');
+    expect(ids(session)[0]).toBe('esau');
+    rise(session, 'ludo');
+    expect(ids(session)).toEqual(['ludo', 'esau', 'sigrid', 'axel']);
+  });
+  it('chi fa le veci può restare in testa anche quando l\'altro si rialza', () => {
+    const session = full();
+    fell(session, 'esau');
+    lead(session, 'sigrid');
+    rise(session, 'esau');
+    expect(ids(session)).toEqual(['sigrid', 'esau', 'ludo', 'axel']);
+  });
+  it('chi è a terra, o prigioniero, non si può scegliere', () => {
+    const session = full();
+    fell(session, 'axel');
+    lead(session, 'axel');
+    expect(ids(session)[0]).toBe('esau');
+    const alone = createSession('esau');
+    lead(alone, 'ludo');
+    expect(ids(alone)).toEqual(['esau']);
+  });
+  it('il salvataggio lo ricorda', () => {
+    const session = full();
+    lead(session, 'axel');
+    const game = { session, at: START, facing: 'up' as const, map: 'mondo', respawnMap: 'mondo', respawn: START, savedAt: 1 };
+    expect(ids(decodeSave(encodeSave(game))!.session)).toEqual(['axel', 'esau', 'sigrid', 'ludo']);
   });
 });

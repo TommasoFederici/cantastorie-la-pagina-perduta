@@ -6,6 +6,8 @@ import type { Member } from './context';
 export interface Director {
   fadeOut(ms?: number): Promise<void>;
   fadeIn(ms?: number): Promise<void>;
+  /** Nero subito, senza dissolvenza. */
+  blackout(): void;
   shake(ms: number, force?: number): void;
   /** Lampo di colore, che parte pieno e svanisce. */
   flash(ms: number, red: number, green: number, blue: number): void;
@@ -29,7 +31,15 @@ export function createDirector(scene: Phaser.Scene, members: () => readonly Memb
   const pause = (ms: number) => new Promise<void>((done) => { scene.time.delayedCall(ms, done); });
   return {
     pause,
-    async fadeOut(ms = FADE_MS) { camera().fadeOut(ms, 0, 0, 0); await pause(ms); },
+    async fadeOut(ms = FADE_MS) {
+      // Se è già buio, per esempio dopo una sconfitta, ricominciare farebbe riapparire la mappa.
+      const { direction, isComplete, isRunning } = camera().fadeEffect;
+      if (direction && (isComplete || isRunning)) return;
+      camera().fadeOut(ms, 0, 0, 0);
+      await pause(ms);
+    },
+    // Si porta subito alla fine: aspettando il giro dopo, un fotogramma mostrerebbe la mappa.
+    blackout() { camera().fadeOut(1, 0, 0, 0).fadeEffect.update(0, 1); },
     async fadeIn(ms = FADE_MS) { camera().fadeIn(ms, 0, 0, 0); await pause(ms); },
     shake(ms, force = 0.01) { camera().shake(ms, force); },
     flash(ms, red, green, blue) { camera().flash(ms, red, green, blue); },

@@ -107,9 +107,9 @@ Apre con il Sermone, poi lo alterna con la **Bastonata**, 1d6. Il Sermone spaven
 | Filanda | Avvelenatrice | 5 |
 | Filanda | Balestriere | 5 |
 | Filanda | Zelota | 6 |
-| Mulino Sommerso | Balestriere | 6 |
-| Mulino Sommerso | Zelota | 6 |
-| Mulino Sommerso | Avvelenatrice | 7 |
+| Mulino a Secco | Balestriere | 6 |
+| Mulino a Secco | Zelota | 6 |
+| Mulino a Secco | Avvelenatrice | 7 |
 
 Due creature custodiscono un oggetto personale: un Ragno gigante di livello 5 nel Frutteto e un Becchino Smemorato di livello 7 al Cimitero.
 
@@ -245,10 +245,10 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 | Capo | Livello | PF | Mira | Potere | Difesa | Velocità | Dado |
 |---|---|---|---|---|---|---|---|
 | Madama Cocciniglia | 6 | 150 | +5 | 3 | 12 | 5 | 2d6 |
-| | 8 | 190 | +5 | 4 | 12 | 5 | 2d8 |
+| | 8 | 190 | +5 | 4 | 12 | 5 | 3d6 |
 | | 10 | 230 | +6 | 5 | 13 | 5 | 3d6 |
 | Broumotto | 6 | 156 | +5 | 3 | 12 | 3 | 2d6 |
-| | 8 | 198 | +5 | 4 | 12 | 3 | 2d8 |
+| | 8 | 198 | +5 | 4 | 12 | 3 | 3d6 |
 | | 10 | 239 | +6 | 5 | 13 | 3 | 3d6 |
 | Suor Gramigna | 6 | 141 | +5 | 3 | 12 | 4 | 2d8 |
 | | 8 | 179 | +5 | 4 | 12 | 4 | 3d6 |
@@ -260,7 +260,7 @@ Combattono anche loro in prima persona, e da loro non si fugge. I PF sono da 4,7
 
 ## Bandecus
 
-Livello 12, essenza Miasma, due fasi, da solo contro quattro con **due azioni per giro**. PF 410, Mira +7, Potere 8, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
+Livello 12, essenza Miasma, due fasi, da solo contro quattro con **due azioni per giro**. PF 427, Mira +7, Potere 8, Difesa 14, Velocità 6, dado 3d6. Non si fugge.
 
 1. **Annoiato:** alterna Zampata Svogliata (un eroe) e Colpo di Coda (due eroi, danno ×0,65). Commenta le scelte del giocatore, una volta per tipo.
 2. **Offeso** (sotto metà PF): chiude il libro e trattiene subito il fiato. Un giro dopo, quando ogni eroe ha avuto un turno, usa il Soffio di Miasma su tutti; poi attacca due volte e ricomincia. Gli attacchi sono Artigliata Offesa (un eroe) e Colpo d'Ala (due eroi, danno ×0,65, -1 Difesa per 2 turni). Danni e difese in [05-combattimento](05-combattimento.md).

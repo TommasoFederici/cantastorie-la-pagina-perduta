@@ -23,7 +23,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     detail: 'L\'ultima pagina in mano, e una storia inventata sul momento.',
     bonus: 4,
     plea: [
-      ['', 'L\'ultima pagina si alza davanti agli occhi del drago, dal lato giusto per non fargliela vedere.'],
+      ['Cantastorie', 'L\'ultima pagina si alzò davanti agli occhi del drago, dal lato giusto per non fargliela vedere.'],
       ['Bandecus', 'Volete leggermela voi? Prima di ascoltare, permettetemi qualche domanda.'],
     ],
     parley: parley(
@@ -31,7 +31,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'Chi l\'ha scritta?']],
         answers: [
           answer(-2, 'Non è firmata. È il suo difetto',
-            ['Bandecus', 'F.K. Cola firma solo le copertine. Le pagine le nega.'], ['', 'Il drago si sporge di un palmo.']),
+            ['Bandecus', 'F.K. Cola firma solo le copertine. Le pagine le nega.'], ['Cantastorie', 'Il drago si sporse di un palmo.']),
           answer(0, 'Un monaco',
             ['Bandecus', 'Un monaco. Ne conosco. Scrivono molto e finiscono poco.']),
           answer(1, 'Io',
@@ -44,7 +44,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'La carta sembra nuova.']],
         answers: [
           answer(-2, 'Era chiusa al buio, tra le ossa',
-            ['', 'Il drago annusa l\'aria, e per un momento chiude gli occhi.'], ['Bandecus', 'Continuate.']),
+            ['Cantastorie', 'Il drago annusò l\'aria, e per un momento chiuse gli occhi.'], ['Bandecus', 'Continuate.']),
           answer(0, 'È carta buona',
             ['Bandecus', 'La carta buona ha questo difetto: si lascia scrivere da chiunque.']),
           answer(1, 'È nuova',
@@ -57,7 +57,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'E il drago, alla fine?']],
         answers: [
           answer(-2, 'Se ne va, e nessuno capisce perché',
-            ['', 'Il drago resta immobile a lungo.'], ['Bandecus', 'Senza spiegazioni. I critici ne parlerebbero per secoli.']),
+            ['Cantastorie', 'Il drago restò immobile a lungo.'], ['Bandecus', 'Senza spiegazioni. I critici ne parlerebbero per secoli.']),
           answer(0, 'Dorme',
             ['Bandecus', 'Dorme. Un finale riposato. Certi autori ci campano.']),
           answer(1, 'È felice',
@@ -68,15 +68,15 @@ export const TRICKS: Record<TrickId, Trick> = {
       },
     ),
     won: [
-      ['', 'Il drago ascolta fino all\'ultima riga, inventata come tutte le altre.'],
+      ['Cantastorie', 'Il drago ascoltò fino all\'ultima riga, inventata come tutte le altre.'],
       ['Bandecus', 'C\'è un seguito. Si capisce benissimo. Devo trovarlo.'],
       ['Esau', 'Nessuno ha detto che esiste.'],
-      ['', 'Il drago non sente più: sta già scegliendo quali libri portarsi.'],
-      ['', 'Della pagina si è già dimenticato. Resta a voi.'],
+      ['Cantastorie', 'Il drago non sentiva più: stava già scegliendo quali libri portarsi.'],
+      ['Cantastorie', 'Della pagina si era già dimenticato. Restò a loro.'],
     ],
     lost: [
       ['Bandecus', 'La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.'],
-      ['', 'Il drago chiude il libro senza segnare il punto e si alza. Si combatte.'],
+      ['Cantastorie', 'Il drago chiuse il libro senza segnare il punto e si alzò. E fu battaglia.'],
     ],
   },
   rivelazione: {
@@ -84,7 +84,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     detail: 'Dirgli come va a finire, senza aspettare che ci arrivi.',
     bonus: 3,
     plea: [
-      ['', 'Qualcuno annuncia di sapere come finisce il libro. Il drago alza un\'unghia.'],
+      ['Cantastorie', 'Qualcuno annunciò di sapere come finiva il libro. Il drago alzò un\'unghia.'],
       ['Bandecus', 'Se state per dirmelo, vi consiglio di pensarci. A lungo.'],
     ],
     parley: parley(
@@ -92,7 +92,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'State bluffando. Come fareste a saperlo?']],
         answers: [
           answer(-2, 'L\'abbiamo letto. Non le piacerà',
-            ['', 'Il drago si copre gli occhi con un\'ala. Poi lascia uno spiraglio.']),
+            ['Cantastorie', 'Il drago si coprì gli occhi con un\'ala. Poi lasciò uno spiraglio.']),
           answer(0, 'La pagina era in una caverna',
             ['Bandecus', 'Una caverna. Gli editori peggiorano.']),
           answer(1, 'Ce l\'ha detto un goblin',
@@ -105,7 +105,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'Non ditemelo. Ditemi solo chi muore.']],
         answers: [
           answer(-2, 'Nessuno. Ed è questo il brutto',
-            ['Bandecus', 'Nessuno. Avevo puntato tutto sul mugnaio.'], ['', 'Il libro si abbassa. Di poco, ma si abbassa.']),
+            ['Bandecus', 'Nessuno. Avevo puntato tutto sul mugnaio.'], ['Cantastorie', 'Il libro si abbassò. Di poco, ma si abbassò.']),
           answer(0, 'Qualcuno, come sempre',
             ['Bandecus', 'Come sempre. Un genere solido, il come sempre.']),
           answer(1, 'Un personaggio minore',
@@ -118,7 +118,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'E l\'ultima frase? Non ditela. Ditemi soltanto com\'è.']],
         answers: [
           answer(-2, 'Così corta che l\'ha quasi già letta',
-            ['', 'Il drago, senza volerlo, ha smesso di respirare.'], ['Bandecus', 'Insolenti.']),
+            ['Cantastorie', 'Il drago, senza volerlo, aveva smesso di respirare.'], ['Bandecus', 'Insolenti.']),
           answer(0, 'Scritta in piccolo',
             ['Bandecus', 'In piccolo. Ormai si risparmia su tutto.']),
           answer(1, 'Molto bella',
@@ -129,15 +129,15 @@ export const TRICKS: Record<TrickId, Trick> = {
       },
     ),
     won: [
-      ['', 'Qualcuno lo dice piano: «Finisce con una pagina bianca.»'],
+      ['Cantastorie', 'Qualcuno lo disse piano: «Finisce con una pagina bianca.»'],
       ['Bandecus', 'Bianca. Tre anni. Per una pagina bianca.'],
       ['Bandecus', 'Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro: non ho più voglia neanche di scriverlo.'],
-      ['', 'Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.'],
+      ['Cantastorie', 'Il drago posò il libro a faccia in giù, cosa che non aveva mai fatto, e se ne andò.'],
     ],
     lost: [
-      ['', 'La frase non fa in tempo a finire.'],
+      ['Cantastorie', 'La frase non fece in tempo a finire.'],
       ['Bandecus', 'Detesto le anticipazioni. Perfino quelle sbagliate.'],
-      ['', 'Offeso, Bandecus trattiene il fiato. Le pietre tremano. Si combatte.'],
+      ['Cantastorie', 'Offeso, Bandecus trattenne il fiato. Le pietre tremarono. E fu battaglia.'],
     ],
   },
   registro: {
@@ -145,7 +145,7 @@ export const TRICKS: Record<TrickId, Trick> = {
     detail: 'Fingersi revisori. Serve il registro delle offerte.',
     bonus: 5,
     plea: [
-      ['', 'Il registro si apre sotto il naso del drago, con l\'aria di un controllo annuale.'],
+      ['Cantastorie', 'Il registro si aprì sotto il naso del drago, con l\'aria di un controllo annuale.'],
       ['Ludo', 'Revisori.'],
       ['Axel', 'Ehm. Precisamente. Siamo qui per il controllo annuale dei conti.'],
       ['Bandecus', 'Non ricordo di avere dei revisori.'],
@@ -156,7 +156,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'E da quando avrei dei revisori?']],
         answers: [
           answer(-2, 'Da quando mancano i soldi',
-            ['', 'Il drago avvicina il registro con un\'unghia. Il libro, per ora, aspetta.']),
+            ['Cantastorie', 'Il drago avvicinò il registro con un\'unghia. Il libro, per una volta, aspettò.']),
           answer(0, 'Da sempre. Lavoriamo in silenzio',
             ['Bandecus', 'In silenzio. Una dote rara, che avete appena perso.']),
           answer(1, 'Da lunedì',
@@ -169,7 +169,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'I miei fedeli sono devoti. Perché dovrebbero sbagliare i conti?']],
         answers: [
           answer(-2, 'Non sbagliano. Scelgono',
-            ['', 'Il drago conta le offerte del suo letto, una per una, con gli occhi.']),
+            ['Cantastorie', 'Il drago contò le offerte del suo letto, una per una, con gli occhi.']),
           answer(0, 'Le due colonne non tornano',
             ['Bandecus', 'Le colonne tornano di rado. Anche nei templi.']),
           answer(1, 'Sono cattive persone',
@@ -182,7 +182,7 @@ export const TRICKS: Record<TrickId, Trick> = {
         ask: [['Bandecus', 'E voi, da tutto questo, che cosa ci guadagnate?']],
         answers: [
           answer(-2, 'La parcella',
-            ['', 'Il drago annuisce lentamente, come tra colleghi.'], ['Bandecus', 'Quanto?']),
+            ['Cantastorie', 'Il drago annuì lentamente, come tra colleghi.'], ['Bandecus', 'Quanto?']),
           answer(0, 'È il nostro lavoro',
             ['Bandecus', 'Il lavoro. Ne ho sentito parlare. Nei libri.']),
           answer(1, 'La soddisfazione',
@@ -193,17 +193,17 @@ export const TRICKS: Record<TrickId, Trick> = {
       },
     ),
     won: [
-      ['', 'Il drago torna a pagina quaranta. Legge la voce «varie» due volte.'],
+      ['Cantastorie', 'Il drago tornò a pagina quaranta. Lesse la voce «varie» due volte.'],
       ['Bandecus', 'Varie. VARIE.'],
       ['Bandecus', 'Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.'],
       ['Sigrid', 'Ci dispiace per la mucca.'],
       ['Bandecus', 'Con permesso. Devo parlare con il mio personale.'],
-      ['', 'Parte senza chiedere della pagina. Resta a voi.'],
+      ['Cantastorie', 'Partì senza chiedere della pagina. Restò a loro.'],
     ],
     lost: [
       ['Bandecus', 'Revisori. Con quelle facce.'],
       ['Bandecus', 'Il registro lo leggerò dopo. Prima la pagina.'],
-      ['', 'Il drago lo chiude, lo mette da parte e si alza. Si combatte.'],
+      ['Cantastorie', 'Il drago lo chiuse, lo mise da parte e si alzò. E fu battaglia.'],
     ],
   },
 };

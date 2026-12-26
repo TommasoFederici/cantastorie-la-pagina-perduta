@@ -3,6 +3,7 @@ import { KO_FRAME } from '../src/art/walkers';
 import { Grid, type Cell } from '../src/core/grid';
 import { createSession } from '../src/core/session';
 import { WORLD } from '../src/core/save';
+import { BARRACKS, TRAINEES } from '../src/data/barracks';
 import { BOSS_IDS, BOSSES, LEDGER_VAT } from '../src/data/bosses';
 import { CAVE, FIGHTS, PASTOPERLUPI_ROUND, STASH } from '../src/data/cave';
 import { CURIOS, TRAIL, TRAIL_SIGNS } from '../src/data/trail';
@@ -30,6 +31,7 @@ function start(id = WORLD): MapContext {
     goblins: id === CAVE.id ? FIGHTS.flatMap(({ id: fight, guards }) => guards.map((guard) => ({ ...guard, fight }))) : [],
     jailer: id === CAVE.id ? { cell: PASTOPERLUPI_ROUND[0] } : undefined,
     curios: id === TRAIL.id ? CURIOS : [],
+    trainees: id === BARRACKS ? TRAINEES.map(({ id, round }) => ({ id, cell: round[0]! })) : [],
     chiefs: BOSS_IDS.filter((id) => here(BOSSES[id])).map((id) => ({ id })),
   } as unknown as MapContext;
 }
@@ -42,7 +44,7 @@ describe('eventi della mappa', () => {
     const looted = [...placesOf('crates'), ...placesOf('shelf')].filter(({ map, cell }) => { const name = spotName(map, cell); return name in LOOT || name in SHELVES; });
     expect(looted).toHaveLength(Object.keys(LOOT).length + Object.keys(SHELVES).length);
     const expected: [string, readonly Place[]][] = [
-      ['guardia', POSTS], ['prigioniero', PRISONS], ['capo', BOSS_IDS.map((id) => BOSSES[id])],
+      ['guardia', POSTS], ['prigioniero', PRISONS], ['capo', BOSS_IDS.map((id) => BOSSES[id])], ['novizio', TRAINEES.map(({ round }) => ({ map: BARRACKS, cell: round[0]! }))],
       ['oggetto-personale', Object.values(RELIC_SPOTS)], ['ortica', [{ map: ORTICA_MAP, cell: ORTICA }]],
       ['sbarramento', outside(BARRIERS.flatMap(({ xs, y }) => xs.map((x) => ({ x, y }))))], ['rovi', outside(SHORTCUTS.flatMap(({ cells }) => cells))],
       ['cantina', outside([CELLAR_DOOR])], ['porta-capo', outside(BOSS_IDS.map((id) => BOSSES[id].door))], ['casa-chiusa', outside(HOUSES.map(({ door }) => door))],
@@ -74,6 +76,21 @@ describe('eventi della mappa', () => {
     const door = HOUSES[0]!.door;
     context.grid.set(door, 'door');
     expect(at(door, context)).toBeUndefined();
+  });
+});
+
+describe('dissolvenza', () => {
+  it('se è già buio non ricomincia: la mappa non deve riapparire', async () => {
+    const fadeOut = vi.fn();
+    const camera = { fadeOut, fadeEffect: { direction: false, isComplete: true, isRunning: false } };
+    const scene = { cameras: { main: camera }, time: { delayedCall: (_ms: number, done: () => void) => { done(); } } };
+    const director = createDirector(scene as never, () => [], () => true);
+    await director.fadeOut();
+    camera.fadeEffect.direction = true;
+    await director.fadeOut();
+    Object.assign(camera.fadeEffect, { isComplete: false, isRunning: true });
+    await director.fadeOut();
+    expect(fadeOut).toHaveBeenCalledTimes(1);
   });
 });
 

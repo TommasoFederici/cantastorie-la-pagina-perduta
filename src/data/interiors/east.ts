@@ -1,3 +1,4 @@
+import { TRAINEES } from '../barracks';
 import type { Cell } from '../../engine/grid';
 import type { MapLook } from '../../engine/maps';
 import type { Interior } from './interior';
@@ -68,7 +69,7 @@ export const EAST: readonly Interior[] = [
   }),
   // Il teschio nella stanza di sinistra, con l'avvelenatrice che lo guarda; a destra l'acqua era entrata: è rimasto il fango.
   interior({
-    id: 'mulino', name: 'Mulino Sommerso', door: { x: 80, y: 42 }, look: { ground: 'stone', cold: true },
+    id: 'mulino', name: 'Mulino a Secco', door: { x: 80, y: 42 }, look: { ground: 'stone', cold: true },
     rows: [
       '###############',
       '#h__nn#______b#',
@@ -100,11 +101,11 @@ export const EAST: readonly Interior[] = [
       '#___________#',
       '######U######',
     ],
-    people: { broumotto: { cell: { x: 6, y: 2 }, facing: 'down' } },
+    people: { broumotto: { cell: { x: 6, y: 2 }, facing: 'down' }, ...Object.fromEntries(TRAINEES.map(({ id, round }) => [id, { cell: round[0]! }])) },
   }),
   // Abside stretta con l'altare, navata coi sarcofagi ai lati.
   interior({
-    id: 'cripta', name: 'Cripta', door: { x: 17, y: 3 }, look: { ground: 'stone', cold: true },
+    id: 'cripta', name: 'Cripta dei Rovi', door: { x: 17, y: 3 }, look: { ground: 'stone', cold: true },
     rows: [
       '#############',
       '###F_aaa_F###',

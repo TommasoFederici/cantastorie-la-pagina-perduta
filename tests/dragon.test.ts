@@ -192,7 +192,7 @@ describe('arrivo alla torre', () => {
     const rng = createRng(11);
     let levels = 0; let won = 0; const runs = 200;
     for (let i = 0; i < runs; i += 1) {
-      const party: HeroState[] = grow(i, true, 2, rng);
+      const party: HeroState[] = grow(i, 2, rng);
       party.forEach(arm);
       ([['cocciniglia', 6], ['broumotto', 8], ['gramigna', 10]] as const).forEach(([boss, level]) => { party.forEach(restore); brawl(party, boss, level, rng, bossFirst); });
       party.forEach(restore);

@@ -35,7 +35,7 @@ function encore(order: readonly Seat[], turns: number): Seat[] {
  */
 export class Skirmish extends Battle {
   /** Ordine dei turni, uguale per tutto lo scontro. */
-  readonly order: readonly Seat[];
+  readonly order: Seat[];
   /** Chi manca in questo giro. Il primo sta agendo. */
   private queue: Seat[] = [];
   private round = 0;
@@ -53,7 +53,7 @@ export class Skirmish extends Battle {
     super(party, foes[0]!, bag, rng, penalty);
     this.led = led;
     this.turns = turns;
-    party.forEach((hero, index) => { if (hero.hp > 0) this.fought.add(index); else this.down.add(hero); });
+    party.forEach((hero) => { if (hero.hp <= 0) this.down.add(hero); });
     this.order = encore([
       ...party.flatMap((hero, index) => (hero.hp > 0 ? [{ side: 'hero' as const, index, speed: hero.speed }] : [])),
       ...foes.map((foe, index) => ({ side: 'enemy' as const, index, speed: foe.speed })),
@@ -106,7 +106,8 @@ export class Skirmish extends Battle {
     if (action.type === 'guard') return this.hero.status?.kind === 'avvinghiato' ? 'Avvinghiato: niente difesa.' : undefined;
     if (action.type === 'brew') return super.refusal(action);
     if (action.type === 'item') {
-      if (!((this.party[action.target]?.hp ?? 0) > 0)) return 'Non è in piedi.';
+      const { on } = ITEMS[action.item];
+      if (on === 'standing' && !((this.party[action.target]?.hp ?? 0) > 0)) return 'Non è in piedi.';
       return super.refusal(action);
     }
     const refusal = super.refusal(action);
@@ -131,9 +132,11 @@ export class Skirmish extends Battle {
       return this.events;
     }
     if (action.type === 'move') this.attack(action);
+    else if (action.type === 'item' && action.item === 'petardo') this.throwPetard();
     else if (action.type === 'item') {
       const ally = this.party[action.target]!;
       applyItem(this.bag, action.item, ally);
+      if (action.item === 'sali') this.raise(ally, action.target);
       this.say(`${hero.name} ${ally === hero ? 'usa' : 'dà'} ${ITEMS[action.item].name}${ally === hero ? '' : ` ${to(ally.name)}`}. ${ITEMS[action.item].note}`);
     } else {
       this.guarding.add(hero.id);
@@ -144,6 +147,19 @@ export class Skirmish extends Battle {
     this.advance();
     return this.events;
   }
+
+  /** Chi si rialza torna ad agire dal giro dopo, al suo posto; in fondo se era già KO all'inizio. */
+  private raise(hero: HeroState, index: number): void {
+    this.down.delete(hero);
+    if (!this.order.some((seat) => seat.side === 'hero' && seat.index === index)) this.order.push({ side: 'hero', index });
+  }
+  protected override blast(): void {
+    // Un nemico che cade così non è stato toccato da vicino.
+    this.felledClose = false;
+    for (const foe of this.foes) if (foe.hp > 0) { this.enemy = foe; super.blast(); }
+    this.enemy = this.led ? this.boss : this.lead;
+  }
+  protected override get goesOn(): boolean { return this.led ? this.boss.hp > 0 : this.lead.hp > 0; }
 
   private attack({ index, target }: GroupAction & { type: 'move' }): void {
     const move = this.hero.moves[index]!;
@@ -166,9 +182,9 @@ export class Skirmish extends Battle {
   private closeHeroTurn(): void {
     this.struck.delete(this.hero.id);
     if (this.hero.hp > 0) this.upkeep('hero');
-    // Contano i turni di Esau, chiunque abbia davanti.
-    if (this.lead.hp > 0) this.study();
     this.sweep();
+    // Contano i turni di Esau, chiunque abbia davanti, anche se l'ha appena abbattuto.
+    if (this.phase === 'choose') this.study();
   }
 
   /** Passa la mano finché non tocca a un eroe o lo scontro finisce. */

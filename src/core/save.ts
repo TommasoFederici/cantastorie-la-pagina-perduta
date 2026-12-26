@@ -1,17 +1,18 @@
 import { BOSS_IDS, type BossFates, type BossId } from '../data/bosses';
 import { HEROES, type HeroId } from '../data/heroes';
-import { ITEMS, type Bag, type ItemId } from './battle';
+import { ITEM_IDS, type Bag, type Items } from './battle';
 import { BREW_IDS } from './brews';
 import type { Cell, Direction } from './grid';
-import { createHero, MAX_LEVEL, xpToNext, type HeroState, type OutfitId } from './heroState';
+import { createHero, growTo, MAX_LEVEL, xpToNext, type HeroState, type OutfitId } from './heroState';
 import type { Session, Stash } from './session';
 
 /**
  * Da aumentare quando cambia il formato.
  * 1: fino alla tappa 4, senza capi né registro. Si legge ancora: ciò che manca non è ancora successo.
  * 2: fino alla mappa unica. Mancano `map` e `respawnMap`, e chi era dentro un edificio va portato fuori.
+ * 3: fino al livello unico. Ogni eroe aveva il suo livello e la sua esperienza.
  */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 /** La mappa esterna, l'unica fino alla versione 2. */
 export const WORLD = 'mondo';
 /** L'interno della torre di Bandecus. */
@@ -31,10 +32,11 @@ export interface SavedGame {
 
 export function encodeSave({ session, map, at, facing, respawnMap, respawn, savedAt }: SavedGame): string {
   const dressed = session.party.filter(({ outfit }) => outfit).map(({ id, outfit }) => [id, outfit]);
+  const { level, xp } = session.party[0]!;
   return JSON.stringify({
-    version: SAVE_VERSION, savedAt, map, at, facing, respawnMap, respawn,
+    version: SAVE_VERSION, savedAt, map, at, facing, respawnMap, respawn, level, xp,
     // Statistiche e mosse si ricavano dal livello: così seguono le regole aggiornate.
-    party: session.party.map(({ id, level, xp, hp, fatigue, armed, status }) => ({ id, level, xp, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
+    party: session.party.map(({ id, hp, fatigue, armed, status }) => ({ id, hp, fatigue, armed, poisoned: status?.kind === 'avvelenato' })),
     bag: session.bag, captives: session.captives, metOrtica: session.metOrtica,
     bosses: session.bosses, ledger: session.ledger, boon: session.boon, line: session.line, stash: session.stash,
     ...(dressed.length > 0 && { outfit: Object.fromEntries(dressed) }),
@@ -69,7 +71,9 @@ function bagOf(value: unknown): Bag {
   const bag = object(value); const items = object(bag.items);
   // Mancano nei salvataggi più vecchi.
   const brews = bag.brews === undefined ? undefined : counts(bag.brews);
-  return { coins: whole(bag.coins, 0), items: Object.fromEntries((Object.keys(ITEMS) as ItemId[]).map((id) => [id, whole(items[id], 0)])) as Record<ItemId, number>,
+  // Infuso e miele ci sono sempre, gli altri solo se si sono avuti.
+  const kept = ITEM_IDS.filter((id) => id === 'infuso' || id === 'miele' || items[id] !== undefined);
+  return { coins: whole(bag.coins, 0), items: Object.fromEntries(kept.map((id) => [id, whole(items[id], 0)])) as Items,
     ...(brews && { brews: Object.fromEntries(BREW_IDS.filter((id) => brews[id]).map((id) => [id, brews[id]!])) }) };
 }
 function stashOf(value: unknown): Stash { const { bag, armed } = object(value); return { bag: bagOf(bag), armed: list(armed).map(heroId) }; }
@@ -80,10 +84,24 @@ const footprintAt = (at: Cell, buildings: readonly Footprint[]) => buildings.fin
 /** Porta fuori chi ha salvato quando gli interni stavano sulla mappa esterna. */
 export const stepOutside = (at: Cell, buildings: readonly Footprint[]): Cell => footprintAt(at, buildings)?.out ?? at;
 
-function hero(value: unknown): HeroState {
+interface Growth { level: number; xp: number }
+/** Punti che servivano per salire quando ogni eroe aveva il suo livello. */
+const FORMER_XP = 40;
+/** `cost`: punti che servivano per salire, per ogni livello. */
+function growth(value: Json, cost?: number): Growth {
+  const level = whole(value.level, 1, MAX_LEVEL);
+  return { level, xp: whole(value.xp, 0, (cost ? level * cost : xpToNext(level)) - 1) };
+}
+/** Il gruppo prende il livello di chi era più avanti, con la stessa quota verso il prossimo: nessuno torna indietro. */
+function shared(party: readonly Growth[]): Growth {
+  const { level, xp } = party.reduce((best, other) => (other.level > best.level || (other.level === best.level && other.xp > best.xp) ? other : best));
+  return { level, xp: Math.floor((xp * xpToNext(level)) / (level * FORMER_XP)) };
+}
+function hero(value: unknown, group?: Growth): HeroState {
   const saved = object(value);
-  const state = createHero(heroId(saved.id), whole(saved.level, 1, MAX_LEVEL), saved.armed === true);
-  state.xp = whole(saved.xp, 0, xpToNext(state.level) - 1);
+  const { level, xp } = group ?? growth(saved, FORMER_XP);
+  const state = createHero(heroId(saved.id), level, saved.armed === true);
+  state.xp = xp;
   state.hp = whole(saved.hp, 0, state.maxHp);
   // Prima della Fatica si salvava il Fiato rimasto.
   state.fatigue = saved.fatigue === undefined ? state.maxFatigue - whole(saved.breath, 0, state.maxFatigue) : whole(saved.fatigue, 0, state.maxFatigue);
@@ -112,10 +130,15 @@ function bosses(value: unknown): BossFates {
 export function decodeSave(text: string, buildings: readonly Footprint[] = []): SavedGame | undefined {
   try {
     const data = object(JSON.parse(text));
-    if (data.version !== SAVE_VERSION && data.version !== 2 && data.version !== 1) return undefined;
+    if (data.version !== SAVE_VERSION && data.version !== 3 && data.version !== 2 && data.version !== 1) return undefined;
     const old = data.version === 1;
-    const single = data.version !== SAVE_VERSION;
-    const party = list(data.party).map(hero);
+    const single = old || data.version === 2;
+    const group = data.version === SAVE_VERSION ? growth(data) : undefined;
+    const party = list(data.party).map((entry) => hero(entry, group));
+    if (!group && party.length) {
+      const { level, xp } = shared(party);
+      for (const member of party) { growTo(member, level); member.xp = xp; }
+    }
     const captives = list(data.captives).map(heroId);
     const everyone = new Set([...party.map(({ id }) => id), ...captives]);
     if (everyone.size !== HEROES.length || party.length + captives.length !== HEROES.length || !party.some(({ hp }) => hp > 0)) return undefined;

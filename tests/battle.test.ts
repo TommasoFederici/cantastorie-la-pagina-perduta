@@ -81,14 +81,16 @@ describe('combattimento', () => {
     expect(battle.phase).toBe('lost');
     expect(purse.coins).toBe(45);
   });
-  it('vittoria: esperienza piena a chi combatte, metà agli altri; lo Sporone avvelena', () => {
-    const party = [createHero('ludo'), createHero('sigrid')];
+  it('vittoria: la stessa esperienza a tutti, KO compresi; lo Sporone avvelena', () => {
+    const party = [createHero('ludo'), createHero('sigrid'), createHero('axel')];
+    party[2]!.hp = 0;
     const enemy = createFoe('sporone', 3);
     enemy.hp = 1;
     const battle = new Battle(party, enemy, bag(), rig([19, 20]));
     battle.act({ type: 'move', index: 0 });
     expect(battle.phase).toBe('won');
-    expect(party.map((h) => h.xp)).toEqual([30, 15]);
+    expect(party.map((h) => h.xp)).toEqual([30, 30, 30]);
+    expect(party[2]!.hp).toBe(0);
     expect(party[0]!.status?.kind).toBe('avvelenato');
   });
   it('oggetti: cura limitata al massimo, veleno rimosso', () => {
@@ -111,7 +113,7 @@ describe('combattimento', () => {
   });
   it('salendo di livello impara nuove mosse', () => {
     const hero = createHero('axel');
-    const messages = gainXp(hero, xpToNext(3) + xpToNext(4));
+    const messages = gainXp([hero], xpToNext(3) + xpToNext(4));
     expect(hero.level).toBe(5);
     expect(hero.moves).toHaveLength(3);
     expect(hero.maxHp).toBe(32);

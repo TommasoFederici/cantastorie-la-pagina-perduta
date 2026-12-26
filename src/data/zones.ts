@@ -21,12 +21,12 @@ const { x: cx, y: cy } = CAMP_OFFSET;
 const OUTSIDE: readonly Zone[] = [
   { id: 'campo', name: 'Campo della Congrega', area: [cx, cy + 17, cx + 39, cy + 49], levels: [1, 2], encounters: { arbusti: 100 } },
   { id: 'ponte', name: 'Ponte Rotto', area: [28, 43, 66, cy + 16], levels: [2, 3], encounters: { arbusti: 100 } },
-  { id: 'cimitero', name: 'Cimitero a Terrazze', area: [0, 0, 31, 21], levels: [7, 8], encounters: { arbusti: 50, nonMorti: 40 } },
+  { id: 'cimitero', name: 'Cimitero Sveglio', area: [0, 0, 31, 21], levels: [7, 8], encounters: { arbusti: 50, nonMorti: 40 } },
   { id: 'frutteto', name: 'Frutteto Storto', area: [0, 22, 30, 49], levels: [4, 5], encounters: { arbusti: 80, ragni: 20 } },
   // Comprende il tratto di bosco oltre la Porta di Pietra.
   { id: 'piazza', name: 'Piazza del Pozzo', area: [31, 0, 66, 42], levels: [3, 4], encounters: { arbusti: 50, nonMorti: 40, ragni: 10 } },
-  { id: 'tintorie', name: 'Filanda', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
-  { id: 'mulino', name: 'Mulino Sommerso', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
+  { id: 'tintorie', name: 'Filanda Scucita', area: [67, 0, 95, 30], levels: [5, 6], encounters: { arbusti: 100 } },
+  { id: 'mulino', name: 'Mulino a Secco', area: [67, 31, 95, 49], levels: [6, 7], encounters: { nonMorti: 100 } },
   { id: TRAIL.id, name: TRAIL.name, map: TRAIL.id, area: [0, 0, TRAIL.rows[0]!.length - 1, TRAIL.rows.length - 1], levels: [10, 12] },
 ];
 const holds = ({ x, y }: Cell) => ({ area: [x1, y1, x2, y2] }: Zone): boolean => x >= x1 && x <= x2 && y >= y1 && y <= y2;

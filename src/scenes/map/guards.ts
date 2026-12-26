@@ -52,15 +52,15 @@ async function approach(guard: Guard, context: MapContext): Promise<void> {
   if (chosen === 'affronta') { await challenge(guard, context); return; }
   const success = await context.showRoll(attempt(party, chosen, stealthTarget(post.level), rng));
   if (!success) {
-    await context.talk([['', chosen === 'sorprendere' ? 'Un rametto. C\'è sempre un rametto.' : 'La tasca era già occupata: c\'era la sua mano.']]);
+    await context.talk([['Cantastorie', chosen === 'sorprendere' ? 'Un rametto. C\'è sempre un rametto, in queste storie.' : 'La tasca era già occupata: c\'era la sua mano.']]);
     await challenge(guard, context);
   } else if (chosen === 'sorprendere') {
-    await context.talk([['', 'Ludo gli è alle spalle. Non se n\'è accorto nessuno, lui compreso.']]);
+    await context.talk([['Cantastorie', 'Ludo gli arrivò alle spalle. Non se ne accorse nessuno, lui compreso.']]);
     await challenge(guard, context, true);
   } else {
     const house = HOUSES.find(({ id, keeper }) => keeper === post.id && !session.opened.has(id));
     const coins = pickPocket(session, post.id, house?.id, rng);
-    await context.talk([['', coins ? `Ludo sfila ${coins} monete.` : `Ludo sfila una chiave: ${house!.name}.`], ['Ludo', 'Mi ha pure sorriso.']]);
+    await context.talk([['Cantastorie', coins ? 'Ludo sfilò qualche moneta.' : 'Ludo sfilò una chiave.'], ['', coins ? `Ottieni: ${coins} monete.` : `Ottieni la chiave: ${house!.name}.`], ['Ludo', 'Mi ha pure sorriso.']]);
   }
 }
 

@@ -22,6 +22,15 @@ Dai capi non si può fuggire. Altrove la fuga riesce con d20 + Velocità ≥ 10 
 | 20 naturale | Colpisce sempre, i dadi di danno raddoppiano |
 | 1 naturale | Manca sempre, con un messaggio buffo |
 
+**Critico degli eroi.** Oltre ai dadi doppi, ognuno ha il suo effetto. Si legge nella sua scheda. I nemici hanno solo i dadi doppi.
+
+| Eroe | Effetto |
+|---|---|
+| Ludo | Torna Nascosto: il colpo dopo è un Attacco Furtivo |
+| Sigrid | -2 Difesa al nemico per 3 turni |
+| Esau | Spaventa il nemico, un attacco in più con il Teschio |
+| Axel | -2 Fatica |
+
 **Vantaggio:** si tirano due d20 e vale il più alto. Lo ha chi attacca da Nascosto. Il dado scartato resta in vista, piccolo.
 
 Urlo Rovente colpisce sempre, senza d20. Il Sangue Chiama, se manca, fa metà danni (con 1 naturale nulla).
@@ -109,7 +118,7 @@ Altri effetti temporanei:
 |---|---|
 | Furia | 3 turni dopo quello in cui si usa |
 | Calo di Potere (Tasche Altrui) | 2 attacchi di chi lo subisce |
-| Calo di Difesa (Urlo Rovente, Sussurro Viola con il Teschio) | 3 turni, 2 con il Teschio |
+| Calo di Difesa (Urlo Rovente, critico di Sigrid, Sussurro Viola con il Teschio) | 3 turni, 2 con il Teschio |
 | Bloccato (Quello Dietro di Me su chi ha già paura) | Il prossimo turno, una volta per battaglia |
 
 Cambiando eroe, chi esce perde paura, Nascosto, Furia, cali e Avvinghiato.
@@ -135,7 +144,7 @@ I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/g
 
 **Turni.** All'inizio ognuno tira 1d6 + Velocità; a parità decide un d20. L'ordine resta lo stesso per tutto lo scontro. Ogni azione è un duello tra un eroe e un nemico, con le regole di sempre. Stati e durate scattano alla fine del turno di chi li ha.
 
-**Azioni.** Mossa e bersaglio, Oggetto (anche a un compagno in piedi) o **Difendi**: +2 Difesa fino al proprio turno dopo e -1 Fatica. Niente Cambio e niente Fuga.
+**Azioni.** Mossa e bersaglio, Oggetto (anche a un compagno) o **Difendi**: +2 Difesa fino al proprio turno dopo e -1 Fatica. Niente Cambio e niente Fuga.
 
 | Cosa | In gruppo |
 |---|---|
@@ -143,7 +152,7 @@ I tre capi, 4 contro 4. Regole in `src/core/skirmish.ts`, gregari in `src/data/g
 | Vortice di Brace | Se colpisce, gli altri nemici perdono 1d6, con l'essenza ma senza Potere. Prende fuoco solo il bersaglio |
 | Nascosto | I nemici scelgono un altro, finché c'è |
 | Avvinghiato | Non può difendersi e ha -2 Difesa |
-| Ho Contato | Dopo due turni di Esau si vede la Difesa di tutti i nemici |
+| Ho Contato | Dopo due turni di Esau si vede la Difesa di tutti i nemici. Conta anche il turno in cui ne abbatte uno, se altri restano in piedi |
 
 I nemici scelgono a caso tra chi vedono. Il Balestriere segue chi ha preso di mira, il Radicante chi è avvinghiato.
 
@@ -157,15 +166,15 @@ I nemici scelgono a caso tra chi vedono. Il Balestriere segue chi ha preso di mi
 | Broumotto | Tre Novizi | La Guardia dà Difesa solo con almeno un novizio in piedi. Quando grida Carica dice chi punta; i danni sono ×1,5 invece che doppi |
 | Madama Cocciniglia | Zelota, Balestriere, Avvelenatrice | Cambia abito ogni 2 giri e veste anche loro, che prendono la sua essenza |
 
-Il capo ha il 10-15% di PF in più e circa 1 Potere in più per livello. Caduto lui, gli altri scappano. Esperienza e monete sono quelle del capo.
+Il capo ha il 15-18% di PF in più e circa 1 Potere in più per livello. Caduto lui, gli altri scappano. Esperienza e monete sono quelle del capo.
 
-Vittorie su 1000 scontri a pari livello, ai livelli 6 / 8 / 10, e giri in media. "Attento" ha tre infusi:
+Vittorie su 2000 scontri a pari livello, ai livelli 6 / 8 / 10, e giri in media, dopo la revisione di critico e livelli. "Attento" ha tre infusi:
 
 | Capo | Solo sul capo | Prima i deboli | Con oggetti, prima i deboli | Con oggetti, attento | Giri |
 |---|---|---|---|---|---|
-| Cocciniglia | 85 / 70 / 73% | 96 / 83 / 88% | 99 / 93 / 98% | 100 / 100 / 96% | 6-7 |
-| Broumotto | 93 / 84 / 91% | 100 / 98 / 98% | 100 / 99 / 100% | 100 / 100 / 100% | 6-7 |
-| Gramigna | 88 / 83 / 64% | 97 / 92 / 85% | 100 / 98 / 98% | 100 / 100 / 99% | 6-8 |
+| Cocciniglia | 87 / 84 / 71% | 96 / 90 / 87% | 100 / 98 / 96% | 100 / 100 / 96% | 6-7 |
+| Broumotto | 93 / 93 / 90% | 100 / 98 / 98% | 100 / 100 / 100% | 100 / 100 / 99% | 6-7 |
+| Gramigna | 89 / 80 / 66% | 98 / 94 / 87% | 100 / 99 / 97% | 100 / 100 / 99% | 6-8 |
 
 I giri sono quelli con gli oggetti, prima i deboli.
 
@@ -181,29 +190,79 @@ Parte da 0 e sale del costo di ogni mossa. Se una mossa la porterebbe oltre il m
 
 Fuori da questi casi resta da una battaglia all'altra.
 
+## Oggetti da usare
+
+In battaglia spendono il turno. Fuori si usano dallo zaino, tranne il petardo. Li vende Nonna Ortica. Infuso e miele si vedono sempre nella borsa, gli altri solo se ci sono.
+
+| Oggetto | Effetto | Monete |
+|---|---|---|
+| Infuso d'ortica | +15 PF, toglie il veleno | 8 |
+| Infuso della Nonna | +35 PF, toglie il veleno | 20 |
+| Miele amaro | -4 Fatica | 12 |
+| Sali da Morto | Rialzano chi è KO con un terzo dei PF. Negli scontri di gruppo agisce dal giro dopo | 30 |
+| Petardo della Filanda | 2d6 a ogni nemico, senza d20, essenza né Potere | 15 |
+
+Si trovano anche frugando: due petardi nella casa dei filatori, i sali al mulino, tre infusi della Nonna nelle due casse della torre.
+
 ## Pozioni rare
 
 Si trovano frugando con 19-20 sul d20, non si comprano. Si bevono in battaglia dal menu Oggetto **senza spendere il turno**, una a testa per battaglia. L'effetto resta anche dopo un cambio.
 
 | Pozione | Effetto |
 |---|---|
-| Pozione Potenziante | +1 a colpire e +1 ai danni. Come per gli oggetti personali, il danno si somma al Potere |
+| Pozione Potenziante | +1 a colpire e +2 ai danni. Come per gli oggetti personali, il danno si somma al Potere |
 | Pozione di Corteccia | +2 Difesa |
 | Fumo in Bottiglia | Nascosto subito |
 | Ultimo Sorso | La prima volta che si va KO si resta a 1 PF |
 
 ## Esperienza
 
-Per salire servono **livello × 40** punti. Il livello massimo è 12.
-Ogni nemico vale livello × 10 punti e livello × 3 monete: il doppio per il ragno. I tre capi danno il sestuplo dei punti e il quadruplo delle monete.
+Il livello è **uno solo per tutto il gruppo**, come l'esperienza. Vale anche per chi non ha combattuto e per chi è KO, che cresce ma resta a terra. Un eroe liberato nel prologo entra a quel livello.
 
-Chi ha combattuto riceve l'esperienza piena, gli altri eroi in squadra la metà. Chi è KO non riceve nulla. Fanno eccezione i tre capi: l'esperienza va piena a tutta la squadra, KO compresi, senza rialzare chi è a terra. Un eroe liberato nel prologo entra al livello di quello scelto.
+Per salire servono **livello × 60** punti. Il livello massimo è 12. Le mosse nuove arrivano a tutti ai livelli 5 e 8.
+Ogni nemico vale livello × 10 punti e livello × 3 monete: il doppio per il ragno. I tre capi e Gozzo danno otto volte i punti e quattro volte le monete.
 
 ## Sconfitta
 
 Quando tutta la squadra è KO, il gruppo si risveglia da Nonna Ortica, curato e con il 10% di monete in meno. Sigilli e oggetti restano.
 Nella caverna si risveglia invece nella prigione dei goblin, slegato. Finché la roba è sequestrata non si perdono monete.
 Nel prologo si riparte invece dall'ultimo compagno liberato, senza perdere nulla.
+
+## Critico, livello unico e oggetti
+
+Revisione del 2026-12-26, con `tests/simulator.ts` e `tests/groupSimulator.ts`. Obiettivo: la stessa difficoltà di prima. Le tabelle delle sezioni più sotto sono precedenti e restano come storia.
+
+**Crescita.** Partita intera, oggetti personali ritrovati, 300 partite. Tra parentesi gli incontri nell'erba per zona. Livello medio del gruppo all'arrivo, prima → dopo:
+
+| | Primo capo | Secondo | Terzo | Caverna | Bandecus |
+|---|---|---|---|---|---|
+| Nessuno (0) | 5,3 → 6,0 | 6,9 → 7,0 | 8,2 → 8,0 | 9,5 → 9,5 | 11,4 → 11,3 |
+| Normale (2) | 7,0 → 7,0 | 8,0 → 8,0 | 9,3 → 9,1 | 10,9 → 10,9 | 11,9 → 12,0 |
+| Tanti (5) | 9,0 → 9,0 | 10,0 → 10,0 | 11,0 → 11,0 | 12 → 12 | 12 → 12 |
+
+Per restare qui i punti per salire passano da livello × 40 a × 60, e capi e Gozzo da sei a otto volte.
+
+**Correzioni.** Con i critici nuovi si vince il 2-7% in più, e la quarta mossa al livello 8 rendeva facili i capi di quel livello. Quindi Cocciniglia e Broumotto al livello 8 tirano 3d6 invece di 2d8, i PF dei capi in gruppo salgono del 3-5%, Bandecus passa da 410 a 427 e Gozzo da 184 a 198.
+
+| Scontro, 2000 prove | Prima | Dopo |
+|---|---|---|
+| Bandecus, gruppo a 10 / 11 / 12, gioco attento e due infusi | 45 / 76 / 95% | 44 / 74 / 94% |
+| Bandecus, gruppo a 10 / 11 / 12, solo attacco | 28 / 61 / 89% | 27 / 56 / 86% |
+| Goblin senza roba / con la roba, gruppo a 11 | 97 / 96% | 97 / 97% |
+| Gozzo, gruppo a 11 | 92% | 92% |
+
+I capi sono nella tabella degli [scontri di gruppo](#scontri-di-gruppo). Un eroe da solo contro le creature cambia di 0-1 punti; Ludo guadagna fino a 6 punti contro il Ragno gigante.
+
+**Oggetti nuovi.** Vittorie su 1000 scontri, un livello sotto quello normale:
+
+| Scontro, gruppo a | Niente | 2 infusi | 2 della Nonna | 1 sali | 4 petardi | 3 della Nonna, 2 sali, 2 petardi |
+|---|---|---|---|---|---|---|
+| Cocciniglia 6, a 5 | 93% | 98% | 100% | 98% | 99% | 100% |
+| Gramigna 10, a 9 | 96% | 96% | 99% | 98% | 99% | 100% |
+| Gozzo, a 11 | 91% | 92% | 98% | 97% | 97% | 100% |
+| Bandecus, a 11 | 68% | 76% | 89% | 78% | 68% | 97% |
+
+Chi spende rende più facile lo scontro: è voluto. L'ultima colonna costa 150 monete; in tutta la partita guardie, capi, casse e scaffali ne danno circa 570. Il petardo non ha limiti: anche lanciandolo a ogni turno accorcia lo scontro di un paio di giri e non serve contro Bandecus.
 
 ## Prima verifica dei numeri
 
@@ -290,7 +349,7 @@ Gli avvisi dei capi ("In conto: +12 danni") restano scritti, con un punto esclam
 
 **Menu delle mosse.** Sotto al nome: emblema dell'essenza, dadi e Fatica ("Gratis" se non costa). "Forte" o "Debole" compare solo se l'essenza conta contro il nemico in campo.
 
-**Passive.** La descrizione si legge scegliendo l'eroe all'inizio e nel menu del gruppo.
+**Passive.** La descrizione si legge scegliendo l'eroe all'inizio e nella sua scheda, dal menu.
 
 ## Mosse nuove e passive
 

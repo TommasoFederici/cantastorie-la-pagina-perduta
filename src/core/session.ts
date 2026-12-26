@@ -55,6 +55,13 @@ export function freeCaptive(session: Session, id: HeroId): HeroState {
   return hero;
 }
 
+/** Mette in testa un eroe in piedi: la fila cambia davvero, e resta sua anche se poi cade e si rialza. */
+export function lead(session: Session, id: HeroId): void {
+  if (!session.party.some((hero) => hero.id === id && hero.hp > 0)) return;
+  session.line = [id, ...(session.line ?? session.party.map((hero) => hero.id)).filter((other) => other !== id)];
+  regroup(session);
+}
+
 /**
  * Chi guida ed è a terra passa in fondo, e guida il successivo ancora in piedi. Quando si rialza, la fila torna quella di partenza.
  * Va chiamata dopo ogni battaglia e ogni riposo. Con tutti a terra non cambia nulla.

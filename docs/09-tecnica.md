@@ -38,14 +38,22 @@ src/
     campfire.ts veglie al falò: scene e vantaggi
     reading.ts cartelli e lapidi letti da Sigrid
     finale.ts  dialoghi con Bandecus e testi dei finali
-  scenes/    TitleScene, HeroSelectScene, MapScene, BattleScene, SkirmishScene (i tre capi, in gruppo), EndingScene
+    narrator.ts il Cantastorie durante il gioco: luoghi e momenti
+    cutscenes.ts le brevi scene senza parole: tappe dell'inquadratura
+    barracks.ts i tre novizi della caserma: giri e battute
+    tavern.ts  la cornice nella locanda: inizio, fine e commenti sugli esiti
+  scenes/    TitleScene, TavernScene (la cornice, prima e dopo), HeroSelectScene, MapScene, BattleScene, SkirmishScene (i tre capi, in gruppo), EndingScene
     MapProps.ts arredi della mappa: in scena solo quelli vicini
     map/       cosa succede sulla mappa, un file per argomento
       trail.ts   sentiero: voce narrante, pagina alla luce, oggetti
       dragon.ts  il confronto con Bandecus
+      fall.ts    la sconfitta: nero, Cantastorie, risveglio
+      narrator.ts quando parla il Cantastorie, una volta sola per pezzo
+      reel.ts    muove l'inquadratura nelle cutscene; A o B le salta
+      barracks.ts i novizi che si allenano
   engine/    caselle, mappe, trattative, vista: senza Phaser, non dipende dal gioco
   storage.ts legge e scrive il salvataggio in localStorage
-  ui/        riquadri, barre di PF e Fatica, d20, controlli a schermo
+  ui/        scheda dell'eroe, riquadri, barre di PF e Fatica, d20, controlli a schermo
     glyphs.ts    lettere dei due caratteri, disegnate a pixel
     font.ts      le trasforma in un carattere vero all'avvio
     skin.ts      porta i disegni dell'interfaccia nel CSS
@@ -55,6 +63,7 @@ src/
     curios.ts    i cinque oggetti del sentiero
     tiles/       terreno, tetti e torre; hill.ts la collina, mud.ts il fango
     uiArt.ts     pergamene, assi, ceralacca, dado, barre, emblemi
+    cornice/     le tre immagini della locanda, 192 × 128, create da tools/import-scenes.py
     backdrops.ts torre da fuori, sfondo dell'interno e immagini dei finali
   fx/        animazioni delle mosse, un file per eroe più i nemici; entrance.ts è il sipario di ingresso in battaglia
     stage.ts     ciò che una mossa può fare in scena: disegni, movimenti, attese
@@ -146,11 +155,12 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 
 ## Salvataggi
 
-`localStorage`, uno spazio, con numero di versione (ora 3). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. I finali non salvano.
+`localStorage`, uno spazio, con numero di versione (ora 4). Si salva dal menu del gruppo, ovunque tranne in battaglia, e in automatico da Nonna Ortica, a ogni sigillo e nella caverna, quando si recupera l'ultima pagina. I finali non salvano.
 
 | Si salva | Dettagli |
 |---|---|
-| Eroi | Livello, esperienza, PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
+| Gruppo | Livello ed esperienza, uguali per tutti |
+| Eroi | PF, Fatica (nei salvataggi vecchi il Fiato rimasto, convertito alla lettura), veleno, oggetto ritrovato |
 | Borsa | Monete, oggetti e pozioni rare |
 | Vestiti e roba sequestrata (`outfit`, `stash`) | La tutina di Esau; borsa e oggetti personali in mano ai goblin. Facoltativi |
 | Progressi | Prigionieri, guardie sconfitte, passaggi aperti, serrature bloccate e porte sfondate, casse e scaffali frugati, rune lette, chiavi rubate, veglie fatte, incontro con Nonna Ortica |
@@ -161,7 +171,7 @@ Su telefono si gioca in orizzontale o in verticale; in verticale i controlli sta
 | Registro (`ledger`) | Se è stato trovato |
 | Posizione | Mappa, casella, direzione, punto di risveglio, data |
 
-Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. I salvataggi delle versioni 1 e 2 si leggono ancora. In quelli della 1 non ci sono capi battuti né registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
+Statistiche e mosse non si salvano: si ricavano dal livello, così seguono le regole aggiornate. I salvataggi delle versioni 1, 2 e 3 si leggono ancora. Lì ogni eroe aveva il suo livello: il gruppo prende quello più alto, con la stessa quota di esperienza verso il prossimo, e chi cresce riceve i PF nuovi. In quelli della 1 non ci sono capi battuti né registro. Uno rovinato o di altre versioni viene rifiutato e il titolo lo segnala.
 
 Chi aveva salvato nel vecchio cortile della torre, con qualsiasi versione, riparte davanti alla Porta di Pietra. Lo stesso vale per chi era dentro la torre senza l'ultima pagina, che prima del sentiero era possibile. Il falò del sentiero si salva con il nome di quello del cortile: una veglia già fatta resta fatta.
 

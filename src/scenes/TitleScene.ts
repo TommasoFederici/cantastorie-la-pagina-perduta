@@ -62,6 +62,6 @@ export class TitleScene extends Phaser.Scene {
       ], true);
       if (sure) break;
     }
-    this.scene.start('HeroSelect');
+    this.scene.start('Tavern', {});
   }
 }

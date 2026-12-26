@@ -82,16 +82,18 @@ export function winRate(foe: FoeId, level: number, partyLevel: number, armed: bo
 
 /**
  * Livelli del gruppo lungo la partita: prologo, guardie, custodi e alcuni incontri nell'erba per zona,
- * con cure tra uno scontro e l'altro. `share`: fa combattere a turno il meno esperto.
+ * con cure tra uno scontro e l'altro. Entra per primo un eroe diverso a ogni scontro.
  */
-export function grow(lead: number, share: boolean, grass: number, rng: Rng): HeroState[] {
+export function grow(lead: number, grass: number, rng: Rng): HeroState[] {
   const party = orderedParty(lead, 3, false).slice(0, 1);
+  let fights = 0;
   const meet = (foe: FoeId, level: number) => {
     // Chi perde si cura e riprova: qui conta solo l'esperienza.
     for (let tries = 0; tries < 20; tries += 1) {
       party.forEach(restore);
-      const lowest = party.reduce((a, b) => (b.level * 1000 + b.xp < a.level * 1000 + a.xp ? b : a));
-      const order = share ? [lowest, ...party.filter((h) => h !== lowest)] : party;
+      const first = fights % party.length;
+      fights += 1;
+      const order = [...party.slice(first), ...party.slice(0, first)];
       if (fight(order, foe, level, rng, plain).won) return;
     }
   };

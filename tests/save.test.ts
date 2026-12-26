@@ -19,7 +19,7 @@ function village(): SavedGame {
   const { session } = game;
   for (const id of [...session.captives]) freeCaptive(session, id);
   session.metOrtica = true;
-  for (const hero of session.party) gainXp(hero, 700);
+  gainXp(session.party, 700);
   arm(session.party[0]!); arm(session.party[2]!);
   session.party[1]!.status = { kind: 'avvelenato', turns: Infinity };
   session.party[3]!.hp = 0;
@@ -42,6 +42,8 @@ const ONE_MAP = '{"version":2,"savedAt":1766600000000,"at":{"x":84,"y":7},"facin
   + '"bag":{"coins":310,"items":{"infuso":2,"miele":5},"brews":{"fumo":1}},"captives":[],"metOrtica":true,"bosses":{"cocciniglia":"spared","gramigna":"banished"},"ledger":true,"boon":"esau",'
   + '"defeated":["novizio","porta-zelota"],"opened":["tronchi-villaggio","porta-cocciniglia","casa-cuscini","casa-cuscini-sfondata"],"looted":["35,16","63,33","62,30"]}';
 const GATE_FRONT = { x: 47, y: 13 };
+/** Com'era fino alla versione 3: livello ed esperienza di ogni eroe. */
+const apart = (d: any): void => { for (const h of d.party) { h.level = d.level; h.xp = 0; } delete d.level; delete d.xp; };
 /** Un salvataggio valido con un pezzo cambiato. */
 function tampered(change: (data: any) => void): string {
   const data = JSON.parse(encodeSave(village()));
@@ -64,7 +66,7 @@ describe('salvataggi', () => {
   });
   it('al livello massimo funziona ancora', () => {
     const game = village();
-    for (const hero of game.session.party) gainXp(hero, 100000);
+    gainXp(game.session.party, 100000);
     expect(decodeSave(encodeSave(game))).toEqual(game);
   });
   it('capi e registro tornano come erano', () => {
@@ -85,7 +87,8 @@ describe('salvataggi', () => {
     });
     // Il vecchio Fiato rimasto diventa la Fatica già accumulata.
     expect(party.map(({ id, level, xp, hp, fatigue, armed, status }) => [id, level, xp, hp, fatigue, armed, status?.kind])).toEqual([
-      ['sigrid', 8, 150, 41, 5, true, undefined], ['ludo', 7, 12, 0, 0, true, undefined], ['axel', 6, 119, 20, 9, false, 'avvelenato'], ['esau', 6, 0, 41, 0, true, undefined],
+      // Livello unico: quello di Sigrid, che era più avanti. 150 punti su 320 diventano 225 su 480. Chi cresce prende i PF nuovi, chi è KO no.
+      ['sigrid', 8, 225, 41, 5, true, undefined], ['ludo', 8, 225, 0, 0, true, undefined], ['axel', 8, 225, 30, 9, false, 'avvelenato'], ['esau', 8, 225, 51, 0, true, undefined],
     ]);
     // Riscritto nel formato nuovo resta identico.
     expect(JSON.parse(encodeSave(game)).version).toBe(SAVE_VERSION);
@@ -101,7 +104,7 @@ describe('salvataggi', () => {
       defeated: new Set(['novizio', 'porta-zelota']), opened: new Set(['tronchi-villaggio', 'porta-cocciniglia', 'casa-cuscini', 'casa-cuscini-sfondata']), looted: new Set(['35,16', '63,33', '62,30']),
     });
     expect(party.map(({ id, level, xp, hp, fatigue, armed, status }) => [id, level, xp, hp, fatigue, armed, status?.kind])).toEqual([
-      ['ludo', 10, 33, 50, 4, true, undefined], ['axel', 10, 0, 51, 0, true, undefined], ['esau', 9, 5, 12, 9, true, 'avvelenato'], ['sigrid', 10, 7, 0, 2, false, undefined],
+      ['ludo', 10, 49, 50, 4, true, undefined], ['axel', 10, 49, 51, 0, true, undefined], ['esau', 10, 49, 17, 9, true, 'avvelenato'], ['sigrid', 10, 49, 0, 2, false, undefined],
     ]);
     expect(decodeSave(encodeSave(game))).toEqual(game);
   });
@@ -135,7 +138,7 @@ describe('salvataggi', () => {
     expect(canStand('mondo', GATE_FRONT)).toBe(true);
   });
   it.each([1, 2, 3])('versione %i: posizione e risveglio nel vecchio cortile passano davanti alla Porta di Pietra', (version) => {
-    const saved = (at: unknown, respawn: unknown, maps = {}) => decodeSave(tampered((d) => { Object.assign(d, { version, at, respawn }, maps); if (version < 3) { delete d.map; delete d.respawnMap; } if (version === 1) { delete d.bosses; delete d.ledger; } }), FOOTPRINTS)!;
+    const saved = (at: unknown, respawn: unknown, maps = {}) => decodeSave(tampered((d) => { apart(d); Object.assign(d, { version, at, respawn }, maps); if (version < 3) { delete d.map; delete d.respawnMap; } if (version === 1) { delete d.bosses; delete d.ledger; } }), FOOTPRINTS)!;
     for (const cell of [{ x: 31, y: 0 }, { x: 66, y: 10 }, { x: 47, y: 7 }, { x: 51, y: 9 }, { x: 47, y: 8 }]) {
       expect(saved(cell, cell)).toMatchObject({ map: 'mondo', at: GATE_FRONT, respawnMap: 'mondo', respawn: GATE_FRONT });
       expect(saved({ x: 47, y: 24 }, cell)).toMatchObject({ at: { x: 47, y: 24 }, respawn: GATE_FRONT });
@@ -150,7 +153,7 @@ describe('salvataggi', () => {
     const back = decodeSave(tampered((d) => { d.map = 'torre'; d.at = { x: 17, y: 5 }; }), FOOTPRINTS);
     expect(back).toMatchObject({ map: 'mondo', at: GATE_FRONT, respawnMap: 'mondo', respawn: START });
   });
-  it('la versione 3 non sposta chi sta in altri punti della mappa esterna, nemmeno dove prima c\'erano gli interni', () => {
+  it('dalla versione 3 non si sposta chi sta in altri punti della mappa esterna, nemmeno dove prima c\'erano gli interni', () => {
     const at = { x: 84, y: 7 };
     expect(decodeSave(tampered((d) => { d.at = at; }), FOOTPRINTS)!.at).toEqual(at);
   });
@@ -174,6 +177,7 @@ describe('salvataggi', () => {
   });
   it('anche metà prologo della tappa 4 si legge ancora', () => {
     const { version: _, bosses: __, ledger: ___, ...old } = JSON.parse(encodeSave(prologue()));
+    apart(old);
     expect(decodeSave(JSON.stringify({ version: 1, ...old }))).toEqual(prologue());
   });
   it('la sorte e la porta dei capi sostituiti passano a chi ne ha preso il posto', () => {
@@ -193,9 +197,22 @@ describe('salvataggi', () => {
     const text = encodeSave(village());
     for (const bad of ['', 'ciao', 'null', '[]', '{}', '42', text.slice(0, -10)]) expect(decodeSave(bad), bad.slice(0, 10)).toBeUndefined();
   });
+  it('versione 3: i livelli diversi diventano uno solo, quello più alto, senza togliere PF a nessuno', () => {
+    const levels = [6, 9, 9, 7]; const points = [200, 90, 180, 0];
+    const back = decodeSave(tampered((d) => { d.version = 3; apart(d); d.party.forEach((h: any, i: number) => { h.level = levels[i]; h.xp = points[i]; h.hp = i === 3 ? 0 : 20; }); }))!;
+    // 180 punti su 360: a metà strada resta a metà strada.
+    expect(back.session.party.map(({ level, xp, hp }) => [level, xp, hp])).toEqual([[9, xpToNext(9) / 2, 35], [9, 270, 20], [9, 270, 20], [9, 270, 0]]);
+    expect(back.session.party.every(({ moves }) => moves.length === 4)).toBe(true);
+    expect(decodeSave(encodeSave(back))).toEqual(back);
+  });
+  it('gli oggetti nuovi si conservano, anche finiti', () => {
+    const game = village();
+    game.session.bag.items = { infuso: 1, miele: 0, nonna: 2, sali: 0, petardo: 3 };
+    expect(decodeSave(encodeSave(game))).toEqual(game);
+  });
   it('rifiuta le altre versioni', () => {
-    expect(SAVE_VERSION).toBe(3);
-    for (const version of [0, 4, '3', undefined]) expect(decodeSave(tampered((d) => { d.version = version; }))).toBeUndefined();
+    expect(SAVE_VERSION).toBe(4);
+    for (const version of [0, 5, '4', undefined]) expect(decodeSave(tampered((d) => { d.version = version; }))).toBeUndefined();
   });
   it('rifiuta gruppi impossibili', () => {
     const cases: Record<string, (d: any) => void> = {
@@ -211,11 +228,11 @@ describe('salvataggi', () => {
   });
   it('rifiuta numeri, direzioni e insiemi non validi', () => {
     const cases: Record<string, (d: any) => void> = {
-      'livello 0': (d) => { d.party[0].level = 0; },
-      'livello a metà': (d) => { d.party[0].level = 4.5; },
+      'livello 0': (d) => { d.level = 0; },
+      'livello a metà': (d) => { d.level = 4.5; },
       'PF negativi': (d) => { d.party[0].hp = -1; },
       'PF testo': (d) => { d.party[0].hp = '10'; },
-      'esperienza nulla': (d) => { d.party[0].xp = null; },
+      'esperienza nulla': (d) => { d.xp = null; },
       'monete negative': (d) => { d.bag.coins = -5; },
       'oggetto mancante': (d) => { delete d.bag.items.miele; },
       direzione: (d) => { d.facing = 'nord'; },
@@ -226,7 +243,7 @@ describe('salvataggi', () => {
     for (const [name, change] of Object.entries(cases)) expect(decodeSave(tampered(change)), name).toBeUndefined();
   });
   it('riporta entro i limiti i valori troppo alti', () => {
-    const back = decodeSave(tampered((d) => { d.party[0].hp = 9999; d.party[0].fatigue = 9999; d.party[0].level = 99; d.party[0].xp = 99999; }))!;
+    const back = decodeSave(tampered((d) => { d.party[0].hp = 9999; d.party[0].fatigue = 9999; d.level = 99; d.xp = 99999; }))!;
     const hero = back.session.party[0]!;
     expect(hero.level).toBe(12);
     expect(hero.hp).toBe(createHero('ludo', 12).maxHp);

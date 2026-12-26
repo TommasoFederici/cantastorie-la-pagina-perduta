@@ -38,7 +38,7 @@ export const CAVE_ROWS: readonly string[] = [
 ];
 
 export const CAVE: MapDef = {
-  id: 'caverna', name: 'Caverna sotto il canale', rows: CAVE_ROWS, dark: true, look: { ground: 'cave' },
+  id: 'caverna', name: 'Tana dei Goblin', rows: CAVE_ROWS, dark: true, look: { ground: 'cave' },
   warps: [
     // L'unica uscita: si riesce sulla sponda sud del canale, in cima alla frana.
     { at: { x: 37, y: 25 }, to: { map: WORLD, cell: SOUTH_BANK, facing: 'down' } },

@@ -18,13 +18,13 @@ export const DRAGON_LEVEL = 12;
 
 // Numeri fissati col simulatore in tests/bosses.test.ts. Quelli di Bandecus, solo contro quattro, in tests/dragon.test.ts.
 export const BOSS_FOES: Record<BossId | 'bandecus', Foe> = {
-  cocciniglia: { name: 'Madama Cocciniglia', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 6, trait: 'dress', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Forbicioni',
+  cocciniglia: { name: 'Madama Cocciniglia', essence: 'miasma', speed: 5, hp: 5, noFlee: true, reward: 4, lesson: 8, trait: 'dress', dice: { 6: [2, 6], 8: [3, 6], 10: [3, 6] }, attack: 'Forbicioni',
     intro: 'Vi prende le misure con lo sguardo. Scuote la testa.' },
-  broumotto: { name: 'Broumotto', essence: 'ossa', speed: 3, hp: 5.2, noFlee: true, reward: 4, lesson: 6, trait: 'orders', dice: { 6: [2, 6], 8: [2, 8], 10: [3, 6] }, attack: 'Bastone di Comando',
+  broumotto: { name: 'Broumotto', essence: 'ossa', speed: 3, hp: 5.2, noFlee: true, reward: 4, lesson: 8, trait: 'orders', dice: { 6: [2, 6], 8: [3, 6], 10: [3, 6] }, attack: 'Bastone di Comando',
     intro: 'Fa scrocchiare le nocche. Poi il collo. Poi le ruote.' },
-  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 4.7, noFlee: true, reward: 4, lesson: 6, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
+  gramigna: { name: 'Suor Gramigna', essence: 'rovo', speed: 4, hp: 4.7, noFlee: true, reward: 4, lesson: 8, trait: 'roots', dice: { 6: [2, 8], 8: [3, 6], 10: [3, 8] }, attack: 'Falce',
     special: { name: 'Abbraccio di Rovi', dice: [1, 6], inflicts: 'avvinghiato' }, intro: 'I rovi le si stringono addosso e richiudono ogni ferita.' },
-  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 7.6, power: 2, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
+  bandecus: { name: 'Bandecus', essence: 'miasma', speed: 6, hp: 7.9, power: 2, noFlee: true, trait: 'dragon', dice: { 12: [3, 6] }, attack: 'Zampata Svogliata',
     remarks: {
       move: 'Attaccate. Ma certo. Nessuno apre mai con una domanda.', item: 'Uno spuntino. Fate pure, io aspetto. Aspetto sempre.',
       guard: 'Vi difendete. Una pagina d\'attesa. Di solito le salto.', hide: 'Vi vedo. No, un momento. Non vi vedo.',
@@ -52,7 +52,7 @@ export interface Boss {
 export const BOSSES: Record<BossId, Boss> = {
   cocciniglia: {
     seal: 'Sigillo della Goccia', door: { x: 84, y: 9 }, map: 'sartoria', cell: { x: 6, y: 2 },
-    doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['', 'Da dentro, uno scatto di forbici. La porta è accostata: dalla fessura esce un filo verde.']],
+    doorLines: [['Cartello', 'SARTORIA COCCINIGLIA. Non si fa credito. Non più.'], ['Cantastorie', 'Da dentro venne uno scatto di forbici. La porta era accostata, e dalla fessura usciva un filo verde.']],
     before: [
       ['Madama Cocciniglia', 'Pulitevi i piedi. Siete qui per pagare?'],
       ['Sigrid', 'No.'],
@@ -61,7 +61,7 @@ export const BOSSES: Record<BossId, Boss> = {
     again: [['Madama Cocciniglia', 'Ancora voi. E ancora con quegli orli.']],
     beaten: [
       ['Madama Cocciniglia', 'Basta così. Mi si scuce tutto.'],
-      ['', 'Si sfila dal collo una goccia di pietra blu.'],
+      ['Cantastorie', 'Si sfilò dal collo una goccia di pietra blu.'],
       ['Madama Cocciniglia', 'Lo tenevo in pegno. Vale meno di una manica.'],
     ],
     spared: [['Ludo', 'Ho il mantello strappato.'], ['Madama Cocciniglia', 'Lo so. Soffro da quando siete entrati.'], ['Ludo', 'Quanto viene?'], ['Madama Cocciniglia', '...Lei paga?']],
@@ -73,11 +73,11 @@ export const BOSSES: Record<BossId, Boss> = {
       ['Esau', 'Nel terzo tino. A pochi passi da qui.'],
       ['Madama Cocciniglia', '...Mi passi le forbici.'],
     ],
-    fate: { spared: 'Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.', banished: 'Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.' },
+    fate: { spared: 'Madama Cocciniglia riaprì la sartoria. Quaranta tuniche verdi diventarono ottime tende.', banished: 'Madama Cocciniglia andò a cucire in una città lontana. Ogni mese spediva il conto a Rovoscuro. Ogni mese era più alto.' },
   },
   broumotto: {
     seal: 'Sigillo della Ruota', door: { x: 88, y: 42 }, map: 'caserma', cell: { x: 6, y: 2 },
-    doorLines: [['Cartello', 'CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.'], ['', 'Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto.']],
+    doorLines: [['Cartello', 'CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.'], ['Cantastorie', 'Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto. Così, per ore.']],
     before: [
       ['Broumotto', 'In ritardo. Schiena dritta, mento su.'],
       ['Axel', 'Chiedo scusa, signore. Non siamo reclute.'],
@@ -86,26 +86,26 @@ export const BOSSES: Record<BossId, Boss> = {
     again: [['Broumotto', 'Di nuovo in piedi. Bene. Ricominciamo.']],
     beaten: [
       ['Broumotto', 'Alt. Basta così.'],
-      ['', 'Sfila dal mozzo una piccola ruota di pietra.'],
+      ['Cantastorie', 'Sfilò dal mozzo una piccola ruota di pietra.'],
       ['Broumotto', 'Sono anni che lo spiego: prima si ascolta l\'ordine. Voi lo avete fatto.'],
     ],
     spared: [['Sigrid', 'Il villaggio non ha più guardie.'], ['Broumotto', 'Il villaggio non ne ha mai avute. Aveva me.'], ['Sigrid', 'Appunto.']],
-    banished: [['Broumotto', 'Ordine ricevuto.'], ['', 'Esce a schiena dritta. I novizi lo salutano con la mano sbagliata.']],
+    banished: [['Broumotto', 'Ordine ricevuto.'], ['Cantastorie', 'Uscì a schiena dritta. I novizi lo salutarono con la mano sbagliata.']],
     later: [['Broumotto', 'Oggi uno ha parato. Per sbaglio, ma ha parato.']],
-    fate: { spared: 'Broumotto comanda la guardia di Rovoscuro. I novizi ora tengono il falcetto dal verso giusto. Quasi tutti.', banished: 'Broumotto addestra le guardie di un\'altra valle. Da quelle parti nessuno arriva più in ritardo.' },
+    fate: { spared: 'Broumotto prese il comando della guardia di Rovoscuro. I novizi impararono a tenere il falcetto dal verso giusto. Quasi tutti.', banished: 'Broumotto andò ad addestrare le guardie di un\'altra valle. Da quelle parti nessuno arrivò più in ritardo.' },
   },
   gramigna: {
     seal: 'Sigillo della Radice', door: { x: 17, y: 3 }, map: 'cripta', cell: { x: 6, y: 2 },
     doorLines: [
-      ['', 'Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.'],
+      ['Cantastorie', 'Dietro la porta della cripta qualcuno cantava piano. Era intonata, ed era la cosa peggiore.'],
       ['Axel', 'È Graele.'],
       ['Sigrid', 'La riconosci dal canto?'],
       ['Axel', 'La riconoscerebbe chiunque.'],
       ['Ludo', 'No.'],
-      ['', 'La porta si apre da sola. Sui cardini crescono rovi.'],
+      ['Cantastorie', 'La porta si aprì da sola. Sui cardini crescevano rovi.'],
     ],
     before: [
-      ['', 'Suor Gramigna finisce la strofa. Solo dopo si volta.'],
+      ['Cantastorie', 'Suor Gramigna finì la strofa. Solo dopo si voltò.'],
       ['Axel', 'Graele! Stai... sei... buonasera.'],
       ['Suor Gramigna', 'Graele dorme. Io sono ciò che le è cresciuto addosso.'],
       ['Suor Gramigna', 'Lei sa cosa non le dici, Axel.'],
@@ -113,7 +113,7 @@ export const BOSSES: Record<BossId, Boss> = {
     ],
     again: [['Suor Gramigna', 'Vi siete rialzati. Anche voi, dunque, avete radici.']],
     beaten: [
-      ['', 'I rovi cadono. Graele apre gli occhi, e poi la mano: dentro c\'è una radice di pietra, ancora tiepida.'],
+      ['Cantastorie', 'I rovi caddero. Graele aprì gli occhi, e poi la mano: dentro c\'era una radice di pietra, ancora tiepida.'],
       ['Graele', 'Ero venuta a cantare per loro. Duecento morti, e mi sono addormentata.'],
       ['Esau', 'Centottantasei. Ho contato le lapidi.'],
       ['Graele', 'Centottantasei. Grazie. È importante che qualcuno li conti.'],
@@ -121,7 +121,7 @@ export const BOSSES: Record<BossId, Boss> = {
       ['Graele', 'Grazie, Axel.'],
       ['Ludo', 'Rimarrai vergine a vita.'],
       ['Esau', 'Si dice illibato.'],
-      ['', 'A terra un ultimo rovo si muove ancora.'],
+      ['Cantastorie', 'A terra un ultimo rovo si muoveva ancora.'],
     ],
     freed: 'graele',
     choice: {
@@ -129,9 +129,9 @@ export const BOSSES: Record<BossId, Boss> = {
       banished: { label: 'Brucia il rovo', detail: 'Ci pensa Axel. Dei rovi non resta nulla.' },
     },
     spared: [['Graele', 'Lasciatelo a me. Piantato bene, terrà i morti a letto.'], ['Sigrid', 'E se ci riprova?'], ['Graele', 'Adesso so potare.']],
-    banished: [['Axel', 'Con permesso.'], ['', 'Il rovo brucia in un istante. Axel continua ancora per un po\'.'], ['Graele', 'Axel. È cenere.'], ['Axel', 'Volevo essere accurato.']],
+    banished: [['Axel', 'Con permesso.'], ['Cantastorie', 'Il rovo bruciò in un istante. Axel continuò ancora per un po\'.'], ['Graele', 'Axel. È cenere.'], ['Axel', 'Volevo essere accurato.']],
     later: [['Graele', 'Centottantasei nomi. Ne ho cantati quaranta. Gli altri aspettano: sono pazienti.'], ['Graele', 'Anch\'io, Axel.'], ['Axel', 'Una dote ammirevole. Buonasera.']],
-    fate: { spared: 'I rovi tengono i morti a letto e Graele li pota ogni mattina. Axel passa spesso a controllare. I rovi, dice.', banished: 'Graele veglia i morti senza bisogno di rovi. Axel le regge la lanterna. Prima o poi dirà qualcosa.' },
+    fate: { spared: 'I rovi tenevano i morti a letto e Graele li potava ogni mattina. Axel passava spesso a controllare. I rovi, diceva.', banished: 'Graele vegliava i morti senza bisogno di rovi. Axel le reggeva la lanterna. Prima o poi avrebbe detto qualcosa.' },
   },
 };
 
@@ -141,7 +141,7 @@ export const GRAELE_WAKES: readonly Line[] = [['Graele', 'Axel?'], ['Axel', 'Gra
 /** Il registro delle offerte della Congrega: serve per ingannare Bandecus. È nel terzo tino, quello «con rammarico». */
 export const LEDGER_VAT: Cell = { x: 81, y: 14 };
 export const LEDGER_LINES: readonly Line[] = [
-  ['', 'Il terzo tino è meno profondo degli altri. Sul fondo c\'è un pacco di tela cerata, legato con molta cura.'],
+  ['Cantastorie', 'Il terzo tino era meno profondo degli altri. Sul fondo c\'era un pacco di tela cerata, legato con molta cura.'],
   ['', 'Ottieni: Registro delle offerte.'],
   ['Esau', 'Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.'],
   ['Esau', '«Tuniche, quaranta: pagate.» In verde.'],

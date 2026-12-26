@@ -23,6 +23,7 @@ async function meet(session: Session, path: string[], die: number, result: Phase
   const context = {
     session, met, members,
     director: { pause: async () => {}, fadeOut: async () => { dark = true; }, fadeIn: async () => { dark = false; } },
+    film: async () => {},
     rng: () => (die - 0.5) / 20,
     talk: async (lines: [string, string][]) => { said.push(...lines); for (const [, text] of lines) stage.push({ text, down: members.filter(({ down }) => down).length, dark }); },
     ask: async (options: Options) => { menus.push(options); const found = options.find(({ label, disabled }) => label === left[0] && !disabled); if (found) { left.shift(); return found.value; } return options[0]!.label in { Combatti: 0 } ? undefined : options[0]!.value; },

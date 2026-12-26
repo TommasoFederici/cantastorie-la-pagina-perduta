@@ -191,16 +191,15 @@ describe('bilanciamento dei capi', () => {
   it('prima dei capi il gruppo è cresciuto, ma non troppo', () => {
     const rng = createRng(5);
     const runs = 100;
-    for (const share of [false, true]) {
-      const levels = [0, 0, 0, 0];
-      for (let i = 0; i < runs; i += 1) grow(i, share, 2, rng).map((hero) => hero.level).sort((a, b) => b - a).forEach((level, k) => { levels[k]! += level / runs; });
-      const name = share ? 'a turno' : 'prima fila';
-      console.log(`Livelli prima dei capi, ${name}: ${levels.map((l) => l.toFixed(2)).join(' ')}`);
-      expect(levels[0], name).toBeLessThanOrEqual(9);
-      const mean = levels.reduce((a, b) => a + b) / HEROES.length;
-      expect(mean, name).toBeGreaterThan(5.5);
-      expect(mean, name).toBeLessThan(8.5);
+    let mean = 0;
+    for (let i = 0; i < runs; i += 1) {
+      const levels = grow(i, 2, rng).map(({ level }) => level);
+      expect(new Set(levels).size).toBe(1);
+      mean += levels[0]! / runs;
     }
+    console.log(`Livello prima dei capi: ${mean.toFixed(2)}`);
+    expect(mean).toBeGreaterThan(6);
+    expect(mean).toBeLessThan(8);
   }, 60000);
 
   it('la vittoria su un capo insegna a tutta la squadra, ma non rialza chi è KO', () => {
@@ -219,25 +218,22 @@ describe('bilanciamento dei capi', () => {
   it('partita di fila, senza allenarsi oltre: i capi si vincono quasi sempre al primo colpo', () => {
     const rng = createRng(11);
     const runs = 200;
-    for (const share of [false, true]) {
-      const levels = [0, 0, 0]; const wins = [0, 0, 0];
-      for (let i = 0; i < runs; i += 1) {
-        const party = grow(i, share, 2, rng);
-        party.forEach(arm);
-        const order = [0, 1, 2].map((k) => BOSS_IDS[(i + k) % 3]!);
-        order.forEach((foe, step) => {
-          levels[step]! += party.reduce((sum, { level }) => sum + level, 0) / party.length / runs;
-          for (let tries = 0; tries < 20; tries += 1) {
-            party.forEach(restore);
-            const { won } = fight(party, foe, 6 + 2 * step, rng, plain);
-            if (won && tries === 0) wins[step]! += 1 / runs;
-            if (won) break;
-          }
-        });
-      }
-      const name = share ? 'a turno' : 'prima fila';
-      console.log(`Partita di fila, ${name}: livelli ${levels.map((l) => l.toFixed(1)).join(' ')}, primo tentativo ${wins.map((w) => `${Math.round(w * 100)}%`).join(' ')}`);
-      wins.forEach((rate, step) => expect.soft(rate, `${name}, scontro ${step + 1}`).toBeGreaterThan(0.75));
+    const levels = [0, 0, 0]; const wins = [0, 0, 0];
+    for (let i = 0; i < runs; i += 1) {
+      const party = grow(i, 2, rng);
+      party.forEach(arm);
+      const order = [0, 1, 2].map((k) => BOSS_IDS[(i + k) % 3]!);
+      order.forEach((foe, step) => {
+        levels[step]! += party[0]!.level / runs;
+        for (let tries = 0; tries < 20; tries += 1) {
+          party.forEach(restore);
+          const { won } = fight(party, foe, 6 + 2 * step, rng, plain);
+          if (won && tries === 0) wins[step]! += 1 / runs;
+          if (won) break;
+        }
+      });
     }
+    console.log(`Partita di fila: livelli ${levels.map((l) => l.toFixed(1)).join(' ')}, primo tentativo ${wins.map((w) => `${Math.round(w * 100)}%`).join(' ')}`);
+    wins.forEach((rate, step) => expect.soft(rate, `scontro ${step + 1}`).toBeGreaterThan(0.75));
   }, 60000);
 });

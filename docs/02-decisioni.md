@@ -95,6 +95,18 @@ Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](../ROADMAP.md).
 | D74 | Nomi dei luoghi | Todo aperto, fuori da questa roadmap |
 | D75 | Titolo | "Cantastorie: La pagina perduta". Cantastorie è la serie, La pagina perduta è questo capitolo. La chiave dei salvataggi resta quella di prima |
 | D76 | Sfondo di battaglia del villaggio | La torre è sola, al centro della collina, con la porta chiusa e il sentiero che sale |
+| D77 | Cornice | In una locanda il Cantastorie racconta questa storia a quattro ragazzini che somigliano agli eroi. Apre e chiude il gioco. Alla fine una battuta cambia con l'esito, e non c'è nessun aggancio al capitolo dopo |
+| D78 | Narratore | Durante il gioco il Cantastorie parla nei momenti chiave, una volta sola: arrivo nei luoghi, primo compagno, sigilli, Porta di Pietra, ultima pagina. I ragazzini lo interrompono, gli eroi non lo sentono. Sul sentiero la «Voce narrante» di D69 si chiama Cantastorie |
+| D79 | Risveglio | Dopo una sconfitta lo schermo va al nero, il Cantastorie torna indietro nella storia e ci si risveglia. Battute a rotazione, sue e di Nonna Ortica. Regole e luoghi del risveglio non cambiano |
+| D80 | Menu e capogruppo | Quattro voci: Eroi, Zaino, Salva, Esci. Ogni eroe ha una scheda come pagina di libro. Da lì si sceglie chi sta in testa: la fila cambia davvero, e se cade torna in testa quando si rialza. I sigilli sono un numero, non una voce |
+| D81 | Voce del gioco | Tutto ciò che si racconta lo dice il Cantastorie, col suo nome: al passato, in terza persona, ai ragazzini. I messaggi di regole («Ottieni», PF, prove, salvataggio) restano secchi, al presente e senza nome |
+| D82 | Cutscene | Brevi scene senza parole: inizio della partita, primo incontro e sconfitta dei capi, torre vista da sotto (una volta sola), Bandecus prima di ogni finale. Dopo ogni scontro si passa dal nero. Si saltano con A o B; con le animazioni ridotte non si vedono |
+| D83 | Novizi in caserma | Tre, gli stessi dello scontro con Broumotto. Si allenano camminando, non attaccano, hanno una battuta a testa che cambia con la sorte di Broumotto. Se è cacciato restano fermi |
+| D84 | Nomi dei luoghi | Mulino Sommerso diventa Mulino a Secco, Cimitero a Terrazze Cimitero Sveglio, Filanda Filanda Scucita, la caverna Tana dei Goblin. Tra gli edifici: Bottega del Mercante, Locanda dei Cuscini, Sidreria Storta (era il magazzino del frutteto), Cripta dei Rovi. Gli altri restano. A voce si dice ancora «la Filanda». Id e salvataggi non cambiano |
+| D85 | Critico | Oltre ai dadi doppi ogni eroe ha un effetto: Ludo torna Nascosto, Sigrid toglie 2 Difesa per 3 turni, Esau spaventa, Axel smaltisce 2 Fatica. I nemici restano ai dadi doppi. Lo schermo non cambia |
+| D86 | Livello unico | Livello ed esperienza sono del gruppo, KO compresi. Stesso ritmo di prima: livello × 60 per salire, capi e Gozzo × 8. La quarta mossa arriva al livello 8 invece che al 9. Nei salvataggi vecchi vale il livello più alto. Cambia P17 |
+| D87 | Oggetti | Nuovi: Infuso della Nonna, Sali da Morto, Petardo della Filanda. La Pozione Potenziante dà +2 ai danni. Il resto non cambia |
+| D88 | Difficoltà ritarata | Capi in gruppo con il 3-5% di PF in più, 3d6 al livello 8 per Cocciniglia e Broumotto, Bandecus a 427 PF, Gozzo a 198. Le vittorie restano quelle di prima, vedi [05-combattimento](05-combattimento.md#critico-livello-unico-e-oggetti) |
 
 ## Adattamenti rispetto alla richiesta iniziale
 
@@ -143,7 +155,7 @@ P15-P25 confermate il 2026-12-23, alla fine della tappa 5.
 |---|---|
 | P15 | Il registro è in fondo al terzo tino delle Tintorie e si può prendere sempre. Chi lo rivela è cambiato con D54 |
 | P16 | Sulla Porta di Pietra si accende l'incavo del sigillo davvero ottenuto, non il primo da sinistra |
-| P17 | L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
+| P17 | *Superata da D86.* L'esperienza per salire passa da livello × 20 a livello × 40. I capi danno esperienza × 6, piena per tutta la squadra, e monete × 4 |
 | P18 | *Superata: trattare e ingannare sono tre domande e un tiro, vedi [03-storia](03-storia.md#finali).* Prove di d20: trattare +2 per ogni capo risparmiato contro 14, ingannare +4 contro 13 |
 | P19 | Il Soffio di Miasma colpisce sempre. Sigrid lo regge meglio, Nascosto lo dimezza |
 | P20 | Una volta spezzati i rovi, Suor Gramigna non si cura più. Cambiata con D55 |

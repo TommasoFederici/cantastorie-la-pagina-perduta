@@ -1,4 +1,5 @@
 import type { Cell, TileKind } from '../../core/grid';
+import { TRAINEE } from './barracks';
 import { CAPTIVE, FIRE, ORTICA_VISIT, RELIC, WELL_GAME } from './camp';
 import { CAVE_FOLK, JAILER, STUFF } from './cave';
 import { CHIEF, CHIEF_DOOR, GATE_DOOR } from './chiefs';
@@ -12,7 +13,7 @@ import { LOOK } from './writings';
 
 /** Tutto ciò che risponde al tasto A, in ordine: prima le persone, poi i passaggi, poi le cose. */
 export const INTERACTIONS: readonly Interaction[] = [
-  GUARD, CAPTIVE, CHIEF, RELIC, ORTICA_VISIT, CAVE_FOLK, JAILER,
+  GUARD, CAPTIVE, CHIEF, TRAINEE, RELIC, ORTICA_VISIT, CAVE_FOLK, JAILER,
   BARRIER, BRAMBLES, CELLAR_LOCK, CHIEF_DOOR, HOUSE_DOOR, GATE_DOOR,
   DRAGON_TALK, LEDGER, FIRE, WELL_GAME, SUIT_CRATE, STUFF, CURIO, LOOT_SPOT, RUNE, LOOK,
 ];

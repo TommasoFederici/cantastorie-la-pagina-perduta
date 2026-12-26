@@ -9,6 +9,7 @@ installSkin();
 
 const hud = document.querySelector<HTMLElement>('#hud')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
+const page = document.querySelector<HTMLElement>('#page')!;
 const EFFECT_LABEL: Record<EffectKind, string> = {
   avvelenato: 'Avvelenato', inFiamme: 'In fiamme', spaventato: 'Spaventato', avvinghiato: 'Avvinghiato', nascosto: 'Nascosto',
   furia: 'Furia', potere: 'Potere', difesa: 'Difesa', mira: 'Prende la mira', bloccato: 'Bloccato', guardia: 'In guardia', pozione: 'Pozione rara',
@@ -18,7 +19,7 @@ const ESSENCE_LABEL: Record<Essence, string> = {
   brace: 'Brace', acciaio: 'Acciaio', astro: 'Astro', ombra: 'Ombra', rovo: 'Rovo', ossa: 'Ossa', miasma: 'Miasma',
 };
 
-const el = (tag: string, className: string, text = ''): HTMLElement => {
+export const el = (tag: string, className: string, text = ''): HTMLElement => {
   const node = document.createElement(tag);
   node.className = className;
   node.textContent = text;
@@ -28,10 +29,10 @@ const el = (tag: string, className: string, text = ''): HTMLElement => {
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Da dove partono le tacche, dopo la parola "Fatica". */
-const NOTCHES_AT = 38;
+export const NOTCHES_AT = 38;
 
 /** Voce con il suo piccolo disegno davanti: emblema dell'essenza o goccia di ceralacca. */
-function mark(art: string, text: string, spoken = text): HTMLElement {
+export function mark(art: string, text: string, spoken = text): HTMLElement {
   const node = el('span', 'mark', text);
   const icon = el('i', '');
   icon.style.backgroundImage = `var(--art-${art})`;
@@ -40,7 +41,7 @@ function mark(art: string, text: string, spoken = text): HTMLElement {
   return node;
 }
 
-function bar(className: string): HTMLCanvasElement {
+export function bar(className: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.className = className;
   canvas.setAttribute('aria-hidden', 'true');
@@ -325,6 +326,8 @@ export class ChoiceMenu {
     if (direction) {
       const next = this.index + { left: -1, right: 1, up: -2, down: 2 }[direction];
       if (next >= 0 && next < this.options.length) { this.index = next; this.refresh(); }
+      // Oltre il bordo del menu scorre la scheda aperta sopra, se non ci sta tutta.
+      else if (direction === 'up' || direction === 'down') page.scrollBy({ top: (direction === 'up' ? -0.5 : 0.5) * page.clientHeight, behavior: calm.matches ? 'auto' : 'smooth' });
     }
     // Dentro un menu anche Esc, e il pulsante Menu del telefono, tornano indietro.
     const cancel = controls.take('cancel'); const escape = controls.take('menu');

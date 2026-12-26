@@ -33,7 +33,7 @@ const said = (lines: readonly Line[]): string[] => lines.map(([, text]) => text)
 
 describe('I testi del sentiero', () => {
   it('righe entro 150 caratteri, tutte disegnabili, di chi può parlare', () => {
-    const speakers = new Set(['', 'Cartello', 'Voce narrante', ...HEROES.map(({ name }) => name)]);
+    const speakers = new Set(['', 'Cartello', 'Cantastorie', ...HEROES.map(({ name }) => name)]);
     for (const [who, text] of all) {
       expect(speakers).toContain(who);
       expect(text.length, text).toBeLessThanOrEqual(150);
@@ -51,9 +51,9 @@ describe('I testi del sentiero', () => {
     expect(new Set(Object.values(VISIONS)).size).toBe(4);
     for (const { id, name } of HEROES) {
       const { before, vision, after } = amuletScene(walk(id));
-      expect(before[0]![1]).toContain(`Guarda ${name}.`);
+      expect(before[0]![1]).toContain(`Guardava ${name}.`);
       expect(vision).toEqual([['', VISIONS[id]]]);
-      expect(said(after)).toContain(`${name} getta l'amuleto oltre la scarpata.`);
+      expect(said(after)).toContain(`${name} gettò l'amuleto oltre la scarpata.`);
       expect(after.some(([who]) => who === name)).toBe(true);
     }
   });
@@ -63,7 +63,7 @@ describe('I testi del sentiero', () => {
       for (const talk of talks(party)) {
         for (const [who] of talk) expect(silent).not.toContain(who);
       }
-      expect(said(pageLines(party))).toContain('La pagina si apre in quattro. Davanti è bianca. Dietro anche.');
+      expect(said(pageLines(party))).toContain('La pagina si aprì in quattro. Davanti era bianca. Dietro anche.');
     }
   });
   it('nessuna risposta resta senza la battuta a cui risponde', () => {

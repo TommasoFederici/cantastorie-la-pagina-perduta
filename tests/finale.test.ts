@@ -43,7 +43,7 @@ describe('finali', () => {
 });
 
 describe('testi di capi e finali', () => {
-  const speakers = new Set(['', 'Cartello', 'Lapide', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', 'Graele', ...HEROES.map(({ name }) => name)]);
+  const speakers = new Set(['', 'Cantastorie', 'Cartello', 'Lapide', 'Bandecus', 'Madama Cocciniglia', 'Broumotto', 'Suor Gramigna', 'Graele', ...HEROES.map(({ name }) => name)]);
   const check = (name: string, lines: readonly Line[]) => {
     expect(lines.length, name).toBeGreaterThan(0);
     for (const [who, text] of lines) {
@@ -70,7 +70,7 @@ describe('testi di capi e finali', () => {
 describe('la pagina bianca', () => {
   const texts = (lines: readonly Line[]) => lines.map(([, text]) => text);
   /** Ciò che resta quando ogni eroe è a terra. */
-  const unheard = (lines: readonly Line[]) => texts(lines.filter(([who]) => who === '' || who === 'Bandecus')).join(' ');
+  const unheard = (lines: readonly Line[]) => texts(lines.filter(([who]) => who === 'Cantastorie' || who === 'Bandecus')).join(' ');
   const scene = [...HAND_OVER.before, ...HAND_OVER.fallen, ...HAND_OVER.after];
 
   it('righe entro 150 caratteri', () => {
@@ -87,14 +87,14 @@ describe('la pagina bianca', () => {
     expect(DRAGON_LINES.beforeWithoutEsau.map(([who]) => who)).not.toContain('Esau');
   });
   it('prima di combattere si sa perché, anche con gli eroi a terra', () => {
-    expect(unheard(DRAGON_LINES.fight)).toMatch(/È bianca\..*Allora lo scrivo io\..*muoiono tutti/);
+    expect(unheard(DRAGON_LINES.fight)).toMatch(/Era bianca\..*Allora lo scrivo io\..*muoiono tutti/);
     expect(unheard(DRAGON_LINES.fightKnown)).toContain('penna');
   });
   it('la consegna si capisce anche con gli eroi a terra, e la pagina torna indietro', () => {
-    expect(unheard(scene)).toMatch(/È bianca\..*«Morirono tutti\.».*No\. Frettoloso\..*Vi rialzate\..*torna nel vostro zaino.*Restituitela/);
+    expect(unheard(scene)).toMatch(/È bianca\..*«Morirono tutti\.».*No\. Frettoloso\..*Si rialzarono\..*tornò nel loro zaino.*Restituitela/);
   });
   it('il racconto della battaglia non presenta la pagina bianca come una sorpresa', () => {
-    expect(TALES.battaglia.lines[0]).toContain('È ancora bianca, e la penna è vostra.');
+    expect(TALES.battaglia.lines[0]).toContain('Era ancora bianca, e la penna era loro.');
     expect(TALES.battaglia.lines).toHaveLength(4);
     expect(TALES.battaglia.lines.join(' ')).not.toContain('Lo è sempre stata');
   });

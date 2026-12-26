@@ -2,20 +2,20 @@
 
 Una mappa continua di **96 × 100 tile** da 16 px, pensata come un dungeon all'aperto: il villaggio occupa le 50 righe in alto, il prologo le 50 in basso, al centro. Un canale secco attraversa il villaggio da nord-ovest a sud-est e fa da riferimento per orientarsi. Un secondo tratto passa sotto il Ponte Rotto.
 
-**Caverna sotto il canale** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord, e si esce solo di lì: non ci sono scale.
+**Tana dei Goblin** (44 × 27, mappa a parte): quando si apre la Porta di Pietra gli alberi sulla sponda sud cadono e un tronco porta nel letto del canale, davanti a un buco nel muro. Si entra verso nord, e si esce solo di lì: non ci sono scale.
 
 Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: servono quattro eroi e aver parlato con lei.
 
 ```
-   [Cimitero a Terrazze]     [ Torre di Bandecus ]
+   [Cimitero Sveglio]     [ Torre di Bandecus ]
              |                        |
              |              [Sentiero della Torre]
              |                        |
              |                =PORTA DI PIETRA=
              |                        |
-   [Frutteto Storto]---[Piazza del Pozzo]---[Filanda]
+   [Frutteto Storto]---[Piazza del Pozzo]---[Filanda Scucita]
                               |                |
-          [Casa di Nonna Ortica]       [Mulino Sommerso]
+          [Casa di Nonna Ortica]       [Mulino a Secco]
                               |                |
                         [Ponte Rotto]----------+
                               |
@@ -29,9 +29,9 @@ Si entra nel villaggio dallo sbarramento a nord della casa di Nonna Ortica: serv
 | Casa di Nonna Ortica | - | Nessuno | Cure, negozio, ritorno dopo la sconfitta |
 | Piazza del Pozzo | 3-4 | Cultisti, incontri misti | Snodo centrale, cartelli |
 | Frutteto Storto | 4-5 | Arbusti, ragni | Arco di Perin (Ludo) |
-| Filanda | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
-| Mulino Sommerso | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
-| Cimitero a Terrazze | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
+| Filanda Scucita | 5-6 | Cultisti, arbusti | Madama Cocciniglia, bastone di Axel, registro delle offerte |
+| Mulino a Secco | 6-7 | Cultisti, non morti | Broumotto, teschio di Esau |
+| Cimitero Sveglio | 7-8 | Non morti, arbusti | Suor Gramigna, spada Artiglio (Sigrid) |
 | Sentiero della Torre | 10-12 | Nessuno | Cinque oggetti, falò, cartelli (mappa a parte) |
 | Torre di Bandecus | 10-12 | Arbusti, non morti, ragni | Bandecus |
 
@@ -58,12 +58,14 @@ Si accende l'incavo del sigillo ottenuto: goccia, ruota o radice, da sinistra. I
 | Sigillo | Capo | Zona |
 |---|---|---|
 | Goccia | Madama Cocciniglia | Filanda |
-| Ruota | Broumotto | Mulino Sommerso |
-| Radice | Suor Gramigna | Cimitero a Terrazze |
+| Ruota | Broumotto | Mulino a Secco |
+| Radice | Suor Gramigna | Cimitero Sveglio |
 
 Il livello di ogni capo dipende dai sigilli già ottenuti: **6** con nessuno, **8** con uno, **10** con due. Così ogni ordine funziona.
 
 Ogni capo ha una stanza nella sua zona: sartoria alla Filanda, caserma accanto al mulino, cripta al Cimitero. La porta si apre interagendo e resta aperta. Prima dello scontro si può ancora rinunciare.
+
+Nella caserma tre novizi, gli stessi che combattono con Broumotto, si allenano camminando. Non sfidano nessuno e non passano mai davanti alla porta. Se Broumotto è risparmiato continuano; se è cacciato restano fermi dove sono.
 
 ## Registro delle offerte
 
@@ -122,8 +124,8 @@ Non contengono nulla di necessario. La guardia sconfitta lascia la chiave.
 
 | Casa | Difficoltà | Chi ha la chiave |
 |---|---|---|
-| Del mercante, Piazza a nord-ovest | 13 | Balestriere del pozzo |
-| Dei cuscini, Piazza a sud-est | 13 | Novizio della piazza |
+| Bottega del mercante, Piazza a nord-ovest | 13 | Balestriere del pozzo |
+| Locanda dei cuscini, Piazza a sud-est | 13 | Novizio della piazza |
 | Del frutteto, a nord-ovest del Frutteto | 14 | Zelota della Porta di Pietra |
 | Dei filatori, Filanda a est | 15 | Avvelenatrice della Filanda |
 
@@ -179,7 +181,7 @@ Quattro: Piazza, Frutteto, Filanda e cima del sentiero. Riposare recupera i PF e
 
 ## Dadi col pozzo
 
-Si scommettono 5, 10 o 20 monete, un d20 a testa. Vince il più alto: il gruppo guadagna il doppio della posta, oppure la perde. Il pari è del pozzo. Una volta su tre, quando perderebbe, il pozzo bara e dichiara 21. In media il giocatore ci rimette circa il 5% della posta.
+Si scommettono 5, 10 o 20 monete, un d20 a testa. Vince il più alto: il gruppo guadagna il doppio della posta, oppure la perde. Il pari è del pozzo. Due volte su cinque, quando perderebbe, il pozzo bara e dichiara 21. In media il giocatore ci rimette circa il 15% della posta.
 
 ## Sigrid davanti ai cartelli
 
@@ -203,7 +205,7 @@ Se in una zona manca una categoria, la sua quota passa alle altre. Nel Frutteto 
 |---|---|
 | Piazza del Pozzo | 3, una davanti alla Porta di Pietra |
 | Filanda | 3 |
-| Mulino Sommerso | 3 |
+| Mulino a Secco | 3 |
 
 Frutteto, Cimitero, sentiero e torre non ne hanno. Livelli in [07-nemici](07-nemici.md).
 
@@ -215,7 +217,7 @@ Ogni eroe ha un oggetto personale da recuperare, che lo potenzia: gli effetti so
 
 ## Gruppo
 
-- L'eroe scelto all'inizio è in testa. Se va KO, a fine battaglia passa in fondo e guida il successivo ancora in piedi. Appena si rialza torna in testa, e la fila è quella di prima.
+- L'eroe scelto all'inizio è in testa, finché dal menu non se ne sceglie un altro. Se chi è in testa va KO, a fine battaglia passa in fondo e guida il successivo ancora in piedi. Appena si rialza torna in testa, e la fila è quella di prima.
 - Gli altri seguono in fila, nell'ordine di liberazione, ripercorrendo i suoi passi.
 - I compagni non bloccano mai il passaggio. In spazi stretti e porte si sovrappongono.
 - Un compagno KO resta al suo posto in fila, con lo sprite chino.

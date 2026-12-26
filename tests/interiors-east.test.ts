@@ -19,7 +19,7 @@ const BEFORE: Record<string, { crates: string[]; shelf: string[]; people: string
   sartoria: { crates: [], shelf: [], people: ['cocciniglia'] },
   'casa-filatori': { crates: ['92,15'], shelf: ['88,15'], people: [] },
   mulino: { crates: ['83,37'], shelf: ['79,37'], people: ['esau', 'mulino-avvelenatrice'] },
-  caserma: { crates: [], shelf: [], people: ['broumotto'] },
+  caserma: { crates: [], shelf: [], people: ['broumotto', 'primo-novizio', 'secondo-novizio', 'terzo-novizio'] },
   cripta: { crates: [], shelf: [], people: ['gramigna'] },
 };
 const tiles = (grid: Grid): (readonly [Cell, TileKind])[] => Array.from({ length: grid.width * grid.height }, (_, i) => {

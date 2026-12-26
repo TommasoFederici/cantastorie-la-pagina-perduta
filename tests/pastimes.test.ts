@@ -113,8 +113,8 @@ describe('pozzo', () => {
       if (his === WELL_CHEAT) cheats += 1;
     }
     expect(cheats).toBeGreaterThan(0);
-    // In media ci si rimette un po': non è un modo per arricchirsi.
-    expect(balance / n).toBeLessThan(0);
+    // Su una posta di 10 se ne perde in media 1,45: a lungo andare il pozzo vince sempre.
+    expect(balance / n).toBeLessThan(-1);
     expect(balance / n).toBeGreaterThan(-2);
   });
 });

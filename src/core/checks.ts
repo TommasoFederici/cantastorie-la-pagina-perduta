@@ -112,6 +112,6 @@ export const hasKey = ({ opened, defeated }: Session, { id, keeper }: { id: stri
 
 function collect(bag: Bag, { coins, items, brew }: Gains): void {
   bag.coins += coins;
-  for (const [item, count] of Object.entries(items) as [ItemId, number][]) bag.items[item] += count;
+  for (const [item, count] of Object.entries(items) as [ItemId, number][]) bag.items[item] = (bag.items[item] ?? 0) + count;
   if (brew) bag.brews = { ...bag.brews, [brew]: (bag.brews?.[brew] ?? 0) + 1 };
 }

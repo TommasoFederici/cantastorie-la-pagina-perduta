@@ -7,29 +7,43 @@ import type { HeroId } from '../data/heroes';
 import type { Rng } from './rng';
 
 export type Side = 'hero' | 'enemy';
-export type ItemId = 'infuso' | 'miele';
-export interface Bag { coins: number; items: Record<ItemId, number>; brews?: Partial<Record<BrewId, number>> }
-export const ITEMS: Record<ItemId, { name: string; note: string }> = {
-  infuso: { name: "Infuso d'ortica", note: '+15 PF e cura il veleno.' },
-  miele: { name: 'Miele amaro', note: '-4 Fatica.' },
+export type ItemId = 'infuso' | 'nonna' | 'miele' | 'sali' | 'petardo';
+/** Infuso e miele ci sono dall'inizio, gli altri solo una volta trovati o comprati. */
+export type Items = Record<'infuso' | 'miele', number> & Partial<Record<ItemId, number>>;
+export interface Bag { coins: number; items: Items; brews?: Partial<Record<BrewId, number>> }
+/** `on`: a chi serve. Chi è in piedi, chi è KO, oppure i nemici: quest'ultimi solo in battaglia. */
+export const ITEMS: Record<ItemId, { name: string; note: string; on: 'standing' | 'fallen' | 'foes' }> = {
+  infuso: { name: "Infuso d'ortica", note: '+15 PF e cura il veleno.', on: 'standing' },
+  nonna: { name: 'Infuso della Nonna', note: '+35 PF e cura il veleno.', on: 'standing' },
+  miele: { name: 'Miele amaro', note: '-4 Fatica.', on: 'standing' },
+  sali: { name: 'Sali da Morto', note: 'Rialzano chi è KO con un terzo dei PF.', on: 'fallen' },
+  petardo: { name: 'Petardo della Filanda', note: '2d6 danni a ogni nemico, senza tirare per colpire.', on: 'foes' },
 };
+export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
+/** Quelli da elencare: i due di sempre anche finiti, gli altri solo se ci sono. */
+export const listed = ({ items }: Bag): ItemId[] => ITEM_IDS.filter((id) => id === 'infuso' || id === 'miele' || items[id]);
+const HEALS: Partial<Record<ItemId, number>> = { infuso: 15, nonna: 35 };
+const BLAST: Dice = [2, 6];
 
 export function applyItem(bag: Bag, item: ItemId, hero: Fighter): void {
-  bag.items[item] -= 1;
-  if (item === 'infuso') {
-    hero.hp = Math.min(hero.maxHp, hero.hp + 15);
+  bag.items[item]! -= 1;
+  const heal = HEALS[item];
+  if (heal) {
+    hero.hp = Math.min(hero.maxHp, hero.hp + heal);
     if (hero.status?.kind === 'avvelenato') hero.status = undefined;
-  } else hero.fatigue = Math.max(0, hero.fatigue - 4);
+  } else if (item === 'miele') hero.fatigue = Math.max(0, hero.fatigue - 4);
+  else if (item === 'sali') hero.hp = Math.floor(hero.maxHp / 3);
 }
 
 export type Action =
   | { type: 'move'; index: number }
-  | { type: 'item'; item: ItemId }
+  /** `target`: chi rialzare, per i sali. Il resto va all'eroe in campo o al nemico. */
+  | { type: 'item'; item: ItemId; target?: number }
   /** Pozione rara: non spende il turno. */
   | { type: 'brew'; brew: BrewId }
   | { type: 'switch'; index: number }
   | { type: 'flee' };
-/** Solo in gruppo: il bersaglio è l'indice di un nemico, per gli oggetti di un compagno. */
+/** Solo in gruppo: il bersaglio è l'indice di un nemico, per gli oggetti di un compagno. Il petardo prende tutti. */
 export type GroupAction =
   | { type: 'move'; index: number; target: number }
   | { type: 'item'; item: ItemId; target: number }
@@ -121,6 +135,8 @@ const PAGES: readonly { name: string; dice: Dice }[] = [
   { name: 'Sermone', dice: [1, 4] }, { name: 'Sermone, pagina 2', dice: [1, 8] }, { name: 'Sermone, la parte bella', dice: [2, 10] },
 ];
 const COUNTER: Dice = [1, 6];
+/** Critico di Axel e di Sigrid. */
+const CRIT = { rest: 2, crack: { defenseDown: 2 } } as const;
 const FURY_TURNS = 3;
 /** Turni in campo di Esau prima di svelare la Difesa. */
 const COUNT_TURNS = 2;
@@ -174,7 +190,6 @@ export class Battle {
   phase: Phase = 'choose';
   active: number;
   protected events: BattleEvent[] = [];
-  protected readonly fought = new Set<number>();
   /** È in corso un attacco a più bersagli. */
   private spreading = false;
   private stolen = false;
@@ -194,7 +209,6 @@ export class Battle {
     private readonly penalty = 0.1) {
     this.active = party.findIndex((hero) => hero.hp > 0);
     if (this.active < 0) throw new Error('Nessun eroe può combattere');
-    this.fought.add(this.active);
   }
 
   /** Vantaggio del falò, prima di cominciare. Contro un gruppo le fiamme prendono il capo. */
@@ -223,7 +237,12 @@ export class Battle {
         if (!move) return 'Mossa sconosciuta.';
         return this.hero.fatigue + move.cost > this.hero.maxFatigue ? 'Troppa Fatica.' : undefined;
       }
-      case 'item': return this.bag.items[action.item] > 0 ? undefined : 'Finito.';
+      case 'item': {
+        if (!this.bag.items[action.item]) return 'Finito.';
+        if (ITEMS[action.item].on !== 'fallen') return undefined;
+        if (this.party.every(({ hp }) => hp > 0)) return 'Nessuno è KO.';
+        return action.target === undefined || this.party[action.target]?.hp === 0 ? undefined : 'È già in piedi.';
+      }
       case 'brew': return this.hero.brew ? 'Una pozione rara a testa per battaglia.' : (this.bag.brews?.[action.brew] ?? 0) > 0 ? undefined : 'Finita.';
       case 'switch': {
         const target = this.party[action.index];
@@ -256,7 +275,7 @@ export class Battle {
       const heroFirst = !move.actsLast && (this.hero.speed === this.enemy.speed ? this.d(20) > 10 : this.hero.speed > this.enemy.speed);
       if (heroFirst) { this.useMove('hero', move); this.enemyTurn(); } else { this.enemyTurn(); this.useMove('hero', move); }
     } else {
-      if (action.type === 'item') { this.remark('item'); this.useItem(action.item); }
+      if (action.type === 'item') { this.remark('item'); this.useItem(action); }
       else if (action.type === 'switch') { clearFieldEffects(this.hero); this.enter(action.index); }
       else if (this.tryFlee()) return this.events;
       this.enemyTurn();
@@ -283,7 +302,6 @@ export class Battle {
 
   private enter(index: number): void {
     this.active = index;
-    this.fought.add(index);
     this.emit({ type: 'switch', text: `Tocca a ${this.hero.name}!` });
     if (this.enemy.page > 1) {
       this.enemy.page = 1;
@@ -291,11 +309,22 @@ export class Battle {
     }
   }
 
-  private useItem(item: ItemId): void {
-    const hero = this.hero;
+  private useItem({ item, target }: Action & { type: 'item' }): void {
+    if (item === 'petardo') { this.throwPetard(); return; }
+    const user = this.hero;
+    const hero = item === 'sali' ? this.party[target ?? this.party.findIndex(({ hp }) => hp <= 0)]! : user;
     applyItem(this.bag, item, hero);
-    this.say(`${hero.name} usa ${ITEMS[item].name}. ${ITEMS[item].note}`);
+    this.say(`${user.name} usa ${ITEMS[item].name}${hero === user ? `. ${ITEMS[item].note}` : `: ${hero.name} si rialza con ${hero.hp} PF.`}`);
   }
+  protected throwPetard(): void {
+    this.bag.items.petardo! -= 1;
+    this.say(`${this.hero.name} lancia un ${ITEMS.petardo.name}!`);
+    this.blast();
+  }
+  /** Lo scoppio, contro il nemico di fronte. */
+  protected blast(): void { this.hurt('enemy', this.sum(BLAST), 'Botto!'); }
+  /** C'è ancora qualcuno contro cui combattere. */
+  protected get goesOn(): boolean { return this.enemy.hp > 0; }
 
   protected drink(id: BrewId): void {
     const hero = this.hero;
@@ -475,7 +504,7 @@ export class Battle {
     else { this.say('Era quella per i nemici.'); this.hurt('enemy', this.d(4), ''); }
   }
 
-  private powerOf(f: Fighter): number { return f.power + this.training(f) + (f.brew?.id === 'potenziante' ? BREW_BONUS.potenziante : 0) + (f.fury?.power ?? 0) - (f.powerDown?.amount ?? 0); }
+  private powerOf(f: Fighter): number { return f.power + this.training(f) + (f.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.power : 0) + (f.fury?.power ?? 0) - (f.powerDown?.amount ?? 0); }
   /** Un attacco speso: consuma ciò che dura un certo numero di attacchi. */
   private tire(f: Fighter): void {
     if (f.scared) f.scared -= 1;
@@ -574,7 +603,7 @@ export class Battle {
     const dice = user.hidden ? [this.d(20), this.d(20)] : [this.d(20)];
     const die = Math.max(...dice);
     const known = user.passive === 'hoContato' && this.counted ? 1 : 0;
-    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante : 0) + (move.hitBonus ?? 0) - (user.scared ? 3 : 0) - (target.hidden ? 5 : 0);
+    const bonus = user.aim + known + this.training(user) + (user.brew?.id === 'potenziante' ? BREW_BONUS.potenziante.aim : 0) + (move.hitBonus ?? 0) - (user.scared ? 3 : 0) - (target.hidden ? 5 : 0);
     const defense = this.defenseFor(target);
     const critFrom = (user.hidden ? move.critFromHidden : undefined) ?? move.critFrom ?? 20;
     const outcome: Outcome = die === 1 ? 'fumble' : die >= critFrom ? 'crit' : die + bonus >= defense ? 'hit' : 'miss';
@@ -601,6 +630,7 @@ export class Battle {
       this.enemy.potted = false;
       this.announce('enemy', 'Pentola Caduta', `La pentola vola via. Sotto, ${target.name} ha un bernoccolo e meno certezze.`);
     }
+    if (outcome === 'crit' && user === this.hero) this.flourish(target);
     if (target.hp <= 0) return;
     this.lowerDefense(target, move);
     if (move.tires && target.fatigue < target.maxFatigue) {
@@ -619,6 +649,17 @@ export class Battle {
     if (inflicts) this.inflict(target, inflicts, move.longer, move.inflicts ? undefined : 'sangueCaldo');
   }
 
+  /** Il critico di ogni eroe, oltre ai dadi doppi: docs/04-eroi.md. */
+  private flourish(target: Fighter): void {
+    const { hero } = this;
+    if (hero.id === 'ludo' && this.goesOn) { hero.hidden = true; this.say(`${hero.name} sparisce alla vista.`); }
+    if (hero.id === 'axel' && hero.fatigue && this.goesOn) { hero.fatigue = Math.max(0, hero.fatigue - CRIT.rest); this.say(`${hero.name} riprende fiato: -${CRIT.rest} Fatica.`); }
+    if (target.hp <= 0) return;
+    if (hero.id === 'sigrid') this.lowerDefense(target, CRIT.crack);
+    // Il Teschio allunga la paura anche qui.
+    if (hero.id === 'esau') this.inflict(target, 'spaventato', hero.armed ? 1 : 0);
+  }
+
   private steal(thief: Fighter): void {
     this.stolen = true;
     const luck = this.d(6);
@@ -634,7 +675,7 @@ export class Battle {
   }
 
   /** Non si somma e non sostituisce un calo più forte. */
-  private lowerDefense(target: Fighter, move: Move): void {
+  private lowerDefense(target: Fighter, move: Pick<Move, 'defenseDown' | 'defenseDownTurns'>): void {
     if (!move.defenseDown) return;
     const before = target.defenseDown?.amount ?? 0;
     if (move.defenseDown < before) return;
@@ -697,7 +738,7 @@ export class Battle {
   }
   /** Esau conta i suoi turni in campo, poi svela la Difesa. */
   protected study(): void {
-    if (this.hero.passive !== 'hoContato' || this.hero.hp <= 0 || this.enemy.hp <= 0 || this.counted) return;
+    if (this.hero.passive !== 'hoContato' || this.hero.hp <= 0 || this.counted) return;
     this.studied += 1;
     if (this.counted) this.say(this.reveal(), 'hoContato');
   }
@@ -719,9 +760,8 @@ export class Battle {
       if (this.hero.hp <= 0 || this.enemy.hp <= 0) break;
       this.upkeep(side);
     }
-    this.study();
     if (this.enemy.hp <= 0) this.win();
-    else this.bossRound();
+    else { this.study(); this.bossRound(); }
     if (this.hero.hp > 0) return;
     this.knockOut();
     if (this.phase === 'won') return;
@@ -769,16 +809,12 @@ export class Battle {
   }
   /** Esperienza e monete di chi è stato battuto, poi si lascia il campo. */
   protected collect(beaten: readonly Enemy[]): void {
-    const lesson = beaten.some((foe) => foe.lesson);
     const xp = beaten.reduce((sum, foe) => sum + foe.level * 10 * (foe.lesson ?? foe.reward), 0);
     const coins = beaten.reduce((sum, foe) => sum + foe.level * 3 * foe.reward, 0) * this.purse;
     this.bag.coins += coins;
     this.say(`Ottieni ${xp} punti esperienza e ${coins} monete.`);
-    this.party.forEach((hero, index) => {
-      if (hero.hp > 0) hero.fatigue = Math.max(0, hero.fatigue - 1);
-      else if (!lesson) return;
-      for (const message of gainXp(hero, lesson || this.fought.has(index) ? xp : Math.floor(xp / 2))) this.say(message);
-    });
+    for (const hero of this.party) if (hero.hp > 0) hero.fatigue = Math.max(0, hero.fatigue - 1);
+    for (const message of gainXp(this.party, xp)) this.say(message);
     this.leaveField();
   }
 

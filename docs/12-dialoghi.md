@@ -12,8 +12,17 @@ I testi nuovi o cambiati di «Due autori, una pagina» sono **da rivedere con l'
 | Esau | Preciso, diretto, letterale. Dice quello che pensa e nota dettagli che gli altri perdono |
 | Sigrid | Orgogliosa. Non ammette mai di aver avuto bisogno di aiuto. Non sa leggere, e non ammette neanche quello |
 | Ludo | Poche parole, ma pungenti, soprattutto con Axel. Frasi corte e complete, mai solo «Mh» |
+| Cantastorie | Alla mano e un po' svagato. Lascia le frasi a metà, si corregge, taglia corto con chi lo interrompe |
 
 **I goblin** parlano un italiano storto: ogni tanto scambiano le sillabe («pernotato» per «prenotato»), con un filo di napoletano. Al massimo uno scambio per frase, e il senso deve restare chiaro al primo colpo. Vale solo per i goblin: il narratore e gli eroi non li imitano.
+
+### Come racconta
+
+Decisioni dell'utente, valide per tutto il gioco. **Le frasi raccontate dal Cantastorie sono approvate**, anche nelle sezioni ancora segnate «da approvare»:
+
+- tutto ciò che si racconta è del **Cantastorie**, col nome scritto, anche quando si guarda un oggetto;
+- al passato e in terza persona: «loro», mai «voi». I ragazzini lo interrompono solo nelle scene;
+- i messaggi di regole restano secchi, al presente e senza nome: «Ottieni: …», prove, PF, Fatica, salvataggio. Se una frase conteneva entrambe le cose, sono due righe.
 
 ### Esau
 
@@ -27,13 +36,232 @@ Esau è autistico. Si vede da come percepisce e comunica, non da battute su di l
 
 Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dalla situazione o dai cultisti, mai dal fatto che sia autistico.
 
+## Cornice: la locanda
+
+Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di spalle e non si scopre chi è. I quattro ragazzini somigliano ai quattro eroi, ma nessuno lo dice. Il tasto Menu salta la scena.
+
+### Inizio
+
+**Testi dell'utente.** Solo con «Nuova partita», prima della scelta dell'eroe.
+
+> *Una locanda, tardi. Fuori piove. Dentro anche, ma solo vicino alla porta.*
+> *A un tavolo c'è qualcuno di spalle, col cappuccio. L'oste non ricorda da quanto.*
+> **Ragazzino educato:** Scusi il disturbo. È vero che lei era un bardo famoso?
+> **Ragazzina con la spada di legno:** È un ubriacone. Me lo ha detto papà.
+> **Ragazzino col quaderno:** Una cosa non esclude l'altra. Ho letto in un libro che alcune sostanze possono...
+> **Cantastorie:** Sì, sì, come dici tu... Una di queste cose è vera. Non ricordo quale.
+> **Il più piccolo:** Dai, raccontaci una storia allora.
+> **Cantastorie:** C'erano una volta quattro eroi, un libro da completare e una giornata di m... una pessima giornata.
+> **Ragazzino educato:** Quattro come noi?
+> **Cantastorie:** Ora che ci penso sì, ma più alti. Tranne uno.
+> **Il più piccolo:** Ehi.
+> **Cantastorie:** Comincia con un'imboscata. I nostri eroi vengono catturati, tutti tranne...
+> *Lo schermo sfuma sulla scelta dell'eroe: la frase la completa chi gioca.*
+
+### Fine
+
+**Testi dell'utente**, commenti approvati da lui. Dopo il finale. La seconda battuta cambia con l'esito.
+
+> *Fuori ha smesso di piovere, la luna illumina la notte.*
+> *(commento sull'esito)*
+> **Ragazzino educato:** Grazie, è stata bellissima. Ma è successa davvero?
+> **Cantastorie:** Certo. Cioè... qualcuno l'ha scritta. È quasi lo stesso.
+> **Ragazzino col quaderno:** Non è lo stesso. Ho letto in un libro che...
+> **Cantastorie:** Ecco, appunto. In un libro.
+> **Il più piccolo:** E tu chi eri, nella storia?
+> **Cantastorie:** Io? Io ero... oh, ma il camino va a fuoco.
+> *Si voltano verso il camino, un momento solo. Poi la sedia è vuota. Il conto è ancora lì.*
+
+| Esito | Commento |
+|---|---|
+| `battaglia` | **Ragazzina con la spada di legno:** Lo sapevo che finiva a botte! Papà dice che non risolvono niente. Papà non ha mai visto un drago. |
+| `oro` | **Il più piccolo:** Hanno dato tutto l'oro al drago? E la locanda chi la paga? |
+| `lettore` | **Ragazzino educato:** Povero drago, voleva solo compagnia. Possiamo invitarlo qui? |
+| `racconto` | **Il più piccolo:** Quindi anche tu paghi con le storie. Come loro col drago. |
+| `parte` | **Ragazzina con la spada di legno:** Il drago si è fatto scrivere più alto? Voglio essere più alta anch'io. E con una spada vera. |
+| `finale-falso` | **Il più piccolo:** Un drago enorme, e ci è cascato. Io non ci cascavo. |
+| `rivelazione` | **Ragazzino col quaderno:** Tre anni e non ha mai controllato l'ultima pagina? Io la leggo sempre per prima. Poi mi arrabbio. |
+| `registro` | **Ragazzino col quaderno:** Lo hanno battuto con la contabilità! Ho letto in un libro che... no, questa la scrivo io. |
+
+## Il Cantastorie durante il gioco
+
+**Approvati dall'utente.** Testi in `src/data/narrator.ts`. Racconta ai quattro ragazzini, che lo interrompono. Gli eroi non lo sentono: l'unica eccezione è il sentiero della torre, senza l'ultima pagina. Ogni pezzo si sente una volta sola per partita.
+
+### Arrivo nei luoghi
+
+**Ponte**
+> **Cantastorie:** Arrivarono al ponte. Un bel ponte, solido, con le... no, aspettate. Quello era un altro.
+> **Ragazzino col quaderno:** Si chiama Ponte Rotto.
+> **Cantastorie:** Ah. Ecco perché.
+
+**Piazza del Pozzo**
+> **Cantastorie:** La piazza era deserta. In mezzo c'era un pozzo, e il pozzo parlava.
+> **Ragazzino col quaderno:** I pozzi non parlano. È l'eco. Ho letto in un libro che...
+> **Cantastorie:** L'eco non gioca a dadi.
+
+**Frutteto**
+> **Cantastorie:** Poi c'era un frutteto. Tutto storto.
+> **Ragazzina con la spada di legno:** Perché storto?
+> **Cantastorie:** Chi l'ha scritto aveva un tavolo che balla.
+
+**Filanda**
+> **Cantastorie:** La filanda. Telai, stoffe, spilli dappertutto.
+> **Ragazzina con la spada di legno:** Che noia. E le botte?
+> **Cantastorie:** Aspetta di vedere chi cuce.
+
+**Mulino**
+> **Cantastorie:** Il mulino stava in mezzo all'acqua. Una meraviglia.
+> **Ragazzino col quaderno:** Quale acqua?
+> **Cantastorie:** Eh, bella domanda. Qualcuno se l'era presa.
+
+**Cimitero**
+> **Cantastorie:** E arrivarono al cimitero.
+> **Il più piccolo:** Con i fantasmi?
+> **Cantastorie:** No, no, niente fantasmi. Cioè... scheletri.
+> **Il più piccolo:** Meglio.
+
+**Caverna**
+> **Cantastorie:** Sotto il canale c'era una caverna. Buia, umida, e con un odore...
+> **Ragazzino educato:** Odore di cosa, scusi?
+> **Cantastorie:** Di goblin.
+> **Ragazzino educato:** E i goblin di cosa sanno?
+> **Cantastorie:** Di caverna.
+
+**Sentiero della torre**
+> **Cantastorie:** E salirono verso la torre. La strada era lunga, il fiato poco.
+> **Ragazzina con la spada di legno:** Io la farei di corsa.
+> **Cantastorie:** Sì, sì. Lo diceva anche una di loro.
+
+**Dentro la torre**
+> **Cantastorie:** E dentro la torre...
+> **Il più piccolo:** Il drago!
+> **Cantastorie:** Con calma. Sta lì da tre anni, non scappa.
+
+### Momenti
+
+**Primo compagno liberato**
+> **Cantastorie:** E così erano in due. Che è già un gruppo, se nessuno litiga.
+> **Ragazzina con la spada di legno:** E litigano?
+> **Cantastorie:** Certo.
+
+**Subito dopo: il capogruppo.** *Nome* è chi sta in testa.
+> **Cantastorie:** In testa c'era *Nome*.
+> **Ragazzino educato:** E se preferissimo un altro?
+> **Cantastorie:** Lo cambiate dal menu. Io riscrivo la storia, tanto non se ne accorge nessuno.
+
+**Dopo il primo incontro con Nonna Ortica**
+> **Ragazzino educato:** Che signora gentile.
+> **Il più piccolo:** Li ha sgridati.
+> **Cantastorie:** Sgrida solo chi le piace. O chi ha gli stivali sporchi.
+
+**Primo sigillo**
+> **Ragazzino col quaderno:** Primo sigillo. Me lo segno.
+> **Cantastorie:** Bravo, segna. Che io poi perdo il conto.
+
+**Secondo sigillo**
+> **Cantastorie:** E con questo i sigilli erano quattro.
+> **Ragazzino col quaderno:** Due.
+> **Cantastorie:** Due. Visto che serviva segnare?
+
+**Terzo sigillo**
+> **Ragazzino col quaderno:** Tre. Sono tutti.
+> **Cantastorie:** Ecco, qui di solito la gente applaude.
+> **Il più piccolo:** Dopo.
+
+**Porta di Pietra aperta**
+> **Ragazzina con la spada di legno:** E adesso vanno dal drago!
+> **Cantastorie:** E adesso vanno... no. Manca ancora una cosa.
+> **Ragazzino col quaderno:** L'ultima pagina.
+> **Cantastorie:** La racconti tu o la racconto io?
+
+**Dopo l'ultima pagina e l'anello**
+> **Ragazzino educato:** E che cosa c'è scritto, se posso chiedere?
+> **Cantastorie:** Eh. Se te lo dico adesso, che racconto a fare?
+
+## Menu del gruppo
+
+Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'utente**, in `src/data/narrator.ts`.
+
+| Eroe | Descrizione nella scheda |
+|---|---|
+| Esau | Conta tutto: passi, guardie, nemici. Sente anche una voce, ma quella non l'ha contata. |
+| Sigrid | Non ha mai chiesto aiuto a nessuno. Il suo primo pugno lo ha dato a una pietra. La pietra si è scusata. |
+| Ludo | Parla poco e ruba molto. Se non lo vedi è dietro il muretto. Se lo vedi, controlla le tasche. |
+| Axel | Educatissimo. Ringrazia anche i nemici, poi gli dà fuoco. Scrive lettere a Graele. Non le spedisce. |
+
+| Voce | Descrizione |
+|---|---|
+| Eroi | In testa: *Nome*. Sigilli: *N*/3. |
+| Zaino | Monete: *N*. *Sigilli presi* / Nessun sigillo, per ora. |
+| Salva | *Luogo*. Sostituisce il salvataggio precedente. |
+| Esci | Torna al titolo. Da lì si continua o si ricomincia. |
+| Imposta come capogruppo | Cammina davanti, parla per tutti e nei duelli entra per primo. (È già in testa. / È KO.) |
+| Usa un oggetto | Dallo zaino, per *Nome*. |
+| Registro delle offerte | Da tenere. Tutte le offerte a Bandecus. Quelle arrivate sono in nero, le altre in verde. |
+| L'ultima pagina | Da tenere. Piegata in quattro. Era sotto la corona di Gozzo. |
+| Critico, nella scheda | Ludo: torna Nascosto. Sigrid: -2 Difesa al nemico per 3 turni. Esau: spaventa il nemico. Axel: -2 Fatica. |
+| Anello scarico | Da tenere. Un anello scarico. Prima faceva qualcosa. |
+
+## Risveglio dopo una sconfitta
+
+**Testi rivisti dall'utente.** In `src/data/narrator.ts`. Prima parla il Cantastorie, a schermo nero, poi ci si risveglia. Le battute girano a rotazione. Quelle del prologo e della caverna si sentono la prima volta, poi anche lì gira la rotazione.
+
+### Il Cantastorie, a schermo nero
+
+**1**
+> **Cantastorie:** E morirono tutti. Fine.
+> **Il più piccolo:** Ma no!
+> **Cantastorie:** No, infatti. Torniamo indietro, devo essermi confuso.
+
+**2**
+> **Cantastorie:** E qui caddero.
+> **Ragazzino col quaderno:** Nel libro c'è scritto così?
+> **Cantastorie:** C'era scritto. Adesso le pagine scorrono all'indietro. Succede.
+
+**3**
+> **Ragazzina con la spada di legno:** Hanno perso?!
+> **Cantastorie:** Macché perso. È che... questa parte la racconto meglio da capo.
+
+**4**
+> **Ragazzino educato:** Scusi, ma la storia se la ricorda?
+> **Cantastorie:** Sì, ma è molto contorta. Soprattutto quando chi gioca è una pippa.
+
+### Nonna Ortica, al risveglio
+
+**1**
+> **Nonna Ortica:** Di nuovo. Vi ho ricuciti. Le macchie sul tappeto restano vostre.
+
+**2**
+> **Nonna Ortica:** Fermi. Ho finito il filo buono, questo è quello delle tende.
+
+**3**
+> **Nonna Ortica:** Avevo detto «quando», non «se». Bevete, e non chiedete che cos'è.
+
+**4**
+> **Nonna Ortica:** Quattro letti, quattro eroi, zero lenzuola pulite. Alzatevi.
+
+### Nel prologo, prima di conoscere Ortica
+
+> **Cantastorie:** E finì subito.
+> **Ragazzina con la spada di legno:** Subito subito?
+> **Cantastorie:** Troppo subito. Ricominciamo da poco prima.
+
+### Nella caverna
+
+> **Cantastorie:** E si risvegliarono in prigione.
+> **Ragazzino col quaderno:** Un'altra volta?
+> **Cantastorie:** Il goblin ci teneva.
+
 ## Prologo
 
-**Da approvare.** In corsivo la voce narrante. *A*, *B* e *C* sono i prigionieri, *Eroe* è quello scelto.
+**Approvato dall'utente.** *A*, *B* e *C* sono i prigionieri, *Eroe* è quello scelto.
 
-> *L'imboscata è durata meno di un minuto. La Congrega della Linfa Nera vi aspettava sul ponte. Sapeva già i vostri nomi.*
-> *A, B e C sono prigionieri nel campo. Eroe no. La strada per cercare aiuto torna sempre al ponte: tre tentativi su tre.*
-> *Vanno liberati. Il primo è vicino: segui il sentiero a sinistra.*
+> **Cantastorie:** L'imboscata durò meno di un minuto. La Congrega della Linfa Nera li aspettava sul ponte, e sapeva già i loro nomi.
+> **Ragazzino col quaderno:** Come faceva a saperli?
+> **Cantastorie:** Eh. Ci arrivo. Se me lo ricordo.
+> **Cantastorie:** *A*, *B* e *C* finirono prigionieri nel campo. *Eroe* no. Cercò aiuto, ma ogni strada tornava al ponte. Tre volte su tre.
+> **Ragazzina con la spada di legno:** E allora li va a liberare!
+> **Cantastorie:** Per forza. Il primo era vicino: bastava seguire il sentiero a sinistra.
 
 ## Liberazioni
 
@@ -120,7 +348,7 @@ Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dal
 
 Prima dello scontro:
 
-> *L'arco è appeso al centro di una ragnatela. La proprietaria è in casa.*
+> **Cantastorie:** L'arco era appeso al centro di una ragnatela. La proprietaria era in casa.
 
 Dopo:
 
@@ -173,7 +401,7 @@ Dopo:
 > **Nonna Ortica:** Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.
 > **Nonna Ortica:** Quando cadrete, vi riporteranno qui. Ho detto quando.
 
-Se Esau non è in piedi, al posto della sua domanda: *Resta da capire come finisce il libro.*
+Se Esau non è in piedi, al posto della sua domanda: *Restava da capire come finisse il libro.*
 
 ### Le volte dopo
 
@@ -209,8 +437,8 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 **Da approvare.**
 
 **Quando si apre la Porta di Pietra** (con la caverna)
-> *La terra trema. A sud della Piazza, sull'altra sponda del canale, gli alberi cominciano a cadere.*
-> *Un pezzo di muro cede e scopre un buco nero. Un tronco caduto ci arriva proprio davanti.*
+> **Cantastorie:** La terra tremò. A sud della Piazza, sull'altra sponda del canale, gli alberi cominciarono a cadere.
+> **Cantastorie:** Un pezzo di muro cedette e scoprì un buco nero. Un tronco caduto ci arrivava proprio davanti.
 
 Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [Il sentiero della torre](#il-sentiero-della-torre).
 
@@ -225,7 +453,7 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 **Axel**
 > **Axel:** Buonasera. Vorremmo entrare.
-> *La porta non risponde.*
+> **Cantastorie:** La porta non rispose.
 > **Axel:** Valeva la pena chiedere.
 
 **Esau**
@@ -234,14 +462,14 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 **Sigrid**
 > **Sigrid:** Spostatevi, la butto giù. Ci penso io.
-> *La porta non si muove. Sigrid sostiene di averla vista esitare.*
+> **Cantastorie:** La porta non si mosse. Sigrid sostenne di averla vista esitare.
 
 **Ludo**
 > **Ludo:** Niente serratura.
 > **Ludo:** Peccato.
 
 **Per tutti, dopo** (da approvare: la cupola magica)
-> *Oltre la porta, un corvo vola verso la torre e si ferma a mezz'aria, contro niente. Ci riprova. Niente è molto solido.*
+> **Cantastorie:** Oltre la porta, un corvo volò verso la torre e si fermò a mezz'aria, contro niente. Ci riprovò. Niente era molto solido.
 
 ## Porte dei capi
 
@@ -249,25 +477,25 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 **Madama Cocciniglia**
 > **Cartello:** SARTORIA COCCINIGLIA. Non si fa credito. Non più.
-> *Da dentro, uno scatto di forbici. La porta è accostata: dalla fessura esce un filo verde.*
+> **Cantastorie:** Da dentro venne uno scatto di forbici. La porta era accostata, e dalla fessura usciva un filo verde.
 
 **Broumotto**
 > **Cartello:** CASERMA. Si entra puliti, si esce stanchi. Il contrario è diserzione.
-> *Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto.*
+> **Cantastorie:** Da dentro, un fischietto. Poi passi di corsa, poi un tonfo. Poi di nuovo il fischietto. Così, per ore. Così, per ore.
 
 **Suor Gramigna**
-> *Dietro la porta della cripta qualcuno canta piano. È intonata, ed è la cosa peggiore.*
+> **Cantastorie:** Dietro la porta della cripta qualcuno cantava piano. Era intonata, ed era la cosa peggiore.
 > **Axel:** È Graele.
 > **Sigrid:** La riconosci dal canto?
 > **Axel:** La riconoscerebbe chiunque.
 > **Ludo:** No.
-> *La porta si apre da sola. Sui cardini crescono rovi.*
+> **Cantastorie:** La porta si aprì da sola. Sui cardini crescevano rovi.
 
 ## Graele, il biglietto in Piazza
 
 **Da approvare.** Compare una volta sola, quando il gruppo al completo si avvicina al pozzo e Suor Gramigna non è ancora stata battuta.
 
-> *Al pozzo è appeso un biglietto.*
+> **Cantastorie:** Al pozzo era appeso un biglietto.
 > **Sigrid:** Da' qua, faccio io.
 > **Sigrid:** Inutile come gli altri. Dice: SIGRID SIGRID, e poi ancora SIGRID SIGRID SIGRID.
 > **Esau:** Dice: «Sono al cimitero, i morti hanno bisogno di pace. Torno per cena. Sorella Graele».
@@ -310,6 +538,16 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 > **Esau:** Non sei sepolta qui. Sei in piedi.
 > **Sigrid:** Appunto. Ho vinto io.
+
+## Novizi della caserma
+
+**Approvati.** Una battuta a testa: prima dello scontro con Broumotto, se è stato risparmiato, se è stato cacciato.
+
+| Chi | Prima | Risparmiato | Cacciato |
+|---|---|---|---|
+| Primo Novizio | Destro, sinistro, destro. Poi c'è un altro destro, e lì mi perdo. | Adesso siamo la guardia del villaggio. Mia madre non lo deve sapere. | L'ultimo ordine era «fermi». Nessuno ha detto fino a quando. |
+| Secondo Novizio | Il manichino mi ha battuto due volte. Oggi mi sembra stanco. | Ho parato! Cioè, il falcetto era lì, e il colpo è arrivato. | Il manichino chiede quando torna il sergente. Non so cosa dirgli. |
+| Terzo Novizio | Non posso parlare, sono in marcia. Da martedì. | Il sergente dice che miglioro. Prima diceva solo «no». | Abbiamo provato a darci gli ordini da soli. Ha vinto «riposo». |
 
 ## Guardie del villaggio
 
@@ -366,26 +604,26 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 **Da rivedere con l'utente.**
 
 **Cartello del mulino**
-> **Cartello:** MULINO SOMMERSO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. L'acqua se n'è andata, gli annegati no.
+> **Cartello:** MULINO A SECCO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. L'acqua se n'è andata, gli annegati no.
 
 **Cartello del pontile**
 > **Cartello:** PONTILE. Correre è vietato, scivolare è gratis. Per l'acqua, ripassare.
 
 **Scaffale del mulino**
-> *Un infuso. È l'unica cosa ancora umida del mulino.*
+> **Cantastorie:** C'era un infuso. Era l'unica cosa ancora umida del mulino.
 
 **Guardando il fango**
-> *Fango secco. Sul muro, il segno dell'acqua arriva più in alto di Ludo.*
+> **Cantastorie:** C'era del fango secco. Sul muro, il segno dell'acqua arrivava più in alto di Ludo.
 
 ## Porta di Pietra con i sigilli
 
 **Da approvare.** In corsivo la voce narrante.
 
 **Con un sigillo**
-> *Un incavo è acceso. Gli altri due aspettano, con pazienza minerale.*
+> **Cantastorie:** Un incavo era acceso. Gli altri due aspettavano, con pazienza minerale.
 
 **Con due sigilli**
-> *Due incavi sono accesi. Il terzo sembra quasi impaziente.*
+> **Cantastorie:** Due incavi erano accesi. Il terzo sembrava quasi impaziente.
 
 ### Si apre
 
@@ -393,7 +631,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Axel**
 > **Axel:** Buonasera. Siamo di nuovo noi.
-> *Questa volta la porta risponde.*
+> **Cantastorie:** Questa volta la porta rispose.
 
 **Esau**
 > **Esau:** Goccia, ruota, radice. Tre su tre.
@@ -401,15 +639,15 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Sigrid**
 > **Sigrid:** Spostatevi. Ci penso io.
-> *La porta si apre un istante prima che la tocchi. Sigrid ne prende il merito.*
+> **Cantastorie:** La porta si aprì un istante prima che la toccasse. Sigrid se ne prese il merito.
 
 **Ludo**
 > **Ludo:** Tre chiavi, stavolta i miei arnesi non servivano.
 > **Ludo:** Così sì.
 
 **Per tutti, dopo** (da approvare: la cupola magica)
-> *Sopra la torre qualcosa di invisibile si incrina, da un capo all'altro del cielo. La cupola si scioglie. Un corvo, finalmente, passa.*
-> *I battenti si ritirano nella roccia. Oltre, un sentiero e una nebbia verde: la torre di Bandecus.*
+> **Cantastorie:** Sopra la torre qualcosa di invisibile si incrinò, da un capo all'altro del cielo. La cupola si sciolse. Un corvo, finalmente, passò.
+> **Cantastorie:** I battenti si ritirarono nella roccia. Oltre c'erano un sentiero e una nebbia verde: la torre di Bandecus.
 
 ## Capi
 
@@ -430,7 +668,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Dopo**
 > **Madama Cocciniglia:** Basta così. Mi si scuce tutto.
-> *Si sfila dal collo una goccia di pietra blu.*
+> **Cantastorie:** Si sfilò dal collo una goccia di pietra blu.
 > **Madama Cocciniglia:** Lo tenevo in pegno. Vale meno di una manica.
 
 **Risparmiata**
@@ -453,10 +691,10 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > **Madama Cocciniglia:** ...Mi passi le forbici.
 
 **Nel finale, se risparmiata**
-> *Madama Cocciniglia ha riaperto la sartoria. Quaranta tuniche verdi sono diventate ottime tende.*
+> **Cantastorie:** Madama Cocciniglia riaprì la sartoria. Quaranta tuniche verdi diventarono ottime tende.
 
 **Nel finale, se cacciata**
-> *Madama Cocciniglia cuce in una città lontana. Ogni mese spedisce il conto a Rovoscuro. Ogni mese è più alto.*
+> **Cantastorie:** Madama Cocciniglia andò a cucire in una città lontana. Ogni mese spediva il conto a Rovoscuro. Ogni mese era più alto.
 
 ### Broumotto
 
@@ -473,7 +711,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Dopo**
 > **Broumotto:** Alt. Basta così.
-> *Sfila dal mozzo una piccola ruota di pietra.*
+> **Cantastorie:** Sfilò dal mozzo una piccola ruota di pietra.
 > **Broumotto:** Sono anni che lo spiego: prima si ascolta l'ordine. Voi lo avete fatto.
 
 **Indizio, se il registro non è ancora stato trovato**
@@ -490,23 +728,23 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 
 **Cacciato**
 > **Broumotto:** Ordine ricevuto.
-> *Esce a schiena dritta. I novizi lo salutano con la mano sbagliata.*
+> **Cantastorie:** Uscì a schiena dritta. I novizi lo salutarono con la mano sbagliata.
 
 **Più tardi, se risparmiato**
 > **Broumotto:** Oggi uno ha parato. Per sbaglio, ma ha parato.
 
 **Nel finale, se risparmiato**
-> *Broumotto comanda la guardia di Rovoscuro. I novizi ora tengono il falcetto dal verso giusto. Quasi tutti.*
+> **Cantastorie:** Broumotto prese il comando della guardia di Rovoscuro. I novizi impararono a tenere il falcetto dal verso giusto. Quasi tutti.
 
 **Nel finale, se cacciato**
-> *Broumotto addestra le guardie di un'altra valle. Da quelle parti nessuno arriva più in ritardo.*
+> **Cantastorie:** Broumotto andò ad addestrare le guardie di un'altra valle. Da quelle parti nessuno arrivò più in ritardo.
 
 ### Suor Gramigna
 
 È Sorella Graele, posseduta dai rovi. Finché i rovi sono vivi parla **Suor Gramigna**, quando si spezzano parla **Graele**.
 
 **Prima**
-> *Suor Gramigna finisce la strofa. Solo dopo si volta.*
+> **Cantastorie:** Suor Gramigna finì la strofa. Solo dopo si voltò.
 > **Axel:** Graele! Stai... sei... buonasera.
 > **Suor Gramigna:** Graele dorme. Io sono ciò che le è cresciuto addosso.
 > **Suor Gramigna:** Lei sa cosa non le dici, Axel.
@@ -524,7 +762,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > **Ludo:** Tutto ok? Davvero?
 
 **Dopo**
-> *I rovi cadono. Graele apre gli occhi, e poi la mano: dentro c'è una radice di pietra, ancora tiepida.*
+> **Cantastorie:** I rovi caddero. Graele aprì gli occhi, e poi la mano: dentro c'era una radice di pietra, ancora tiepida.
 > **Graele:** Ero venuta a cantare per loro. Duecento morti, e mi sono addormentata.
 > **Esau:** Centottantasei. Ho contato le lapidi.
 > **Graele:** Centottantasei. Grazie. È importante che qualcuno li conti.
@@ -532,7 +770,7 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > **Graele:** Grazie, Axel.
 > **Ludo:** Rimarrai vergine a vita.
 > **Esau:** Si dice illibato.
-> *A terra un ultimo rovo si muove ancora.*
+> **Cantastorie:** A terra un ultimo rovo si muoveva ancora.
 
 La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
@@ -543,7 +781,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 **Cacciato**
 > **Axel:** Con permesso.
-> *Il rovo brucia in un istante. Axel continua ancora per un po'.*
+> **Cantastorie:** Il rovo bruciò in un istante. Axel continuò ancora per un po'.
 > **Graele:** Axel. È cenere.
 > **Axel:** Volevo essere accurato.
 
@@ -553,32 +791,32 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Axel:** Una dote ammirevole. Buonasera.
 
 **Nel finale, se risparmiato**
-> *I rovi tengono i morti a letto e Graele li pota ogni mattina. Axel passa spesso a controllare. I rovi, dice.*
+> **Cantastorie:** I rovi tenevano i morti a letto e Graele li potava ogni mattina. Axel passava spesso a controllare. I rovi, diceva.
 
 **Nel finale, se cacciato**
-> *Graele veglia i morti senza bisogno di rovi. Axel le regge la lanterna. Prima o poi dirà qualcosa.*
+> **Cantastorie:** Graele vegliava i morti senza bisogno di rovi. Axel le reggeva la lanterna. Prima o poi avrebbe detto qualcosa.
 
 ## La tutina
 
 **Approvata dall'utente.** Nel ripostiglio della Tintoria. La cassa si apre senza prova.
 
-> *Sotto i sacchi c'è una tutina rossa da fantino, piegata con cura. In tinta unita. Attillata.*
+> **Cantastorie:** Sotto i sacchi c'era una tutina rossa da fantino, piegata con cura. In tinta unita. Attillata.
 > **Esau:** È della mia misura. È anche aerodinamica.
 > **Sigrid:** Si vede tutto.
 > **Esau:** Sì. È aderente.
 > **Ludo:** Il cavallo dov'è?
 
-- **Indossala:** *Esau la indossa.*
-- **Non ora:** *Esau la piega e la mette nello zaino, senza grinze.*
-- **Esau a terra:** *La mettete nello zaino. È della misura di Esau.*
-- **La cassa, dopo:** *La cassa è vuota. Il cavallo non c'era.*
+- **Indossala:** *Esau la indossò.*
+- **Non ora:** *Esau la piegò e la mise nello zaino, senza grinze.*
+- **Esau a terra:** *La misero nello zaino. Era della misura di Esau.*
+- **La cassa, dopo:** *La cassa era vuota. Il cavallo non c'era mai stato.*
 - **Menu di Esau:** Vesti la tutina / Rimetti il cappotto.
 
 ## Registro delle offerte
 
 **Da approvare.** Nel terzo tino della Filanda.
 
-> *Il terzo tino è meno profondo degli altri. Sul fondo c'è un pacco di tela cerata, legato con molta cura.*
+> **Cantastorie:** Il terzo tino era meno profondo degli altri. Sul fondo c'era un pacco di tela cerata, legato con molta cura.
 > *Ottieni: Registro delle offerte.*
 > **Esau:** Qui ci sono tutte le offerte. Quelle arrivate a Bandecus sono segnate in nero. Quelle in verde no.
 > **Esau:** «Tuniche, quaranta: pagate.» In verde.
@@ -592,41 +830,41 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 ### La piena
 
 **Dopo pochi passi**
-> *Buio. Alle spalle, il canale. Sotto i piedi, qualcosa che scricchiola e che nessuno illumina.*
+> **Cantastorie:** Era buio. Alle spalle avevano il canale. Sotto i piedi, qualcosa che scricchiolava e che nessuno volle illuminare.
 > **Ludo:** Prego, Axel. Prima i coraggiosi.
-> *La terra trema.*
+> **Cantastorie:** La terra tremò.
 > **Voce nel buio:** Tira 'a vela! 'A leva! No, chell'ata!
 
 **Al risveglio**
-> *Vi svegliate legati, fradici, in una grotta che ha il pregio di essere asciutta. Le borse non ci sono più.*
+> **Cantastorie:** Si svegliarono legati, fradici, in una grotta che aveva il pregio di essere asciutta. Le borse non c'erano più.
 > **Axel:** State tutti bene? Vi ringrazio di essere vivi.
 > **Sigrid:** Chi mi ha legata?
 > **Esau:** Un nodo doppio, fatto da qualcuno che ne conosce mezzo.
-> *Un goblin magro va avanti e indietro con una lancia più alta di lui. Al collo ha un cartellino: PASTOPERLUPI.*
+> **Cantastorie:** Un goblin magro andava avanti e indietro con una lancia più alta di lui. Al collo aveva un cartellino: PASTOPERLUPI.
 
 ### Liberarsi
 
 **Corda.** Sfregarla contro la roccia tagliente. Se fallisce, in ordine:
-> *La corda è nuova. Se ne vantano perfino i nodi.*
-> *Un filo ha ceduto. Gli altri fanno finta di niente.*
-> *La corda comincia a sfilacciarsi.*
-> *Resta mezza corda, e parecchio orgoglio.*
-> *La tengono insieme due fili e l'abitudine.*
+> **Cantastorie:** La corda era nuova. Se ne vantavano perfino i nodi.
+> **Cantastorie:** Un filo cedette. Gli altri fecero finta di niente.
+> **Cantastorie:** La corda cominciò a sfilacciarsi.
+> **Cantastorie:** Restava mezza corda, e parecchio orgoglio.
+> **Cantastorie:** La tenevano insieme due fili e l'abitudine.
 
 **Si spezza**
-> *La corda si spezza. Il rumore è minuscolo, il sollievo no.*
-> *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
+> **Cantastorie:** La corda si spezzò. Il rumore fu minuscolo, il sollievo no.
+> **Cantastorie:** Pastoperlupi li trovò in piedi. Guardò loro, guardò la corda, guardò la lancia.
 > **Pastoperlupi:** Io stavo in pasua.
 
 **Cede da sola**
-> *Nessuno tira. La corda ci pensa un momento, poi cade da sola.*
-> *Pastoperlupi vi trova in piedi. Guarda voi, guarda la corda, guarda la lancia.*
+> **Cantastorie:** Nessuno tirò. La corda ci pensò un momento, poi cadde da sola.
+> **Cantastorie:** Pastoperlupi li trovò in piedi. Guardò loro, guardò la corda, guardò la lancia.
 > **Pastoperlupi:** Io stavo in pasua.
 
 **Elogia:** «Che bel nome, Pastoperlupi.»
 > Riesce
 > **Pastoperlupi:** Bello? Me l'ha dato mammà. Diceva ch'era n'auguiro.
-> *Scioglie i nodi, uno per uno, tirando su col naso.*
+> **Cantastorie:** Sciolse i nodi, uno per uno, tirando su col naso.
 > **Pastoperlupi:** Si chiedono, state ancora lagati.
 >
 > Fallisce
@@ -635,7 +873,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Prometti oro:** «Ti paghiamo appena ci liberi.»
 > Riesce
 > **Pastoperlupi:** Quanto? No, zitti: sceglo io. Tre. Anzi, ddoje.
-> *Conta sulle dita, si perde, e scioglie i nodi sulla fiducia.*
+> **Cantastorie:** Contò sulle dita, si perse, e sciolse i nodi sulla fiducia.
 > **Ludo:** Poteva dire uno.
 >
 > Fallisce
@@ -644,7 +882,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Inganna:** «Gozzo ha detto di scioglierci.»
 > Riesce
 > **Pastoperlupi:** Gozzo dice sempe cose. E quanno 'e dice, 'e dice in tanti.
-> *Scioglie i nodi con l'aria di chi esegue un ordine e non ne vuole altri.*
+> **Cantastorie:** Sciolse i nodi con l'aria di chi esegue un ordine e non ne vuole altri.
 >
 > Fallisce
 > **Pastoperlupi:** Tutti e uno? Starno. Uno 'e loro nun era d'accordo.
@@ -652,7 +890,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 **Minaccia:** «I lupi li conosciamo di persona.»
 > Riesce
 > **Pastoperlupi:** Di per...
-> *Sviene. Il coltello che teneva alla cintura scivola fin qui, con molta educazione.*
+> **Cantastorie:** Svenne. Il coltello che teneva alla cintura scivolò fino ai loro piedi, con molta educazione.
 > **Axel:** Grazie. E ci scusi.
 >
 > Fallisce
@@ -662,7 +900,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Pastoperlupi:** Ve sto sovregliando. 'A qua se sovreglia benissimo.
 
 **Pastoperlupi, se è svenuto**
-> *Pastoperlupi russa. Nel sonno, contratta con un lupo.*
+> **Cantastorie:** Pastoperlupi russava. Nel sonno contrattava con un lupo.
 
 ### Scontri
 
@@ -675,7 +913,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Corazzato:** N'ata vota vuje! V'avevamo rimesso a sopto!
 
 **Primo scontro, vinto**
-> *I goblin si trascinano via nel buio. Poco più avanti c'è un fuoco, e due casse dall'aria familiare.*
+> **Cantastorie:** I goblin si trascinarono via nel buio. Poco più avanti c'era un fuoco, e due casse dall'aria familiare.
 
 **Secondo scontro**
 > **Sgherro:** 'A llà se dorme. Avite pernotato?
@@ -686,7 +924,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Sgherro:** Chiano. Ce sta chi drome.
 
 **Secondo scontro, vinto**
-> *I goblin tornano a dormire. Uno chiede se può avere la sua pentola.*
+> **Cantastorie:** I goblin tornarono a dormire. Uno chiese se poteva avere la sua pentola.
 
 **Terzo scontro**
 > **Corazzato:** 'A qua nun se passa. Gozzo penza.
@@ -697,7 +935,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Corazzato:** Gozzo penza ancora.
 
 **Terzo scontro, vinto**
-> *Il passaggio è libero. Si sente l'acqua, trattenuta da qualcosa che non ne ha voglia.*
+> **Cantastorie:** Il passaggio era libero. Si sentiva l'acqua, trattenuta da qualcosa che non ne aveva voglia.
 
 **Gozzo**
 > **Gozzo:** Nuje simmo Gozzo, re d'o sotto, padorne d'a leva. 'E tutt'e ddoje 'e leve.
@@ -711,32 +949,33 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 > **Gozzo:** Ce site macanti. A dduje 'e nuje, armeno.
 
 **Senza la propria roba**
-> *Così, a mani vuote? La vostra roba è nelle casse accanto al fuoco, giù al deposito.*
+> **Cantastorie:** Stavano per andarci a mani vuote. La loro roba era nelle casse accanto al fuoco, giù al deposito.
 
 **Le casse con la roba**
-> *Nelle casse c'è tutta la vostra roba. Qualcuno l'ha divisa in «brilla» e «non brilla».*
+> **Cantastorie:** Nelle casse c'era tutta la loro roba. Qualcuno l'aveva divisa in «brilla» e «non brilla».
 > **Esau:** Ho contato. Non manca niente.
 > **Ludo:** Dilettanti.
 
 **Le casse, dopo**
-> *Vuote. Resta un cartellino: NON BRILLA.*
+> **Cantastorie:** Le casse erano vuote. Restava un cartellino: NON BRILLA.
 
 **Dopo una sconfitta**
-> *Vi svegliate nella grotta della prigione, interi e di cattivo umore.*
+> **Cantastorie:** Si svegliarono nella grotta della prigione, interi e di cattivo umore.
 > **Pastoperlupi:** V'aggio rimesso qua. Legarvi no: po' ve scogliete, e ce resto male.
 
 ### Pagina e anello
 
 **Resa**
 > **Gozzo:** Basta! Ce arrennimmo. Tutti, tranne uno, ma 'o convincimmo.
-> *Da sotto la corona tira fuori un foglio piegato in quattro. Ottieni: l'ultima pagina.*
-> *Sigrid è la prima ad aprirla. La guarda a lungo.*
+> **Cantastorie:** Da sotto la corona tirò fuori un foglio piegato in quattro.
+> *Ottieni: l'ultima pagina.*
+> **Cantastorie:** Sigrid fu la prima ad aprirla. La guardò a lungo.
 > **Sigrid:** Non c'è scritto niente.
 > **Ludo:** Certo, Sigrid.
 > **Axel:** La leggeremo con calma, alla luce. Grazie, Sigrid.
 
 **L'anello**
-> *Dall'orecchio di Gozzo si stacca l'orecchino. Rotola fino ai vostri piedi: è un anello.*
+> **Cantastorie:** Dall'orecchio di Gozzo si staccò l'orecchino. Rotolò fino ai loro piedi: era un anello.
 > **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
 > **Gozzo:** 'O tessssoro mio!
 > **Esau:** Quattro esse. Ne bastava una.
@@ -744,36 +983,36 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 Le ultime due battute sono **decise dall'utente**.
 
 **Lo infila Axel**
-> *Axel infila l'anello. Poi, semplicemente, non c'è più.*
+> **Cantastorie:** Axel infilò l'anello. Poi, semplicemente, non c'era più.
 > **Ludo:** Finalmente Graele ti vede per quello che sei.
 > **Sigrid:** Era qui. Sento ancora le scuse.
-> *Axel ricompare nello stesso punto. L'anello ha smesso di brillare.*
+> **Cantastorie:** Axel ricomparve nello stesso punto. L'anello aveva smesso di brillare.
 
 **Lo infila Esau**
-> *Esau infila l'anello. Poi, semplicemente, non c'è più.*
+> **Cantastorie:** Esau infilò l'anello. Poi, semplicemente, non c'era più.
 > **Axel:** Esau, ci senti?
 > **Sigrid:** Esau?
-> *Una voce, precisa, dal punto in cui stava: «Sì. Sono invisibile, non sordo.»*
-> *Esau ricompare nello stesso punto. L'anello ha smesso di brillare.*
+> **Cantastorie:** Una voce, precisa, venne dal punto in cui stava: «Sì. Sono invisibile, non sordo.»
+> **Cantastorie:** Esau ricomparve nello stesso punto. L'anello aveva smesso di brillare.
 
 **Lo infila Sigrid**
-> *Sigrid infila l'anello. Poi, semplicemente, non c'è più.*
+> **Cantastorie:** Sigrid infilò l'anello. Poi, semplicemente, non c'era più.
 > **Ludo:** Sigrid è sparita. Si vedono solo i lividi degli altri.
 > **Axel:** Sigrid, ti prego, non fare niente di brusco.
-> *Qualcosa di brusco rovescia uno sgabello.*
-> *Sigrid ricompare nello stesso punto. L'anello ha smesso di brillare.*
+> **Cantastorie:** Qualcosa di brusco rovesciò uno sgabello.
+> **Cantastorie:** Sigrid ricomparve nello stesso punto. L'anello aveva smesso di brillare.
 
 **Lo infila Ludo**
-> *Ludo infila l'anello. Poi, semplicemente, non c'è più.*
+> **Cantastorie:** Ludo infilò l'anello. Poi, semplicemente, non c'era più.
 > **Axel:** Ludo? Dove sei? Rispondi, ti prego. Grazie.
 > **Esau:** È dove era prima. Manca solo la parte visibile.
 > **Sigrid:** Contate le monete.
-> *Ludo ricompare nello stesso punto. L'anello ha smesso di brillare.*
+> **Cantastorie:** Ludo ricomparve nello stesso punto. L'anello aveva smesso di brillare.
 
 **Dopo l'anello** (da rivedere con l'utente)
-> *Si esce da dove si è entrati: giù lungo il letto del fiume, fino al canale.*
+> **Cantastorie:** Si usciva da dove erano entrati: giù lungo il letto del fiume, fino al canale.
 
-Nel menu del gruppo: "Un anello scarico. Prima faceva qualcosa."
+Nello zaino: "Un anello scarico. Prima faceva qualcosa."
 
 **Gozzo confessa**
 > **Gozzo:** L'avimmo strappata nuje. Senza finale nun se more: ce pareva frubo.
@@ -801,22 +1040,22 @@ Testi in `src/data/trailLines.ts` e `src/data/trail.ts`. **Da rivedere con l'ute
 Senza l'ultima pagina. I quattro saltellano e si guardano intorno, poi tornano davanti alla Porta di Pietra.
 
 **La prima volta**
-> **Voce narrante:** Ehi... sì, dico a voi.
+> **Cantastorie:** Ehi... sì, dico a voi.
 > *I quattro saltellano.*
-> **Voce narrante:** Non potete andare da Bandecus senza l'ultima pagina. Non è così che è stato pensato il gioco!
+> **Cantastorie:** Non potete andare da Bandecus senza l'ultima pagina. Non è così che è stato pensato il gioco!
 
 **Le volte dopo**
-> **Voce narrante:** Ancora voi. L'ultima pagina. Nella caverna, sotto il canale.
+> **Cantastorie:** Ancora voi. L'ultima pagina. Nella caverna, sotto il canale.
 
 ### La pagina alla luce
 
 Una volta sola, poco prima della cima. Non compare se Bandecus sa già che è bianca.
 
-> *In cima alla salita, dalle finestre della torre, scende abbastanza luce per leggere.*
-> *La pagina si apre in quattro. Davanti è bianca. Dietro anche.*
+> **Cantastorie:** In cima alla salita, dalle finestre della torre, scendeva abbastanza luce per leggere.
+> **Cantastorie:** La pagina si aprì in quattro. Davanti era bianca. Dietro anche.
 > **Sigrid:** L'avevo detto.
 > **Ludo:** Per una volta che leggi bene.
-> *Ciò che è scritto nel Libro accade. Qui non è scritto niente: il finale lo decide chi lo scrive.*
+> **Cantastorie:** Ciò che era scritto nel Libro accadeva. Lì non era scritto niente: il finale lo avrebbe deciso chi lo scriveva.
 > **Axel:** Allora lo scriviamo noi. Con garbo.
 > **Esau:** Il drago non lo sa. Non è una bugia finché non lo chiede.
 
@@ -825,7 +1064,7 @@ La battuta di Ludo c'è solo se Sigrid ha parlato.
 ### Gli oggetti
 
 **Mantello**
-> *Un mantello rosso bordeaux. È quello dei Marchi Rossi.*
+> **Cantastorie:** C'era un mantello rosso bordeaux. Era quello dei Marchi Rossi.
 > **Axel:** Il proprietario avrà freddo.
 > **Ludo:** Non più.
 
@@ -833,13 +1072,13 @@ La battuta di Ludo c'è solo se Axel è in piedi.
 
 **Insegna**
 > **Cartello:** IL GIGANTE ADDORMENTATO.
-> *È l'insegna di una locanda, rovinata. La locanda non c'è.*
+> **Cantastorie:** Era l'insegna di una locanda, rovinata. La locanda non c'era.
 > **Esau:** Forse si è svegliato.
 
 Se guida Sigrid, prima dell'ultima battuta: **Esau:** C'è scritto «Il Gigante Addormentato».
 
 **Lancia**
-> *Una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.*
+> **Cantastorie:** C'era una lancia da giostra, da torneo a cavallo. Del cavallo nessuna traccia.
 > **Sigrid:** La mia spada è più corta e ha vinto di più.
 
 Se Esau è in piedi con la tutina e Ludo è in piedi, al posto di Sigrid:
@@ -847,7 +1086,7 @@ Se Esau è in piedi con la tutina e Ludo è in piedi, al posto di Sigrid:
 > **Esau:** Manca ancora.
 
 **Zampa di coboldo**
-> *La zampa di un coboldo. Da sola.*
+> **Cantastorie:** C'era la zampa di un coboldo. Da sola.
 > **Esau:** Deve essergli saltata mentre maneggiava polvere nera.
 > **Ludo:** Gli serviva una mano.
 
@@ -855,7 +1094,7 @@ Se Esau è in piedi con la tutina e Ludo è in piedi, al posto di Sigrid:
 
 Guarda chi guida il gruppo (*Nome*), una volta sola.
 
-> *Un amuleto con un occhio al centro. L'occhio si muove. Guarda Nome.*
+> **Cantastorie:** C'era un amuleto con un occhio al centro. L'occhio si muoveva. Guardava Nome.
 
 Lampo, lo schermo si scurisce, la visione. Le quattro visioni sono **decise dall'utente**.
 
@@ -867,8 +1106,8 @@ Lampo, lo schermo si scurisce, la visione. Le quattro visioni sono **decise dall
 | Ludo | *Una voce alle spalle: «Finalmente ti abbiamo trovato, gnomo.» Poi una freccia, nella schiena.* | **Ludo:** Axel, da adesso cammini dietro di me. **Axel:** Ti ringrazio della fiducia. |
 
 Poi, per tutti:
-> *Nome non ha capito che cos'era. Ha il fiato corto e le mani che tremano.*
-> *Nome getta l'amuleto oltre la scarpata.*
+> **Cantastorie:** Nome non capì che cos'era. Aveva il fiato corto e le mani che tremavano.
+> **Cantastorie:** Nome gettò l'amuleto oltre la scarpata.
 
 Ludo, se Axel è a terra: **Ludo:** Quando Axel si rialza, cammina dietro di me.
 
@@ -879,7 +1118,7 @@ Ludo, se Axel è a terra: **Ludo:** Quando Axel si rialza, cammina dietro di me.
 ### Incontro
 
 **La prima volta**
-> *Su un letto di offerte, un drago verde tiene aperto un libro con un'unghia. Non alza gli occhi.*
+> **Cantastorie:** Su un letto di offerte, un drago verde teneva aperto un libro con un'unghia. Non alzò gli occhi.
 > **Bandecus:** Siete entrati dalla porta. I miei fedeli, in tre anni, non sono mai riusciti ad aprirla.
 > **Bandecus:** E avete portato la mia ultima pagina. La sento da qui: sa di goblin.
 > **Esau:** «Mia» non è esatto.
@@ -909,12 +1148,12 @@ Una strada già tentata: «Ci avete già provato. Bandecus ha buona memoria.» U
 ### Combattere
 
 **Prima**
-> *La pagina si apre davanti al drago. È bianca.*
+> **Cantastorie:** La pagina si aprì davanti al drago. Era bianca.
 > **Sigrid:** Il finale lo scriviamo noi.
 > **Bandecus:** Bianca. Allora lo scrivo io. Ne ho uno pronto: muoiono tutti. È un classico.
 > **Ludo:** Noi compresi?
 > **Bandecus:** Voi soprattutto.
-> *Il drago posa il libro. Per la prima volta in tre anni sembra sveglio.*
+> **Cantastorie:** Il drago posò il libro. Per la prima volta in tre anni sembrava sveglio.
 
 **Prima, se sa già che è bianca**
 > **Bandecus:** La pagina. E la penna, già che ci siete.
@@ -925,13 +1164,13 @@ Una strada già tentata: «Ci avete già provato. Bandecus ha buona memoria.» U
 
 **Dopo la vittoria**
 > **Bandecus:** Finale prevedibile. Lo avrei scritto meglio.
-> *Il drago chiude gli occhi. Il miasma sale dal tetto sfondato come un sospiro e si disperde.*
+> **Cantastorie:** Il drago chiuse gli occhi. Il miasma salì dal tetto sfondato come un sospiro e si disperse.
 
 ### Dategli la pagina
 
-> *La pagina passa dalle vostre mani ai suoi artigli. La gira. La rigira. La annusa.*
+> **Cantastorie:** La pagina passò dalle loro mani ai suoi artigli. La girò. La rigirò. La annusò.
 > **Bandecus:** È bianca. Meglio: ho sempre voluto scrivere.
-> *Intinge un'unghia nell'inchiostro.*
+> **Cantastorie:** Intinse un'unghia nell'inchiostro.
 > **Bandecus:** «Morirono tutti.» Punto.
 
 Cadono tutti, solo per scena. Buio.
@@ -940,10 +1179,10 @@ Cadono tutti, solo per scena. Buio.
 
 Torna la luce.
 
-> *Qualcosa viene cancellato con cura. Vi rialzate.*
+> **Cantastorie:** Qualcosa venne cancellato con cura. Si rialzarono.
 > **Esau:** Siamo morti per nove secondi.
 > **Ludo:** Questa la riprendo io.
-> *La pagina torna nel vostro zaino prima che il drago se ne accorga.*
+> **Cantastorie:** La pagina tornò nel loro zaino prima che il drago se ne accorgesse.
 > **Bandecus:** Restituitela. Ci stavo prendendo gusto.
 
 ### Commenti in battaglia
@@ -972,7 +1211,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Battaglia
 
-**Da approvare.** Messaggi e testi nuovi delle mosse e delle passive. *Nome*, *Nemico*, *Eroe* e *N* cambiano in gioco.
+**Da approvare**, tranne critici, livello nuovo, Infuso della Nonna, Sali da Morto, Petardo e Pozione Potenziante, **approvati dall'utente**. Messaggi e testi nuovi delle mosse e delle passive. *Nome*, *Nemico*, *Eroe* e *N* cambiano in gioco.
 
 ### Messaggi
 
@@ -991,8 +1230,22 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Il Sangue Chiama manca | Mancato! Ma qualcosa arriva lo stesso. |
 | Mossa troppo cara | Troppa Fatica. |
 | Descrizione del Miele amaro | -4 Fatica. |
+| Critico di Ludo | *Nome* sparisce alla vista. |
+| Critico di Sigrid | *Nemico*: la Difesa cala. |
+| Critico di Esau | *Nemico* ha paura! |
+| Critico di Axel | *Nome* riprende fiato: -2 Fatica. |
+| Livello nuovo | Il gruppo sale al livello *N*! Da soli: *Nome* sale al livello *N*! |
+| Infuso della Nonna | +35 PF e cura il veleno. |
+| Sali da Morto | Rialzano chi è KO con un terzo dei PF. |
+| Sali usati in duello | *Nome* usa Sali da Morto: *Eroe* si rialza con *N* PF. |
+| Sali usati in gruppo | *Nome* dà Sali da Morto a *Eroe*. Rialzano chi è KO con un terzo dei PF. |
+| Sali senza bersaglio | Nessuno è KO. / È già in piedi. Nello zaino: È in piedi. |
+| Petardo della Filanda | 2d6 danni a ogni nemico, senza tirare per colpire. |
+| Petardo lanciato | *Nome* lancia un Petardo della Filanda! Botto! *Nemico* perde *N* PF. |
+| Petardo fuori dalla battaglia | Si lancia in battaglia. |
+| Pozione Potenziante | +1 a colpire e +2 ai danni per tutta la battaglia. |
 | Riposo dalla guaritrice | Il gruppo recupera i PF e smaltisce la Fatica. |
-| Falò | Un falò lasciato acceso. Il gruppo riposa: recupera i PF e smaltisce la Fatica. |
+| Falò | **Cantastorie:** Qualcuno aveva lasciato acceso un falò. Si riposarono. Poi, secco: Il gruppo recupera i PF e smaltisce la Fatica. |
 
 ### Schede e menu
 
@@ -1032,10 +1285,10 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### L'ultima pagina: battaglia vinta
 
-> *All'alba il libro è ancora aperto. L'ultima pagina torna al suo posto, e combacia. È ancora bianca, e la penna è vostra.* (da rivedere con l'utente)
-> *Il finale lo scrive chi ce l'ha in mano.*
-> *Esau detta i fatti, Axel aggiunge i ringraziamenti, Ludo toglie le parole di troppo. Sigrid controlla la calligrafia, tenendo il foglio al contrario.*
-> *I morti tornano a letto. La strada, oltre il ponte, porta di nuovo da qualche parte.*
+> **Cantastorie:** All'alba il libro era ancora aperto. L'ultima pagina tornò al suo posto, e combaciava. Era ancora bianca, e la penna era loro. (da rivedere con l'utente)
+> **Cantastorie:** Il finale lo scrive chi ce l'ha in mano, no?
+> **Cantastorie:** Esau dettò i fatti, Axel aggiunse i ringraziamenti, Ludo tolse le parole di troppo. Sigrid controllò la calligrafia, tenendo il foglio al contrario.
+> **Cantastorie:** I morti tornarono a letto. La strada, oltre il ponte, portava di nuovo da qualche parte.
 
 > **Axel:** «Ho chiesto di aggiungere "grazie" in fondo. Me ne hanno concesso uno.»
 > **Esau:** «Le assi del ponte sono ancora ventisei. Domani possiamo aggiustarlo. L'ho scritto anche nel libro, in nota.»
@@ -1044,9 +1297,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un finale d'autore: trattato, l'oro
 
-> *Bandecus parte al tramonto con il vostro oro. Va a cercare F.K. Cola, l'autore, per fargli scrivere altre storie.*
-> *Lo trova tre mesi dopo, in ritardo con tutte le consegne. Rovoscuro, Cola lo chiude in una riga. Il villaggio si sveglia lo stesso.*
-> *Il villaggio è libero. Il gruppo è al verde. Nonna Ortica fa credito, e lo fa pesare.*
+> **Cantastorie:** Bandecus partì al tramonto con il loro oro. Andò a cercare F.K. Cola, l'autore, per fargli scrivere altre storie.
+> **Cantastorie:** Lo trovò tre mesi dopo, in ritardo con tutte le consegne. Rovoscuro, Cola lo chiuse in una riga. Il villaggio si svegliò lo stesso.
+> **Cantastorie:** Il villaggio era libero. Il gruppo era al verde. Nonna Ortica fece credito, e lo fece pesare.
 
 > **Axel:** «L'oro va e viene. Il nostro è andato. Ringrazio comunque chi lo ha portato.»
 > **Esau:** «Ci sono rimaste zero monete. È un conto facile.»
@@ -1056,24 +1309,24 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 ### Un finale d'autore: trattato, un lettore
 
 **Resta Axel**
-> *Axel resta alla torre per una stagione. Legge con sentimento, e si ferma a chiedere se va tutto bene.*
-> *Al capitolo dodici Bandecus si commuove, e dà la colpa alla polvere. Axel spolvera, per cortesia.*
-> *In autunno Axel torna con una lettera di ringraziamento firmata da un drago. Graele era al cancello da un po'. Passava di lì.*
+> **Cantastorie:** Axel restò alla torre per una stagione. Leggeva con sentimento, e si fermava a chiedere se andava tutto bene.
+> **Cantastorie:** Al capitolo dodici Bandecus si commosse, e diede la colpa alla polvere. Axel spolverò, per cortesia.
+> **Cantastorie:** In autunno Axel tornò con una lettera di ringraziamento firmata da un drago. Graele era al cancello da un po'. Passava di lì.
 
 **Resta Esau**
-> *Esau resta alla torre per una stagione. Legge tutto, anche le note, anche i numeri di pagina.*
-> *Bandecus impara a fare domande brevi. Le risposte non lo sono, e scopre che non gli dispiace.*
-> *Il primo giorno d'autunno Esau torna in orario, con centosei pagine di osservazioni. Il drago se n'è andato con la copia.*
+> **Cantastorie:** Esau restò alla torre per una stagione. Lesse tutto, anche le note, anche i numeri di pagina.
+> **Cantastorie:** Bandecus imparò a fare domande brevi. Le risposte non lo erano, e scoprì che non gli dispiaceva.
+> **Cantastorie:** Il primo giorno d'autunno Esau tornò in orario, con centosei pagine di osservazioni. Il drago se ne andò con la copia.
 
 **Resta Sigrid**
-> *Sigrid resta alla torre per una stagione. Tiene il libro aperto davanti a sé, sempre alla stessa pagina.*
-> *Ne escono quarantuno storie. In tutte c'è un cinghiale. Bandecus non ha mai chiesto a che capitolo fossero.*
-> *In autunno Sigrid torna con una zanna di drago in prestito. Il drago parte in cerca di F.K. Cola. Vuole sapere che fine hanno fatto i cinghiali.*
+> **Cantastorie:** Sigrid restò alla torre per una stagione. Teneva il libro aperto davanti a sé, sempre alla stessa pagina.
+> **Cantastorie:** Ne uscirono quarantuno storie. In tutte c'era un cinghiale. Bandecus non chiese mai a che capitolo fossero.
+> **Cantastorie:** In autunno Sigrid tornò con una zanna di drago in prestito. Il drago partì in cerca di F.K. Cola. Voleva sapere che fine avessero fatto i cinghiali.
 
 **Resta Ludo**
-> *Ludo resta alla torre per una stagione. Finisce il libro in due giorni. Poi giocano a carte.*
-> *Bandecus perde per la prima volta in quattro secoli. Chiede la rivincita. Anche la rivincita va così.*
-> *In autunno Ludo torna con un candelabro in più. Il drago vola via leggero, e non solo di umore.*
+> **Cantastorie:** Ludo restò alla torre per una stagione. Finì il libro in due giorni. Poi giocarono a carte.
+> **Cantastorie:** Bandecus perse per la prima volta in quattro secoli. Chiese la rivincita. Anche la rivincita andò così.
+> **Cantastorie:** In autunno Ludo tornò con un candelabro in più. Il drago volò via leggero, e non solo di umore.
 
 > **Axel:** «Gli abbiamo preparato una torta di bentornato. Poi una seconda. La prima l'ha assaggiata Sigrid.»
 > **Esau:** «Una stagione dura novantuno giorni. Il ritorno è stato il novantunesimo. Ho apprezzato.»
@@ -1082,9 +1335,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un finale d'autore: trattato, un racconto ogni autunno
 
-> *Bandecus se ne va al tramonto, con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno.* (da rivedere con l'utente)
-> *Il miasma ci mette una settimana ad andarsene. Anche lui senza salutare.*
-> *Sul calendario di Nonna Ortica c'è un cerchio rosso, in autunno. Accanto ha scritto: «portare i dettagli».*
+> **Cantastorie:** Bandecus se ne andò al tramonto, con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno. (da rivedere con l'utente)
+> **Cantastorie:** Il miasma ci mise una settimana ad andarsene. Anche lui senza salutare.
+> **Cantastorie:** Sul calendario di Nonna Ortica comparve un cerchio rosso, in autunno. Accanto aveva scritto: «portare i dettagli».
 
 > **Axel:** «Una promessa è una promessa. Porterò io i biscotti. Graele si è offerta di aiutarmi. Ho risposto "buonasera".»
 > **Esau:** «Ho cominciato a prendere appunti. Sono a pagina nove e non siamo ancora usciti dalla torre.»
@@ -1093,10 +1346,10 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un finale d'autore: trattato, la parte migliore
 
-> *Il libro finisce bene. Soprattutto per il drago, che nelle ultime sei pagine non perde una battuta.*
-> *Nel testo Bandecus è saggio, temuto e alto il doppio. I critici della valle parlano di un personaggio memorabile.*
-> *Lui parte con una copia sotto l'ala. L'ha già sottolineata.*
-> *Rovoscuro si sveglia a pagina nuova. Gli abitanti cercano il proprio nome e lo trovano, in piccolo.*
+> **Cantastorie:** Il libro finì bene. Soprattutto per il drago, che nelle ultime sei pagine non perdeva una battuta.
+> **Cantastorie:** Nel testo Bandecus era saggio, temuto e alto il doppio. I critici della valle parlarono di un personaggio memorabile.
+> **Cantastorie:** Lui partì con una copia sotto l'ala. L'aveva già sottolineata.
+> **Cantastorie:** Rovoscuro si svegliò a pagina nuova. Gli abitanti cercarono il proprio nome e lo trovarono, in piccolo.
 
 > **Axel:** «Ci ha fatto dedicare mezza riga. La trovo una mezza riga molto generosa.»
 > **Esau:** «Il monologo dura undici minuti. Ne avevamo concordati dieci.»
@@ -1105,9 +1358,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un'altra storia: ingannato, finale falso
 
-> *Bandecus parte la notte stessa, verso la prima biblioteca della lista. Cerca il seguito.*
-> *Il seguito non esiste. I bibliotecari, che sono gente prudente, gli dicono che è in prestito.*
-> *A Rovoscuro il libro resta sul leggio, con una pagina bianca in fondo. Nessuno di voi ha fretta di riempirla.* (da rivedere con l'utente)
+> **Cantastorie:** Bandecus partì la notte stessa, verso la prima biblioteca della lista. Cercava il seguito.
+> **Cantastorie:** Il seguito non esisteva. I bibliotecari, che sono gente prudente, gli dissero che era in prestito.
+> **Cantastorie:** A Rovoscuro il libro restò sul leggio, con una pagina bianca in fondo. Nessuno di loro aveva fretta di riempirla. (da rivedere con l'utente)
 
 > **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
 > **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che F.K. Cola lo scriva prima che il drago lo trovi.»
@@ -1116,9 +1369,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un'altra storia: ingannato, rivelazione
 
-> *Bandecus abbandona il libro a faccia in giù, che per un lettore è un insulto molto preciso.*
-> *Scrive a F.K. Cola una lettera di quaranta pagine. Cola risponde con una cartolina: «Lo so.»*
-> *Il drago cerca un'altra storia, possibilmente già finita. Quella di Rovoscuro, intanto, ricomincia.*
+> **Cantastorie:** Bandecus abbandonò il libro a faccia in giù, che per un lettore è un insulto molto preciso.
+> **Cantastorie:** Scrisse a F.K. Cola una lettera di quaranta pagine. Cola rispose con una cartolina: «Lo so.»
+> **Cantastorie:** Il drago andò a cercarsi un'altra storia, possibilmente già finita. Quella di Rovoscuro, intanto, ricominciò.
 
 > **Axel:** «Mi è dispiaciuto rovinargli il finale. Gli ho mandato un biglietto. Senza anticipazioni.»
 > **Esau:** «Gli abbiamo detto la verità. Di solito va peggio.»
@@ -1127,9 +1380,9 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Un'altra storia: ingannato, registro
 
-> *Quella notte la Congrega della Linfa Nera corre molto forte, in molte direzioni. Bandecus vola piano: ha la lista.*
-> *Il drago non torna. Ha scoperto che il recupero crediti lo diverte più della letteratura.*
-> *A Rovoscuro resta la quiete, un registro pieno di verde e una mucca, trovata viva e molto riposata.*
+> **Cantastorie:** Quella notte la Congrega della Linfa Nera corse molto forte, in molte direzioni. Bandecus volava piano: aveva la lista.
+> **Cantastorie:** Il drago non tornò. Aveva scoperto che il recupero crediti lo divertiva più della letteratura.
+> **Cantastorie:** A Rovoscuro restarono la quiete, un registro pieno di verde e una mucca, trovata viva e molto riposata.
 
 > **Axel:** «Sono stato un revisore per undici minuti. Mi è piaciuto più di quanto dovrei ammettere.»
 > **Esau:** «Io ho detto solo cose vere. Le ho dette nell'ordine più utile.»
@@ -1147,7 +1400,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Perché vuole sapere come finisce | -2 | *Il drago si ferma con la pagina a mezz'aria.* **Bandecus:** Che insinuazione volgare. Proseguite. |
+| Perché vuole sapere come finisce | -2 | *Il drago si fermò con la pagina a mezz'aria.* **Bandecus:** Che insinuazione volgare. Proseguite. |
 | Perché è tardi, e siamo tutti stanchi | 0 | **Bandecus:** È tardi da tre anni. Io mi sono organizzato. **Ludo:** Si vede dal cuscino. |
 | Perché glielo chiediamo per favore | +1 | **Bandecus:** Per favore. Lo leggo spesso, di solito poco prima di un incendio. **Axel:** Il mio era sincero. |
 | Perché siamo in quattro | +2 | **Bandecus:** Quattro. Ho letto elenchi più lunghi. Alcuni avevano perfino una trama. **Sigrid:** Io conto per tre. |
@@ -1156,24 +1409,24 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Niente. Ma i personaggi fermi annoiano | -2 | **Bandecus:** Il mugnaio muore nello stesso modo da tre anni. *Il drago resta sulla pagina, senza leggerla.* |
+| Niente. Ma i personaggi fermi annoiano | -2 | **Bandecus:** Il mugnaio muore nello stesso modo da tre anni. *Il drago restò sulla pagina, senza leggerla.* |
 | Ci abita della gente | 0 | **Bandecus:** Della gente. Sì. Compare spesso, soprattutto nei capitoli di mezzo. **Esau:** Compare anche a colazione. L'ho vista. |
-| Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo libro. *Il drago controlla, per scrupolo, che la porta sia chiusa.* |
+| Nonna Ortica si arrabbia | +1 | **Bandecus:** La signora del tappeto. Le sue sfuriate occupano mezzo libro. *Il drago controllò, per scrupolo, che la porta fosse chiusa.* |
 | È nostro | +2 | **Bandecus:** Vostro. Che parola comoda. La usano anche i miei fedeli, per le cose altrui. **Ludo:** Anch'io. |
 
-> *La pagina si apre sul libro. È bianca.*
+> **Cantastorie:** La pagina si aprì sul libro. Era bianca.
 > **Bandecus:** Dunque il finale è da scrivere. Il mio è pronto: muoiono tutti. È un classico.
 > **Bandecus:** Voi che finale mi proponete?
 
 Se sa già che è bianca, prima delle stesse risposte:
-> *La pagina torna davanti al drago. È sempre bianca.*
+> **Cantastorie:** La pagina tornò davanti al drago. Era sempre bianca.
 > **Bandecus:** Il finale è ancora da scrivere. Il mio è sempre quello: muoiono tutti.
 > **Bandecus:** Voi che finale mi proponete?
 
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Uno che non ha previsto | -2 | **Bandecus:** Li ho previsti tutti. *Poi tace. Conta qualcosa sulle unghie, e ricomincia da capo.* |
+| Uno che non ha previsto | -2 | **Bandecus:** Li ho previsti tutti. *Poi tacque. Contò qualcosa sulle unghie, e ricominciò da capo.* |
 | Uno breve | 0 | **Bandecus:** Breve. Almeno avete rispetto per l'ora. |
 | Uno lieto | +1 | **Bandecus:** Lieto. Con le nozze, immagino, e qualcuno che porta una torta. **Axel:** La torta si può organizzare. |
 | Quello in cui lei perde | +2 | **Bandecus:** Coraggioso. È il finale di tutte le prime stesure. **Sigrid:** Perché è buono. |
@@ -1183,19 +1436,19 @@ Se sa già che è bianca, prima delle stesse risposte:
 > Ogni moneta del gruppo, fino all'ultima.
 
 **Proposta**
-> *Le monete finiscono tra le offerte, tutte insieme. Fanno un rumore breve.*
+> **Cantastorie:** Le monete finirono tra le offerte, tutte insieme. Fecero un rumore breve.
 > **Ludo:** Le conti dopo. Così non vedo.
 > **Bandecus:** State cercando di comprarmi. Almeno è un genere che conosco.
 
 **Riesce**
 > **Bandecus:** Con questo si paga un autore. Troverò F.K. Cola: il finale lo scriverà lui, e poi altre storie.
-> *Il drago raccoglie le monete nel risvolto di un'ala. Non ne dimentica una.*
+> **Cantastorie:** Il drago raccolse le monete nel risvolto di un'ala. Non ne dimenticò una.
 > **Ludo:** Nemmeno una.
 
 **Fallisce**
 > **Bandecus:** Ho già dell'oro. Ci dormo sopra, ed è scomodo.
 > **Bandecus:** Il mio finale non è in vendita. Lo scrivo io: muoiono tutti.
-> *Il drago spinge via le monete con la coda, chiude il libro e si alza. Si combatte.*
+> **Cantastorie:** Il drago spinse via le monete con la coda, chiuse il libro e si alzò. E fu battaglia.
 
 ### Offrire un lettore
 
@@ -1211,13 +1464,13 @@ Se sa già che è bianca, prima delle stesse risposte:
 > **Bandecus:** Una stagione. In autunno ve lo restituisco, annotato.
 > **Esau:** Preferisco tornare senza annotazioni.
 > **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
-> *Esau si siede accanto al libro, alla distanza concordata, e comincia.*
+> **Cantastorie:** Esau si sedette accanto al libro, alla distanza concordata, e cominciò.
 
 **Fallisce**
-> *Esau apre il libro e legge con cura anche la dedica. Non era per il drago.*
+> **Cantastorie:** Esau aprì il libro e lesse con cura anche la dedica. Non era per il drago.
 > **Bandecus:** Quella pagina si salta. Si è sempre saltata.
 > **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
-> *Un colpo di coda, senza alzarsi, ed Esau non si rialza. Si combatte in tre.*
+> **Cantastorie:** Un colpo di coda, senza alzarsi, ed Esau non si rialzò. Toccò combattere in tre.
 
 #### Lettore: Sigrid
 
@@ -1226,16 +1479,16 @@ Se sa già che è bianca, prima delle stesse risposte:
 > **Bandecus:** Una barbara lettrice. Non ne avevo ancora catalogate.
 
 **Riesce**
-> *Sigrid apre il libro al contrario e attacca con una caccia al cinghiale.*
+> **Cantastorie:** Sigrid aprì il libro al contrario e attaccò con una caccia al cinghiale.
 > **Bandecus:** Non è quello che c'è scritto. È meglio. Resta per una stagione.
 > **Sigrid:** Io leggo sempre così.
 > **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 
 **Fallisce**
-> *Sigrid apre il libro e legge con grande sicurezza: «SIGRID SIGRID SIGRID.»*
+> **Cantastorie:** Sigrid aprì il libro e lesse con grande sicurezza: «SIGRID SIGRID SIGRID.»
 > **Bandecus:** Il capitolo, così, perde qualcosa.
 > **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
-> *Un colpo di coda, senza alzarsi, e Sigrid non si rialza. Si combatte in tre.*
+> **Cantastorie:** Un colpo di coda, senza alzarsi, e Sigrid non si rialzò. Toccò combattere in tre.
 
 #### Lettore: Ludo
 
@@ -1247,13 +1500,13 @@ Se sa già che è bianca, prima delle stesse risposte:
 > **Bandecus:** Salta le descrizioni e arriva ai fatti. Non ci avevo mai pensato. Rimane.
 > **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 > **Ludo:** Una stagione. Non un giorno di più.
-> *Il drago annuisce e gli fa posto sul letto di offerte.*
+> **Cantastorie:** Il drago annuì e gli fece posto sul letto di offerte.
 
 **Fallisce**
-> *Il primo capitolo, letto da Ludo, dura una frase: «Succedono cose.»*
+> **Cantastorie:** Il primo capitolo, letto da Ludo, durò una frase: «Succedono cose.»
 > **Bandecus:** Avete tagliato ottanta pagine di paesaggio. Le mie preferite.
 > **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
-> *Un colpo di coda, senza alzarsi, e Ludo non si rialza. Si combatte in tre.*
+> **Cantastorie:** Un colpo di coda, senza alzarsi, e Ludo non si rialzò. Toccò combattere in tre.
 
 #### Lettore: Axel
 
@@ -1265,20 +1518,20 @@ Se sa già che è bianca, prima delle stesse risposte:
 > **Bandecus:** Buona dizione, nessuna fretta, chiede scusa alle virgole. Una stagione.
 > **Bandecus:** Con qualcuno che mi legge non ho tempo di scrivere. La pagina tenetela voi.
 > **Axel:** Grazie. Qualcuno avvisi Graele che farò tardi. Anzi, no. Sì.
-> *Axel si schiarisce la voce, con molto garbo, e comincia.*
+> **Cantastorie:** Axel si schiarì la voce, con molto garbo, e cominciò.
 
 **Fallisce**
-> *Axel legge con sentimento. Al terzo sospiro gli scappa una scintilla sul margine.*
+> **Cantastorie:** Axel lesse con sentimento. Al terzo sospiro gli scappò una scintilla sul margine.
 > **Bandecus:** Era una prima edizione.
 > **Bandecus:** Con letture così, tanto vale scrivere. Il finale è mio: muoiono tutti.
-> *Un colpo di coda, senza alzarsi, e Axel non si rialza. Si combatte in tre.*
+> **Cantastorie:** Un colpo di coda, senza alzarsi, e Axel non si rialzò. Toccò combattere in tre.
 
 ### Un racconto ogni autunno
 
 > Tornare ogni anno a raccontargli com'è andata.
 
 **Proposta**
-> *La proposta è semplice: ogni autunno, un anno di notizie raccontate a voce.*
+> **Cantastorie:** La proposta era semplice: ogni autunno, un anno di notizie raccontate a voce.
 > **Axel:** Porteremmo anche i biscotti.
 > **Bandecus:** Un seguito a puntate. Avete idea di quanto poco succeda, in un anno?
 
@@ -1292,14 +1545,14 @@ Se sa già che è bianca, prima delle stesse risposte:
 > **Bandecus:** Un discorso commovente. Ho sbadigliato solo due volte.
 > **Bandecus:** La risposta è no.
 > **Bandecus:** Un anno non lo aspetto. Il finale lo scrivo stasera: muoiono tutti.
-> *Il drago mette un segnalibro e si alza. Si combatte.*
+> **Cantastorie:** Il drago mise un segnalibro e si alzò. E fu battaglia.
 
 ### La parte migliore nel libro
 
 > Scrivere il finale e dare a lui il ruolo più bello.
 
 **Proposta**
-> *La proposta: nel finale, la parte migliore tocca al drago.*
+> **Cantastorie:** La proposta era questa: nel finale, la parte migliore toccava al drago.
 > **Axel:** Scritta con ogni riguardo.
 > **Bandecus:** Di solito mi tocca il mostro: poche battute e un punto debole tra le scaglie.
 
@@ -1311,7 +1564,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 **Fallisce**
 > **Bandecus:** La parte migliore ce l'ho già: sto seduto e leggo.
 > **Bandecus:** E ce n'è una anche migliore: l'autore. Il finale lo scrivo io: muoiono tutti.
-> *Il drago chiude il libro, cerca l'inchiostro e si alza. Si combatte.*
+> **Cantastorie:** Il drago chiuse il libro, cercò l'inchiostro e si alzò. E fu battaglia.
 
 ## Ingannare: i tre trucchi
 
@@ -1322,14 +1575,14 @@ Se sa già che è bianca, prima delle stesse risposte:
 > L'ultima pagina in mano, e una storia inventata sul momento.
 
 **Proposta**
-> *L'ultima pagina si alza davanti agli occhi del drago, dal lato giusto per non fargliela vedere.*
+> **Cantastorie:** L'ultima pagina si alzò davanti agli occhi del drago, dal lato giusto per non fargliela vedere.
 > **Bandecus:** Volete leggermela voi? Prima di ascoltare, permettetemi qualche domanda.
 
 > **Bandecus:** Chi l'ha scritta?
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Non è firmata. È il suo difetto | -2 | **Bandecus:** F.K. Cola firma solo le copertine. Le pagine le nega. *Il drago si sporge di un palmo.* |
+| Non è firmata. È il suo difetto | -2 | **Bandecus:** F.K. Cola firma solo le copertine. Le pagine le nega. *Il drago si sporse di un palmo.* |
 | Un monaco | 0 | **Bandecus:** Un monaco. Ne conosco. Scrivono molto e finiscono poco. |
 | Io | +1 | **Bandecus:** Voi. Che fortuna. E io che cercavo un certo F.K. Cola. |
 | Lei | +2 | **Bandecus:** Io. Me ne ricorderei. Ricordo tutto quello che non ho finito. |
@@ -1338,7 +1591,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Era chiusa al buio, tra le ossa | -2 | *Il drago annusa l'aria, e per un momento chiude gli occhi.* **Bandecus:** Continuate. |
+| Era chiusa al buio, tra le ossa | -2 | *Il drago annusò l'aria, e per un momento chiuse gli occhi.* **Bandecus:** Continuate. |
 | È carta buona | 0 | **Bandecus:** La carta buona ha questo difetto: si lascia scrivere da chiunque. |
 | È nuova | +1 | **Bandecus:** Nuova. Che sincerità riposante. **Esau:** Invecchierà. |
 | Quale carta? | +2 | **Bandecus:** Quella che avete in mano. **Ludo:** Ah. Quella. |
@@ -1347,35 +1600,35 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Se ne va, e nessuno capisce perché | -2 | *Il drago resta immobile a lungo.* **Bandecus:** Senza spiegazioni. I critici ne parlerebbero per secoli. |
+| Se ne va, e nessuno capisce perché | -2 | *Il drago restò immobile a lungo.* **Bandecus:** Senza spiegazioni. I critici ne parlerebbero per secoli. |
 | Dorme | 0 | **Bandecus:** Dorme. Un finale riposato. Certi autori ci campano. |
 | È felice | +1 | **Bandecus:** Felice. Poveretto. E che cosa fa, tutto il giorno? **Sigrid:** Mangia. |
 | Muore | +2 | **Bandecus:** Naturalmente. Mi stupisce solo che non ci sia un cavaliere. **Sigrid:** Ci sono io. |
 
 **Riesce**
-> *Il drago ascolta fino all'ultima riga, inventata come tutte le altre.*
+> **Cantastorie:** Il drago ascoltò fino all'ultima riga, inventata come tutte le altre.
 > **Bandecus:** C'è un seguito. Si capisce benissimo. Devo trovarlo.
 > **Esau:** Nessuno ha detto che esiste.
-> *Il drago non sente più: sta già scegliendo quali libri portarsi.*
-> *Della pagina si è già dimenticato. Resta a voi.*
+> **Cantastorie:** Il drago non sentiva più: stava già scegliendo quali libri portarsi.
+> **Cantastorie:** Della pagina si era già dimenticato. Restò a loro.
 
 **Fallisce**
 > **Bandecus:** La pagina è bianca. La vedo da qui, in controluce. Allora il finale lo scrivo io.
-> *Il drago chiude il libro senza segnare il punto e si alza. Si combatte.*
+> **Cantastorie:** Il drago chiuse il libro senza segnare il punto e si alzò. E fu battaglia.
 
 ### Rivelargli il finale
 
 > Dirgli come va a finire, senza aspettare che ci arrivi.
 
 **Proposta**
-> *Qualcuno annuncia di sapere come finisce il libro. Il drago alza un'unghia.*
+> **Cantastorie:** Qualcuno annunciò di sapere come finiva il libro. Il drago alzò un'unghia.
 > **Bandecus:** Se state per dirmelo, vi consiglio di pensarci. A lungo.
 
 > **Bandecus:** State bluffando. Come fareste a saperlo?
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| L'abbiamo letto. Non le piacerà | -2 | *Il drago si copre gli occhi con un'ala. Poi lascia uno spiraglio.* |
+| L'abbiamo letto. Non le piacerà | -2 | *Il drago si coprì gli occhi con un'ala. Poi lasciò uno spiraglio.* |
 | La pagina era in una caverna | 0 | **Bandecus:** Una caverna. Gli editori peggiorano. |
 | Ce l'ha detto un goblin | +1 | **Bandecus:** Un goblin. La qualità delle fonti mi commuove. **Ludo:** Parlava al plurale. Vale doppio. |
 | L'abbiamo sognato | +2 | **Bandecus:** Un sogno. Il rifugio di chi non ha preso appunti. **Esau:** Io li prendo anche dopo i sogni. |
@@ -1384,7 +1637,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Nessuno. Ed è questo il brutto | -2 | **Bandecus:** Nessuno. Avevo puntato tutto sul mugnaio. *Il libro si abbassa. Di poco, ma si abbassa.* |
+| Nessuno. Ed è questo il brutto | -2 | **Bandecus:** Nessuno. Avevo puntato tutto sul mugnaio. *Il libro si abbassò. Di poco, ma si abbassò.* |
 | Qualcuno, come sempre | 0 | **Bandecus:** Come sempre. Un genere solido, il come sempre. |
 | Un personaggio minore | +1 | **Bandecus:** Non esistono personaggi minori. Esistono lettori distratti. |
 | Il drago | +2 | **Bandecus:** Il drago. Ma pensate. Che sorpresa assoluta. **Sigrid:** Prego. |
@@ -1393,28 +1646,28 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Così corta che l'ha quasi già letta | -2 | *Il drago, senza volerlo, ha smesso di respirare.* **Bandecus:** Insolenti. |
+| Così corta che l'ha quasi già letta | -2 | *Il drago, senza volerlo, aveva smesso di respirare.* **Bandecus:** Insolenti. |
 | Scritta in piccolo | 0 | **Bandecus:** In piccolo. Ormai si risparmia su tutto. |
 | Molto bella | +1 | **Bandecus:** Molto bella. Si dice così delle frasi che non si ricordano. |
 | Lunga, con una morale | +2 | **Bandecus:** Con una morale. Allora non ho nessuna fretta. **Axel:** Posso riassumerla, se preferisce. |
 
 **Riesce**
-> *Qualcuno lo dice piano: «Finisce con una pagina bianca.»*
+> **Cantastorie:** Qualcuno lo disse piano: «Finisce con una pagina bianca.»
 > **Bandecus:** Bianca. Tre anni. Per una pagina bianca.
 > **Bandecus:** Con F.K. Cola ho chiuso. Tenetevelo, il vostro libro: non ho più voglia neanche di scriverlo.
-> *Il drago posa il libro a faccia in giù, cosa che non aveva mai fatto, e se ne va.*
+> **Cantastorie:** Il drago posò il libro a faccia in giù, cosa che non aveva mai fatto, e se ne andò.
 
 **Fallisce**
-> *La frase non fa in tempo a finire.*
+> **Cantastorie:** La frase non fece in tempo a finire.
 > **Bandecus:** Detesto le anticipazioni. Perfino quelle sbagliate.
-> *Offeso, Bandecus trattiene il fiato. Le pietre tremano. Si combatte.*
+> **Cantastorie:** Offeso, Bandecus trattenne il fiato. Le pietre tremarono. E fu battaglia.
 
 ### Mostrargli i conti della Congrega
 
 > Fingersi revisori. Serve il registro delle offerte.
 
 **Proposta**
-> *Il registro si apre sotto il naso del drago, con l'aria di un controllo annuale.*
+> **Cantastorie:** Il registro si aprì sotto il naso del drago, con l'aria di un controllo annuale.
 > **Ludo:** Revisori.
 > **Axel:** Ehm. Precisamente. Siamo qui per il controllo annuale dei conti.
 > **Bandecus:** Non ricordo di avere dei revisori.
@@ -1424,7 +1677,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Da quando mancano i soldi | -2 | *Il drago avvicina il registro con un'unghia. Il libro, per ora, aspetta.* |
+| Da quando mancano i soldi | -2 | *Il drago avvicinò il registro con un'unghia. Il libro, per una volta, aspettò.* |
 | Da sempre. Lavoriamo in silenzio | 0 | **Bandecus:** In silenzio. Una dote rara, che avete appena perso. |
 | Da lunedì | +1 | **Bandecus:** Da lunedì. Qui è martedì da tre anni. Siete in ritardo, o molto in anticipo. |
 | Ci ha assunti lei | +2 | **Bandecus:** Io. E vi avrei scelti così. Dovevo essere molto distratto. |
@@ -1433,7 +1686,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| Non sbagliano. Scelgono | -2 | *Il drago conta le offerte del suo letto, una per una, con gli occhi.* |
+| Non sbagliano. Scelgono | -2 | *Il drago contò le offerte del suo letto, una per una, con gli occhi.* |
 | Le due colonne non tornano | 0 | **Bandecus:** Le colonne tornano di rado. Anche nei templi. |
 | Sono cattive persone | +1 | **Bandecus:** Naturalmente. Le ho prese per questo. **Sigrid:** Si picchiano male. |
 | La devozione non sa far di conto | +2 | **Bandecus:** Un aforisma. Ci avete lavorato, si sente. |
@@ -1442,20 +1695,99 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 | Risposta | CD | Reazione |
 |---|---|---|
-| La parcella | -2 | *Il drago annuisce lentamente, come tra colleghi.* **Bandecus:** Quanto? |
+| La parcella | -2 | *Il drago annuì lentamente, come tra colleghi.* **Bandecus:** Quanto? |
 | È il nostro lavoro | 0 | **Bandecus:** Il lavoro. Ne ho sentito parlare. Nei libri. |
 | La soddisfazione | +1 | **Bandecus:** La soddisfazione. Non compare in nessuna colonna. |
 | Vogliamo solo aiutarla | +2 | **Bandecus:** Che premura. L'ultimo che me l'ha detto vendeva tuniche. |
 
 **Riesce**
-> *Il drago torna a pagina quaranta. Legge la voce «varie» due volte.*
+> **Cantastorie:** Il drago tornò a pagina quaranta. Lesse la voce «varie» due volte.
 > **Bandecus:** Varie. VARIE.
 > **Bandecus:** Tre candelabri. Una mucca. Mi avevano detto che era morta di gioia.
 > **Sigrid:** Ci dispiace per la mucca.
 > **Bandecus:** Con permesso. Devo parlare con il mio personale.
-> *Parte senza chiedere della pagina. Resta a voi.*
+> **Cantastorie:** Partì senza chiedere della pagina. Restò a loro.
 
 **Fallisce**
 > **Bandecus:** Revisori. Con quelle facce.
 > **Bandecus:** Il registro lo leggerò dopo. Prima la pagina.
-> *Il drago lo chiude, lo mette da parte e si alza. Si combatte.*
+> **Cantastorie:** Il drago lo chiuse, lo mise da parte e si alzò. E fu battaglia.
+
+## Cose esaminate, porte e casse
+
+**Approvate dall'utente.** Le dice tutte il Cantastorie. Testi in `src/data/village.ts`, `src/core/brews.ts` e `src/scenes/map/`. Dove c'è *N* o *Nome* il testo cambia in gioco.
+
+- Il risveglio arrivò poco lontano: molte ammaccature, pochi danni. I cultisti non avevano guardato bene.
+- Sotto i sacchi c'erano degli infusi. Scaduti, ma le ortiche non lo sapevano.
+- Era il fondo cassa del mercato. Il mercato non fece obiezioni.
+- C'era un vasetto di miele. Le api avevano lasciato un reclamo scritto.
+- C'erano monete cucite in un cuscino. In quella casa dormivano scomodi, ma ricchi.
+- C'erano due infusi tra le mele marce. Avevano un retrogusto di mela marcia.
+- C'era un salvadanaio a forma di drago. Romperlo diede una certa soddisfazione.
+- Era la merenda dei filatori. Non era verde: quindi era avanzata.
+- Erano le paghe dei filatori, mai ritirate. Una busta diceva «scusate».
+- Qualcuno aveva nascosto del miele nell'erba alta e poi aveva avuto troppa paura di tornare.
+- Erano offerte per Bandecus, voce «varie». Nessuno se ne accorse. Succedeva spesso.
+- Erano le provviste di un giardiniere. Il biglietto diceva «torno appena la pianta mi lascia».
+- Erano offerte respinte, con un cartellino di pugno del drago: «Miele. Di nuovo.»
+- Dietro i barattoli vuoti c'era un barattolo meno vuoto.
+- C'era un infuso, tra due libri sulla pazienza.
+- C'era un libro cavo, pieno di monete. Il titolo era «Non aprire».
+- C'era del miele, etichettato «colla». Il trucco aveva funzionato fino a quel giorno.
+- Era il ricavato dell'ultimo raccolto. Le mele chiesero la loro parte.
+- C'era un vasetto nascosto dietro i rocchetti. Qualcuno lo aveva anche ricamato.
+- Era il posto del registro delle mance. Le mance c'erano ancora, il registro no.
+- La porta era chiusa. Un biglietto diceva: «La chiave ce l'ha il balestriere del pozzo. Non è un invito».
+- La porta era chiusa. Un biglietto diceva: «Chiave al novizio della piazza. Ricordargli che ce l'ha».
+- La porta era chiusa. Un biglietto diceva: «LA CHIAVE È DALLO ZELOTA DELLA PORTA DI PIETRA». Lo si sentiva fin da lì.
+- La porta era chiusa. Un biglietto diceva: «Chiave all'avvelenatrice della Filanda. Lavarsi le mani, dopo».
+- La runa scoppiò in una vampata, all'altezza della faccia.
+- La runa sputò scintille, poi si spense con un sospiro.
+- La runa scoppiò. Una lapide vicina si voltò dall'altra parte.
+- La runa scoppiò, e gli stivali di Axel fumarono.
+- La porta era aperta. Da vicino si sentiva che aveva fatto uno sforzo.
+- Dalla casa sotto la palizzata arrivò una voce: «Prima vi fate vedere da me. Poi andate a farvi rovinare».
+- In N spostarono i tronchi. Il sentiero era libero.
+- Erano rovi vivi, e di cattivo umore. Dall'altro lato i rami sembravano secchi.
+- Da quella parte i rami erano secchi e si spezzarono. La scorciatoia restò aperta.
+- Era chiusa a chiave. Dentro qualcuno si schiarì la voce.
+- La chiave girò. La cantina era aperta.
+- Qualcosa si spezzò nella serratura. Restavano la chiave, o le maniere forti.
+- Il rumore, intanto, aveva attirato qualcuno.
+- La chiave girò. La porta era aperta.
+- La porta cadde. Dentro, qualcosa di fragile smise di esserlo.
+- Uno scatto, e la porta si aprì. Senza un graffio.
+- Un rametto. C'è sempre un rametto, in queste storie.
+- Ludo gli arrivò alle spalle. Non se ne accorse nessuno, lui compreso.
+- Lì avevano già frugato. Restava la polvere, e la lasciarono per educazione.
+- C'erano solo spiccioli. Il resto, se c'era, rimase ben nascosto.
+- Qualcosa si era rotto quando la porta era caduta. Nessuno guardò Sigrid.
+- La runa era spenta. La pietra aveva detto tutto quello che aveva da dire.
+- Un calore gentile passò da uno all'altro, e la stanchezza svanì.
+- Bolliva. Nessuno chiese che cosa.
+- Era tinta verde, da tuniche. Sul bordo, a gesso: quaranta. Sotto, più grande: DA PAGARE.
+- Erano piante carnivore, ben nutrite. Una si leccò un petalo e guardò le caviglie dei presenti.
+- Erano offerte per Bandecus: monete, candelabri, un formaggio con una dedica. Il formaggio era stato assaggiato e respinto.
+- C'erano dei panni stesi. Uno si scostò per farli passare, poi finse di essere un panno.
+- Lo scaffale era vuoto. La polvere, però, era in ordine di altezza.
+- C'erano sacchi vuoti e un topo che non intendeva collaborare.
+- Il pozzo era profondo. Dal fondo saliva una voce, e un rumore di dadi.
+- C'era una boccetta che tremava da sola. L'etichetta diceva «solo adulti convinti».
+- C'era un liquido denso, con dentro un ramoscello. Il ramoscello aveva una foglia nuova.
+- C'era una bottiglia piena di fumo. A guardarla troppo, non la si trovava più.
+- C'era una fiaschetta con un sorso solo. Qualcuno lo aveva lasciato con molta forza di volontà.
+- Erano tronchi pesanti. Servivano almeno N persone, e ce n'erano N.
+- La porta era chiusa, ma la chiave ce l'avevano: casa.
+- La porta resse. Nome sostenne che stesse per cedere.
+- La tasca era già occupata: c'era la sua mano.
+- Ludo sfilò qualche moneta. / Ludo sfilò una chiave.
+- Qualcosa si mosse, e aveva più gambe di loro.
+- Clic. Non era un bel clic.
+- Era una trappola per topi, taglia unica.
+- C'era una pietra incisa, tiepida. Nome provò a leggerla.
+- Sigrid si concentrò.
+- E Nome si unì a loro. Tutti ripresero fiato.
+- Adesso bastavano per spostare il prossimo sbarramento. / Erano di nuovo in quattro. Lo sbarramento a nord portava al ponte.
+- Dal buio volarono fuori N monete. Una era bagnata. / N monete caddero nel pozzo. Il tonfo arrivò dopo un po'.
+- Lontano, sulla Porta di Pietra, si accese un incavo. Ne mancava uno. / Ne mancavano due.
+- Lontano, la Porta di Pietra emise un suono lungo e basso. I tre incavi erano accesi.

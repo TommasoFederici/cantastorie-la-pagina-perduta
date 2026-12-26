@@ -1,9 +1,11 @@
 import { walkerFrame } from '../../art/walkers';
 import { directionBetween, type Cell } from '../../core/grid';
 import { BOSS_FOES, BOSS_IDS, BOSSES, bossLevel, LEDGER_HINT, sealCount, type BossFate, type BossId } from '../../data/bosses';
+import { BACK, closeUp } from '../../data/cutscenes';
 import { CANAL_BED, CANAL_FALLS, CAVE_WAY, DOME_FALLS, FALLEN_TREES, DOME_HINT, GATE_LINES, GATE_OPENING, GATE_WAITING, GATEWAY } from '../../data/village';
 import { same, type Chief, type Interaction, type MapContext } from './context';
 import { doorId, outside, STONE_GATE } from './doors';
+import { tell } from './narrator';
 
 async function openBossDoor(id: BossId, context: MapContext): Promise<void> {
   const { door, doorLines } = BOSSES[id];
@@ -20,7 +22,12 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   const name = BOSS_FOES[id].name;
   sprite.setFrame(walkerFrame(directionBetween(boss.cell, context.members[0]!.to) ?? 'down', 0));
   if (bosses[id]) { await context.talk((ledger && boss.laterWithLedger) || boss.later); return; }
-  await context.talk(context.met.has(id) ? boss.again : boss.before);
+  if (context.met.has(id)) await context.talk(boss.again);
+  else {
+    await context.film(closeUp(boss.cell));
+    await context.talk(boss.before);
+    await context.film(BACK);
+  }
   context.met.add(id);
   const level = bossLevel(bosses);
   const ready = await context.ask([
@@ -31,6 +38,7 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   if (await context.fight(id, level) !== 'won') { await context.defeat(); return; }
 
   if (boss.freed) sprite.setTexture(`walk-${boss.freed}`, sprite.frame.name);
+  await context.film(closeUp(boss.cell));
   await context.talk(boss.beaten);
   if (id === 'broumotto') await context.talk(LEDGER_HINT[ledger ? 'found' : 'missing']);
   const seal = context.place(`seal-${id}`, boss.cell, 0, 5);
@@ -38,6 +46,7 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
   await context.talk([['', `Ottieni: ${boss.seal}!`]]);
   await context.tween(seal, { alpha: 0 }, 300);
   seal.destroy();
+  await context.film(BACK);
   const fate = (await context.ask<BossFate>([
     { ...(boss.choice?.spared ?? { label: 'Risparmia', detail: `${name} resta a Rovoscuro. Bandecus potrebbe tenerne conto.` }), value: 'spared' },
     { ...(boss.choice?.banished ?? { label: 'Caccia', detail: `${name} lascia Rovoscuro per sempre.` }), value: 'banished' },
@@ -50,9 +59,11 @@ async function meetBoss(chief: Chief, context: MapContext): Promise<void> {
     await context.tween(sprite, { alpha: 0 }, 400);
     sprite.destroy();
   }
+  // Prima del salvataggio: chi riprende da lì non lo risente.
+  await tell((['sigillo-1', 'sigillo-2', 'sigillo-3'] as const)[sealCount(bosses) - 1]!, context);
   const left = BOSS_IDS.length - sealCount(bosses);
   await context.talk([
-    ['', left ? `Lontano, sulla Porta di Pietra, si accende un incavo. ${left === 1 ? 'Ne manca uno.' : 'Ne mancano due.'}` : 'Lontano, la Porta di Pietra emette un suono lungo e basso. I tre incavi sono accesi.'],
+    ['Cantastorie', left ? `Lontano, sulla Porta di Pietra, si accese un incavo. ${left === 1 ? 'Ne mancava uno.' : 'Ne mancavano due.'}` : 'Lontano, la Porta di Pietra emise un suono lungo e basso. I tre incavi erano accesi.'],
     ['', context.save() ? 'Partita salvata.' : 'Il browser non permette di salvare.'],
   ]);
 }
@@ -61,7 +72,7 @@ async function approachGate(context: MapContext): Promise<void> {
   const { bosses, opened, party } = context.session;
   const seals = sealCount(bosses);
   const leader = party[0]!.id;
-  if (opened.has(STONE_GATE)) { await context.talk([['', 'La porta è aperta. Da vicino si sente che ha fatto uno sforzo.']]); return; }
+  if (opened.has(STONE_GATE)) { await context.talk([['Cantastorie', 'La porta era aperta. Da vicino si sentiva che aveva fatto uno sforzo.']]); return; }
   if (seals < BOSS_IDS.length) { await context.talk(seals ? GATE_WAITING(seals) : [...GATE_LINES[leader], DOME_HINT]); return; }
   await context.talk(GATE_OPENING[leader]);
   context.director.shake(900, 0.008);
@@ -72,6 +83,7 @@ async function approachGate(context: MapContext): Promise<void> {
   context.director.flash(700, 143, 174, 90);
   await context.talk(DOME_FALLS);
   await quake(context);
+  await tell('porta', context);
 }
 
 /** Si va a vedere: gli alberi cadono uno dopo l'altro e scoprono il buco nel muro del canale. */

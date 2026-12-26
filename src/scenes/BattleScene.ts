@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Battle, ITEMS, type Action, type BattleEvent, type DamageRoll, type EnemyView, type ItemId, type Outcome, type Phase, type Side, type View } from '../core/battle';
+import { Battle, ITEMS, listed, type Action, type BattleEvent, type DamageRoll, type EnemyView, type ItemId, type Outcome, type Phase, type Side, type View } from '../core/battle';
 import { BREW_IDS, BREWS } from '../core/brews';
 import { effectiveness, type Passive } from '../core/fighter';
 import type { Rng } from '../core/rng';
@@ -14,7 +14,7 @@ import { Auras } from '../fx/auras';
 import { MOVE_FX } from '../fx';
 import { DEPTH, GROUND, HOME, Stage, type Result } from '../fx/stage';
 import { controls } from '../input/controls';
-import { openOn, type Entrance } from '../fx/entrance';
+import { openOn, plain, type Entrance } from '../fx/entrance';
 import { BattleHud, ChoiceMenu, type Option } from '../ui/battleUi';
 import { hideDialog, showDialog } from '../ui/dialog';
 
@@ -25,6 +25,9 @@ const LUNGE = 22;
 const DODGE = 14;
 /** Durate in millisecondi, senza contare l'animazione della mossa. */
 export const TIME = { announce: 500, d20: 900, sum: 450, landed: 750, absorb: 280, lift: 350, dice: 600, diceLanded: 900, lunge: 90, impact: 750, missed: 600, read: 1000 };
+
+/** Dalla battaglia al nero. */
+const LEAVE_MS = 300;
 
 export class BattleScene extends Phaser.Scene {
   protected battle!: Battle;
@@ -119,10 +122,19 @@ export class BattleScene extends Phaser.Scene {
       for (const [i, event] of events.entries()) await this.play(event, events[i + 1]);
       this.refresh(this.battle.view());
     }
-    this.leave();
+    await this.leave();
   }
-  protected leave(): void {
+  /** Si va al nero, e la mappa riparte da lì. A accorcia. */
+  protected async leave(): Promise<void> {
     const result: Phase = this.battle.phase;
+    if (!plain()) {
+      hideDialog();
+      this.hud.aside(true);
+      this.hud.order([]);
+      controls.flush();
+      this.cameras.main.fadeOut(LEAVE_MS, 0, 0, 0);
+      await this.wait(LEAVE_MS);
+    }
     this.scene.stop();
     this.scene.wake('Map', { result });
   }
@@ -145,7 +157,10 @@ export class BattleScene extends Phaser.Scene {
       if (kind === 'flee') return flee;
       const options = kind === 'move' ? this.moves() : kind === 'item' ? this.items() : this.switches();
       const action = await this.menu.ask(options, true);
-      if (action) return action;
+      if (action?.type === 'item' && ITEMS[action.item].on === 'fallen') {
+        const raised = await this.menu.ask(this.fallenHeroes(action.item), true);
+        if (raised) return raised;
+      } else if (action) return action;
     }
   }
 
@@ -161,8 +176,11 @@ export class BattleScene extends Phaser.Scene {
     });
   }
   private items(): Option<Action>[] {
-    const { items } = this.battle.bag;
-    return [...(Object.keys(ITEMS) as ItemId[]).map((item) => this.option(`${ITEMS[item].name} ×${items[item]}`, ITEMS[item].note, { type: 'item', item })), ...this.brews()];
+    const { bag } = this.battle;
+    return [...listed(bag).map((item) => this.option(`${ITEMS[item].name} ×${bag.items[item]}`, ITEMS[item].note, { type: 'item', item })), ...this.brews()];
+  }
+  private fallenHeroes(item: ItemId): Option<Action>[] {
+    return this.battle.party.map((hero, target) => this.option(hero.name, ITEMS[item].note, { type: 'item', item, target }));
   }
   /** Solo quelle che si hanno: sono rare. */
   protected brews(): Option<Action & { type: 'brew' }>[] {
@@ -181,7 +199,7 @@ export class BattleScene extends Phaser.Scene {
     this.fallen.hero = false;
     this.hero.setTexture(heroTexture('fight', this.battle.party[active]!));
     this.settle('hero');
-    this.bench.forEach((sprite, i) => sprite.setVisible(i !== active).setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
+    this.bench.forEach((sprite, i) => sprite.setVisible(i !== active));
   }
 
   /** Madama Cocciniglia cambia abito, Bandecus si offende. */
@@ -202,6 +220,8 @@ export class BattleScene extends Phaser.Scene {
     this.showEnemy(view.enemy);
     this.auras.hero.sync(view.hero);
     this.auras.enemy.sync(view.enemy);
+    // Chi si rialza in panchina non resta sbiadito.
+    this.bench.forEach((sprite, i) => sprite.setAlpha(this.battle.party[i]!.hp > 0 ? 0.8 : 0.3));
     this.seen = view;
     if (!this.stage) { this.settle('hero'); this.settle('enemy'); }
   }

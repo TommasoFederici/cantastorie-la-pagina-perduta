@@ -1,5 +1,6 @@
 import { canHandOver, hasTried, knowsBlank, markHandedOver, markTried, readers, revealBlank, strikeDown, treatBonus, trickBonus, type Approach } from '../../core/finale';
 import { DRAGON_LEVEL } from '../../data/bosses';
+import { FAREWELL } from '../../data/cutscenes';
 import type { Line } from '../../data/dialogues';
 import { DRAGON_LINES, HAND_OVER, type Outcome } from '../../data/finale';
 import type { HeroId } from '../../data/heroes';
@@ -96,6 +97,12 @@ function greeting({ session, met }: MapContext): readonly Line[] {
   return session.party.some(({ id, hp }) => id === 'esau' && hp > 0) ? DRAGON_LINES.before : DRAGON_LINES.beforeWithoutEsau;
 }
 
+/** Un ultimo sguardo a Bandecus, poi il nero e l'ultima pagina. */
+async function finish(outcome: Outcome, context: MapContext): Promise<void> {
+  await context.film(FAREWELL);
+  context.end(outcome);
+}
+
 async function meetDragon(context: MapContext): Promise<void> {
   const { session, met } = context;
   const voice = voices(context);
@@ -126,10 +133,10 @@ async function meetDragon(context: MapContext): Promise<void> {
       markTried(session, chosen);
       words = await trick(id, context);
     }
-    if ('ending' in words) { context.end(words); return; }
+    if ('ending' in words) { await finish(words, context); return; }
     if (await context.fight('bandecus', DRAGON_LEVEL, { angry: words.angry }) !== 'won') { await context.defeat(); return; }
     await context.talk(DRAGON_LINES.won);
-    context.end({ ending: 'combattere', variant: 'battaglia' });
+    await finish({ ending: 'combattere', variant: 'battaglia' }, context);
     return;
   }
 }

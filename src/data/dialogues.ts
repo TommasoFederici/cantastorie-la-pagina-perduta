@@ -1,19 +1,23 @@
 import type { HeroId } from './heroes';
+import { NOTES, SWORD, TELLER } from './tavern';
 
 export type Line = readonly [speaker: string, text: string];
 
 /** La partita nuova: `others` sono i tre prigionieri, nell'ordine in cui si liberano. */
 export const prologue = (leader: string, others: readonly string[]): readonly Line[] => [
-  ['', "L'imboscata è durata meno di un minuto. La Congrega della Linfa Nera vi aspettava sul ponte. Sapeva già i vostri nomi."],
-  ['', `${others[0]}, ${others[1]} e ${others[2]} sono prigionieri nel campo. ${leader} no. La strada per cercare aiuto torna sempre al ponte: tre tentativi su tre.`],
-  ['', 'Vanno liberati. Il primo è vicino: segui il sentiero a sinistra.'],
+  [TELLER, "L'imboscata durò meno di un minuto. La Congrega della Linfa Nera li aspettava sul ponte, e sapeva già i loro nomi."],
+  [NOTES, 'Come faceva a saperli?'],
+  [TELLER, 'Eh. Ci arrivo. Se me lo ricordo.'],
+  [TELLER, `${others[0]}, ${others[1]} e ${others[2]} finirono prigionieri nel campo. ${leader} no. Cercò aiuto, ma ogni strada tornava al ponte. Tre volte su tre.`],
+  [SWORD, 'E allora li va a liberare!'],
+  [TELLER, 'Per forza. Il primo era vicino: bastava seguire il sentiero a sinistra.'],
 ];
 
 /** Il primo incontro con Nonna Ortica. Se Esau non è in piedi, la sua domanda la fa il narratore. */
 export const orticaWelcome = (standing: readonly HeroId[]): readonly Line[] => [
   ['Nonna Ortica', 'Quattro eroi, otto stivali infangati. Il tappeto era pulito.'],
   ['Nonna Ortica', 'Siete nel Libro di Rovoscuro, di F.K. Cola. Il drago lo legge, e chi c\'è scritto non se ne va. Neanche da morto: chiedete al mugnaio.'],
-  standing.includes('esau') ? ['Esau', 'Come finisce il libro?'] : ['', 'Resta da capire come finisce il libro.'],
+  standing.includes('esau') ? ['Esau', 'Come finisce il libro?'] : ['Cantastorie', 'Restava da capire come finisse il libro.'],
   ['Nonna Ortica', 'Non finisce. Manca l\'ultima pagina.'],
   ['Nonna Ortica', 'Sedetevi. La Congrega ha preso le vostre cose e le ha sparse per Rovoscuro. Bandecus colleziona, loro perdono.'],
   ['Nonna Ortica', 'Quando cadrete, vi riporteranno qui. Ho detto quando.'],

@@ -14,23 +14,23 @@ import { dress } from './partyMenu';
 /** Cassa o scaffale: una volta sola, comunque vada. */
 async function rummage(key: string, loot: Loot, context: MapContext): Promise<void> {
   const { session, rng } = context;
-  if (session.looted.has(key)) { await context.talk([['', 'Già frugata. Resta la polvere, che lasciate per educazione.']]); return; }
+  if (session.looted.has(key)) { await context.talk([['Cantastorie', 'Lì avevano già frugato. Restava la polvere, e la lasciarono per educazione.']]); return; }
   const { hero, bonus } = doer(session.party, 'investigare');
   await context.talk([['', `${hero.name} fruga. Prova: d20 + ${bonus}.`]]);
   const smashed = HOUSES.some(({ id, crate }) => crate === key && wasForced(session, id));
   const { check, result, gains } = search(session, key, smashed ? breakOne(loot) : loot, rng);
-  await context.showRoll(check, { ragno: 'Qualcosa si muove, e ha più gambe di voi.', trappola: 'Clic. Non è un bel clic.', poco: 'La prova fallisce.', bottino: 'La prova riesce!', raro: 'Colpo di fortuna!' }[result]);
+  await context.showRoll(check, { ragno: ['Cantastorie', 'Qualcosa si mosse, e aveva più gambe di loro.'] as const, trappola: ['Cantastorie', 'Clic. Non era un bel clic.'] as const, poco: 'La prova fallisce.', bottino: 'La prova riesce!', raro: 'Colpo di fortuna!' }[result]);
   if (result === 'ragno') {
     const [min] = zoneAt(context.members[0]!.to, context.map.id)!.levels;
     if (await context.fight('ragno', min) === 'lost') await context.defeat();
     return;
   }
-  if (result === 'trappola') { await context.talk([['', `Una trappola per topi, taglia unica. ${hero.name} perde ${bruise(hero, rng, 'trap')} PF.`]]); return; }
+  if (result === 'trappola') { await context.talk([['Cantastorie', 'Era una trappola per topi, taglia unica.'], ['', `${hero.name} perde ${bruise(hero, rng, 'trap')} PF.`]]); return; }
   const found = [...(gains.coins ? [`${gains.coins} monete`] : []), ...(Object.entries(gains.items) as [ItemId, number][]).filter(([, count]) => count > 0).map(([item, count]) => `${ITEMS[item].name} ×${count}`)];
-  const lines: Line[] = [['', result === 'poco' ? 'Solo spiccioli. Il resto, se c\'era, è rimasto ben nascosto.' : loot.text]];
-  if (smashed && result !== 'poco') lines.push(['', 'Qualcosa si è rotto quando la porta è caduta. Nessuno guarda Sigrid.']);
+  const lines: Line[] = [['Cantastorie', result === 'poco' ? 'C\'erano solo spiccioli. Il resto, se c\'era, rimase ben nascosto.' : loot.text]];
+  if (smashed && result !== 'poco') lines.push(['Cantastorie', 'Qualcosa si era rotto quando la porta era caduta. Nessuno guardò Sigrid.']);
   if (found.length) lines.push(['', `Ottieni: ${found.join(', ')}.`]);
-  if (gains.brew) lines.push(['', BREWS[gains.brew].found], ['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
+  if (gains.brew) lines.push(['Cantastorie', BREWS[gains.brew].found], ['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
   await context.talk(lines);
 }
 
@@ -41,16 +41,16 @@ export function dim(key: string, props: MapContext['props']): void {
 }
 async function readRune(key: string, rune: Rune, context: MapContext): Promise<void> {
   const { session, rng } = context;
-  if (session.looted.has(key)) { await context.talk([['', 'La runa è spenta. La pietra ha detto tutto quello che aveva da dire.']]); return; }
+  if (session.looted.has(key)) { await context.talk([['Cantastorie', 'La runa era spenta. La pietra aveva detto tutto quello che aveva da dire.']]); return; }
   const { hero, bonus } = doer(session.party, 'decifrare');
-  await context.talk([['', `Una pietra incisa, tiepida. ${hero.name} prova a leggerla. Prova: d20 + ${bonus}.`]]);
+  await context.talk([['Cantastorie', `C'era una pietra incisa, tiepida. ${hero.name} provò a leggerla.`], ['', `Prova: d20 + ${bonus}.`]]);
   const { check, gains } = decipher(session, key, rune, rng);
   await context.showRoll(check);
   dim(key, context.props);
-  // Le battute sono di Axel: se è a terra resta solo il narratore.
-  const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => !who));
+  // Le battute sono di Axel: se è a terra resta solo il Cantastorie.
+  const mine = (lines: readonly Line[]) => (hero.id === 'axel' ? lines : lines.filter(([who]) => who === 'Cantastorie'));
   if (!check.success) { await context.talk([...mine(rune.missed), ['', `${hero.name} perde ${bruise(hero, rng, 'rune')} PF.`]]); return; }
-  const lines: Line[] = [...mine(rune.read), ['', 'Un calore gentile passa da uno all\'altro: la Fatica svanisce.']];
+  const lines: Line[] = [...mine(rune.read), ['Cantastorie', 'Un calore gentile passò da uno all\'altro, e la stanchezza svanì.']];
   if (gains.coins) lines.push(['', `Ottieni: ${gains.coins} monete.`]);
   if (gains.brew) lines.push(['', `Ottieni: ${BREWS[gains.brew].name}! ${BREWS[gains.brew].note} Si beve in battaglia.`]);
   await context.talk(lines);
@@ -62,17 +62,17 @@ export const SUIT_CRATE: Interaction = {
   matches: (target, kind, context) => kind === 'crates' && nameAt(target, context) === SUIT.crate,
   run: async (_target, context) => {
     const { session: { looted, party } } = context;
-    if (looted.has(SUIT.crate)) { await context.talk([['', 'La cassa è vuota. Il cavallo non c\'era.']]); return; }
+    if (looted.has(SUIT.crate)) { await context.talk([['Cantastorie', 'La cassa era vuota. Il cavallo non c\'era mai stato.']]); return; }
     looted.add(SUIT.crate);
     const standing = party.filter(({ hp }) => hp > 0).map(({ name }) => name);
     const hero = party.find(({ id }) => id === SUIT.hero);
     const awake = !!hero && hero.hp > 0;
     // Senza Esau restano solo i fatti: gli altri rispondono a lui.
-    await context.talk(SUIT.found.filter(([who]) => !who || (awake && standing.includes(who))));
-    if (!awake) { await context.talk([['', 'La mettete nello zaino. È della misura di Esau.']]); return; }
+    await context.talk(SUIT.found.filter(([who]) => who === 'Cantastorie' || (awake && standing.includes(who))));
+    if (!awake) { await context.talk([['Cantastorie', 'La misero nello zaino. Era della misura di Esau.']]); return; }
     const wear = await context.ask([{ label: 'Indossala', detail: SUIT.note, value: true }, { label: 'Non ora', detail: 'Si può cambiare idea dal menu del gruppo.', value: false }], true);
     if (wear) dress(hero, true, context);
-    await context.talk([['', wear ? SUIT.wear : SUIT.keep]]);
+    await context.talk([['Cantastorie', wear ? SUIT.wear : SUIT.keep]]);
   },
 };
 

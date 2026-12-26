@@ -55,11 +55,11 @@ describe('oggetti personali', () => {
   it('gli effetti restano salendo di livello e valgono per le mosse nuove', () => {
     for (const { id } of HEROES) {
       const hero = armed(id);
-      gainXp(hero, [3, 4].reduce((sum, level) => sum + xpToNext(level), 0));
+      gainXp([hero], [3, 4].reduce((sum, level) => sum + xpToNext(level), 0));
       expect(hero.moves).toHaveLength(3);
-      gainXp(hero, [5, 6, 7, 8].reduce((sum, level) => sum + xpToNext(level), 0));
-      expect(hero.level).toBe(9);
-      const fresh = armed(id, 9);
+      gainXp([hero], [5, 6, 7].reduce((sum, level) => sum + xpToNext(level), 0));
+      expect(hero.level).toBe(8);
+      const fresh = armed(id, 8);
       expect([hero.aim, hero.power, hero.maxHp, hero.moves.map((m) => m.name)]).toEqual([fresh.aim, fresh.power, fresh.maxHp, fresh.moves.map((m) => m.name)]);
       expect(hero.moves.map((m) => m.cost)).toEqual(fresh.moves.map((m) => m.cost));
       expect(hero.moves).toHaveLength(4);

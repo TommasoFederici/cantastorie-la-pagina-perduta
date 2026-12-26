@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { BattleEvent, GroupAction, GroupView, ItemId, Seat, Side, View } from '../core/battle';
-import { ITEMS } from '../core/battle';
+import { ITEMS, listed } from '../core/battle';
 import { effectiveness, type Passive } from '../core/fighter';
 import { Skirmish } from '../core/skirmish';
 import { heroTexture } from '../art/fighters';
@@ -199,11 +199,14 @@ export class SkirmishScene extends BattleScene {
 
   private async pickItem(): Promise<GroupAction | undefined> {
     const { party, bag, active } = this.battle;
+    // Per sapere se un oggetto serve si prova su chi ne avrebbe bisogno.
+    const sample = (item: ItemId) => (ITEMS[item].on === 'fallen' ? Math.max(0, party.findIndex(({ hp }) => hp <= 0)) : active);
     for (;;) {
       this.point('hero', active);
-      const item = await this.menu.ask<ItemId | (GroupAction & { type: 'brew' })>([...(Object.keys(ITEMS) as ItemId[]).map((value): Option<ItemId> => ({ label: `${ITEMS[value].name} ×${bag.items[value]}`, detail: ITEMS[value].note, value, disabled: this.battle.refusalInGroup({ type: 'item', item: value, target: active }) })), ...this.brews()], true);
+      const item = await this.menu.ask<ItemId | (GroupAction & { type: 'brew' })>([...listed(bag).map((value): Option<ItemId> => ({ label: `${ITEMS[value].name} ×${bag.items[value]}`, detail: ITEMS[value].note, value, disabled: this.battle.refusalInGroup({ type: 'item', item: value, target: sample(value) }) })), ...this.brews()], true);
       if (!item) return undefined;
       if (typeof item === 'object') return item;
+      if (ITEMS[item].on === 'foes') return { type: 'item', item, target: active };
       const target = await this.menu.ask(party.map((hero, value): Option<number> => ({ label: hero.name, value, detail: `PF ${hero.hp}/${hero.maxHp} · Fatica ${hero.fatigue}/${hero.maxFatigue}`, disabled: this.battle.refusalInGroup({ type: 'item', item, target: value }) })),
         true, (value) => this.point('hero', value), active);
       if (target !== undefined) return { type: 'item', item, target };
@@ -236,6 +239,8 @@ export class SkirmishScene extends BattleScene {
       const view = (side === 'hero' ? group.heroes : group.foes)[index]!;
       const out = this.fights(rank);
       const standing = view.hp > 0;
+      // Rialzato con i sali.
+      if (standing && side === 'hero' && rank.gone) { this.tweens.killTweensOf(sprite); rank.gone = false; }
       if (side === 'enemy') { const { id, look } = group.foes[index]!; sprite.setTexture(`fight-${id}${look ? `-${look}` : ''}`); }
       const share = view.hp / view.maxHp;
       life.setSize(standing ? Math.max(1, Math.round(share * BAR_WIDTH)) : 0, 3).setFillStyle(share > 0.75 ? 0x6fa83a : share > 0.5 ? 0xa8a83a : share > 0.35 ? 0xdc9c34 : share > 0.2 ? 0xd9682c : 0xb8322f);

@@ -40,13 +40,13 @@ describe('ingannare Bandecus', () => {
     }
   });
   it('togliendo le righe di un eroe qualsiasi nessun blocco resta vuoto', () => {
-    const speakers = new Set(['', 'Bandecus', ...HEROES.map(({ name }) => name)]);
+    const speakers = new Set(['Cantastorie', 'Bandecus', ...HEROES.map(({ name }) => name)]);
     for (const [speaker] of blocks.flat()) expect(speakers).toContain(speaker);
     for (const { name } of HEROES) for (const block of blocks) expect(block.filter(([speaker]) => speaker !== name).length).toBeGreaterThan(0);
   });
   it('ogni fallimento porta alla battaglia; rivelando, lui trattiene il fiato', () => {
-    for (const { lost } of tricks) { expect(lost.at(-1)![0]).toBe(''); expect(lost.at(-1)![1]).toMatch(/Si combatte\.$/); }
-    expect(TRICKS.rivelazione.lost.at(-1)![1]).toContain('trattiene il fiato');
+    for (const { lost } of tricks) { expect(lost.at(-1)![0]).toBe('Cantastorie'); expect(lost.at(-1)![1]).toMatch(/E fu battaglia\.$/); }
+    expect(TRICKS.rivelazione.lost.at(-1)![1]).toContain('trattenne il fiato');
     expect(TRICKS.rivelazione.won.some(([, text]) => text.includes('Finisce con una pagina bianca'))).toBe(true);
   });
   it('sa che la pagina ce l\'hanno, e se la scopre bianca la vuole scrivere', () => {
@@ -55,7 +55,7 @@ describe('ingannare Bandecus', () => {
     expect(TRICKS.registro.lost.map(([, text]) => text)).toContain('Il registro lo leggerò dopo. Prima la pagina.');
   });
   it('chi riesce capisce che la pagina resta agli eroi', () => {
-    for (const { won } of tricks) expect(won.map(([, text]) => text).join(' ')).toMatch(/Resta a voi|Tenetevelo, il vostro libro/);
+    for (const { won } of tricks) expect(won.map(([, text]) => text).join(' ')).toMatch(/Restò a loro|Tenetevelo, il vostro libro/);
   });
   it('testi corti, scrivibili, senza numeri e senza «Mh»', () => {
     for (const [, text] of blocks.flat()) expect(text.length, text).toBeLessThanOrEqual(110);

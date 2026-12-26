@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { passiveLine } from '../data/heroCombat';
 import { HEROES } from '../data/heroes';
+import { plain } from '../fx/entrance';
 import { controls } from '../input/controls';
 import { showDialog } from '../ui/dialog';
 
@@ -22,6 +23,8 @@ export class HeroSelectScene extends Phaser.Scene {
       return sprite;
     });
     this.select(this.selected);
+    // Continua la dissolvenza della locanda.
+    if (!plain()) this.cameras.main.fadeIn(700, 27, 20, 48);
   }
 
   override update(time: number): void {

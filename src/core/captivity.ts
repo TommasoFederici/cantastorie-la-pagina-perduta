@@ -1,6 +1,7 @@
 import { attempt, bruise, type Attempt } from './checks';
 import { restore } from './fighter';
 import { arm, disarm } from './heroState';
+import type { ItemId } from './battle';
 import type { Rng } from './rng';
 import type { Session } from './session';
 
@@ -34,7 +35,8 @@ export function capture(session: Session): void {
 export function recover(session: Session): void {
   const { stash, bag, party } = session;
   if (!stash) return;
-  const items = { infuso: stash.bag.items.infuso + bag.items.infuso, miele: stash.bag.items.miele + bag.items.miele };
+  const items = { ...stash.bag.items };
+  for (const [id, count] of Object.entries(bag.items) as [ItemId, number][]) items[id] = (items[id] ?? 0) + count;
   const brews = { ...stash.bag.brews };
   for (const [id, count] of Object.entries(bag.brews ?? {}) as [keyof typeof brews, number][]) brews[id] = (brews[id] ?? 0) + count;
   session.bag = { coins: stash.bag.coins + bag.coins, items, ...((stash.bag.brews ?? bag.brews) && { brews }) };

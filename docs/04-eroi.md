@@ -11,6 +11,10 @@ Riferimenti visivi in `img/img_ref/`. I numeri sono tarati col simulatore: vedi 
 
 Si gioca nei panni di uno dei quattro. Gli altri si uniscono nel prologo e lo seguono.
 
+## Critico
+
+Con un critico i dadi raddoppiano e ogni eroe aggiunge il suo effetto: Ludo torna Nascosto, Sigrid toglie 2 Difesa per 3 turni, Esau spaventa, Axel smaltisce 2 Fatica. Regole in [05-combattimento](05-combattimento.md#colpire).
+
 ## Statistiche al livello 3
 
 | Eroe | PF | Mira | Potere | Difesa | Velocità | Fatica massima |
@@ -20,30 +24,30 @@ Si gioca nei panni di uno dei quattro. Gli altri si uniscono nel prologo e lo se
 | Ludo | 24 | +6 | 3 | 13 | 8 | 6 |
 | Axel | 22 | +5 | 5 | 11 | 6 | 8 |
 
-Crescita: +5 PF a ogni livello, +1 Potere ogni 2 livelli, +1 Mira e +1 Difesa ogni 3, +1 Fatica massima ogni 2. Livello finale previsto: 12.
+Il livello è uno solo per tutto il gruppo. Crescita: +5 PF a ogni livello, +1 Potere ogni 2 livelli, +1 Mira e +1 Difesa ogni 3, +1 Fatica massima ogni 2. Livello finale previsto: 12.
 
 ## Mosse
 
-Due mosse all'inizio, la terza al livello 5, la quarta al livello 9. I numeri sono provati col simulatore: vedi [05-combattimento](05-combattimento.md).
+Due mosse all'inizio, la terza al livello 5, la quarta al livello 8. I numeri sono provati col simulatore: vedi [05-combattimento](05-combattimento.md).
 
 | Eroe | Mossa | Liv. | Fatica | Dado | Effetto | Animazione |
 |---|---|---|---|---|---|---|
 | Esau | Sussurro Viola | 1 | 0 | 1d8 | - | Parole viola illeggibili |
 | Esau | Mano dall'Altrove | 1 | 2 | 1d8 | Spaventa | Una mano d'ombra stringe il nemico |
 | Esau | Patto Scomodo | 5 | 2 | 2d8 | Esau perde 4 PF, senza scendere sotto 1. Se il nemico ha già paura non paga e recupera metà del danno fatto | Un filo viola tra i due |
-| Esau | Quello Dietro di Me | 9 | 4 | 3d8 | Spaventa. Se il nemico ha già paura e viene colpito salta il suo prossimo turno, una volta per battaglia | Due occhi alle spalle di Esau, che non si volta |
+| Esau | Quello Dietro di Me | 8 | 4 | 3d8 | Spaventa. Se il nemico ha già paura e viene colpito salta il suo prossimo turno, una volta per battaglia | Due occhi alle spalle di Esau, che non si volta |
 | Sigrid | Pugno di Pietra | 1 | 0 | 1d8 | - | Pugno e schegge |
 | Sigrid | Grido alle Stelle | 1 | 2 | - | Furia per i 3 turni dopo quello in cui si usa: +4 Potere, un quarto dei danni in meno | Stelle bianche attorno a lei |
 | Sigrid | Spallata del Menhir | 5 | 2 | 2d8 | Agisce per ultima. +1d8 se un attacco l'ha colpita nel turno | Carica con la sagoma di un menhir |
-| Sigrid | Il Sangue Chiama (era Cade il Cielo) | 9 | 4 | 3d10 | -2 a colpire. Se manca fa metà danni, con 1 naturale nulla | Tre spiriti azzurri attaccano per lei, un dado ciascuno: la madre, il padre e la vecchia maga della tribù |
+| Sigrid | Il Sangue Chiama (era Cade il Cielo) | 8 | 4 | 3d10 | -2 a colpire. Se manca fa metà danni, con 1 naturale nulla | Tre spiriti azzurri attaccano per lei, un dado ciascuno: la madre, il padre e la vecchia maga della tribù |
 | Ludo | Lama Curva | 1 | 0 | 1d6 | Critico con 19-20 | Taglio curvo bianco |
 | Ludo | Dietro il Muretto | 1 | 2 | - | Nascosto. Il primo attacco dopo è un Attacco Furtivo: vantaggio (due d20, vale il più alto) e +2d6 | Spunta un muretto |
 | Ludo | Tasche Altrui | 5 | 1 | 1d6 | Solo se colpisce: -2 Potere al nemico per i suoi 2 attacchi successivi. La prima volta nella battaglia ruba anche: monete (da 3 a 8) 4 volte su 6, un infuso 1 su 6, un miele 1 su 6 | Scatta oltre il nemico e torna con qualcosa in mano |
-| Ludo | Colpo Basso | 9 | 3 | 2d10 | Critico con 18-20 se nascosto, e prende anche l'Attacco Furtivo | Due tagli dal basso |
+| Ludo | Colpo Basso | 8 | 3 | 2d10 | Critico con 18-20 se nascosto, e prende anche l'Attacco Furtivo | Due tagli dal basso |
 | Axel | Dardo Infuocato (era Scintilla) | 1 | 0 | 1d8 | - | Fiammella che scoppia sul nemico |
 | Axel | Vortice di Brace | 1 | 2 | 2d6 | Incendia | Spirale di fuoco attorno al nemico |
 | Axel | Urlo Rovente | 5 | 2 | 1d8 | Colpisce sempre, senza d20. -2 Difesa per 3 turni | Onde di calore e ombra di una testa di drago |
-| Axel | Sangue di Drago | 9 | 5 | 4d8 | +2d8 se il nemico è in fiamme. Con 1 naturale si ferisce | Un drago di fuoco attraversa lo schermo |
+| Axel | Sangue di Drago | 8 | 5 | 4d8 | +2d8 se il nemico è in fiamme. Con 1 naturale si ferisce | Un drago di fuoco attraversa lo schermo |
 
 La paura può stare insieme a un altro stato. Regole di Furia, vantaggio e paura in [05-combattimento](05-combattimento.md).
 
@@ -73,15 +77,15 @@ La Congrega li confisca nell'imboscata. Fino al recupero ogni eroe usa le mosse 
 |---|---|---|
 | Arco di Perin | Frutteto Storto, angolo a sud-ovest | Ragno gigante, livello 5 |
 | Bastone magico | Filanda, capannone a ovest | Uno Zelota all'ingresso |
-| Teschio delle maledizioni | Mulino Sommerso, dentro il mulino | Un'Avvelenatrice nella stanza |
-| Artiglio | Cimitero a Terrazze, terrazza più alta | Becchino Smemorato, livello 7 |
+| Teschio delle maledizioni | Mulino a Secco, dentro il mulino | Un'Avvelenatrice nella stanza |
+| Artiglio | Cimitero Sveglio, terrazza più alta | Becchino Smemorato, livello 7 |
 
 Precisazioni:
 
 - Il +1 danno si somma al Potere, quindi conta anche per l'efficacia.
 - Lo sconto di Axel vale per le mosse che in origine costano 2 o più.
 - Un calo di Difesa non si somma a quello già attivo. Uno più debole non sostituisce uno più forte; uno uguale ne rinnova la durata.
-- La durata della paura cresce con tutte le mosse di Esau che spaventano.
+- La durata della paura cresce con tutte le mosse di Esau che spaventano, e con il suo critico.
 
 ## Carattere
 

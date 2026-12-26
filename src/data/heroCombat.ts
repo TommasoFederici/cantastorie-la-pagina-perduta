@@ -5,7 +5,7 @@ export interface HeroCombat {
   essence: Essence; passive: Passive; hp: number; aim: number; power: number; defense: number; speed: number; maxFatigue: number; moves: Move[];
 }
 
-// Valori al livello 3. Mosse 1 e 2 dall'inizio, 3 al livello 5, 4 al livello 9.
+// Valori al livello 3. Mosse 1 e 2 dall'inizio, 3 al livello 5, 4 al livello 8.
 export const HERO_COMBAT: Record<HeroId, HeroCombat> = {
   esau: { essence: 'ombra', passive: 'hoContato', hp: 26, aim: 5, power: 3, defense: 12, speed: 5, maxFatigue: 8, moves: [
     { name: 'Sussurro Viola', cost: 0, dice: [1, 8], essence: 'ombra', note: 'Nessun punto debole.' },
@@ -42,6 +42,11 @@ export const PASSIVES: Record<Passive, { name: string; note: string }> = {
 };
 
 export const passiveLine = (id: HeroId): string => { const { name, note } = PASSIVES[HERO_COMBAT[id].passive]; return `${name}: ${note[0]!.toLowerCase()}${note.slice(1)}`; };
+
+/** Cosa aggiunge il critico di ognuno ai dadi doppi: le regole sono in core/battle.ts. */
+export const CRITS: Record<HeroId, string> = {
+  ludo: 'torna Nascosto.', sigrid: '-2 Difesa al nemico per 3 turni.', esau: 'spaventa il nemico.', axel: '-2 Fatica.',
+};
 
 /** Oggetti personali: effetti in docs/04-eroi.md. Il +1 al danno vale come +1 Potere. */
 export interface Relic { name: string; aim: number; power?: number; effect: string; improve: (move: Move) => Move }

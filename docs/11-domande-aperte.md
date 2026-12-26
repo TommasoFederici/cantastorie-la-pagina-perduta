@@ -32,4 +32,4 @@
 ## Due autori, una pagina
 
 - [ ] I testi segnati «da rivedere con l'utente» in [12-dialoghi](12-dialoghi.md) vanno bene?
-- [ ] I nomi dei luoghi, a partire da «Mulino Sommerso» (vedi [TODO.md](../TODO.md)).
+- [x] I nomi dei luoghi. Scelti: vedi D84 in [02-decisioni](02-decisioni.md).

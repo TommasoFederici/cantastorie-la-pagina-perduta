@@ -9,11 +9,12 @@ import { directionBetween, neighbour, type Cell, type Direction, type Grid } fro
 import { advanceParty } from '../core/party';
 import { createRng, type Rng } from '../core/rng';
 import { WORLD, type SavedGame } from '../core/save';
-import { createSession, regroup, type Session } from '../core/session';
+import type { HeroState } from '../core/heroState';
+import { createSession, lead, regroup, type Session } from '../core/session';
 import { lineOfSight } from '../core/sight';
 import type { BossId } from '../data/bosses';
-import { CAVE } from '../data/cave';
 import type { FoeId } from '../data/creatures';
+import { OPENING, type Shot } from '../data/cutscenes';
 import { prologue, type Line } from '../data/dialogues';
 import type { Outcome } from '../data/finale';
 import { GROUPS, type GroupDef, type GroupId } from '../data/gangs';
@@ -30,23 +31,30 @@ import { controls } from '../input/controls';
 import { writeSave } from '../storage';
 import { ChoiceMenu, Die, type Option } from '../ui/battleUi';
 import { hideDialog, hidePlace, showDialog, showPlace } from '../ui/dialog';
+import { hideHeroPage, showHeroPage } from '../ui/heroPage';
+import { drill } from './map/barracks';
 import { wellNote } from './map/camp';
-import { captivity, caveDefeat, caveStep, lieDown } from './map/cave';
+import { captivity, caveStep, lieDown } from './map/cave';
 import { canResume } from './map/doors';
 import { isTaken } from './map/cast';
-import { nameOf, type Captive, type Chief, type Curio, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
+import { nameOf, type Captive, type Chief, type Curio, type Drilling, type FightOptions, type Goblin, type Guard, type MapContext, type Member, type Relic, type Resident } from './map/context';
 import type { Darkness } from './map/darkness';
 import { createDirector, type Director } from './map/director';
+import { fall } from './map/fall';
 import { ambush, spotted } from './map/guards';
 import { interactionAt } from './map/interactions';
+import { placeTale, skipPlaceTale } from './map/narrator';
 import { partyMenu } from './map/partyMenu';
 import { drawParty } from './map/partyView';
+import { Reel } from './map/reel';
 import { onTrailWithoutPage, trailStep, turnAway, watchLeader } from './map/trail';
 import { clearCell, closeMap, openMap } from './map/travel';
 import { type MapProps, placeImage } from './MapProps';
 
 const WALK_MS = 190;
 const RUN_MS = 105;
+/** Dal nero alla mappa, dopo uno scontro. */
+const RETURN_MS = 300;
 /** Una partita nuova con l'eroe scelto, oppure quella salvata. */
 export type MapData = { leader: HeroId } | { save: SavedGame };
 
@@ -67,6 +75,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   goblins: Goblin[] = [];
   jailer: Resident | undefined;
   curios: Curio[] = [];
+  trainees: Drilling[] = [];
   met = new Set<BossId | GroupId>();
   respawn: Cell = START;
   respawnMap = WORLD;
@@ -75,6 +84,7 @@ export class MapScene extends Phaser.Scene implements MapContext {
   private die: Die | undefined;
   /** Casella inquadrata al posto del gruppo, durante una scena. */
   private focus: Cell | undefined;
+  private reel!: Reel;
   private zone: string | undefined;
   private ground: Phaser.GameObjects.Image | undefined;
   private darkness!: Darkness;
@@ -113,6 +123,10 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.battleOver = undefined;
     this.members = [];
     this.focus = undefined;
+    this.reel = new Reel(() => { const { x, y } = this.members[0]?.sprite ?? { x: 0, y: 0 }; return { x, y: y - 8, zoom: 1 }; }, (way, ms) => {
+      const { main } = this.cameras;
+      if (way === 'none') main.resetFX(); else if (way === 'in') main.fadeIn(ms, 0, 0, 0); else main.fadeOut(ms, 0, 0, 0);
+    });
     this.met = new Set();
     this.die = undefined;
     controls.flush();
@@ -129,6 +143,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
 
     const onWake = (_systems: unknown, wake: { result: Phase }) => {
       controls.flush();
+      // Qui, e non dopo: un fotogramma più tardi si vedrebbe la mappa accesa.
+      if (!plain()) this.director.blackout();
       const done = this.battleOver;
       this.battleOver = undefined;
       done?.(wake.result);
@@ -141,20 +157,27 @@ export class MapScene extends Phaser.Scene implements MapContext {
       hideDialog();
       hidePlace();
     });
+    if (save) skipPlaceTale(this);
     this.enterZone();
     // Chi ha salvato da legato riprende da legato.
     if (isCaptive(this.session)) void this.script(() => captivity(this));
     else if (onTrailWithoutPage(this)) void this.script(() => this.turnAway());
     if (!('leader' in data)) return;
 
-    void this.script(() => this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf))));
+    void this.script(async () => {
+      await this.film(OPENING);
+      await this.talk(prologue(nameOf(data.leader), this.session.captives.map(nameOf)));
+    });
   }
 
   override update(time: number, delta: number): void {
     this.menu.update();
     this.die?.spin();
+    drill(this, delta, this.busy);
     if (this.busy) {
-      if (this.advance && (controls.take('confirm') || controls.take('cancel'))) {
+      if (this.reel.playing) {
+        if (controls.take('confirm') || controls.take('cancel')) this.reel.skip(); else this.reel.update(delta);
+      } else if (this.advance && (controls.take('confirm') || controls.take('cancel'))) {
         const next = this.advance;
         this.advance = undefined;
         next();
@@ -211,13 +234,21 @@ export class MapScene extends Phaser.Scene implements MapContext {
     this.session.party.forEach(restore);
     this.regroup();
   }
+  setLeader(id: HeroId): void {
+    lead(this.session, id);
+    this.regroup();
+  }
+  showHero(hero?: HeroState): void {
+    if (hero) showHeroPage(hero, this.textures.get(heroTexture('fight', hero)).getSourceImage() as HTMLCanvasElement);
+    else hideHeroPage();
+  }
   save(): boolean {
     const leader = this.members[0]!;
     return writeSave({ session: this.session, map: this.map.id, at: leader.to, facing: leader.facing, respawnMap: this.respawnMap, respawn: this.respawn, savedAt: Date.now() });
   }
 
   /** Rimette in fila il gruppo: i posti restano dove sono, cambia chi li occupa. */
-  private regroup(): void {
+  regroup(): void {
     regroup(this.session);
     const places = this.members.map(({ from, to, facing }) => ({ from, to, facing }));
     this.members = this.session.party.map(({ id }, index) => ({ ...this.members.find((member) => member.id === id)!, ...places[index]! }));
@@ -267,6 +298,8 @@ export class MapScene extends Phaser.Scene implements MapContext {
     }
     const note = wellNote(at, this);
     if (note) { void this.script(() => this.talk(note)); return; }
+    const tale = placeTale(this);
+    if (tale) { void this.script(tale); return; }
     const encounters = zoneAt(at, this.map.id)?.encounters;
     const found = this.encounters.step(this.grid.at(at) === 'tallGrass' && !!encounters, encounters);
     if (found) void this.script(() => ambush(found, this));
@@ -310,14 +343,14 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
   ask<T>(options: readonly Option<T>[], canCancel: boolean): Promise<T | undefined> { return this.menu.ask([...options], canCancel); }
 
-  async showRoll(check: Check, text = check.success ? 'La prova riesce!' : 'La prova fallisce.'): Promise<boolean> {
+  async showRoll(check: Check, text: string | Line = check.success ? 'La prova riesce!' : 'La prova fallisce.'): Promise<boolean> {
     const die = new Die();
     this.die = die;
     await this.director.pause(900);
     this.die = undefined;
     // La difficoltà la sa solo il master: si vedono il totale e l'esito.
     die.land({ ...check, target: undefined, outcome: check.success ? check.die === 20 ? 'crit' : 'hit' : check.die === 1 ? 'fumble' : 'miss' });
-    await this.talk([['', text]]);
+    await this.talk([typeof text === 'string' ? ['', text] : text]);
     die.destroy();
     return check.success;
   }
@@ -342,16 +375,12 @@ export class MapScene extends Phaser.Scene implements MapContext {
       this.scene.run(group ? 'Skirmish' : 'Battle', { session: this.session, foe, level, rng: this.rng, hint, boon, surprise, angry, entrance: moving ? curtain : undefined, penalty: this.session.metOrtica && !this.session.stash ? 0.1 : 0 });
     });
     this.regroup();
+    // Chi ha perso resta al buio: lì comincia il risveglio.
+    if (moving && result !== 'lost') await this.director.fadeIn(RETURN_MS);
     return result;
   }
 
-  async defeat(): Promise<void> {
-    this.restoreAll();
-    if (this.map.id === CAVE.id) { await caveDefeat(this); return; }
-    this.arrive(this.respawnMap, this.respawn);
-    if (this.session.metOrtica) await this.talk([['Nonna Ortica', 'Di nuovo. Vi ho ricuciti. Le macchie sul tappeto restano vostre.']]);
-    else await this.talk([['', 'Vi svegliate poco lontano, ammaccati ma interi. I cultisti non hanno guardato bene.']]);
-  }
+  defeat(): Promise<void> { return fall(this); }
 
   end(outcome: Outcome): void { this.scene.start('Ending', { ...outcome, session: this.session }); }
   toTitle(): void { this.scene.start('Title'); }
@@ -364,11 +393,26 @@ export class MapScene extends Phaser.Scene implements MapContext {
   }
 
   look(cell?: Cell): void { this.focus = cell; }
+  async film(shots: readonly Shot[]): Promise<void> {
+    controls.flush();
+    await this.reel.play(shots, plain());
+    // Lo zoom si tocca solo qui e mentre la scena va: durante l'ingresso in battaglia è di `closeOn`.
+    if (!this.reel.view) this.cameras.main.setZoom(1);
+    controls.flush();
+  }
 
   private draw(time: number): void {
     drawParty(this.members, this.session.party, this.progress, this.stepCount);
     const leader = this.members[0]!.sprite;
     watchLeader(this);
+    const { view } = this.reel;
+    if (view) {
+      this.props.update(time, { x: Math.floor(view.x / TILE), y: Math.floor(view.y / TILE) });
+      this.cameras.main.setZoom(view.zoom).centerOn(view.x, view.y);
+      // La luce segue l'inquadratura, non il gruppo.
+      this.darkness.update(time, view.x, view.y + 8);
+      return;
+    }
     this.props.update(time, this.focus ?? this.members[0]!.to);
     if (this.focus) this.cameras.main.centerOn((this.focus.x + 0.5) * TILE, this.focus.y * TILE);
     else this.cameras.main.centerOn(leader.x, leader.y - 8);

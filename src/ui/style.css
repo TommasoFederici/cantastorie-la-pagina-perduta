@@ -20,7 +20,7 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
 #stage { width: 100%; height: 100%; min-width: 0; min-height: 0; position: relative; display: grid; place-items: center; overflow: hidden; }
 #frame { position: relative; width: max-content; box-shadow: 0 0 0 var(--u) #140e20, 0 0 0 calc(var(--u) * 2) #4b3340, 0 0 0 calc(var(--u) * 3) #80594a, 0 0 0 calc(var(--u) * 4) #140e20; }
 #game canvas { display: block; image-rendering: pixelated; }
-#hud[hidden], #menu[hidden], #dialog[hidden], #dialog strong[hidden], #dialog-note[hidden], #title[hidden], #place[hidden] { display: none; }
+#hud[hidden], #menu[hidden], #page[hidden], #dialog[hidden], #dialog strong[hidden], #dialog-note[hidden], #title[hidden], #place[hidden] { display: none; }
 
 /* Dialoghi: un foglio di pergamena, il nome su un nastro. */
 #dialog, #menu { position: absolute; left: 50%; bottom: calc(var(--u) * 2); transform: translateX(-50%); width: min(98%, max(calc(var(--u) * 200), 440px)); }
@@ -144,6 +144,24 @@ body { color: var(--bone); font: 400 calc(var(--t) * 16) / .75 var(--read); font
 #menu .detail { display: grid; align-items: center; min-height: calc(var(--t) * 12); margin: var(--u) calc(var(--t) * 5) 0; }
 #menu .detail span { grid-area: 1 / 1; visibility: hidden; }
 #menu .detail span.on { visibility: visible; }
+
+/* Scheda dell'eroe: una pagina che copre la scena, fino al menu. */
+#page {
+  --h: var(--t); --menu: 0px;
+  position: absolute; left: 50%; top: calc(var(--u) * 2); max-height: calc(100% - var(--menu) - var(--u) * 6); transform: translateX(-50%); width: min(98%, max(calc(var(--u) * 200), 440px));
+  display: grid; gap: calc(var(--t) * 7); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a6a4a transparent; touch-action: pan-y; padding: calc(var(--t) * 3) calc(var(--t) * 5); color: var(--ink);
+  border: calc(var(--u) * 4) solid transparent; border-image: var(--art-parchment) 6 fill / calc(var(--u) * 6) repeat;
+}
+#page p, #page h2 { margin: 0; font-weight: 400; } #page h2 { color: var(--rubric); font: 400 calc(var(--t) * 16) / .75 var(--show); }
+#page b { font-weight: 400; color: var(--rubric); }
+#page canvas { display: block; image-rendering: pixelated; }
+/* Dove c'è posto la descrizione sta di fianco, altrimenti va sotto. */
+#page .top { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--t) * 7) calc(var(--t) * 8); }
+#page .portrait { flex: none; height: calc(var(--t) * 64); } #page .portrait.down { filter: grayscale(1) brightness(.8); }
+#page .facts { display: grid; gap: calc(var(--t) * 3); } #page .life, #page .effort { width: calc(var(--h) * 125); }
+#page .tale { flex: 1 1 calc(var(--t) * 120); color: #5d4335; }
+#page .moves { display: grid; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--t) * 170)), 1fr)); gap: calc(var(--t) * 6) calc(var(--t) * 10); padding: 0; list-style: none; }
+#page li { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: calc(var(--t) * 2); } #page li p { grid-column: 1 / -1; }
 
 /* Telefono: croce di pietra, sigilli di ceralacca, una targhetta di legno */
 #pad, #buttons { display: none; touch-action: none; }
