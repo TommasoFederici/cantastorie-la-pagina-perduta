@@ -1,8 +1,6 @@
 # Dialoghi
 
-Voci e liberazioni sono approvate. Tutto il resto, dagli oggetti ritrovati in poi, è **da approvare**: villaggio (tappa 4), capi, Bandecus e finali (tappa 5), e i messaggi nuovi di "Battaglia". Cartelli, lapidi e casse sono in `src/data/village.ts`.
-
-I testi nuovi o cambiati di «Due autori, una pagina» e di «Conti in sospeso» sono **da rivedere con l'utente**, salvo quelli indicati come decisi da lui.
+Cartelli, lapidi e casse sono in `src/data/village.ts`.
 
 ## Voci
 
@@ -14,11 +12,11 @@ I testi nuovi o cambiati di «Due autori, una pagina» e di «Conti in sospeso»
 | Ludo | Poche parole, ma pungenti, soprattutto con Axel. Frasi corte e complete, mai solo «Mh» |
 | Cantastorie | Alla mano e un po' svagato. Lascia le frasi a metà, si corregge, taglia corto con chi lo interrompe |
 
-**I goblin** parlano un italiano storto: ogni tanto scambiano le sillabe («pernotato» per «prenotato»), con un filo di napoletano. Al massimo uno scambio per frase, e il senso deve restare chiaro al primo colpo. Vale solo per i goblin: il narratore e gli eroi non li imitano.
+**I goblin** sbagliano tempi, participi e persone dei verbi («prenotuto» per «prenotato», «Noi sono Gozzo»). Niente dialetto e niente sillabe scambiate, e il senso deve restare chiaro al primo colpo. Vale solo per i goblin: il narratore e gli eroi non li imitano.
 
 ### Come racconta
 
-Decisioni dell'utente, valide per tutto il gioco. **Le frasi raccontate dal Cantastorie sono approvate**, anche nelle sezioni ancora segnate «da approvare»:
+Valgono per tutto il gioco:
 
 - tutto ciò che si racconta è del **Cantastorie**, col nome scritto, anche quando si guarda un oggetto;
 - al passato e in terza persona: «loro», mai «voi». I ragazzini lo interrompono solo nelle scene;
@@ -38,11 +36,11 @@ Le sue osservazioni sono spesso giuste e aiutano il gruppo. L'umorismo nasce dal
 
 ## Cornice: la locanda
 
-Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di spalle e non si scopre chi è. I quattro ragazzini somigliano ai quattro eroi, ma nessuno lo dice. Il tasto Menu salta la scena.
+Testi in `src/data/tavern.ts`. Il Cantastorie è di spalle e non si scopre chi è. I quattro ragazzini somigliano ai quattro eroi, ma nessuno lo dice. Il tasto Menu salta la scena.
 
 ### Inizio
 
-**Testi dell'utente.** Solo con «Nuova partita», prima della scelta dell'eroe.
+Solo con «Nuova partita», prima della scelta dell'eroe.
 
 > *Una locanda, tardi. Fuori piove. Dentro anche, ma solo vicino alla porta.*
 > *A un tavolo c'è qualcuno di spalle, col cappuccio. L'oste non ricorda da quanto.*
@@ -60,7 +58,7 @@ Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di
 
 ### Fine
 
-**Testi dell'utente**, commenti approvati da lui. Dopo il finale. La seconda battuta cambia con l'esito.
+Dopo il finale. La seconda battuta cambia con l'esito.
 
 > *Fuori ha smesso di piovere, la luna illumina la notte.*
 > *(commento sull'esito)*
@@ -72,7 +70,7 @@ Testi in `src/data/tavern.ts`. I dialoghi sono dell'utente. Il Cantastorie è di
 > **Cantastorie:** Io? Io ero... oh, ma il camino va a fuoco.
 > *Si voltano verso il camino, un momento solo. Poi la sedia è vuota. Il conto è ancora lì.*
 
-Tra il camino e la sedia vuota lo schermo si fa nero un momento. In coda, con il nome **Fine**: «Grazie di aver giocato.» Se la partita salvata è arrivata a un finale si aggiunge (**da approvare**): «Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.»
+Tra il camino e la sedia vuota lo schermo si fa nero un momento. In coda, con il nome **Fine**: «Grazie di aver giocato.» Se la partita salvata è arrivata a un finale si aggiunge: «Dal titolo si torna davanti a Bandecus. Il libro conosce altri finali.»
 
 | Esito | Commento |
 |---|---|
@@ -87,7 +85,7 @@ Tra il camino e la sedia vuota lo schermo si fa nero un momento. In coda, con il
 
 ## Il Cantastorie durante il gioco
 
-**Approvati dall'utente.** Testi in `src/data/narrator.ts`. Racconta ai quattro ragazzini, che lo interrompono. Gli eroi non lo sentono: l'unica eccezione è il sentiero della torre, senza l'ultima pagina. Ogni pezzo si sente una volta sola per partita.
+Testi in `src/data/narrator.ts`. Racconta ai quattro ragazzini, che lo interrompono. Gli eroi non lo sentono: l'unica eccezione è il sentiero della torre, senza l'ultima pagina. Ogni pezzo si sente una volta sola per partita.
 
 ### Arrivo nei luoghi
 
@@ -182,7 +180,7 @@ Tra il camino e la sedia vuota lo schermo si fa nero un momento. In coda, con il
 
 ## Menu del gruppo
 
-Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'utente**, in `src/data/narrator.ts`.
+Testi in `src/scenes/map/partyMenu.ts`. Descrizioni degli eroi in `src/data/narrator.ts`.
 
 | Eroe | Descrizione nella scheda |
 |---|---|
@@ -206,7 +204,7 @@ Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'
 
 ## Risveglio dopo una sconfitta
 
-**Testi rivisti dall'utente.** In `src/data/narrator.ts`. Prima parla il Cantastorie, a schermo nero, poi ci si risveglia. Le battute girano a rotazione. Quelle del prologo e della caverna si sentono la prima volta, poi anche lì gira la rotazione.
+Testi in `src/data/narrator.ts`. Prima parla il Cantastorie, a schermo nero, poi ci si risveglia. Le battute girano a rotazione. Quelle del prologo e della caverna si sentono la prima volta, poi anche lì gira la rotazione.
 
 ### Il Cantastorie, a schermo nero
 
@@ -256,7 +254,7 @@ Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'
 
 ## Prologo
 
-**Approvato dall'utente.** *A*, *B* e *C* sono i prigionieri, *Eroe* è quello scelto.
+*A*, *B* e *C* sono i prigionieri, *Eroe* è quello scelto.
 
 > **Cantastorie:** L'imboscata durò meno di un minuto. La Congrega della Linfa Nera li aspettava sul ponte, e sapeva già i loro nomi.
 > **Ragazzino col quaderno:** Come faceva a saperli?
@@ -344,7 +342,7 @@ Testi in `src/scenes/map/partyMenu.ts`. **Descrizioni degli eroi approvate dall'
 
 ## Oggetti ritrovati
 
-**Da approvare.** Scritti nella tappa 4. Ogni oggetto ha un guardiano: si prende solo dopo averlo battuto. Le battute si fermano al primo che dovrebbe parlare ed è a terra.
+Scritti nella tappa 4. Ogni oggetto ha un guardiano: si prende solo dopo averlo battuto. Le battute si fermano al primo che dovrebbe parlare ed è a terra.
 
 ### Arco di Perin
 
@@ -394,7 +392,7 @@ Dopo:
 
 ## Nonna Ortica
 
-**Da approvare.** In corsivo la voce narrante.
+In corsivo la voce narrante.
 
 ### Primo incontro
 
@@ -411,7 +409,7 @@ Se Esau non è in piedi, al posto della sua domanda: *Restava da capire come fin
 
 > **Nonna Ortica:** Ancora vivi. Bene.
 
-Poi il menu (**da approvare**). La prima volta cura e salva da sola, senza menu di mezzo.
+Poi il menu. La prima volta cura e salva da sola, senza menu di mezzo.
 
 | Voce | Descrizione | Dopo |
 |---|---|---|
@@ -446,8 +444,6 @@ Voce del menu, con il gruppo al completo. Descrizione: «Nonna Ortica sa più di
 
 ## Il libro nel villaggio
 
-**Da approvare.**
-
 **Quando si apre la Porta di Pietra** (con la caverna)
 > **Cantastorie:** La terra tremò. A sud della Piazza, sull'altra sponda del canale, gli alberi cominciarono a cadere.
 > **Cantastorie:** Un pezzo di muro cedette e scoprì un buco nero. Un tronco caduto ci arrivava proprio davanti.
@@ -459,7 +455,7 @@ Il cartello che stava sul portone ora è accanto alla porta della torre: vedi [I
 
 > **Lapide:** ARTURO. Morto a metà capitolo. Attende il finale.
 
-**Lapidi con un posto fisso** (da approvare)
+**Lapidi con un posto fisso**
 > **Lapide:** TORNO SUBITO.
 > **Lapide:** IRMA, sarta. Aveva preso le misure anche per questa.
 > **Lapide:** BRUNO, campanaro. Finalmente un po' di silenzio.
@@ -471,7 +467,7 @@ Sotto «TORNO SUBITO.», in cima al cimitero, c'è il [registro delle offerte](#
 
 ## Porta di Pietra
 
-**Da approvare.** Parla l'eroe in testa al gruppo.
+Parla l'eroe in testa al gruppo.
 
 **Axel**
 > **Axel:** Buonasera. Vorremmo entrare.
@@ -490,12 +486,12 @@ Sotto «TORNO SUBITO.», in cima al cimitero, c'è il [registro delle offerte](#
 > **Ludo:** Niente serratura.
 > **Ludo:** Peccato.
 
-**Per tutti, dopo** (da approvare: la cupola magica)
+**Per tutti, dopo**
 > **Cantastorie:** Oltre la porta, un corvo volò verso la torre e si fermò a mezz'aria, contro niente. Ci riprovò. Niente era molto solido.
 
 ## Porte dei capi
 
-**Da approvare.** Sostituiscono le versioni della tappa 4, con la porta sbarrata.
+Sostituiscono le versioni della tappa 4, con la porta sbarrata.
 
 **Madama Cocciniglia**
 > **Cartello:** SARTORIA COCCINIGLIA. Non si fa credito. Non più.
@@ -515,7 +511,7 @@ Sotto «TORNO SUBITO.», in cima al cimitero, c'è il [registro delle offerte](#
 
 ## Graele, il biglietto in Piazza
 
-**Da approvare.** Compare una volta sola, quando il gruppo al completo si avvicina al pozzo e Suor Gramigna non è ancora stata battuta.
+Compare una volta sola, quando il gruppo al completo si avvicina al pozzo e Suor Gramigna non è ancora stata battuta.
 
 > **Cantastorie:** Al pozzo era appeso un biglietto.
 > **Sigrid:** Da' qua, faccio io.
@@ -534,7 +530,7 @@ Le righe di chi è a terra saltano. Se Esau non può leggere, dopo le prime righ
 
 ## I signori Borgia
 
-**Da approvare.** La lapide doppia sulla terrazza della cripta, al cimitero.
+La lapide doppia sulla terrazza della cripta, al cimitero.
 
 > **Lapide:** SIGNORE E SIGNORA BORGIA.
 > **Esau:** Ah. Si chiamano proprio come i miei genitori.
@@ -555,7 +551,7 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Sigrid legge
 
-**Da approvare.** Se guida Sigrid, su cartelli e lapidi ogni parola diventa SIGRID. Poi c'è uno di questi commenti, sempre lo stesso per lo stesso cartello. I compagni parlano solo se sono già nel gruppo.
+Se guida Sigrid, su cartelli e lapidi ogni parola diventa SIGRID. Poi c'è uno di questi commenti, sempre lo stesso per lo stesso cartello. I compagni parlano solo se sono già nel gruppo.
 
 **Cartelli**
 > **Sigrid:** Un altro cartello su di me. Qui mi conoscono.
@@ -579,7 +575,7 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Novizi della caserma
 
-**Approvati.** Una battuta a testa: prima dello scontro con Broumotto, se è stato risparmiato, se è stato cacciato.
+Una battuta a testa: prima dello scontro con Broumotto, se è stato risparmiato, se è stato cacciato.
 
 | Chi | Prima | Risparmiato | Cacciato |
 |---|---|---|---|
@@ -589,7 +585,7 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Il ponte a sud del campo
 
-**Da approvare.** In `src/data/bridge.ts`. Chi attraversa il ponte per andarsene se lo ritrova davanti. Le prime tre volte parla il Cantastorie, poi più nulla.
+Testi in `src/data/bridge.ts`. Chi attraversa il ponte per andarsene se lo ritrova davanti. Le prime tre volte parla il Cantastorie, poi più nulla.
 
 | Volta | Con un eroe solo | In gruppo |
 |---|---|---|
@@ -599,7 +595,7 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Guardie del villaggio
 
-**Da approvare.** La prima parte è prima dello scontro, l'ultima battuta dopo la vittoria.
+La prima parte è prima dello scontro, l'ultima battuta dopo la vittoria.
 
 **Novizio, Piazza**
 > **Novizio:** Alt! Parola d'ordine!
@@ -649,8 +645,6 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Il mulino asciutto
 
-**Da rivedere con l'utente.**
-
 **Cartello del mulino**
 > **Cartello:** MULINO A SECCO. Pericolo: sei annegati su dieci. Addestramento novizi al coperto. L'acqua se n'è andata, gli annegati no.
 
@@ -665,7 +659,7 @@ Ogni battuta risponde alla precedente: al primo che è a terra lo scambio si fer
 
 ## Porta di Pietra con i sigilli
 
-**Da approvare.** In corsivo la voce narrante.
+In corsivo la voce narrante.
 
 **Con un sigillo**
 > **Cantastorie:** Un incavo era acceso. Gli altri due aspettavano, con pazienza minerale.
@@ -693,13 +687,13 @@ Con tutti e tre i sigilli parla l'eroe in testa al gruppo.
 > **Ludo:** Tre chiavi, stavolta i miei arnesi non servivano.
 > **Ludo:** Così sì.
 
-**Per tutti, dopo** (da approvare: la cupola magica)
+**Per tutti, dopo**
 > **Cantastorie:** Sopra la torre qualcosa di invisibile si incrinò, da un capo all'altro del cielo. La cupola si sciolse. Un corvo, finalmente, passò.
 > **Cantastorie:** I battenti si ritirarono nella roccia. Oltre c'erano un sentiero e una nebbia verde: la torre di Bandecus.
 
 ## Capi
 
-**Da approvare.** In corsivo la voce narrante.
+In corsivo la voce narrante.
 
 ### Madama Cocciniglia
 
@@ -849,7 +843,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 ## La tutina
 
-**Approvata dall'utente.** Nel ripostiglio della Tintoria. La cassa si apre senza prova.
+Nel ripostiglio della Tintoria. La cassa si apre senza prova.
 
 > **Cantastorie:** Sotto i sacchi c'era una tutina rossa da fantino, piegata con cura. In tinta unita. Attillata.
 > **Esau:** È della mia misura. È anche aerodinamica.
@@ -865,7 +859,7 @@ La scelta riguarda quel rovo: Graele è salva in ogni caso.
 
 ## Registro delle offerte
 
-**Da approvare.** Al cimitero, sotto la lapide in cima, quella con scritto «TORNO SUBITO.». Si trova anche prima di aver battuto Broumotto.
+Al cimitero, sotto la lapide in cima, quella con scritto «TORNO SUBITO.». Si trova anche prima di aver battuto Broumotto.
 
 > **Lapide:** TORNO SUBITO.
 > **Cantastorie:** Sotto quel «Torno subito» la terra era smossa. Di solito, lì, la smuovono da sotto. Stavolta no.
@@ -882,7 +876,7 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 
 ## La caverna
 
-**Approvati dall'utente.** Testi in `src/data/caveLines.ts`. Chi è KO tace. Le difficoltà non si mostrano mai.
+Testi in `src/data/caveLines.ts`. Chi è KO tace. Le difficoltà non si mostrano mai.
 
 ### La piena
 
@@ -890,7 +884,7 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 > **Cantastorie:** Era buio. Alle spalle avevano il canale. Sotto i piedi, qualcosa che scricchiolava e che nessuno volle illuminare.
 > **Ludo:** Prego, Axel. Prima i coraggiosi.
 > **Cantastorie:** La terra tremò.
-> **Voce nel buio:** Tira 'a vela! 'A leva! No, chell'ata!
+> **Voce nel buio:** Tira il leva! No, altro leva!
 
 **Al risveglio**
 > **Cantastorie:** Si svegliarono legati, fradici, in una grotta che aveva il pregio di essere asciutta. Le borse non c'erano più.
@@ -911,38 +905,38 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 **Si spezza**
 > **Cantastorie:** La corda si spezzò. Il rumore fu minuscolo, il sollievo no.
 > **Cantastorie:** Pastoperlupi li trovò in piedi. Guardò loro, guardò la corda, guardò la lancia.
-> **Pastoperlupi:** Io stavo in pasua.
+> **Pastoperlupi:** Io stavo in riposando.
 
 **Cede da sola**
 > **Cantastorie:** Nessuno tirò. La corda ci pensò un momento, poi cadde da sola.
 > **Cantastorie:** Pastoperlupi li trovò in piedi. Guardò loro, guardò la corda, guardò la lancia.
-> **Pastoperlupi:** Io stavo in pasua.
+> **Pastoperlupi:** Io stavo in riposando.
 
 **Elogia:** «Che bel nome, Pastoperlupi.»
 > Riesce
-> **Pastoperlupi:** Bello? Me l'ha dato mammà. Diceva ch'era n'auguiro.
+> **Pastoperlupi:** Bello? Me l'ha dato mamma. Diciò che portava fortuna.
 > **Cantastorie:** Sciolse i nodi, uno per uno, tirando su col naso.
-> **Pastoperlupi:** Si chiedono, state ancora lagati.
+> **Pastoperlupi:** Se chiedono, voi ancora legati era.
 >
 > Fallisce
-> **Pastoperlupi:** 'O dite a tutt'e Pastoperlupi.
+> **Pastoperlupi:** Lo dicete a tutti i Pastoperlupi.
 
 **Prometti oro:** «Ti paghiamo appena ci liberi.»
 > Riesce
-> **Pastoperlupi:** Quanto? No, zitti: sceglo io. Tre. Anzi, ddoje.
+> **Pastoperlupi:** Quanto? No, zitti: ha sceglito io. Tre. Anzi, due.
 > **Cantastorie:** Contò sulle dita, si perse, e sciolse i nodi sulla fiducia.
 > **Ludo:** Poteva dire uno.
 >
 > Fallisce
-> **Pastoperlupi:** L'oro 'o tenimmo già. Era 'o vostro.
+> **Pastoperlupi:** L'oro noi già ce l'ha. Era il vostro.
 
 **Inganna:** «Gozzo ha detto di scioglierci.»
 > Riesce
-> **Pastoperlupi:** Gozzo dice sempe cose. E quanno 'e dice, 'e dice in tanti.
+> **Pastoperlupi:** Gozzo sempre dire cose. E quando le dice, le dice in tanti.
 > **Cantastorie:** Sciolse i nodi con l'aria di chi esegue un ordine e non ne vuole altri.
 >
 > Fallisce
-> **Pastoperlupi:** Tutti e uno? Starno. Uno 'e loro nun era d'accordo.
+> **Pastoperlupi:** Tutti e uno? Strano. Uno di loro non era d'accordato.
 
 **Minaccia:** «I lupi li conosciamo di persona.»
 > Riesce
@@ -951,10 +945,10 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 > **Axel:** Grazie. E ci scusi.
 >
 > Fallisce
-> **Pastoperlupi:** Allora satulateli. Dicite ca ogge nun pozzo.
+> **Pastoperlupi:** Allora salutateli. Dicetegli che oggi non potrebbi.
 
 **Pastoperlupi, dopo**
-> **Pastoperlupi:** Ve sto sovregliando. 'A qua se sovreglia benissimo.
+> **Pastoperlupi:** Io vi sto sorveglio. Da qua si sorveglia benissimo.
 
 **Pastoperlupi, se è svenuto**
 > **Cantastorie:** Pastoperlupi russava. Nel sonno contrattava con un lupo.
@@ -962,40 +956,40 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 ### Scontri
 
 **Primo scontro**
-> **Sgherro:** Fremi! Stavate legati!
+> **Sgherro:** Fermi! Voi legati era!
 > **Esau:** Sì. Prima.
-> **Sgherro:** Due contro quattro. Simmo 'e cchiù.
+> **Sgherro:** Due contro quattro. Noi è di più.
 
 **Primo scontro, di nuovo**
-> **Sgherro:** N'ata vota vuje! V'avevamo rimesso a sopto!
+> **Sgherro:** Ancora voi! Vi avevamo rimettuti sotto!
 
 **Primo scontro, vinto**
 > **Cantastorie:** I goblin si trascinarono via nel buio. Poco più avanti c'era un fuoco, e due casse dall'aria familiare.
 
 **Secondo scontro**
-> **Sgherro:** 'A llà se dorme. Avite pernotato?
+> **Sgherro:** Di là si dorme. Avete prenotuto?
 > **Sigrid:** Sì.
-> **Corazzato:** Nun ce sta nisciuna Sì ncopp'a lista. 'A qua nun se passa. Gozzo penza.
+> **Corazzato:** Nessuna Sì ci stava in lista. Di qua non si passerebbe. Gozzo pensa.
 > **Ludo:** Da solo?
 > **Sgherro:** Mai.
 
 **Secondo scontro, di nuovo**
-> **Sgherro:** Chiano. Ce sta chi drome.
+> **Sgherro:** Piano. C'è chi dormisce.
 
 **Secondo scontro, vinto**
 > **Cantastorie:** I goblin tornarono a dormire. Uno chiese se poteva avere la sua pentola.
 > **Cantastorie:** Il passaggio era libero. Si sentiva l'acqua, trattenuta da qualcosa che non ne aveva voglia.
 
 **Gozzo**
-> **Gozzo:** Nuje simmo Gozzo, re d'o sotto, padorne d'a leva. 'E tutt'e ddoje 'e leve.
+> **Gozzo:** Noi sono Gozzo, re del sotto, padrone di leva. Di tutte e due leve.
 > **Esau:** Quale delle due apre la diga?
-> **Gozzo:** Ce stammo lavoranno.
+> **Gozzo:** Ci stiamo lavorato.
 > **Axel:** Vostra maestà, saremmo qui per una pagina. La ringraziamo fin d'ora.
-> **Gozzo:** 'A paggina è nostra! Finché 'a tenimmo nuje nun finisce niente. E chi nun finisce nun more.
+> **Gozzo:** La pagina è nostra! Finché la teniamo noi, niente finire. E chi non finire non morire.
 > **Ludo:** Con Axel che racconta, si muore lo stesso.
 
 **Gozzo, di nuovo**
-> **Gozzo:** Ce site macanti. A dduje 'e nuje, armeno.
+> **Gozzo:** Ci siete mancato. A due di noi, almeno.
 
 **Senza la propria roba**
 > **Cantastorie:** Stavano per andarci a mani vuote. La loro roba era nelle casse accanto al fuoco, giù al deposito.
@@ -1010,7 +1004,7 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 
 **Dopo una sconfitta**
 > **Cantastorie:** Si svegliarono nella grotta della prigione, interi e di cattivo umore.
-> **Pastoperlupi:** V'aggio rimesso qua. Legarvi no: po' ve scogliete, e ce resto male.
+> **Pastoperlupi:** Vi ho rimettuto qua. Legarvi no: poi voi sciogliere, e io ci resto male.
 
 ### Pagina e anello
 
@@ -1018,7 +1012,7 @@ Se Esau non può leggerlo, al posto delle sue due righe:
 
 Gozzo si avvicina al gruppo, poi parla.
 
-> **Gozzo:** Basta! Ce arrennimmo. Tutti, tranne uno, ma 'o convincimmo.
+> **Gozzo:** Basta! Noi si arrende. Tutti, tranne uno, ma ieri lo convinceremo.
 > **Cantastorie:** Da sotto la corona tirò fuori un foglio piegato in quattro.
 > *Ottieni: l'ultima pagina.*
 > **Cantastorie:** Sigrid fu la prima ad aprirla. La guardò a lungo.
@@ -1028,11 +1022,9 @@ Gozzo si avvicina al gruppo, poi parla.
 
 **L'anello**
 > **Cantastorie:** Dall'orecchio di Gozzo si staccò l'orecchino. Rotolò fino ai loro piedi: era un anello.
-> **Gozzo:** È nostro! Ce l'ha ragalato 'o dito 'e quaccheduno.
-> **Gozzo:** 'O tessssoro mio!
+> **Gozzo:** È nostro! Ce l'ha regalito il dito di qualcuno.
+> **Gozzo:** Il tessssoro mio!
 > **Esau:** Quattro esse. Ne bastava una.
-
-Le ultime due battute sono **decise dall'utente**.
 
 **Lo infila Axel**
 > **Cantastorie:** Axel infilò l'anello. Poi, semplicemente, non c'era più.
@@ -1061,23 +1053,23 @@ Le ultime due battute sono **decise dall'utente**.
 > **Sigrid:** Contate le monete.
 > **Cantastorie:** Ludo ricomparve nello stesso punto. L'anello aveva smesso di brillare.
 
-**Dopo l'anello** (da rivedere con l'utente)
+**Dopo l'anello**
 > **Cantastorie:** Si usciva da dove erano entrati: giù lungo il letto del fiume, fino al canale.
 
 Nello zaino: "Un anello scarico. Prima faceva qualcosa."
 
 **Gozzo confessa**
-> **Gozzo:** L'avimmo strappata nuje. Senza finale nun se more: ce pareva frubo.
+> **Gozzo:** L'ha strappata noi. Senza finale niente morire: ci pareva furbo.
 > **Esau:** E ha funzionato?
-> **Gozzo:** Nun murimmo. Ma è marteddì 'a tre anni.
-> **Gozzo:** 'O drago nun l'ha mai capito. Crede 'e leggere chiano. E l'anticipazioni 'e odia: ce n'avimmo fatta una, e ha soffiato fino a sera.
+> **Gozzo:** Morti non siamo. Ma è martedì da tre anni.
+> **Gozzo:** Il drago non l'ha mai capito. Crede di leggere piano. E le anticipazioni le odia: noi gliene ha fatta una, e lui ha soffiato fino a sera.
 
 **Gozzo, dopo**
-> **Gozzo:** Si scrivete 'a fine, mettetece pure a nuje. Tutti e uno.
+> **Gozzo:** Se voi scrivere la fine, mettete dentro anche noi. Tutti e uno.
 
 ## Le letture nelle case
 
-**Da approvare.** Testi in `src/data/books.ts`. Nove carte, una per casa. Si leggono dal mobile che le porta, quante volte si vuole. Chi è in testa legge il testo, con il titolo al posto del nome. Se guida Sigrid legge a modo suo, un compagno in piedi dice che cosa c'è scritto (Axel, Esau e Ludo si alternano di casa in casa) e lei ha l'ultima parola. Se è sola, la lettura non conta.
+Testi in `src/data/books.ts`. Nove carte, una per casa. Si leggono dal mobile che le porta, quante volte si vuole. Chi è in testa legge il testo, con il titolo al posto del nome. Se guida Sigrid legge a modo suo, un compagno in piedi dice che cosa c'è scritto (Axel, Esau e Ludo si alternano di casa in casa) e lei ha l'ultima parola. Se è sola, la lettura non conta.
 
 ### Registro di bottega
 
@@ -1254,7 +1246,7 @@ Solo con tutte le letture: dopo l'offerta e prima del tiro, che ha +2.
 
 ## Il titolo e il codice della partita
 
-**Da approvare.** Testi in `src/scenes/TitleScene.ts` e `src/ui/saveCode.ts`. Dopo un finale «Continua» diventa **Prova altri finali**.
+Testi in `src/scenes/TitleScene.ts` e `src/ui/saveCode.ts`. Dopo un finale «Continua» diventa **Prova altri finali**.
 
 | Voce | Descrizione o avviso |
 |---|---|
@@ -1275,7 +1267,7 @@ Solo con tutte le letture: dopo l'offerta e prima del tiro, che ha +2.
 
 ## Il sentiero della torre
 
-Testi in `src/data/trailLines.ts` e `src/data/trail.ts`. **Da rivedere con l'utente**, salvo le visioni. Chi è a terra tace, e nessuno risponde a chi non ha parlato.
+Testi in `src/data/trailLines.ts` e `src/data/trail.ts`. Chi è a terra tace, e nessuno risponde a chi non ha parlato.
 
 ### Cartelli
 
@@ -1346,7 +1338,7 @@ Guarda chi guida il gruppo (*Nome*), una volta sola.
 
 > **Cantastorie:** C'era un amuleto con un occhio al centro. L'occhio si muoveva. Guardava Nome.
 
-Lampo, lo schermo si scurisce, la visione. Le quattro visioni sono **decise dall'utente**.
+Lampo, lo schermo si scurisce, la visione.
 
 | Chi guida | Visione | Dopo il gesto |
 |---|---|---|
@@ -1363,7 +1355,7 @@ Ludo, se Axel è a terra: **Ludo:** Quando Axel si rialza, cammina dietro di me.
 
 ## Bandecus
 
-**Da approvare.** I testi dell'incontro, delle scelte e della consegna sono in `src/data/finale.ts` e sono **da rivedere con l'utente**.
+I testi dell'incontro, delle scelte e della consegna sono in `src/data/finale.ts`.
 
 ### Incontro
 
@@ -1461,7 +1453,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ## Battaglia
 
-**Da approvare**, tranne critici, livello nuovo, Infuso della Nonna, Sali da Morto, Petardo e Pozione Potenziante, **approvati dall'utente**. Messaggi e testi nuovi delle mosse e delle passive. *Nome*, *Nemico*, *Eroe* e *N* cambiano in gioco.
+Messaggi e testi nuovi delle mosse e delle passive. *Nome*, *Nemico*, *Eroe* e *N* cambiano in gioco.
 
 ### Messaggi
 
@@ -1469,7 +1461,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 |---|---|
 | Grido alle Stelle | *Nome* è in preda alla furia! |
 | La furia finisce | La furia di *Nome* si spegne. |
-| Dove Fa Male va a segno (da approvare) | *Nome* ha visto dove fa male. |
+| Dove Fa Male va a segno | *Nome* ha visto dove fa male. |
 | Quello Dietro di Me su chi ha paura | *Nemico* guarda dietro *Nome* e si blocca. |
 | Il nemico bloccato salta il turno | *Nemico* non osa muoversi. |
 | Contropiede | *Nome* risponde al volo! |
@@ -1495,8 +1487,8 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Pozione Potenziante | +1 a colpire e +2 ai danni per tutta la battaglia. |
 | Riposo dalla guaritrice | Il gruppo recupera i PF e smaltisce la Fatica. |
 | Falò | **Cantastorie:** Qualcuno aveva lasciato acceso un falò. Poi la veglia, il buio e: Si riposarono. Infine, secco: Il gruppo recupera i PF e smaltisce la Fatica. |
-| Falò con qualcuno a terra (da approvare) | **Cantastorie:** Chi era a terra si trascinò vicino al fuoco, e si rialzò. Nessuno fece domande. |
-| Goblin: Gozzo sparisce | *Nome* si toglie l'orecchino e lo mette al dito. «Nun ce simmo. Nun guradate.» |
+| Falò con qualcuno a terra | **Cantastorie:** Chi era a terra si trascinò vicino al fuoco, e si rialzò. Nessuno fece domande. |
+| Goblin: Gozzo sparisce | *Nome* si toglie l'orecchino e lo mette al dito. «Noi non c'è. Non guardate.» |
 | Goblin: critico sul Corazzato | La pentola vola via. Sotto, *Nome* ha un bernoccolo e meno certezze. |
 | Broumotto, Guardia | «In guardia!» Broumotto si mette il bastone davanti. |
 | Broumotto, Guardia in gruppo | «In guardia!» I novizi si mettono davanti a Broumotto. Senza novizi: «In guardia!» Non risponde nessuno. |
@@ -1504,7 +1496,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 
 ### Quando la paura ferma un nemico
 
-**Da approvare.** Testi in `src/data/creatures.ts`. La prima volta che un tipo di nemico esita, in uno scontro, c'è la sua battuta. *Nemico* è il suo nome.
+Testi in `src/data/creatures.ts`. La prima volta che un tipo di nemico esita, in uno scontro, c'è la sua battuta. *Nemico* è il suo nome.
 
 | Nemico | Battuta |
 |---|---|
@@ -1522,7 +1514,7 @@ Le trattative stanno più sotto: "Trattare: tre domande e un'offerta" e "Inganna
 | Predicatore | *Nemico* cerca la pagina sul coraggio. Manca. |
 | Sgherro | *Nemico* si fa coraggio. Non ne trova. |
 | Corazzato | *Nemico* conta fino a tre per farsi forza. Al due ricomincia. |
-| Gozzo | «Nun tenimmo paura», dice *Nemico*, e resta dov'è. |
+| Gozzo | «Noi non ha paura», dice *Nemico*, e resta dov'è. |
 | Madama Cocciniglia | A *Nemico* tremano le mani. Così non si cuce. |
 | Broumotto | *Nemico* resta dietro il bastone. La chiama strategia. |
 | Suor Gramigna | *Nemico* abbassa la falce e prega. Per sé, stavolta. |
@@ -1537,7 +1529,7 @@ Le volte dopo, a rotazione:
 
 ### Broumotto indica il bersaglio
 
-**Da approvare.** A fine turno, con l'ordine che grida per il turno dopo. *Nome* è l'eroe indicato.
+A fine turno, con l'ordine che grida per il turno dopo. *Nome* è l'eroe indicato.
 
 | Ordine | Battuta |
 |---|---|
@@ -1549,7 +1541,7 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 
 ### La veglia, all'inizio della battaglia
 
-**Da approvare.** In `src/data/campfire.ts`. Il Cantastorie ricorda il vantaggio preso al falò.
+Testi in `src/data/campfire.ts`. Il Cantastorie ricorda il vantaggio preso al falò.
 
 | Veglia | Battuta |
 |---|---|
@@ -1576,8 +1568,8 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 | Spallata del Menhir | Agisce per ultima. +1d8 se è stata colpita. |
 | Il Sangue Chiama | -2 a colpire, ma se manca fa metà danni. |
 | Dietro il Muretto | Nascosto: -5 al nemico, poi Attacco Furtivo. |
-| Dove Fa Male (da approvare) | Il prossimo colpo di Ludo fa critico più spesso. |
-| Mano dall'Altrove (da approvare) | Spaventa: mira peggio, e a volte esita. |
+| Dove Fa Male | Il prossimo colpo di Ludo fa critico più spesso. |
+| Mano dall'Altrove | Spaventa: mira peggio, e a volte esita. |
 | Dardo Infuocato | Forte contro Rovo. |
 | Urlo Rovente | Colpisce sempre. -2 Difesa per 3 turni. |
 | Sangue di Drago | +2d8 se è in fiamme. Con un 1 si ferisce. |
@@ -1593,11 +1585,11 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 
 ## Schermate finali
 
-**Approvati dall'utente**, salvo le tre righe indicate. Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
+Testi in `src/data/finale.ts`. Tre titoli, otto esiti. Prima il racconto, poi la sorte dei capi, poi la frase di chi guida.
 
 ### L'ultima pagina: battaglia vinta
 
-> **Cantastorie:** All'alba il libro era ancora aperto. L'ultima pagina tornò al suo posto, e combaciava. Era ancora bianca, e la penna era loro. (da rivedere con l'utente)
+> **Cantastorie:** All'alba il libro era ancora aperto. L'ultima pagina tornò al suo posto, e combaciava. Era ancora bianca, e la penna era loro.
 > **Cantastorie:** Il finale lo scrive chi ce l'ha in mano, no?
 > **Cantastorie:** Esau dettò i fatti, Axel aggiunse i ringraziamenti, Ludo tolse le parole di troppo. Sigrid controllò la calligrafia, tenendo il foglio al contrario.
 > **Cantastorie:** I morti tornarono a letto. La strada, oltre il ponte, portava di nuovo da qualche parte.
@@ -1647,7 +1639,7 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 
 ### Un finale d'autore: trattato, un racconto ogni autunno
 
-> **Cantastorie:** Bandecus se ne andò al tramonto, con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno. (da rivedere con l'utente)
+> **Cantastorie:** Bandecus se ne andò al tramonto, con il libro sotto un'ala, senza l'ultima pagina e senza salutare nessuno.
 > **Cantastorie:** Il miasma ci mise una settimana ad andarsene. Anche lui senza salutare.
 > **Cantastorie:** Sul calendario di Nonna Ortica comparve un cerchio rosso, in autunno. Accanto aveva scritto: «portare i dettagli».
 
@@ -1672,7 +1664,7 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 
 > **Cantastorie:** Bandecus partì la notte stessa, verso la prima biblioteca della lista. Cercava il seguito.
 > **Cantastorie:** Il seguito non esisteva. I bibliotecari, che sono gente prudente, gli dissero che era in prestito.
-> **Cantastorie:** A Rovoscuro il libro restò sul leggio, con una pagina bianca in fondo. Nessuno di loro aveva fretta di riempirla. (da rivedere con l'utente)
+> **Cantastorie:** A Rovoscuro il libro restò sul leggio, con una pagina bianca in fondo. Nessuno di loro aveva fretta di riempirla.
 
 > **Axel:** «Ho detto una bugia a un drago. Vi prego di non dirlo a mia madre.»
 > **Esau:** «Tecnicamente un seguito potrebbe esistere. Basta che F.K. Cola lo scriva prima che il drago lo trovi.»
@@ -1703,7 +1695,7 @@ Senza novizi in piedi indica solo alla Carica: «Punta *Nome*.»
 
 ## Trattare: tre domande e un'offerta
 
-**Approvati dall'utente**, salvo la terza domanda e gli esiti delle offerte, cambiati e **da rivedere con l'utente**. Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+Testi in `src/data/parley/treat.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Domande
 
@@ -1880,7 +1872,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 ## Ingannare: i tre trucchi
 
-**Approvati dall'utente**, salvo le battute cambiate sulla pagina bianca, **da rivedere con l'utente**. Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
+Testi in `src/data/parley/trick.ts`. La colonna CD non si mostra mai. Chi è KO tace.
 
 ### Leggergli un finale falso
 
@@ -2027,7 +2019,7 @@ Se sa già che è bianca, prima delle stesse risposte:
 
 ## Cose esaminate, porte e casse
 
-**Approvate dall'utente.** Le dice tutte il Cantastorie. Testi in `src/data/village.ts`, `src/core/brews.ts` e `src/scenes/map/`. Dove c'è *N* o *Nome* il testo cambia in gioco.
+Le dice tutte il Cantastorie. Testi in `src/data/village.ts`, `src/core/brews.ts` e `src/scenes/map/`. Dove c'è *N* o *Nome* il testo cambia in gioco.
 
 - Il risveglio arrivò poco lontano: molte ammaccature, pochi danni. I cultisti non avevano guardato bene.
 - Sotto i sacchi c'erano degli infusi. Scaduti, ma le ortiche non lo sapevano.

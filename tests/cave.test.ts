@@ -194,8 +194,8 @@ describe('caverna', () => {
     expect([LAST_PAGE, SPENT_RING, 'gozzo'].every((entry) => session.opened.has(entry))).toBe(true);
     expect(said).toContain(lines.RING_LINES[id][0]![1]);
     // Le due battute seguono subito la riga di Gozzo sull'anello; alla fine il narratore indica la strada.
-    const ragalato = said.indexOf(lines.RING_FOUND[1]![1]);
-    expect(said.slice(ragalato + 1, ragalato + 3)).toEqual(['\'O tessssoro mio!', 'Quattro esse. Ne bastava una.']);
+    const ring = said.indexOf(lines.RING_FOUND[1]![1]);
+    expect(said.slice(ring + 1, ring + 3)).toEqual(['Il tessssoro mio!', 'Quattro esse. Ne bastava una.']);
     expect(said.indexOf(lines.WAY_OUT[1])).toBeGreaterThan(said.indexOf(lines.RING_ASK.back(session.party.find((hero) => hero.id === id)!.name)));
     expect(context.goblins.map((goblin) => goblin.id)).toEqual(['sgherro', 'sgherro', 'corazzato', 'sgherro', 'sgherro', 'gozzo']);
     await CAVE_FOLK.run(context.goblins.at(-1)!.cell, context);

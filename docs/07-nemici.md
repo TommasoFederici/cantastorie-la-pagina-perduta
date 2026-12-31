@@ -249,7 +249,7 @@ Stanno solo nella caverna, al livello 10, e da loro non si fugge. Non hanno esse
 |---|---|---|
 | Sgherro | Bastonata, 2d8 | Si fa coraggio: +2 a colpire finché un altro Sgherro è in piedi |
 | Corazzato | Mazzata, 2d10 | Ha in testa una pentola: +3 Difesa. Un critico la fa volare via |
-| Gozzo | Accettata, 3d6 | Ogni terzo turno si infila l'orecchino e sparisce: -5 a colpirlo. Il turno dopo ricompare con Stammo Ccà, con 2d6 in più |
+| Gozzo | Accettata, 3d6 | Ogni terzo turno si infila l'orecchino e sparisce: -5 a colpirlo. Il turno dopo ricompare con Siamo Qua, con 2d6 in più |
 
 | Scontro | Chi c'è | PF | Mira | Potere | Difesa | Velocità |
 |---|---|---|---|---|---|---|

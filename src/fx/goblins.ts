@@ -67,6 +67,6 @@ export const goblins: FxPack = {
   sheets: { 'goblin-pot': pot, 'goblin-splinter': splinter, 'goblin-spark': spark, 'goblin-ring': ring },
   moves: {
     Mazzata: bonk({ gap: 44, dy: -8, lean: 8 }), Accettata: bonk({ gap: 42, bits: 'goblin-spark', dy: -10, lean: 6 }),
-    'Pentola Caduta': potOff, 'Nun Ce Simmo': vanish, 'Stammo Ccà': surprise,
+    'Pentola Caduta': potOff, 'Non Ci Siamo': vanish, 'Siamo Qua': surprise,
   },
 };

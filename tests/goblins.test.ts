@@ -53,10 +53,10 @@ describe('goblin', () => {
       const events = lap();
       for (const e of events) if (e.type === 'text' && e.by === 'enemy' && e.view.enemy.id === 'gozzo' && e.move) seen.push(e.move);
       const blow = events.find((e) => e.type === 'damage' && e.roll && e.view.enemy.id === 'gozzo' && e.side === 'hero') as Extract<BattleEvent, { type: 'damage' }> | undefined;
-      if (seen.at(-1) === 'Stammo Ccà' && blow) expect(blow.roll!.rolls).toHaveLength(5);
+      if (seen.at(-1) === 'Siamo Qua' && blow) expect(blow.roll!.rolls).toHaveLength(5);
       if (gozzo.hidden) { expect(battle.view().group!.foes[0]!.look).toBe('svanito'); expect(hit(0).bonus).toBeLessThan(battle.party[0]!.aim); }
     }
-    expect(seen.join(' ')).toContain('Accettata Accettata Nun Ce Simmo Stammo Ccà Accettata Nun Ce Simmo');
+    expect(seen.join(' ')).toContain('Accettata Accettata Non Ci Siamo Siamo Qua Accettata Non Ci Siamo');
   });
   it('senza capo si combatte fino all\'ultimo; caduto Gozzo gli altri scappano', () => {
     const one = fight('goblin-2');
@@ -69,13 +69,13 @@ describe('goblin', () => {
     expect(battle.phase).toBe('won');
   });
   it('ogni mossa ha la sua animazione', () => {
-    for (const move of ['Bastonata', 'Mazzata', 'Accettata', 'Pentola Caduta', 'Nun Ce Simmo', 'Stammo Ccà']) expect(MOVE_FX[move]).toBeDefined();
+    for (const move of ['Bastonata', 'Mazzata', 'Accettata', 'Pentola Caduta', 'Non Ci Siamo', 'Siamo Qua']) expect(MOVE_FX[move]).toBeDefined();
     // Due pacchetti con lo stesso nome si coprirebbero a vicenda.
     expect(Object.keys(goblinFx.moves).filter((move) => move in foeFx.moves)).toEqual([]);
   });
 });
 
-// Le fasce sono quelle di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs goblin`.
+// Le fasce sono quelle di docs/05-combattimento.md, con gli stessi casi di `node tools/measure.mjs goblin`.
 describe('equilibrio dei goblin, gruppo al livello 10', () => {
   /** Vittorie su 100 a gruppo riposato: colpi divisi a caso senza infusi, poi gioco attento. */
   const measure = (id: GroupId) => measureCase(`${id}, gruppo a 10`, ['riposato a caso', 'riposato attento']);

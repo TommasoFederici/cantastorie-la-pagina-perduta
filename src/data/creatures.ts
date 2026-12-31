@@ -125,7 +125,7 @@ export const FREEZES: Record<FoeId, (name: string) => string> = {
   predicatore: (name) => `${name} cerca la pagina sul coraggio. Manca.`,
   sgherro: (name) => `${name} si fa coraggio. Non ne trova.`,
   corazzato: (name) => `${name} conta fino a tre per farsi forza. Al due ricomincia.`,
-  gozzo: (name) => `«Nun tenimmo paura», dice ${name}, e resta dov'è.`,
+  gozzo: (name) => `«Noi non ha paura», dice ${name}, e resta dov'è.`,
   cocciniglia: (name) => `A ${name} tremano le mani. Così non si cuce.`,
   broumotto: (name) => `${name} resta dietro il bastone. La chiama strategia.`,
   gramigna: (name) => `${name} abbassa la falce e prega. Per sé, stavolta.`,
