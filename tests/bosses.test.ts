@@ -240,7 +240,7 @@ describe('bilanciamento dei capi', () => {
   }, 60000);
 });
 
-// Entro 5 punti dalle misure di partenza di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs capi bandecus`.
+// Entro 5 punti dalle misure di partenza, con gli stessi casi di `node tools/measure.mjs capi bandecus`.
 describe('fasce degli scontri di gruppo, a gruppo riposato', () => {
   it.each([
     ['cocciniglia liv. 6', 98.8, 100], ['cocciniglia liv. 8', 95.9, 99.7], ['cocciniglia liv. 10', 93.8, 96],

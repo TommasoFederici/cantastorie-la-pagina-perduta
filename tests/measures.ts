@@ -10,7 +10,7 @@ import { GUARDIAN_EDGE } from '../src/data/village';
 import { bossFirst, brawl, careful, dragonslayer, tactical, weakFirst, type GroupPolicy } from './groupSimulator';
 import { clever, fight, grow, orderedParty, plain, type Policy } from './simulator';
 
-/** Misure della difficoltà di ROADMAP 6.1. Si lanciano con `node tools/measure.mjs`. `run` fa tutte le colonne, o solo quelle chieste: i test ne guardano poche. */
+/** Misure della difficoltà. Si lanciano con `node tools/measure.mjs`. `run` fa tutte le colonne, o solo quelle chieste: i test ne guardano poche. */
 export interface Case { section: string; name: string; run: (only?: readonly string[]) => Record<string, number> }
 /** Le misure di un caso, per nome: le usano i test di fascia. */
 export const measure = (name: string, only?: readonly string[]): Record<string, number> => CASES.find((item) => item.name === name)!.run(only);

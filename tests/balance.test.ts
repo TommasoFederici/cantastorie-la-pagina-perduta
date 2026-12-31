@@ -45,7 +45,7 @@ describe('bilanciamento', () => {
   }, 60000);
 });
 
-// Le fasce di ROADMAP 6.1, con gli stessi casi di `node tools/measure.mjs guardiani duelli`.
+// Le fasce di docs/05-combattimento.md, con gli stessi casi di `node tools/measure.mjs guardiani duelli`.
 describe('fasce dei duelli', () => {
   it.each(['ragno', 'becchino', 'zelota', 'avvelenatrice'])('%s custode di un oggetto, 4 livelli sopra: in quattro, stanchi, si vince quasi sempre', (foe) => {
     for (const level of [5, 7, 9]) expect.soft(measure(`${foe} +4, gruppo a ${level}`, ['4 stanchi'])['4 stanchi'], `gruppo a ${level}`).toBeGreaterThanOrEqual(85);

@@ -1,7 +1,7 @@
 import type { Cell, Direction } from '../../engine/grid';
 import type { MapDef } from '../../engine/maps';
 
-/** Un interno e ciò che ci si trova dentro. `T15` collega porte e passaggi. */
+/** Un interno e ciò che ci si trova dentro. */
 export interface Interior {
   map: MapDef;
   /** Porta dell'edificio sulla mappa esterna. */

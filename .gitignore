@@ -10,3 +10,6 @@ img/nemici_nuovi/
 
 # Immagini sorgente degli eroi: servono solo a tools/import-sprites.py
 img/eroi_nuovi/
+
+# Configurazione locale
+.claude/

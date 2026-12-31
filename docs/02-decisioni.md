@@ -77,22 +77,22 @@ Una decisione cambiata non si cancella: si segna come superata e se ne aggiunge 
 
 ## Due autori, una pagina
 
-Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](archivio/due-autori/ROADMAP.md).
+Decisioni del 2026-12-25.
 
 | # | Tema | Decisione |
 |---|---|---|
 | D63 | Il finale di Bandecus | La pagina è bianca e il finale lo scrive chi la tiene. Bandecus combatte per scriverlo lui: muoiono tutti |
 | D64 | Consegna della pagina | «Dategli la pagina» è una quarta scelta. Cadono tutti solo per scena, poi si torna al menu con la pagina |
 | D65 | Mulino asciutto | La storia del Mulino Sommerso resta, l'acqua no: al suo posto c'è fango. Il nome si rivede con i nomi dei luoghi |
-| D66 | Tessssoro | Gozzo: «'O tessssoro mio!» Esau: «Quattro esse. Ne bastava una.» |
+| D66 | Tessssoro | Gozzo: «Il tessssoro mio!» Esau: «Quattro esse. Ne bastava una.» |
 | D67 | Niente scala | La scala dalla caverna alla torre è tolta. Si esce solo dal canale: dal sentiero devono passare tutti |
 | D68 | Sentiero e torre sulla collina | Oltre la Porta di Pietra un sentiero a curve sale fino alla torre, come nello sfondo di battaglia. Cortile e serre spariscono. Sostituisce P24 |
 | D69 | Voce narrante | Chi arriva sul sentiero senza l'ultima pagina sente la voce narrante, e i quattro tornano indietro |
 | D70 | Oggetti sul sentiero | Mantello dei Marchi Rossi, insegna del Gigante Addormentato, lancia da giostra, amuleto con l'occhio, zampa di coboldo. Si guardano e basta |
 | D71 | Visioni dell'amuleto | Una per eroe, con i testi scelti dall'utente. L'amuleto si guarda una volta sola |
-| D72 | Citazioni | «Tessssoro», Marchi Rossi e Gigante Addormentato sono chiesti dall'utente. Nessun'altra citazione. Se si pubblica, i due nomi vanno cambiati ([TODO.md](../TODO.md)) |
-| D73 | Rifinitura grafica | È la M_alpha, in fondo, e parte solo se l'utente la approva |
-| D74 | Nomi dei luoghi | Todo aperto, fuori da questa roadmap |
+| D72 | Citazioni | «Tessssoro», Marchi Rossi e Gigante Addormentato sono chiesti dall'utente. Nessun'altra citazione. I due nomi restano anche nella versione pubblica |
+| D73 | Rifinitura grafica | In fondo, e parte solo se l'utente la approva |
+| D74 | Nomi dei luoghi | *Superata da D84.* Rimandati |
 | D75 | Titolo | "Cantastorie: La pagina perduta". Cantastorie è la serie, La pagina perduta è questo capitolo. La chiave dei salvataggi resta quella di prima |
 | D76 | Sfondo di battaglia del villaggio | La torre è sola, al centro della collina, con la porta chiusa e il sentiero che sale |
 | D77 | Cornice | In una locanda il Cantastorie racconta questa storia a quattro ragazzini che somigliano agli eroi. Apre e chiude il gioco. Alla fine una battuta cambia con l'esito, e non c'è nessun aggancio al capitolo dopo |
@@ -110,7 +110,7 @@ Decisioni del 2026-12-25. Il piano completo è in [ROADMAP.md](archivio/due-auto
 
 ## Conti in sospeso
 
-Decisioni del 2026-12-26. Il piano completo è in [ROADMAP.md](../ROADMAP.md). I testi nuovi sono stati scritti in autonomia: l'utente li approva alla fine, con i disegni.
+Decisioni del 2026-12-26.
 
 | # | Tema | Decisione |
 |---|---|---|
