@@ -56,3 +56,7 @@ On a phone, the controls appear on screen.
 ## More details
 
 The design notes are in [`docs/`](docs/), in Italian. **They spoil the whole story, endings included.** For the code, start from [09-tecnica](docs/09-tecnica.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE). Story, dialogue, characters and images are not covered by it, even where they sit inside the source files: please ask before reusing them.
